@@ -1,0 +1,18 @@
+@use "../services.scss" as *;
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+
+  font-family: $roboto;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 19px;
+}

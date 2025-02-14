@@ -1,5 +1,7 @@
-import styles from './CustomTitle.mdoule.scss';
+import classNames from "classnames";
 import { ElementType, FC, ReactNode } from "react"
+
+import styles from './CustomTitle.module.scss'
 
 interface IProps {
     children: ReactNode;
@@ -10,5 +12,7 @@ interface IProps {
 export const CustomTitle: FC<IProps> = ({ children, className, as = 'h1' }) => {
     const Component: ElementType = as;
 
-    return <Component>{children}</Component>
+    return <Component className={classNames(styles.root, styles[as], className)}>
+        {children}
+    </Component>
 }

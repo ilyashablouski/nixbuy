@@ -1,1 +1,54 @@
-$red: red;
+// bg
+$bg-background: #01072b;
+$bg-overlay-collor: #01072b80;
+$bg-overlay-blur: blur(40px); //for backdrop-filter
+
+// text
+$text-primary-inv: #01072b;
+$text-primary: #fffffff5;
+$text-secondary: #ffffffcc;
+$text-tertiary: #ffffff8a;
+$text-placeholder: #ffffffa3;
+$text-link: #ddc1ff;
+
+// icons
+$icons-primary-inv: #01072b;
+$icons-primary: #ffffff8a;
+$icons-placeholder: #ffffff7a;
+$icons-active: #b1de74;
+
+// buttons
+$buttons-primary-default: #f5f378;
+$buttons-primary-hover: #f8f7a5;
+$buttons-primary-clicked: #f2f059;
+$buttons-primary-disabled: #f5f37866;
+
+$buttons-secondary-default: #ddc1ff;
+$buttons-secondary-hover: #e9d9fd;
+$buttons-secondary-clicked: #c497fb;
+$buttons-secondary-disabled: #ddc1ff66;
+
+$buttons-tertiary-default: #b1de74;
+$buttons-tertiary-hover: #c5e798;
+$buttons-tertiary-clicked: #a5d95e;
+$buttons-tertiary-disabled: #b1de7466;
+
+$buttons-outline-default: #ddc1ff;
+$buttons-outline-hover: #e9d9fd;
+$buttons-outline-clicked: #c497fb;
+$buttons-outline-disabled: #ddc1ff66;
+
+$buttons-outline-2-default: #fffffff5;
+$buttons-outline-2-hover: #fffffff0;
+$buttons-outline-2-clicked: #ffffff;
+$buttons-outline-2-disabled: #fffffff5;
+
+//inputs
+$inputs-default: #ffffff66;
+$inputs-hover: #ffffffb2;
+$inputs-clicked: #f2f059;
+$inputs-disabled: #ffffff29;
+
+//extra
+$extra-error: #ec704b;
+$extra-border: #ffffff38;

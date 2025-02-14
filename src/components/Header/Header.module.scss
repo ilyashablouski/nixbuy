@@ -1,0 +1,27 @@
+.root {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 18px 0;
+
+  & .wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.leftWrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  max-width: 274px;
+  width: 100%;
+}
+
+.logoLink {
+  display: flex;
+  align-items: center;
+}

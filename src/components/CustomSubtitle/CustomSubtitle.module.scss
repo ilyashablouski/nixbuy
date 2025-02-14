@@ -1,0 +1,12 @@
+.root {
+  margin: 0;
+
+  font-weight: 500;
+
+  color: $text-primary-inv;
+
+  &.s1 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+}

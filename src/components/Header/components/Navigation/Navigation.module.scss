@@ -5,4 +5,8 @@
 
   max-width: 150px;
   width: 100%;
+
+  @include media-max($md) {
+    display: none;
+  }
 }

@@ -40,17 +40,6 @@ const eslintConfig = [
       "unused-imports/no-unused-imports": "error",
       "no-multiple-empty-lines": ["error", { max: 1, maxEOF: 0 }],
       "@typescript-eslint/no-explicit-any": "warn",
-      "max-len": [
-        "error",
-        {
-          code: 120, // Максимальное количество символов в строке
-          ignoreComments: true, // Игнорировать комментарии
-          ignoreUrls: true, // Игнорировать URL-адреса
-          ignoreStrings: true, // Игнорировать строки
-          ignoreTemplateLiterals: true, // Игнорировать шаблонные литералы
-          ignoreRegExpLiterals: true, // Игнорировать регулярные выражения
-        },
-      ],
     },
   },
 ];

@@ -9,6 +9,9 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+
   min-height: 100%;
 
   background: $bg-background;
@@ -17,4 +20,8 @@ body {
   font-weight: 400;
   font-size: 16px;
   line-height: 24px;
+}
+
+main {
+  flex-grow: 1;
 }

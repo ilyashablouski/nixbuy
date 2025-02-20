@@ -31,6 +31,11 @@
 
       pointer-events: none;
     }
+
+    @include media-max($md) {
+      font-size: 14px;
+      line-height: 20px;
+    }
   }
 
   &.secondary {
@@ -155,5 +160,32 @@
 
       pointer-events: none;
     }
+  }
+
+  &.bunner {
+    padding: 10px 20px;
+
+    background: $bg-background;
+
+    font-weight: 500;
+
+    color: $text-primary;
+
+    &:hover {
+      background: #020b41;
+    }
+
+    &:active {
+      background: #01051e;
+    }
+
+    @include media-max($md) {
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+
+  &.withoutStiles {
+    background: none;
   }
 }

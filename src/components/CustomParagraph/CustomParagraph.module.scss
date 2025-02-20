@@ -26,4 +26,15 @@
     font-size: 12px;
     line-height: 16px;
   }
+
+  &.b1Bunner {
+    font-weight: 400;
+
+    color: $text-primary-inv;
+
+    @include media-max($md) {
+      font-size: 14px;
+      line-height: 16px;
+    }
+  }
 }

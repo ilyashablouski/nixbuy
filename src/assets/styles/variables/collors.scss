@@ -1,5 +1,6 @@
 // bg
 $bg-background: #01072b;
+$bg-blur: blur(24px); //for backdrop-filter
 $bg-overlay-collor: #01072b80;
 $bg-overlay-blur: blur(40px); //for backdrop-filter
 
@@ -45,12 +46,14 @@ $buttons-outline-2-clicked: #ffffff;
 $buttons-outline-2-disabled: #fffffff5;
 
 //inputs
-$inputs-default: #ffffff66;
+$inputs-default: #ffffff38;
 $inputs-hover: #ffffffb2;
-$inputs-clicked: #f2f059;
+$inputs-focused: #f2f059;
 $inputs-disabled: #ffffff29;
 
 //extra
 $extra-error: #ec704b;
 $extra-success: #b1de74;
 $extra-border: #ffffff38;
+$extra-fiol: #ddc1ff;
+$extra-bunner2: #ec704b;

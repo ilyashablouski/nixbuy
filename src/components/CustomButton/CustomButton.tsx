@@ -5,7 +5,7 @@ import styles from './CustomButton.module.scss'
 
 interface IProps {
     children: ReactNode;
-    theme?: 'primary' | 'tertiary' | 'secondary' | 'outline' | 'outline2'
+    theme?: 'primary' | 'tertiary' | 'secondary' | 'outline' | 'outline2' | 'bunner' | 'withoutStiles'
     type?: 'button' | 'reset' | 'submit';
     className?: string;
     isDisabled?: boolean;

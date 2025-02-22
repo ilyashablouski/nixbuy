@@ -25,4 +25,15 @@
     font-size: 20px;
     line-height: 24px;
   }
+
+  &.h1Bunner {
+    font-weight: 800;
+    font-size: 44px;
+    line-height: 66px;
+
+    @include media-max($md) {
+      font-size: 24px;
+      line-height: 28px;
+    }
+  }
 }

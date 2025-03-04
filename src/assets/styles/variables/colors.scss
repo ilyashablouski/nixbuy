@@ -1,8 +1,10 @@
 // bg
 $bg-background: #01072b;
 $bg-blur: blur(24px); //for backdrop-filter
-$bg-overlay-collor: #01072b80;
+$bg-overlay-color: #01072b80;
 $bg-overlay-blur: blur(40px); //for backdrop-filter
+$bg-note: #0C1036;
+$bg-disable: #FFFFFF1F;
 
 // text
 $text-primary-inv: #01072b;
@@ -11,6 +13,10 @@ $text-secondary: #ffffffcc;
 $text-tertiary: #ffffff8a;
 $text-placeholder: #ffffffa3;
 $text-link: #ddc1ff;
+$text-base-first: #A3A6B7;
+$text-green: #B1DE74;
+$text-subtitle: #9CA3AF;
+$text-disable: #FFFFFF66;
 
 // icons
 $icons-primary-inv: #01072b;
@@ -57,3 +63,7 @@ $extra-success: #b1de74;
 $extra-border: #ffffff38;
 $extra-fiol: #ddc1ff;
 $extra-bunner2: #ec704b;
+
+//border
+$border-divider: #374151;
+$border-disable: #FFFFFF38;

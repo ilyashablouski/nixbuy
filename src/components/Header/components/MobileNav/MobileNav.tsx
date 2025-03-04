@@ -1,35 +1,38 @@
-'use client'
+"use client";
 
-import { toast } from 'react-toastify'
+import { toast } from "react-toastify";
 
-import styles from './MobileNav.module.scss'
-import { CustomButton } from '@/components/CustomButton'
-import { CustomLink } from '@/components/CustomLink'
+import styles from "./MobileNav.module.scss";
+import { CustomButton } from "@/components/CustomButton";
+import { CustomLink } from "@/components/CustomLink";
 
-import CatalogIcon from '@/assets/icons/CatalogIcon.svg'
-import ChatIcon from '@/assets/icons/ChatsIcon.svg'
-import PlusIcon from '@/assets/icons/PlusIcon.svg'
+import CatalogIcon from "@/assets/icons/CatalogIcon.svg";
+import ChatIcon from "@/assets/icons/ChatsIcon.svg";
+import PlusIcon from "@/assets/icons/PlusIcon.svg";
 
 export const MobileNav = () => {
-    const onClick = () => {
-        toast.warn('Необходимо зарегистрироваться или войти')
-    }
+  const onClick = () => {
+    toast.warn("Необходимо зарегистрироваться или войти");
+  };
 
-    return <nav className={styles.root}>
-        <CustomLink href="/catalog" className={styles.link}>
-            <CatalogIcon />
-            Каталог
-        </CustomLink>
-        <CustomLink href="/create-announcement" className={styles.link}>
-            <PlusIcon />
-            Подать
-        </CustomLink>
-        <CustomButton
-            theme='withoutStiles'
-            className={styles.btn}
-            onClick={onClick}>
-            <ChatIcon />
-            Чаты
-        </CustomButton>
+  return (
+    <nav className={styles.root}>
+      <CustomLink href="/catalog" className={styles.link}>
+        <CatalogIcon />
+        Каталог
+      </CustomLink>
+      <CustomLink href="/create-announcement" className={styles.link}>
+        <PlusIcon />
+        Подать
+      </CustomLink>
+      <CustomButton
+        theme="withoutStyles"
+        className={styles.btn}
+        onClick={onClick}
+      >
+        <ChatIcon />
+        Чаты
+      </CustomButton>
     </nav>
-}
+  );
+};

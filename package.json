@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.6.0",
     "axios": "^1.7.9",
     "classnames": "^2.5.1",
     "formik": "^2.4.6",
@@ -16,8 +17,11 @@
     "next": "15.1.7",
     "normalize.css": "^8.0.1",
     "react": "^19.0.0",
+    "react-avatar-generator": "^1.0.3",
     "react-dom": "^19.0.0",
+    "react-redux": "^9.2.0",
     "react-toastify": "^11.0.3",
+    "react-turnstile": "^1.1.4",
     "swiper": "^11.2.4",
     "yup": "^1.6.1"
   },

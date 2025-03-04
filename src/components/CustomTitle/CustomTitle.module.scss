@@ -9,16 +9,31 @@
   &.h1 {
     font-size: 40px;
     line-height: 40px;
+
+    @include media-max($md) {
+      font-size: 30px;
+      line-height: 40px;
+    }
   }
 
   &.h2 {
     font-size: 32px;
     line-height: 32px;
+
+    @include media-max($md) {
+      font-size: 24px;
+      line-height: 28px;
+    }
   }
 
   &.h3 {
     font-size: 24px;
     line-height: 28px;
+
+    @include media-max($md) {
+      font-size: 18px;
+      line-height: 28px;
+    }
   }
 
   &.h4 {

@@ -16,6 +16,15 @@
   }
 }
 
+.errorText {
+  position: absolute;
+  top: 100%;
+
+  color: $extra-error;
+  font-size: 11px;
+  line-height: 11px;
+}
+
 .input {
   height: 44px;
   width: 100%;
@@ -91,6 +100,23 @@
     &::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
+    }
+  }
+
+  &:-webkit-autofill {
+    border-color: $inputs-default;
+
+    -webkit-text-fill-color: $text-primary;
+    -webkit-box-shadow: 0 0 0 40rem $bg-background inset;
+    transition: background-color 5000s ease-in-out 0s;
+
+    &:hover {
+      border-color: $inputs-hover;
+    }
+    
+    &:focus {
+      border-color: $inputs-focused;
+      caret-color: $text-primary;
     }
   }
 }

@@ -39,7 +39,7 @@ export const CustomSlider: FC<IProps> = ({
         spaceBetween={spaceBetween}
         breakpoints={breakpoints}
         className={classNames(styles.customSlider, sliderClassName)}
-        wrapperClass={styles.wrapperCustomSlider}
+        // wrapperClass={styles.wrapperCustomSlider}
       >
         {slidsList.map((item) => {
           return (

@@ -1,6 +1,6 @@
 import { INotificationData, IUserMenuData } from "./types";
 
-import Image1 from "@/assets/icons/temporaryPng/image1.png";
+import Image1 from "@/assets/icons/temporaryPng/Image1.png";
 
 import AccountIcon from "@/assets/icons/userMenu/Account.svg";
 import BagIcon from "@/assets/icons/userMenu/Bag.svg";

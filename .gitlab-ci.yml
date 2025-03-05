@@ -27,7 +27,7 @@ build-prod:
   services:
     - docker:dind
   only:
-    - master
+    - main  # Заменил master на main
   before_script:
     - echo "${CI_JOB_TOKEN}" | docker login -u ${CI_REGISTRY_USER} --password-stdin "${CI_REGISTRY}"
   script:
@@ -59,7 +59,7 @@ deploy-prod:
   tags:
     - docker
   only:
-    - master
+    - main  # Заменил master на main
   environment:
     name: production
     url: $PROD_SERVER_URI

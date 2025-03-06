@@ -19,7 +19,7 @@ export const createUser = (
   });
 };
 
-export const logInUer = (
+export const logInUser = (
   data: ILogInUserReqData
 ): Promise<AxiosResponse<ILogInUserResp>> => {
   return request({

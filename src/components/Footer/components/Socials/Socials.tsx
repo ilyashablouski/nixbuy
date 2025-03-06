@@ -18,7 +18,10 @@ export const Socials = () => {
         <CustomLink href="https://t.me/nixbuy" className={styles.link}>
           <TelegramIcon />
         </CustomLink>
-        <CustomLink href="#" className={styles.link}>
+        <CustomLink
+          href="https://www.tiktok.com/@nixbuy.com"
+          className={styles.link}
+        >
           <TtIcon />
         </CustomLink>
         <CustomLink
@@ -27,7 +30,7 @@ export const Socials = () => {
         >
           <YouTubeIcon />
         </CustomLink>
-        <CustomLink href="#" className={styles.link}>
+        <CustomLink href="https://m.vk.com/nixbuy" className={styles.link}>
           <VKIcon />
         </CustomLink>
       </div>

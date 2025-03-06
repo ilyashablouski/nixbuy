@@ -5,7 +5,9 @@ import { FC } from "react";
 
 import styles from "./LoginForm.module.scss";
 import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
+import { ILogInForm } from "../../types/logInForm";
 import { CaptchaForm } from "../CaptchaForm";
+import { logInUser, setServerToken } from "@/api/inde";
 import { LOGIN_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
@@ -15,6 +17,8 @@ interface IProps {
 }
 
 export const LoginForm: FC<IProps> = ({ setActiveFormHandler }) => {
+  const twoFactorAuth = true;
+
   const formik = useFormik({
     initialValues: {
       email: "",
@@ -22,7 +26,38 @@ export const LoginForm: FC<IProps> = ({ setActiveFormHandler }) => {
       captcha: false,
     },
     validationSchema: LOGIN_FORM_SCHEMES,
-    onSubmit: () => {
+    onSubmit: async (data: ILogInForm) => {
+      if (!twoFactorAuth) {
+        try {
+          const logInUserResp = await logInUser({
+            login: data.email,
+            password: data.password,
+          });
+
+          if (
+            !logInUserResp.data.accessToken ||
+            !logInUserResp.data.refreshToken
+          ) {
+            throw new Error(
+              `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`
+            );
+          }
+
+          const setTokenResp = await setServerToken({
+            accessToken: logInUserResp.data.accessToken,
+            refreshToken: logInUserResp.data.refreshToken,
+          });
+
+          if (setTokenResp.status !== 200) {
+            throw new Error(
+              `Failed to set server tokens. Status: ${setTokenResp.status}`
+            );
+          }
+        } catch (error) {
+          console.error(error);
+        }
+        //   onClose();
+      }
       setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
       //   onClose();
     },
@@ -64,7 +99,7 @@ export const LoginForm: FC<IProps> = ({ setActiveFormHandler }) => {
       <CustomButton
         type="submit"
         theme="tertiary"
-        isDisabled={!!Object.keys(formik.errors).length}
+        isDisabled={!formik.isValid || !formik.dirty}
         className={styles.submitBtn}
       >
         Войти

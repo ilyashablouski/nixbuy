@@ -63,7 +63,7 @@ export const RecoveryPasswordForm = ({ setActiveFormHandler }: IProps) => {
       <CustomButton
         type="submit"
         theme="tertiary"
-        isDisabled={!!Object.keys(formik.errors).length}
+        isDisabled={!formik.isValid || !formik.dirty}
         className={styles.submitBtn}
       >
         Получить ссылку

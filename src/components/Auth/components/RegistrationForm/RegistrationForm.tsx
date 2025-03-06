@@ -6,7 +6,7 @@ import styles from "./RegistrationForm.module.scss";
 import { REGISTRATION_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
 import { IRegistrationForm } from "../../types/registrationForm";
 import { CaptchaForm } from "../CaptchaForm";
-import { createUser, logInUer, setServerToken } from "@/api/inde";
+import { createUser, logInUser, setServerToken } from "@/api/inde";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomLink } from "@/components/CustomLink";
@@ -38,7 +38,7 @@ export const RegistrationForm = () => {
           );
         }
 
-        const logInUserResp = await logInUer({
+        const logInUserResp = await logInUser({
           login: data.userName,
           password: data.password,
         });
@@ -118,7 +118,7 @@ export const RegistrationForm = () => {
           type="submit"
           theme="tertiary"
           className={styles.submitBtn}
-          isDisabled={!!Object.keys(formik.errors).length}
+          isDisabled={!formik.isValid || !formik.dirty}
         >
           Зарегистрироваться
         </CustomButton>

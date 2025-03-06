@@ -1,6 +1,6 @@
 .root {
-  max-width: 1176px;
-  width: 100%;
+  display: flex;
+  justify-content: center;
 
   & .slider > div {
     @include media-max(1176px - 0.2) {
@@ -8,4 +8,9 @@
       padding-right: 24px;
     }
   }
+}
+
+.wrapper {
+  max-width: 1176px;
+  width: 100%;
 }

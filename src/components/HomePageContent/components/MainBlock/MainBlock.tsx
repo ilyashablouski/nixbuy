@@ -10,23 +10,25 @@ export const MainBlock = () => {
 
   return (
     <section className={styles.root} style={{ maxWidth: `${windowIdth}px` }}>
-      <CustomSlider
-        slidsList={SWIPER_SLIDES_LIST}
-        slidesPerView="auto"
-        breakpoints={{
-          0: {
-            spaceBetween: 16,
-            centeredSlides: true,
-            centeredSlidesBounds: true,
-          },
-          768: {
-            spaceBetween: 24,
-            centeredSlides: false,
-            centeredSlidesBounds: true,
-          },
-        }}
-        className={styles.slider}
-      />
+      <div className={styles.wrapper}>
+        <CustomSlider
+          slidsList={SWIPER_SLIDES_LIST}
+          slidesPerView="auto"
+          breakpoints={{
+            0: {
+              spaceBetween: 16,
+              centeredSlides: true,
+              centeredSlidesBounds: true,
+            },
+            768: {
+              spaceBetween: 24,
+              centeredSlides: false,
+              centeredSlidesBounds: true,
+            },
+          }}
+          className={styles.slider}
+        />
+      </div>
     </section>
   );
 };

@@ -2,10 +2,13 @@ import path from "path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone", // Добавлено для сборки standalone
+
   sassOptions: {
     includePaths: [path.join(__dirname, "src/assets/styles")],
     additionalData: `@use "services.scss" as *;`,
   },
+
   images: {
     remotePatterns: [
       {
@@ -16,6 +19,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,

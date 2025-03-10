@@ -1,30 +1,49 @@
 "use client";
 
 import { useFormik } from "formik";
+import { FC } from "react";
+import { toast } from "react-toastify";
 
 import styles from "./RecoveryPasswordForm.module.scss";
 import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { RECOVERY_PASSWORD_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
 import { CaptchaForm } from "../CaptchaForm";
+import { getRecoveryPasswordCode } from "@/api/inde";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
+import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
+import { useAppDispatch } from "@/store/hooks/hooks";
+import { setRecoveryPasswordEmail } from "@/store/slices/auth/recoveryPasswordSlice";
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
 }
 
-export const RecoveryPasswordForm = ({ setActiveFormHandler }: IProps) => {
+export const RecoveryPasswordForm: FC<IProps> = ({ setActiveFormHandler }) => {
+  const dispatch = useAppDispatch();
+
   const formik = useFormik({
     initialValues: {
       email: "",
       captcha: false,
     },
     validationSchema: RECOVERY_PASSWORD_FORM_SCHEMES,
-    onSubmit: () => {
-      setActiveFormHandler(AUTH_PATHS.recoveryPassSteps.createNewPass);
-      //   onClose();
+    onSubmit: async (data) => {
+      try {
+        await getRecoveryPasswordCode({
+          email: data.email,
+        });
+
+        dispatch(setRecoveryPasswordEmail(data.email));
+
+        setActiveFormHandler(AUTH_PATHS.recoveryPassSteps.recoveryPassCode);
+      } catch (error) {
+        toast.error(RESPONSE_MESSAGES.unknownError);
+
+        console.error(error);
+      }
     },
   });
 

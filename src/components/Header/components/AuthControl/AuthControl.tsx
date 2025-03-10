@@ -9,15 +9,17 @@ import { BackgroundSubstrate } from "@/components/BackgroundSubstrate";
 import { CustomButton } from "@/components/CustomButton";
 import { Portal } from "@/components/Portal";
 import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppSelector } from "@/store/hooks/hooks";
+import { selectIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 
 export const AuthControl = () => {
   const [isPortalOpen, setIsPortalOpen] = useState(false);
 
-  const windowWidth = useWindowWidth();
+  const isAuth = useAppSelector(selectIsUserAuth);
 
-  const isUserAuth = false;
+  const windowWidth = useWindowWidth();
 
   const onBtnClick = () => {
     setIsPortalOpen(!isPortalOpen);
@@ -29,7 +31,7 @@ export const AuthControl = () => {
 
   return (
     <div className={styles.root}>
-      {isUserAuth ? (
+      {isAuth ? (
         <UserMenu />
       ) : (
         <>

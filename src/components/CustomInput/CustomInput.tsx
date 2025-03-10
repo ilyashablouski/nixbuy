@@ -51,8 +51,6 @@ export const CustomInput: FC<IProps> = ({
         )}
         value={value}
         onChange={(e) => {
-          console.log(e.target.value);
-
           onChange(e);
         }}
         disabled={isDisabled}

@@ -6,40 +6,22 @@ import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { LoginPath } from "../LoginPath";
 import { RecoveryPasswordPath } from "../RecoveryPasswordPath";
 import { RegistrationPath } from "../RegistrationPath";
+import { useAppSelector } from "@/store/hooks/hooks";
+import { selectAuthPath } from "@/store/slices/auth/authSlice";
 
 interface IProps {
-  activePath: string;
-  setActivePathHandler: (value: string) => void;
+  onClose: () => void;
 }
 
-export const SwitchAuthPath: FC<IProps> = ({
-  activePath,
-  setActivePathHandler,
-}) => {
-  switch (activePath) {
+export const SwitchAuthPath: FC<IProps> = ({ onClose }) => {
+  const authPath = useAppSelector(selectAuthPath);
+
+  switch (authPath) {
     case AUTH_PATHS.registration:
-      return (
-        <RegistrationPath
-          key={activePath}
-          activePath={activePath}
-          setActivePathHandler={setActivePathHandler}
-        />
-      );
+      return <RegistrationPath />;
     case AUTH_PATHS.recoveryPass:
-      return (
-        <RecoveryPasswordPath
-          key={activePath}
-          activePath={activePath}
-          setActivePathHandler={setActivePathHandler}
-        />
-      );
+      return <RecoveryPasswordPath />;
     default:
-      return (
-        <LoginPath
-          key={activePath}
-          activePath={activePath}
-          setActivePathHandler={setActivePathHandler}
-        />
-      );
+      return <LoginPath onClose={onClose} />;
   }
 };

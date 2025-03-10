@@ -4,20 +4,23 @@ import { useFormik } from "formik";
 import { FC } from "react";
 
 import styles from "./LoginForm.module.scss";
-import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { ILogInForm } from "../../types/logInForm";
 import { CaptchaForm } from "../CaptchaForm";
 import { logInUser, setServerToken } from "@/api/inde";
 import { LOGIN_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
+import { useAppDispatch } from "@/store/hooks/hooks";
+import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
 
 interface IProps {
-  setActiveFormHandler: (value: string) => void;
+  onClose: () => void;
 }
 
-export const LoginForm: FC<IProps> = ({ setActiveFormHandler }) => {
-  const twoFactorAuth = true;
+export const LoginForm: FC<IProps> = ({ onClose }) => {
+  const twoFactorAuth = false;
+
+  const dispatch = useAppDispatch();
 
   const formik = useFormik({
     initialValues: {
@@ -53,12 +56,15 @@ export const LoginForm: FC<IProps> = ({ setActiveFormHandler }) => {
               `Failed to set server tokens. Status: ${setTokenResp.status}`
             );
           }
+
+          dispatch(setIsUserAuth(true));
+
+          onClose();
         } catch (error) {
           console.error(error);
         }
-        //   onClose();
       }
-      setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
+      // setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
       //   onClose();
     },
   });

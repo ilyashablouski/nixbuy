@@ -8,35 +8,42 @@ import { CustomButton } from "../CustomButton";
 import { CustomCaption } from "../CustomCaption";
 import { IUserMenuData } from "../Header/components/UserMenu/types";
 import { UserAvatar } from "../UserAvatar";
+import { deleteServerToken } from "@/api/inde";
 import { useClickOutside } from "@/hooks/useClickOutside";
+import { useAppDispatch } from "@/store/hooks/hooks";
+import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
 
 import DropdownIcon from "@/assets/icons/Dropdown.svg";
 import SeparatorIcon from "@/assets/icons/Separator.svg";
+import LogoutIcon from "@/assets/icons/userMenu/Logout.svg";
 
 interface DropdownProps {
   userName: string;
   userMenuData: IUserMenuData[];
-
-  onSelect?: (id: string) => void;
 }
 
 export const CustomDropdownForUserMenu = ({
   userName,
   userMenuData,
-  onSelect,
 }: DropdownProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownMenuRef = useRef<HTMLDivElement>(null);
 
-  useClickOutside([dropdownRef, dropdownMenuRef], () => setIsOpen(false));
+  const dispatch = useAppDispatch();
 
-  const handleChange = (item: IUserMenuData) => {
-    if (onSelect) onSelect(item.id);
+  const logoutHandler = async () => {
+    try {
+      await deleteServerToken();
 
-    setIsOpen(false);
+      dispatch(setIsUserAuth(false));
+    } catch (error) {
+      console.error(error);
+    }
   };
+
+  useClickOutside([dropdownRef, dropdownMenuRef], () => setIsOpen(false));
 
   return (
     <div
@@ -57,13 +64,13 @@ export const CustomDropdownForUserMenu = ({
           className={classNames(styles.wrapperDropdownList)}
         >
           <div className={classNames(styles.dropdownList)}>
-            {userMenuData.map((item, index) => (
+            {userMenuData.map((item) => (
               <>
                 <CustomButton
                   theme="withoutStyles"
                   key={item.id}
                   className={classNames(styles.dropdownItem)}
-                  onClick={() => handleChange(item)}
+                  onClick={item.onClick}
                 >
                   {item.icon && <item.icon />}
                   <CustomCaption
@@ -73,11 +80,19 @@ export const CustomDropdownForUserMenu = ({
                     {item.text}
                   </CustomCaption>
                 </CustomButton>
-                {index === 3 && (
-                  <SeparatorIcon className={classNames(styles.separatorIcon)} />
-                )}
               </>
             ))}
+            <SeparatorIcon className={classNames(styles.separatorIcon)} />
+            <CustomButton
+              theme="withoutStyles"
+              className={classNames(styles.dropdownItem)}
+              onClick={logoutHandler}
+            >
+              <LogoutIcon />
+              <CustomCaption className={classNames(styles.hoverItem)} as="c1">
+                Выход
+              </CustomCaption>
+            </CustomButton>
           </div>
         </div>
       )}

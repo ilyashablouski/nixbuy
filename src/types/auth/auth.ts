@@ -12,6 +12,16 @@ export interface ILogInUserReqData {
   code?: string;
 }
 
+export interface IGetRecoveryPasswordCode {
+  email: string;
+}
+
+export interface ISetRecoveryPasswordData {
+  code: string;
+  email: string;
+  newPassword: string;
+}
+
 export interface ICreateUserResp extends IRespSkilet {
   data: IUserRespData;
 }
@@ -28,5 +38,5 @@ export interface IUserRespData {
   email: string;
   avatar: string;
   shortName: string;
-  balance: string;
+  balance: number;
 }

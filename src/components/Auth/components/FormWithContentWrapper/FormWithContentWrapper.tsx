@@ -8,20 +8,24 @@ import { Services } from "../Services";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomCaption } from "@/components/CustomCaption";
 import { CustomTabs } from "@/components/CustomTabs";
+import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
+import { selectAuthPath, setAuthPath } from "@/store/slices/auth/authSlice";
 
 interface IProps {
   children: ReactNode;
-  activePath: string;
-  setActivePathHandler: (value: string) => void;
 }
 
-export const FormWithContentWrapper: FC<IProps> = ({
-  children,
-  activePath,
-  setActivePathHandler,
-}) => {
+export const FormWithContentWrapper: FC<IProps> = ({ children }) => {
+  const authPath = useAppSelector(selectAuthPath);
+
+  const dispath = useAppDispatch();
+
+  const setActivePathHandler = (id: string) => {
+    dispath(setAuthPath(id));
+  };
+
   const forgotPasswordHandler = () => {
-    setActivePathHandler(AUTH_PATHS.recoveryPass);
+    dispath(setAuthPath(AUTH_PATHS.recoveryPass));
   };
 
   return (
@@ -38,7 +42,7 @@ export const FormWithContentWrapper: FC<IProps> = ({
               name: "Регистрация",
             },
           ]}
-          activeTab={activePath}
+          activeTab={authPath}
           setActiveTabHandler={setActivePathHandler}
         />
         {children}
@@ -46,13 +50,13 @@ export const FormWithContentWrapper: FC<IProps> = ({
       <div>
         <Services
           title={
-            activePath === AUTH_PATHS.logIn
+            authPath === AUTH_PATHS.logIn
               ? "Вход через сервисы"
               : "Регистрация через сервисы"
           }
         />
       </div>
-      {activePath === AUTH_PATHS.logIn && (
+      {authPath === AUTH_PATHS.logIn && (
         <CustomButton
           theme="withoutStyles"
           className={styles.forgotPassword}

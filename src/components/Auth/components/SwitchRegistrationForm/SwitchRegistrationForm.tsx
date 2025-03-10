@@ -6,24 +6,14 @@ import { FormWithContentWrapper } from "../FormWithContentWrapper";
 import { RegistrationForm } from "../RegistrationForm";
 
 interface IProps {
-  activePath: string;
   activeForm: string;
-  setActivePathHandler: (value: string) => void;
 }
 
-export const SwitchRegistrationForm: FC<IProps> = ({
-  activePath,
-  activeForm,
-  setActivePathHandler,
-}) => {
+export const SwitchRegistrationForm: FC<IProps> = ({ activeForm }) => {
   switch (activeForm) {
     default:
       return (
-        <FormWithContentWrapper
-          key={activeForm}
-          activePath={activePath}
-          setActivePathHandler={setActivePathHandler}
-        >
+        <FormWithContentWrapper key={activeForm}>
           <RegistrationForm />
         </FormWithContentWrapper>
       );

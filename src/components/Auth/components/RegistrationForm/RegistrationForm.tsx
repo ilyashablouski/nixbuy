@@ -1,20 +1,31 @@
 "use client";
 
 import { useFormik } from "formik";
+import { toast } from "react-toastify";
 
 import styles from "./RegistrationForm.module.scss";
+import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { REGISTRATION_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
 import { IRegistrationForm } from "../../types/registrationForm";
 import { CaptchaForm } from "../CaptchaForm";
-import { createUser, logInUser, setServerToken } from "@/api/inde";
+import { createUser } from "@/api/inde";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomLink } from "@/components/CustomLink";
 import { CustomParagraph } from "@/components/CustomParagraph";
+import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
 import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppDispatch } from "@/store/hooks/hooks";
+import { setAuthPath } from "@/store/slices/auth/authSlice";
 
 export const RegistrationForm = () => {
+  const dispatch = useAppDispatch();
+
   const windowWidth = useWindowWidth();
+
+  const setActivePath = () => {
+    dispatch(setAuthPath(AUTH_PATHS.logIn));
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -26,47 +37,18 @@ export const RegistrationForm = () => {
     validationSchema: REGISTRATION_FORM_SCHEMES,
     onSubmit: async (data: IRegistrationForm) => {
       try {
-        const createUserResp = await createUser({
+        await createUser({
           name: data.userName,
           email: data.email,
           password: data.password,
         });
 
-        if (createUserResp.status !== 200) {
-          throw new Error(
-            `Failed to create user. Status: ${createUserResp.status}`
-          );
-        }
+        toast.success(RESPONSE_MESSAGES.registrationSuccess);
 
-        const logInUserResp = await logInUser({
-          login: data.userName,
-          password: data.password,
-        });
-
-        if (
-          !logInUserResp.data.accessToken ||
-          !logInUserResp.data.refreshToken
-        ) {
-          throw new Error(
-            `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`
-          );
-        }
-
-        const setTokenResp = await setServerToken({
-          accessToken: logInUserResp.data.accessToken,
-          refreshToken: logInUserResp.data.refreshToken,
-        });
-
-        if (setTokenResp.status !== 200) {
-          throw new Error(
-            `Failed to set server tokens. Status: ${setTokenResp.status}`
-          );
-        }
+        setActivePath();
       } catch (error) {
         console.error(error);
       }
-
-      //   onClose();
     },
   });
 

@@ -11,8 +11,6 @@ interface IProps {
 }
 
 export const SearchAppList: FC<IProps> = ({ categoriesList }) => {
-  console.log("======SEARCH======", SearchAppList);
-
   return (
     <div className={styles.root}>
       {categoriesList.map((item) => {

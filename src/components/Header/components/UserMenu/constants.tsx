@@ -5,7 +5,6 @@ import Image1 from "@/assets/icons/temporaryPng/image1.png";
 import AccountIcon from "@/assets/icons/userMenu/Account.svg";
 import BagIcon from "@/assets/icons/userMenu/Bag.svg";
 import CardIcon from "@/assets/icons/userMenu/Card.svg";
-import LogoutIcon from "@/assets/icons/userMenu/Logout.svg";
 import SettingsIcon from "@/assets/icons/userMenu/Settings.svg";
 
 export const userMenuData: IUserMenuData[] = [
@@ -13,7 +12,6 @@ export const userMenuData: IUserMenuData[] = [
   { id: "Мои товары", text: "Мои товары", icon: BagIcon },
   { id: "Финансы", text: "Финансы", icon: CardIcon },
   { id: "Настройки", text: "Настройки", icon: SettingsIcon },
-  { id: "Выход", text: "Выход", icon: LogoutIcon },
 ];
 
 export const userNotificationData: INotificationData[] = [

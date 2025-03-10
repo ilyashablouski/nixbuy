@@ -11,6 +11,7 @@ export const AUTH_PATHS = {
   },
   recoveryPassSteps: {
     recoveryPass: "recoveryPass",
+    recoveryPassCode: "recoveryPassCode",
     createNewPass: "createNewPass",
   },
 };

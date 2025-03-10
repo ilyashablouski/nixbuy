@@ -1,23 +1,53 @@
 "use client";
 
 import { useFormik } from "formik";
+import { toast } from "react-toastify";
 
 import styles from "./CreateNewPasswordForm.module.scss";
+import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { CREATE_NEW_PASSWORD_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
+import { setRecoveryPassword } from "@/api/inde";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
+import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
+import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
+import { setAuthPath } from "@/store/slices/auth/authSlice";
+import {
+  resetRecoveryPassword,
+  selectRecoveryData,
+} from "@/store/slices/auth/recoveryPasswordSlice";
 
 export const CreateNewPasswordForm = () => {
+  const recoveryPassData = useAppSelector(selectRecoveryData);
+
+  const dispatch = useAppDispatch();
+
   const formik = useFormik({
     initialValues: {
       password: "",
       repeatPassword: "",
     },
     validationSchema: CREATE_NEW_PASSWORD_FORM_SCHEMES,
-    onSubmit: () => {
-      //   onClose();
+    onSubmit: async (data) => {
+      if (recoveryPassData.code && recoveryPassData.email) {
+        try {
+          await setRecoveryPassword({
+            code: recoveryPassData.code,
+            email: recoveryPassData.email,
+            newPassword: data.password,
+          });
+
+          dispatch(resetRecoveryPassword());
+          dispatch(setAuthPath(AUTH_PATHS.logIn));
+        } catch (error) {
+          toast.error(RESPONSE_MESSAGES.unknownError);
+          console.error(error);
+        }
+      } else {
+        toast.error(RESPONSE_MESSAGES.unknownError);
+      }
     },
   });
 

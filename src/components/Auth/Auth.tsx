@@ -1,12 +1,14 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useEffect } from "react";
 
 import { CustomButton } from "../CustomButton";
 import styles from "./Auth.module.scss";
 import { SwitchAuthPath } from "./components/SwitchAuthPath";
-import { AUTH_PATHS } from "./constants/AUTH_PATHS";
 import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppDispatch } from "@/store/hooks/hooks";
+import { resetAuthPath } from "@/store/slices/auth/authSlice";
+import { resetRecoveryPassword } from "@/store/slices/auth/recoveryPasswordSlice";
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 
@@ -15,13 +17,16 @@ interface IProps {
 }
 
 export const Auth: FC<IProps> = ({ onClose }) => {
-  const [activePath, setActivePath] = useState(AUTH_PATHS.logIn);
+  const dispatch = useAppDispatch();
 
   const windowWidth = useWindowWidth();
 
-  const setActivePathHandler = (value: string) => {
-    setActivePath(value);
-  };
+  useEffect(() => {
+    return () => {
+      dispatch(resetAuthPath());
+      dispatch(resetRecoveryPassword());
+    };
+  }, []);
 
   return (
     <div className={styles.root}>
@@ -34,10 +39,7 @@ export const Auth: FC<IProps> = ({ onClose }) => {
           <CloseIcon className={styles.closeIcon} />
         </CustomButton>
       )}
-      <SwitchAuthPath
-        activePath={activePath}
-        setActivePathHandler={setActivePathHandler}
-      />
+      <SwitchAuthPath onClose={onClose} />
     </div>
   );
 };

@@ -6,6 +6,9 @@ variables:
   TAG_COMMIT: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHORT_SHA
   TAG_LATEST: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:latest
   CD_DEPLOY: /home/deploy/nixbuy/frontendreact
+  DOCKER_HOST: "tcp://docker:2375"
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_DRIVER: "overlay2"
 
 build-dev:
   stage: build
@@ -18,7 +21,7 @@ build-dev:
     - echo "${CI_JOB_TOKEN}" | docker login -u ${CI_REGISTRY_USER} --password-stdin "${CI_REGISTRY}"
   script:
     - cat $ENV_DEV > .env
-    - rm -rf .next  # Очистка кэша Next.js перед сборкой
+    - rm -rf .next
     - docker build --pull -t $TAG_LATEST -f Dockerfile .
     - docker push $TAG_LATEST
 
@@ -33,7 +36,7 @@ build-prod:
     - echo "${CI_JOB_TOKEN}" | docker login -u ${CI_REGISTRY_USER} --password-stdin "${CI_REGISTRY}"
   script:
     - cat $ENV_PROD > .env
-    - rm -rf .next  # Очистка кэша Next.js перед сборкой
+    - rm -rf .next
     - docker build --pull -t $TAG_LATEST -f Dockerfile .
     - docker push $TAG_LATEST
 

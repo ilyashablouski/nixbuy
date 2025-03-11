@@ -4,6 +4,7 @@ import { useFormik } from "formik";
 import { FC } from "react";
 
 import styles from "./LoginForm.module.scss";
+import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { ILogInForm } from "../../types/logInForm";
 import { CaptchaForm } from "../CaptchaForm";
 import { logInUser, setServerToken } from "@/api/inde";
@@ -14,10 +15,11 @@ import { useAppDispatch } from "@/store/hooks/hooks";
 import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
 
 interface IProps {
+  setActiveFormHandler: (value: string) => void;
   onClose: () => void;
 }
 
-export const LoginForm: FC<IProps> = ({ onClose }) => {
+export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
   const twoFactorAuth = false;
 
   const dispatch = useAppDispatch();
@@ -63,8 +65,9 @@ export const LoginForm: FC<IProps> = ({ onClose }) => {
         } catch (error) {
           console.error(error);
         }
+      } else {
+        setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
       }
-      // setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
       //   onClose();
     },
   });

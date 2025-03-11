@@ -25,7 +25,7 @@ export const SwitchLoginActiveForm: FC<IProps> = ({
       return (
         <FormWithContentWrapper>
           <LoginForm
-            // setActiveFormHandler={setActiveFormHandler}
+            setActiveFormHandler={setActiveFormHandler}
             onClose={onClose}
           />
         </FormWithContentWrapper>

@@ -8,7 +8,7 @@ import { CustomButton } from "../CustomButton";
 import { CustomCaption } from "../CustomCaption";
 import { IUserMenuData } from "../Header/components/UserMenu/types";
 import { UserAvatar } from "../UserAvatar";
-import { deleteServerToken } from "@/api/inde";
+import { deleteServerToken } from "@/api";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { useAppDispatch } from "@/store/hooks/hooks";
 import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";

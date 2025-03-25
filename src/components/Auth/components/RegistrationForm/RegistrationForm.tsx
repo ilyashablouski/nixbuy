@@ -8,7 +8,7 @@ import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { REGISTRATION_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
 import { IRegistrationForm } from "../../types/registrationForm";
 import { CaptchaForm } from "../CaptchaForm";
-import { createUser } from "@/api/inde";
+import { createUser } from "@/api";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomLink } from "@/components/CustomLink";

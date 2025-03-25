@@ -2,7 +2,7 @@ import { FC } from "react";
 import { toast } from "react-toastify";
 
 import styles from "./Services.module.scss";
-import { googleLogin } from "@/api/inde";
+import { googleLogin } from "@/api";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";

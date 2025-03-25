@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 import styles from "./CreateNewPasswordForm.module.scss";
 import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { CREATE_NEW_PASSWORD_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
-import { setRecoveryPassword } from "@/api/inde";
+import { setRecoveryPassword } from "@/api";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";

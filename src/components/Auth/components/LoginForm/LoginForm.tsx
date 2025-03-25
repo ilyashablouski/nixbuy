@@ -6,7 +6,7 @@ import { FC } from "react";
 import styles from "./LoginForm.module.scss";
 import { ILogInForm } from "../../types/logInForm";
 import { CaptchaForm } from "../CaptchaForm";
-import { logInUser, setServerToken } from "@/api/inde";
+import { logInUser, setServerToken } from "@/api";
 import { LOGIN_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";

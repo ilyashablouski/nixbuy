@@ -1,7 +1,7 @@
 import { AxiosResponse } from "axios";
 
 import { API_PATHS } from "../API_PATHS";
-import { request } from "../utils";
+import { request } from "@/api";
 import {
   ICreateUserReqData,
   ICreateUserResp,

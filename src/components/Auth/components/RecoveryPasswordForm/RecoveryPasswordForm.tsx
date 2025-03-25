@@ -8,7 +8,7 @@ import styles from "./RecoveryPasswordForm.module.scss";
 import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { RECOVERY_PASSWORD_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
 import { CaptchaForm } from "../CaptchaForm";
-import { getRecoveryPasswordCode } from "@/api/inde";
+import { getRecoveryPasswordCode } from "@/api";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";

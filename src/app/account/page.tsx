@@ -8,7 +8,7 @@ import { ForgetPassword } from "./component/ForrgetPassword";
 import { FriendForm } from "./component/FriendForm";
 import { Notification } from "./component/Notification";
 import { TwoFacroty } from "./component/TwoFactor";
-import { AccountHeader } from "../../components/AccountPage/AccountHeader";
+import { AccountHeader } from "@/components/AccountPage/AccountHeader";
 import { Advertising } from "@/components/AccountPage/Advertising";
 import { Comment } from "@/components/AccountPage/Comment";
 
@@ -54,7 +54,7 @@ const advertising = [
     title: "⚠️ Добавь двухфакторную аутентификацию",
     text: ` Двухэтапная аутентификация повышает безопасность и защищает
               учётные записи от несанкционированного доступа.`,
-    buttonText: "Пригласить друга",
+    buttonText: "Защитить профиль",
     theme: "tertiary" as const,
   },
 ];

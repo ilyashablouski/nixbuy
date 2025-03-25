@@ -6,7 +6,7 @@ import { FC, ReactNode } from "react";
 import styles from "./CustomButton.module.scss";
 
 export interface IButtonTheme {
-  theme:
+  theme?:
     | "primary"
     | "tertiary"
     | "secondary"

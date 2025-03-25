@@ -1,17 +1,17 @@
 "use client";
 import { FC, useEffect, useState } from "react";
 
-import styles from "./accauntHeader.module.scss";
+import styles from "./accountHeader.module.scss";
 import { generateAvatarName } from "@/utils/transformUserName";
 
 import StarIcon from "@/assets/icons/stars/StarIcon.svg";
 
-type AccauntHeaderProps = {
+type AccountHeaderProps = {
   userName: string;
   raiting: number;
 };
 
-export const AccauntHeader: FC<AccauntHeaderProps> = ({
+export const AccountHeader: FC<AccountHeaderProps> = ({
   userName,
   raiting,
 }) => {

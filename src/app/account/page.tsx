@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 
-import styles from "./accaunt.module.scss";
+import styles from "./account.module.scss";
 // import Notification from "./component/Notification";
 import { ForgetPassword } from "./component/ForrgetPassword";
 import { FriendForm } from "./component/FriendForm";
 import { Notification } from "./component/Notification";
 import { TwoFacroty } from "./component/TwoFactor";
-import { AccauntHeader } from "@/components/AccauntPage/AccauntHeader";
-import { Advertising } from "@/components/AccauntPage/Advertising";
-import { Comment } from "@/components/AccauntPage/Comment";
+import { AccountHeader } from "../../components/AccountPage/AccountHeader";
+import { Advertising } from "@/components/AccountPage/Advertising";
+import { Comment } from "@/components/AccountPage/Comment";
 
 import ArrowIcon from "@/assets/icons/arrows/Arrow.svg";
 
@@ -59,7 +59,7 @@ const advertising = [
   },
 ];
 
-export default function Accaunt() {
+export default function Account() {
   const [IsPasswordForgot, setIsPasswordForgot] = useState(false);
   const [isInviteFriend, setIsInviteFriend] = useState(false);
   const [isTwoFacroty, setIsTwoFactory] = useState(false);
@@ -87,7 +87,7 @@ export default function Accaunt() {
 
         <section className={styles.wrapper}>
           <div className={styles.user}>
-            <AccauntHeader userName={"Лёша63"} raiting={3.48} />
+            <AccountHeader userName={"Лёша63"} raiting={3.48} />
             <div className={styles.buttons}>
               <button>
                 <input

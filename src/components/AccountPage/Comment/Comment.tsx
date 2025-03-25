@@ -40,7 +40,7 @@ export const Comment: FC<CommentProps> = ({
       <p className={styles.text}>{text}</p>
 
       <div className={styles.footer}>
-        <p className={styles.footer__accaunt}>{subText}</p>
+        <p className={styles.footer__account}>{subText}</p>
         <p className={styles.footer__time}>
           {senderName} <span className={styles.dote}></span> {senderDate} в{" "}
           {senderTime}

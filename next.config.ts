@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    remotePatterns: [
+    remotePatterns: [{
+      protocol: "https",
+      hostname: "lh3.googleusercontent.com",
+    },
       {
         protocol: "https",
         hostname: "api.nixbuy.com",

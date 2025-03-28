@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormik } from "formik";
+import { useRouter } from "next/navigation";
 import { FC } from "react";
 
 import styles from "./LoginForm.module.scss";
@@ -13,6 +14,7 @@ import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { useAppDispatch } from "@/store/hooks/hooks";
 import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
+import { setUser } from "@/store/slices/user/userSlice";
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -23,6 +25,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
   const twoFactorAuth = false;
 
   const dispatch = useAppDispatch();
+  const router = useRouter()
 
   const formik = useFormik({
     initialValues: {
@@ -58,8 +61,9 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
               `Failed to set server tokens. Status: ${setTokenResp.status}`
             );
           }
-
+          dispatch(setUser(logInUserResp.data.user))
           dispatch(setIsUserAuth(true));
+          router.push("/");
 
           onClose();
         } catch (error) {

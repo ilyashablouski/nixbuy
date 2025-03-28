@@ -32,16 +32,15 @@ export const RecoveryPasswordForm: FC<IProps> = ({ setActiveFormHandler }) => {
     validationSchema: RECOVERY_PASSWORD_FORM_SCHEMES,
     onSubmit: async (data) => {
       try {
-        await getRecoveryPasswordCode({
+        const RecoveryPasswordResp = await getRecoveryPasswordCode({
           email: data.email,
         });
-
-        dispatch(setRecoveryPasswordEmail(data.email));
-
-        setActiveFormHandler(AUTH_PATHS.recoveryPassSteps.recoveryPassCode);
+        if (RecoveryPasswordResp.data.ok) {
+          dispatch(setRecoveryPasswordEmail(data.email));
+          setActiveFormHandler(AUTH_PATHS.recoveryPassSteps.recoveryPassCode);
+        }
       } catch (error) {
         toast.error(RESPONSE_MESSAGES.unknownError);
-
         console.error(error);
       }
     },

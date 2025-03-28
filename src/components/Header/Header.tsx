@@ -1,3 +1,5 @@
+'use client'
+
 import Link from "next/link";
 
 import { CustomLink } from "../CustomLink";
@@ -6,21 +8,24 @@ import { AuthControl } from "./components/AuthControl";
 import { MobileNav } from "./components/MobileNav";
 import { Navigation } from "./components/Navigation";
 import styles from "./Header.module.scss";
+import { useAuthCheck } from "@/hooks/useAuthCheck";
 
 import LogoIcon from "@/assets/icons/LogoIcon.svg";
 
 export const Header = () => {
+  useAuthCheck()
+
   return (
     <header className={styles.root}>
       <WidthWrapper className={styles.wrapper}>
         <div className={styles.leftWrapper}>
           <Link href="/" className={styles.logoLink}>
-            <LogoIcon className={styles.logo} />
+            <LogoIcon className={styles.logo}/>
           </Link>
-          <Navigation />
+          <Navigation/>
         </div>
         <div className={styles.rightWrapper}>
-          <AuthControl />
+          <AuthControl/>
           <CustomLink
             href="/create-announcement"
             theme="primary"
@@ -29,7 +34,7 @@ export const Header = () => {
             Подать объявление
           </CustomLink>
         </div>
-        <MobileNav />
+        <MobileNav/>
       </WidthWrapper>
     </header>
   );

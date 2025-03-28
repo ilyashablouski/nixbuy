@@ -26,7 +26,7 @@ export const Auth: FC<IProps> = ({ onClose }) => {
       dispatch(resetAuthPath());
       dispatch(resetRecoveryPassword());
     };
-  }, []);
+  }, [dispatch]);
 
   return (
     <div className={styles.root}>

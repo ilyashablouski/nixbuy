@@ -18,12 +18,14 @@ import SeparatorIcon from "@/assets/icons/Separator.svg";
 import LogoutIcon from "@/assets/icons/userMenu/Logout.svg";
 
 interface DropdownProps {
-  userName: string;
+  userName: string | undefined;
+  userAvatar?: string | undefined;
   userMenuData: IUserMenuData[];
 }
 
 export const CustomDropdownForUserMenu = ({
   userName,
+  userAvatar,
   userMenuData,
 }: DropdownProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -52,7 +54,7 @@ export const CustomDropdownForUserMenu = ({
       onClick={() => setIsOpen(!isOpen)}
     >
       <button className={classNames(styles.button)} type="button">
-        <UserAvatar userName="Nix Com" radius={36} />
+        <UserAvatar userImg={userAvatar} userName="Nix Com" radius={36} />
         <CustomCaption as="c1">{userName}</CustomCaption>
         <DropdownIcon
           className={classNames(styles.logo, { [styles.open]: isOpen })}
@@ -65,7 +67,6 @@ export const CustomDropdownForUserMenu = ({
         >
           <div className={classNames(styles.dropdownList)}>
             {userMenuData.map((item) => (
-              <>
                 <CustomButton
                   theme="withoutStyles"
                   key={item.id}
@@ -80,7 +81,6 @@ export const CustomDropdownForUserMenu = ({
                     {item.text}
                   </CustomCaption>
                 </CustomButton>
-              </>
             ))}
             <SeparatorIcon className={classNames(styles.separatorIcon)} />
             <CustomButton

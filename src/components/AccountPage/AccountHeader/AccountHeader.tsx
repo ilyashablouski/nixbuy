@@ -23,7 +23,7 @@ export const AccountHeader: FC<AccountHeaderProps> = ({
 
   return (
     <div className={styles.user__header}>
-      <div className={styles.sercle}>{avatarName}</div>
+      <div className={styles.circle}>{avatarName}</div>
 
       <div className={styles.user__info}>
         <p className={styles.user__name}>{userName}</p>

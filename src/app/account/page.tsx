@@ -87,7 +87,7 @@ export default function Account() {
 
         <section className={styles.wrapper}>
           <div className={styles.user}>
-            <AccountHeader userName={"Лёша63"} raiting={3.48} />
+            <AccountHeader userName={"Лёша63"} rating={3.48} />
             <div className={styles.buttons}>
               <button>
                 <input

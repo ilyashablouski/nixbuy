@@ -7,10 +7,10 @@ import styles from "./UserMenu.module.scss";
 import { CustomDropdownForNotification } from "@/components/CustomDropdownForNotification";
 import CustomDropdownForUserMenu from "@/components/CustomDropdownForUserMenu/CustomDropdownForUserMenu";
 import { useAppSelector } from "@/store/hooks/hooks";
-import { selectUser } from "@/store/slices/user/userSlice";
+import { authedUser } from "@/store/slices/user/userSlice";
 
 export const UserMenu = () => {
-  const user = useAppSelector(selectUser);
+  const user = useAppSelector(authedUser);
   return (
     <div className={classNames(styles.wrapper)}>
       <CustomDropdownForUserMenu

@@ -15,7 +15,7 @@ interface IProps {
 
 export const SwitchLoginActiveForm: FC<IProps> = ({
   activeForm,
-  // setActiveFormHandler,
+  setActiveFormHandler,
   onClose,
 }) => {
   switch (activeForm) {

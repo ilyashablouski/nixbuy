@@ -8,7 +8,7 @@ import StarIcon from "@/assets/icons/stars/StarIcon.svg";
 
 type AccountHeaderProps = {
   userName: string;
-  rating: number;
+  rating: string;
 };
 
 export const AccountHeader: FC<AccountHeaderProps> = ({
@@ -32,7 +32,7 @@ export const AccountHeader: FC<AccountHeaderProps> = ({
 
       <div className={styles.user__raiting}>
         <StarIcon />
-        {rating.toFixed(1)}
+        {Number(rating).toFixed(1)}
       </div>
     </div>
   );

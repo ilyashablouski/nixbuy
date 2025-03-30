@@ -11,6 +11,8 @@ import { TwoFacroty } from "./component/TwoFactor";
 import { AccountHeader } from "@/components/AccountPage/AccountHeader";
 import { Advertising } from "@/components/AccountPage/Advertising";
 import { Comment } from "@/components/AccountPage/Comment";
+import { useAppSelector } from "@/store/hooks/hooks";
+import { authedUser } from "@/store/slices/user/userSlice";
 
 import ArrowIcon from "@/assets/icons/arrows/Arrow.svg";
 
@@ -65,6 +67,8 @@ export default function Account() {
   const [isTwoFactory, setIsTwoFactory] = useState(false);
   const [isNotification, setIsNotification] = useState(false);
 
+  const user =  useAppSelector(authedUser);
+
   return (
     <>
       {isInviteFriend ? (
@@ -87,7 +91,7 @@ export default function Account() {
 
         <section className={styles.wrapper}>
           <div className={styles.user}>
-            <AccountHeader userName={"Лёша63"} rating={3.48} />
+            <AccountHeader userName={user?.name ?? ''} rating={user?.rating ?? '0'} />
             <div className={styles.buttons}>
               <button>
                 <input

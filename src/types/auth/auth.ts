@@ -58,4 +58,6 @@ export interface IUserRespData {
   avatar: string;
   shortName: string;
   balance: number;
+  rating: string;
+  reviews: Array<string>
 }

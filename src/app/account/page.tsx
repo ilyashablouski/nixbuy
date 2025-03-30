@@ -62,19 +62,19 @@ const advertising = [
 export default function Account() {
   const [IsPasswordForgot, setIsPasswordForgot] = useState(false);
   const [isInviteFriend, setIsInviteFriend] = useState(false);
-  const [isTwoFacroty, setIsTwoFactory] = useState(false);
-  const [notivication, setNotification] = useState(false);
+  const [isTwoFactory, setIsTwoFactory] = useState(false);
+  const [isNotification, setIsNotification] = useState(false);
 
   return (
     <>
       {isInviteFriend ? (
         <FriendForm onClouse={() => setIsInviteFriend(false)} />
       ) : null}
-      {isTwoFacroty ? (
+      {isTwoFactory ? (
         <TwoFacroty onClouse={() => setIsTwoFactory(false)} />
       ) : null}
-      {notivication ? (
-        <Notification onClouse={() => setNotification(false)} />
+      {isNotification ? (
+        <Notification onClouse={() => setIsNotification(false)} />
       ) : null}
       {IsPasswordForgot ? (
         <ForgetPassword onClouse={() => setIsPasswordForgot(false)} />
@@ -100,7 +100,7 @@ export default function Account() {
               <button onClick={() => setIsPasswordForgot(true)}>
                 Изменить пароль <ArrowIcon />
               </button>
-              <button onClick={() => setNotification(true)}>
+              <button onClick={() => setIsNotification(true)}>
                 Уведомления
                 <div className={styles.buttons__wrapper}>
                   <div className={styles.buttons__second}>Вкл.</div>

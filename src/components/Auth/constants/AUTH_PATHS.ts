@@ -8,6 +8,7 @@ export const AUTH_PATHS = {
   },
   registrationSteps: {
     registration: "registration",
+    registrationCode:"registrationCode",
   },
   recoveryPassSteps: {
     recoveryPass: "recoveryPass",

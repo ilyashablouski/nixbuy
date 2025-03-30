@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormik } from "formik";
+import { FC } from "react";
 import { toast } from "react-toastify";
 
 import styles from "./RegistrationForm.module.scss";
@@ -15,17 +16,13 @@ import { CustomLink } from "@/components/CustomLink";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
 import useWindowWidth from "@/hooks/useWindowWidth";
-import { useAppDispatch } from "@/store/hooks/hooks";
-import { setAuthPath } from "@/store/slices/auth/authSlice";
 
-export const RegistrationForm = () => {
-  const dispatch = useAppDispatch();
+interface IProps {
+  setActiveFormHandler: (value: string) => void;
+}
 
+export const RegistrationForm: FC<IProps> = ({setActiveFormHandler}) => {
   const windowWidth = useWindowWidth();
-
-  const setActivePath = () => {
-    dispatch(setAuthPath(AUTH_PATHS.logIn));
-  };
 
   const formik = useFormik({
     initialValues: {
@@ -37,15 +34,17 @@ export const RegistrationForm = () => {
     validationSchema: REGISTRATION_FORM_SCHEMES,
     onSubmit: async (data: IRegistrationForm) => {
       try {
-        await createUser({
+        const  resp = await createUser({
           name: data.userName,
           email: data.email,
           password: data.password,
         });
+        if (resp.data.ok) {
+          setActiveFormHandler(AUTH_PATHS.registrationSteps.registrationCode);
+        } else {
+          toast.error(RESPONSE_MESSAGES.occupiedEmail)
+        }
 
-        toast.success(RESPONSE_MESSAGES.registrationSuccess);
-
-        setActivePath();
       } catch (error) {
         console.error(error);
       }
@@ -124,19 +123,19 @@ export const RegistrationForm = () => {
           </div>
         ) : (
           <div className={styles.wrapperButtonsBlock}>
-            <CustomParagraph as="b6">
+               <CustomParagraph as="b6">
               Нажимая на кнопку “Зарегистрироваться”, вы соглашаетесь с
-              <CustomLink href="/privacy-policy">
-                <CustomParagraph as="b6" className={styles.colorBtn}>
-                  Политикой конфиденциальности
-                </CustomParagraph>
-              </CustomLink>
-              <CustomLink href="/user-agreement">
-                <CustomParagraph as="b6" className={styles.colorBtn}>
-                  Пользовательским соглашением
-                </CustomParagraph>
-              </CustomLink>
-            </CustomParagraph>
+               </CustomParagraph>
+                <CustomLink href="/privacy-policy">
+                  <CustomParagraph as="b6" className={styles.colorBtn}>
+                    Политикой конфиденциальности
+                  </CustomParagraph>
+                </CustomLink>
+                <CustomLink href="/user-agreement">
+                  <CustomParagraph as="b6" className={styles.colorBtn}>
+                    Пользовательским соглашением
+                  </CustomParagraph>
+                </CustomLink>
           </div>
         )}
       </div>

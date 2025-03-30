@@ -6,6 +6,11 @@ export interface ICreateUserReqData {
   password: string;
 }
 
+export interface ICheckActivationAccountReqData {
+  email: string;
+  code: string;
+}
+
 export interface ILogInUserReqData {
   login: string;
   password: string;
@@ -16,9 +21,12 @@ export interface IGetRecoveryPasswordCode {
   email: string;
 }
 
-export interface ISetRecoveryPasswordData {
-  code: string;
+export interface IGetRecoveryPasswordData {
   email: string;
+  code: number;
+}
+
+export interface ISetRecoveryPasswordData {
   newPassword: string;
 }
 
@@ -30,6 +38,17 @@ export interface ILogInUserResp {
   refreshToken: string;
   accessToken: string;
   user: IUserRespData;
+}
+
+export interface IRecoveryPasswordTokens {
+  refreshToken: string;
+  accessToken: string;
+}
+
+export interface IRecoveryPasswordResp {
+  data: IRecoveryPasswordTokens
+  message: string;
+  ok: boolean;
 }
 
 export interface IUserRespData {

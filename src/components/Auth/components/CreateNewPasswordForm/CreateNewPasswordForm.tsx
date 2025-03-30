@@ -4,20 +4,16 @@ import { useFormik } from "formik";
 import { toast } from "react-toastify";
 
 import styles from "./CreateNewPasswordForm.module.scss";
-import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
 import { CREATE_NEW_PASSWORD_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
-import { setRecoveryPassword } from "@/api";
+import { getServerToken, setRecoveryPassword } from "@/api";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
 import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
 import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
-import { setAuthPath } from "@/store/slices/auth/authSlice";
-import {
-  resetRecoveryPassword,
-  selectRecoveryData,
-} from "@/store/slices/auth/recoveryPasswordSlice";
+import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
+import { resetRecoveryPassword, selectRecoveryData, } from "@/store/slices/auth/recoveryPasswordSlice";
 
 export const CreateNewPasswordForm = () => {
   const recoveryPassData = useAppSelector(selectRecoveryData);
@@ -31,16 +27,19 @@ export const CreateNewPasswordForm = () => {
     },
     validationSchema: CREATE_NEW_PASSWORD_FORM_SCHEMES,
     onSubmit: async (data) => {
-      if (recoveryPassData.code && recoveryPassData.email) {
+      const respTokens = await getServerToken();
+
+      if (recoveryPassData.email && respTokens.data.accessToken) {
         try {
-          await setRecoveryPassword({
-            code: recoveryPassData.code,
-            email: recoveryPassData.email,
+          await setRecoveryPassword( {
             newPassword: data.password,
-          });
+          }, respTokens.data.accessToken
+        );
 
           dispatch(resetRecoveryPassword());
-          dispatch(setAuthPath(AUTH_PATHS.logIn));
+          dispatch(setIsUserAuth(true));
+          toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
+
         } catch (error) {
           toast.error(RESPONSE_MESSAGES.unknownError);
           console.error(error);

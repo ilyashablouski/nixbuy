@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { useFormik } from "formik";
-import { toast } from "react-toastify";
+import { useFormik } from 'formik';
+import { toast } from 'react-toastify';
 
-import styles from "./CreateNewPasswordForm.module.scss";
-import { CREATE_NEW_PASSWORD_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
-import { getServerToken, setRecoveryPassword } from "@/api";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomInput } from "@/components/CustomInput";
-import { CustomParagraph } from "@/components/CustomParagraph";
-import { CustomTitle } from "@/components/CustomTitle";
-import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
-import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
-import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
-import { resetRecoveryPassword, selectRecoveryData, } from "@/store/slices/auth/recoveryPasswordSlice";
+import styles from './CreateNewPasswordForm.module.scss';
+import { CREATE_NEW_PASSWORD_FORM_SCHEMES } from '../../constants/FORM_SCHEMES';
+import { getServerToken, setRecoveryPassword } from '@/api';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomInput } from '@/components/CustomInput';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { CustomTitle } from '@/components/CustomTitle';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
+import { resetRecoveryPassword, selectRecoveryData } from '@/store/slices/auth/recoveryPasswordSlice';
 
 export const CreateNewPasswordForm = () => {
   const recoveryPassData = useAppSelector(selectRecoveryData);
@@ -22,8 +22,8 @@ export const CreateNewPasswordForm = () => {
 
   const formik = useFormik({
     initialValues: {
-      password: "",
-      repeatPassword: "",
+      password: '',
+      repeatPassword: '',
     },
     validationSchema: CREATE_NEW_PASSWORD_FORM_SCHEMES,
     onSubmit: async (data) => {
@@ -31,17 +31,18 @@ export const CreateNewPasswordForm = () => {
 
       if (recoveryPassData.email && respTokens.data.accessToken) {
         try {
-          await setRecoveryPassword( {
-            newPassword: data.password,
-          }, respTokens.data.accessToken
-        );
+          await setRecoveryPassword(
+            {
+              newPassword: data.password,
+            },
+            respTokens.data.accessToken,
+          );
 
           dispatch(resetRecoveryPassword());
           dispatch(setIsUserAuth(true));
           toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
-
         } catch (error) {
-          toast.error(RESPONSE_MESSAGES.unknownError);
+          toast.error(RESPONSE_MESSAGES.updateAvatarFileError);
           console.error(error);
         }
       } else {
@@ -57,9 +58,7 @@ export const CreateNewPasswordForm = () => {
           <CustomTitle as="h4" className={styles.colorBtn}>
             Придумайте новый пароль
           </CustomTitle>
-          <CustomParagraph as="b3">
-            Пароль должен содержать не менее 8 символов
-          </CustomParagraph>
+          <CustomParagraph as="b3">Пароль должен содержать не менее 8 символов</CustomParagraph>
         </div>
         <CustomInput
           id="new_password"

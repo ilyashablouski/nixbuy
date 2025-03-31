@@ -1,64 +1,66 @@
-"use client";
+'use client';
 
-import {ChangeEvent, useState} from "react";
+import { ChangeEvent, useState } from 'react';
+import { toast } from 'react-toastify';
 
-import styles from "./account.module.scss";
+import styles from './account.module.scss';
 // import Notification from "./component/Notification";
-import { ForgetPassword } from "./component/ForrgetPassword";
-import { FriendForm } from "./component/FriendForm";
-import { Notification } from "./component/Notification";
-import { TwoFacroty } from "./component/TwoFactor";
-import {getServerToken} from "@/api";
-import { AccountHeader } from "@/components/AccountPage/AccountHeader";
-import { Advertising } from "@/components/AccountPage/Advertising";
-import { Comment } from "@/components/AccountPage/Comment";
-import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
-import { authedUser, updateUserAvatar } from "@/store/slices/user/userSlice";
+import { ForgetPassword } from './component/ForrgetPassword';
+import { FriendForm } from './component/FriendForm';
+import { Notification } from './component/Notification';
+import { TwoFacroty } from './component/TwoFactor';
+import { getServerToken } from '@/api';
+import { AccountHeader } from '@/components/AccountPage/AccountHeader';
+import { Advertising } from '@/components/AccountPage/Advertising';
+import { Comment } from '@/components/AccountPage/Comment';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { authedUser, updateUserAvatar } from '@/store/slices/user/userSlice';
 
-import ArrowIcon from "@/assets/icons/arrows/Arrow.svg";
+import ArrowIcon from '@/assets/icons/arrows/Arrow.svg';
 
 // тестовые данные (комментарии)
 const comments = [
   {
-    text: "Сделал всё по красоте, не первый раз обращаюсь к этому продавцу. Всем советую ребят, всё делает быстро и качественно. Спасибо.",
-    subText: "☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️",
-    senderName: "ShadowFox",
-    senderTime: "12:37",
-    senderDate: "13 марта 2025 ",
+    text: 'Сделал всё по красоте, не первый раз обращаюсь к этому продавцу. Всем советую ребят, всё делает быстро и качественно. Спасибо.',
+    subText: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
+    senderName: 'ShadowFox',
+    senderTime: '12:37',
+    senderDate: '13 марта 2025 ',
     countOfStars: 3,
   },
   {
-    text: "Всё ок",
-    subText: "☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️",
-    senderName: "ShadowFox",
-    senderTime: "12:37",
-    senderDate: "13 марта 2025 ",
+    text: 'Всё ок',
+    subText: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
+    senderName: 'ShadowFox',
+    senderTime: '12:37',
+    senderDate: '13 марта 2025 ',
     countOfStars: 5,
   },
   {
-    text: "Сделал всё по красоте, не первый раз обращаюсь к этому продавцу. Всем советую ребят, всё делает быстро и качественно. Спасибо.",
-    subText: "☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️",
-    senderName: "ShadowFox",
-    senderTime: "12:37",
-    senderDate: "13 марта 2025 ",
+    text: 'Сделал всё по красоте, не первый раз обращаюсь к этому продавцу. Всем советую ребят, всё делает быстро и качественно. Спасибо.',
+    subText: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
+    senderName: 'ShadowFox',
+    senderTime: '12:37',
+    senderDate: '13 марта 2025 ',
     countOfStars: 3,
   },
 ];
 
 const advertising = [
   {
-    title: "🌟 Пригласи своих друзей и зарабатывайте вместе!",
+    title: '🌟 Пригласи своих друзей и зарабатывайте вместе!',
     text: `Получи 5% от первой покупки нового пользователя и 1% от всех
               последующих его покупок! 🎁`,
-    buttonText: "Пригласить друга",
-    theme: "secondary" as const,
+    buttonText: 'Пригласить друга',
+    theme: 'secondary' as const,
   },
   {
-    title: "⚠️ Добавь двухфакторную аутентификацию",
+    title: '⚠️ Добавь двухфакторную аутентификацию',
     text: ` Двухэтапная аутентификация повышает безопасность и защищает
               учётные записи от несанкционированного доступа.`,
-    buttonText: "Защитить профиль",
-    theme: "tertiary" as const,
+    buttonText: 'Защитить профиль',
+    theme: 'tertiary' as const,
   },
 ];
 
@@ -80,43 +82,36 @@ export default function Account() {
 
         reader.onload = async () => {
           const base64Avatar = reader.result?.toString().split(',')[1];
-          const {data: { accessToken }} = await getServerToken();
-          console.log('accessToken:', accessToken);
-          console.log('base64Avatar:', base64Avatar);
+          const {
+            data: { accessToken },
+          } = await getServerToken();
 
           if (base64Avatar && accessToken) {
             //Todo: finish after correct avatar endpoint
             // await updateProfile({ avatar: base64Avatar }, accessToken);
 
             dispatch(updateUserAvatar(base64Avatar));
+            toast.success(RESPONSE_MESSAGES.updateAvatarSuccess);
           }
         };
 
         reader.onerror = (error) => {
           console.error('Error reading file:', error);
-          // Здесь можно добавить обработку ошибки (например, показать уведомление)
+          toast.error(RESPONSE_MESSAGES.unknownError);
         };
       } catch (error) {
         console.error('Error uploading avatar:', error);
-        // Здесь можно добавить обработку ошибки
+        toast.error(RESPONSE_MESSAGES.updateAvatarError);
       }
     }
   };
 
   return (
     <>
-      {isInviteFriend ? (
-        <FriendForm onClouse={() => setIsInviteFriend(false)} />
-      ) : null}
-      {isTwoFactory ? (
-        <TwoFacroty onClouse={() => setIsTwoFactory(false)} />
-      ) : null}
-      {isNotification ? (
-        <Notification onClouse={() => setIsNotification(false)} />
-      ) : null}
-      {IsPasswordForgot ? (
-        <ForgetPassword onClouse={() => setIsPasswordForgot(false)} />
-      ) : null}
+      {isInviteFriend ? <FriendForm onClouse={() => setIsInviteFriend(false)} /> : null}
+      {isTwoFactory ? <TwoFacroty onClouse={() => setIsTwoFactory(false)} /> : null}
+      {isNotification ? <Notification onClouse={() => setIsNotification(false)} /> : null}
+      {IsPasswordForgot ? <ForgetPassword onClouse={() => setIsPasswordForgot(false)} /> : null}
 
       <div className={styles.container}>
         <div className={styles.header}>
@@ -126,9 +121,9 @@ export default function Account() {
         <section className={styles.wrapper}>
           <div className={styles.user}>
             <AccountHeader
-                userName={user?.name ?? ''}
-                rating={user?.rating ?? '0'}
-                avatar={user?.avatar ?? null}
+              userName={user?.name ?? ''}
+              rating={user?.rating ?? '0'}
+              avatar={user?.avatar ?? null}
             />
             <div className={styles.buttons}>
               <button>
@@ -155,39 +150,21 @@ export default function Account() {
 
             <div className={styles.advertising_adaptive}>
               {advertising.map((item, id) => {
-                return (
-                  <Advertising
-                    buttonClick={() => setIsInviteFriend(true)}
-                    {...item}
-                    key={id}
-                  />
-                );
+                return <Advertising buttonClick={() => setIsInviteFriend(true)} {...item} key={id} />;
               })}
             </div>
 
             <div className={styles.reviews}>
               <div className={styles.reviews__header}>Отзывы</div>
               {comments.map((item, id, arr) => {
-                return (
-                  <Comment
-                    {...item}
-                    key={id}
-                    isBorder={arr.length !== id + 1}
-                  />
-                );
+                return <Comment {...item} key={id} isBorder={arr.length !== id + 1} />;
               })}
             </div>
           </div>
 
           <div className={styles.advertising}>
             {advertising.map((item, id) => {
-              return (
-                <Advertising
-                  {...item}
-                  key={id}
-                  buttonClick={() => setIsInviteFriend(true)}
-                />
-              );
+              return <Advertising {...item} key={id} buttonClick={() => setIsInviteFriend(true)} />;
             })}
           </div>
         </section>

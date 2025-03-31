@@ -37,6 +37,7 @@
     "eslint-config-next": "15.1.7",
     "eslint-plugin-import": "^2.31.0",
     "eslint-plugin-unused-imports": "^4.1.4",
+    "prettier": "^3.5.3",
     "sass": "^1.84.0",
     "typescript": "^5"
   }

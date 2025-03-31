@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import classNames from "classnames";
-import Image from "next/image";
+import classNames from 'classnames';
+import Image from 'next/image';
 
-import styles from "./UserAvatar.module.scss";
+import styles from './UserAvatar.module.scss';
 
 interface IUserAvatar {
   userName: string;
@@ -13,7 +13,7 @@ interface IUserAvatar {
 
 export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
   const getInitials = () => {
-    const words = userName.split(" ");
+    const words = userName.split(' ');
     if (words.length >= 2) {
       return `${words[0].charAt(0)}${words[1].charAt(0)}`.toUpperCase();
     }
@@ -25,7 +25,7 @@ export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
     for (let i = 0; i < string.length; i++) {
       hash = string.charCodeAt(i) + ((hash << 5) - hash);
     }
-    let color = "#";
+    let color = '#';
     for (let i = 0; i < 3; i++) {
       const value = (hash >> (i * 8)) & 0xff;
       color += `00${value.toString(16)}`.slice(-2);
@@ -53,7 +53,7 @@ export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
     <div
       className={classNames(styles.wrapper)}
       style={{
-          position: "relative",
+        position: 'relative',
         minWidth: radius,
         width: radius,
         height: radius,
@@ -64,7 +64,7 @@ export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
       <Image
         src={`data:image/jpeg;base64,${userImg}`}
         alt={getInitials()}
-        objectFit='cover'
+        objectFit="cover"
         quality={80}
         fill={true}
         className={classNames(styles.img)}

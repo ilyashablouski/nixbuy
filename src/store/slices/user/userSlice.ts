@@ -13,7 +13,7 @@ const initialState: IInitialState = {
     name: '',
     email: '',
     shortName: '',
-    avatar: '',
+    avatar: null,
     balance: 0,
     rating: '0',
     reviews: [],
@@ -30,11 +30,16 @@ export const userSlice = createSlice({
     resetUser(state) {
       state.user = null;
     },
+    updateUserAvatar(state, action) {
+      if(state.user) {
+        state.user.avatar = action.payload
+      }
+    },
   },
 });
 
 export const authedUser = (state: RootState) => state.user.user;
 
-export const { setUser, resetUser } = userSlice.actions;
+export const { setUser, resetUser, updateUserAvatar } = userSlice.actions;
 
 export default userSlice.reducer;

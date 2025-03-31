@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import {ChangeEvent, useState} from "react";
 
 import styles from "./account.module.scss";
 // import Notification from "./component/Notification";
@@ -8,11 +8,12 @@ import { ForgetPassword } from "./component/ForrgetPassword";
 import { FriendForm } from "./component/FriendForm";
 import { Notification } from "./component/Notification";
 import { TwoFacroty } from "./component/TwoFactor";
+import {getServerToken} from "@/api";
 import { AccountHeader } from "@/components/AccountPage/AccountHeader";
 import { Advertising } from "@/components/AccountPage/Advertising";
 import { Comment } from "@/components/AccountPage/Comment";
-import { useAppSelector } from "@/store/hooks/hooks";
-import { authedUser } from "@/store/slices/user/userSlice";
+import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
+import { authedUser, updateUserAvatar } from "@/store/slices/user/userSlice";
 
 import ArrowIcon from "@/assets/icons/arrows/Arrow.svg";
 
@@ -67,7 +68,40 @@ export default function Account() {
   const [isTwoFactory, setIsTwoFactory] = useState(false);
   const [isNotification, setIsNotification] = useState(false);
 
-  const user =  useAppSelector(authedUser);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector(authedUser);
+
+  const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      try {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+
+        reader.onload = async () => {
+          const base64Avatar = reader.result?.toString().split(',')[1];
+          const {data: { accessToken }} = await getServerToken();
+          console.log('accessToken:', accessToken);
+          console.log('base64Avatar:', base64Avatar);
+
+          if (base64Avatar && accessToken) {
+            //Todo: finish after correct avatar endpoint
+            // await updateProfile({ avatar: base64Avatar }, accessToken);
+
+            dispatch(updateUserAvatar(base64Avatar));
+          }
+        };
+
+        reader.onerror = (error) => {
+          console.error('Error reading file:', error);
+          // Здесь можно добавить обработку ошибки (например, показать уведомление)
+        };
+      } catch (error) {
+        console.error('Error uploading avatar:', error);
+        // Здесь можно добавить обработку ошибки
+      }
+    }
+  };
 
   return (
     <>
@@ -91,13 +125,19 @@ export default function Account() {
 
         <section className={styles.wrapper}>
           <div className={styles.user}>
-            <AccountHeader userName={user?.name ?? ''} rating={user?.rating ?? '0'} />
+            <AccountHeader
+                userName={user?.name ?? ''}
+                rating={user?.rating ?? '0'}
+                avatar={user?.avatar ?? null}
+            />
             <div className={styles.buttons}>
               <button>
                 <input
                   type="file"
                   id="file-upload"
                   className={styles.buttons__input}
+                  onChange={handleAvatarChange}
+                  accept="image/*"
                 />
                 Изменить фото <ArrowIcon />
               </button>

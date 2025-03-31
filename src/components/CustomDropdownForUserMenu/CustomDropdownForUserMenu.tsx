@@ -18,8 +18,8 @@ import SeparatorIcon from "@/assets/icons/Separator.svg";
 import LogoutIcon from "@/assets/icons/userMenu/Logout.svg";
 
 interface DropdownProps {
-  userName: string | undefined;
-  userAvatar?: string | undefined;
+  userName: string;
+  userAvatar?: string | null;
   userMenuData: IUserMenuData[];
 }
 
@@ -54,7 +54,7 @@ export const CustomDropdownForUserMenu = ({
       onClick={() => setIsOpen(!isOpen)}
     >
       <button className={classNames(styles.button)} type="button">
-        <UserAvatar userImg={userAvatar} userName="Nix Com" radius={36} />
+        <UserAvatar userImg={userAvatar} userName={userName} radius={36} />
         <CustomCaption as="c1">{userName}</CustomCaption>
         <DropdownIcon
           className={classNames(styles.logo, { [styles.open]: isOpen })}

@@ -11,11 +11,12 @@ import { authedUser } from "@/store/slices/user/userSlice";
 
 export const UserMenu = () => {
   const user = useAppSelector(authedUser);
+
   return (
     <div className={classNames(styles.wrapper)}>
       <CustomDropdownForUserMenu
         userAvatar={user?.avatar}
-        userName={user?.name}
+        userName={user?.name ?? ''}
         userMenuData={userMenuData}
       />
       <CustomDropdownForNotification

@@ -15,6 +15,10 @@ export const API_PATHS = {
     recoveryPasswordCheckCode:'/v1/api/auth/reset-password/check-code',
     recoveryPassword: "/v1/api/auth/reset-password/change-password",
   },
+  user: {
+    //Todo: add correct avatar endpoint here
+    profile: 'v1/api/user/my-profile',
+  },
   apiRouts: {
     setServerToken: "api/auth/set-token",
     getServerToken: "api/auth/get-token",

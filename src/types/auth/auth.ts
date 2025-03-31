@@ -55,7 +55,7 @@ export interface IUserRespData {
   id: number;
   name: string;
   email: string;
-  avatar: string;
+  avatar: string | null;
   shortName: string;
   balance: number;
   rating: string;

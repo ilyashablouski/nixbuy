@@ -8,7 +8,7 @@ import styles from "./UserAvatar.module.scss";
 interface IUserAvatar {
   userName: string;
   radius: number;
-  userImg?: string;
+  userImg?: string | null;
 }
 
 export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
@@ -53,6 +53,7 @@ export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
     <div
       className={classNames(styles.wrapper)}
       style={{
+          position: "relative",
         minWidth: radius,
         width: radius,
         height: radius,
@@ -61,10 +62,11 @@ export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
       }}
     >
       <Image
-        src={userImg}
+        src={`data:image/jpeg;base64,${userImg}`}
         alt={getInitials()}
-        width={radius}
-        height={radius}
+        objectFit='cover'
+        quality={80}
+        fill={true}
         className={classNames(styles.img)}
       />
     </div>

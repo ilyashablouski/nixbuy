@@ -74,7 +74,7 @@ export const ForgotPasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
         Изменить пароль
       </CustomButton>
 
-      <p className={styles.worget_password}>Забыли пароль?</p>
+      <p className={styles.forget_password}>Забыли пароль?</p>
     </form>
   );
 };

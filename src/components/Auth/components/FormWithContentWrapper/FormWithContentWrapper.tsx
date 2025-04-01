@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { FC, ReactNode } from "react";
+import { FC, ReactNode } from 'react';
 
-import styles from "./FormWithContentWrapper.module.scss";
-import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
-import { Services } from "../Services";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomCaption } from "@/components/CustomCaption";
-import { CustomTabs } from "@/components/CustomTabs";
-import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
-import { selectAuthPath, setAuthPath } from "@/store/slices/auth/authSlice";
+import styles from './FormWithContentWrapper.module.scss';
+import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
+import { Services } from '../Services';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomCaption } from '@/components/CustomCaption';
+import { CustomTabs } from '@/components/CustomTabs';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectAuthPath, setAuthPath } from '@/store/slices/auth/authSlice';
 
 interface IProps {
   children: ReactNode;
@@ -18,14 +18,14 @@ interface IProps {
 export const FormWithContentWrapper: FC<IProps> = ({ children }) => {
   const authPath = useAppSelector(selectAuthPath);
 
-  const dispath = useAppDispatch();
+  const dispatch = useAppDispatch();
 
   const setActivePathHandler = (id: string) => {
-    dispath(setAuthPath(id));
+    dispatch(setAuthPath(id));
   };
 
   const forgotPasswordHandler = () => {
-    dispath(setAuthPath(AUTH_PATHS.recoveryPass));
+    dispatch(setAuthPath(AUTH_PATHS.recoveryPass));
   };
 
   return (
@@ -35,11 +35,11 @@ export const FormWithContentWrapper: FC<IProps> = ({ children }) => {
           tabs={[
             {
               id: AUTH_PATHS.logIn,
-              name: "Вход",
+              name: 'Вход',
             },
             {
               id: AUTH_PATHS.registration,
-              name: "Регистрация",
+              name: 'Регистрация',
             },
           ]}
           activeTab={authPath}
@@ -49,11 +49,7 @@ export const FormWithContentWrapper: FC<IProps> = ({ children }) => {
       </div>
       <div>
         <Services
-          title={
-            authPath === AUTH_PATHS.logIn
-              ? "Вход через сервисы"
-              : "Регистрация через сервисы"
-          }
+          title={authPath === AUTH_PATHS.logIn ? 'Вход через сервисы' : 'Регистрация через сервисы'}
         />
       </div>
       {authPath === AUTH_PATHS.logIn && (

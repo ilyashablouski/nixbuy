@@ -13,7 +13,7 @@ export const ForgetPassword: FC<Props> = ({ onClose }) => {
     <Portal>
       <div className={styles.form}>
         <div className={styles.form__container}>
-          <ForgotPasswordForm onClouse={onClose} />
+          <ForgotPasswordForm onClose={onClose} />
         </div>
       </div>
     </Portal>

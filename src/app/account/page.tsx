@@ -8,7 +8,7 @@ import styles from './account.module.scss';
 import { ForgetPassword } from './component/ForrgetPassword';
 import { FriendForm } from './component/FriendForm';
 import { Notification } from './component/Notification';
-import { TwoFacroty } from './component/TwoFactor';
+import { TwoFactory } from './component/TwoFactor';
 import { getServerToken } from '@/api';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
@@ -108,10 +108,10 @@ export default function Account() {
 
   return (
     <>
-      {isInviteFriend ? <FriendForm onClouse={() => setIsInviteFriend(false)} /> : null}
-      {isTwoFactory ? <TwoFacroty onClouse={() => setIsTwoFactory(false)} /> : null}
-      {isNotification ? <Notification onClouse={() => setIsNotification(false)} /> : null}
-      {IsPasswordForgot ? <ForgetPassword onClouse={() => setIsPasswordForgot(false)} /> : null}
+      {isInviteFriend ? <FriendForm onClose={() => setIsInviteFriend(false)} /> : null}
+      {isTwoFactory ? <TwoFactory onClose={() => setIsTwoFactory(false)} /> : null}
+      {isNotification ? <Notification onClose={() => setIsNotification(false)} /> : null}
+      {IsPasswordForgot ? <ForgetPassword onClose={() => setIsPasswordForgot(false)} /> : null}
 
       <div className={styles.container}>
         <div className={styles.header}>

@@ -1,19 +1,19 @@
-import { FC } from "react";
+import { FC } from 'react';
 
-import styles from "./forms.module.scss";
-import { ForgotPasswordForm } from "@/components/ForgotPasswordForm";
-import { Portal } from "@/components/Portal";
+import styles from './forms.module.scss';
+import { ForgotPasswordForm } from '@/components/ForgotPasswordForm';
+import { Portal } from '@/components/Portal';
 
 type Props = {
-  onClouse: () => void;
+  onClose: () => void;
 };
 
-export const ForgetPassword: FC<Props> = ({ onClouse }) => {
+export const ForgetPassword: FC<Props> = ({ onClose }) => {
   return (
     <Portal>
       <div className={styles.form}>
         <div className={styles.form__container}>
-          <ForgotPasswordForm onClouse={onClouse} />
+          <ForgotPasswordForm onClouse={onClose} />
         </div>
       </div>
     </Portal>

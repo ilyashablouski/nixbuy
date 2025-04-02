@@ -1,5 +1,6 @@
 'use client';
 
+import classNames from 'classnames';
 import { FC } from 'react';
 
 import styles from './ForgotPasswordCaptionBtn.module.scss';
@@ -12,11 +13,13 @@ import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
 interface IForgotPasswordCaptionBtnProps {
   onCloseForm: (onClose: boolean) => void;
   isProfile: boolean;
+  className?: string;
 }
 
 export const ForgotPasswordCaptionBtn: FC<IForgotPasswordCaptionBtnProps> = ({
   onCloseForm,
   isProfile = false,
+  className,
 }) => {
   const dispatch = useAppDispatch();
 
@@ -29,7 +32,11 @@ export const ForgotPasswordCaptionBtn: FC<IForgotPasswordCaptionBtnProps> = ({
   };
 
   return (
-    <CustomButton theme="withoutStyles" className={styles.forgotPassword} onClick={forgotPasswordHandler}>
+    <CustomButton
+      theme="withoutStyles"
+      className={classNames(styles.forgotPassword, className)}
+      onClick={forgotPasswordHandler}
+    >
       <CustomCaption as="c3">Забыли пароль?</CustomCaption>
     </CustomButton>
   );

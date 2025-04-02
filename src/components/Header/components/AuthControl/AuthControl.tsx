@@ -5,8 +5,9 @@ import { UserMenu } from '../UserMenu';
 import { CustomButton } from '@/components/CustomButton';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { isAuthPortal, setIsAuthPortal } from '@/store/slices/auth/authSlice';
+import { isAuthPortal, resetAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
+import { resetRecoveryPassword } from '@/store/slices/auth/recoveryPasswordSlice';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
@@ -22,6 +23,8 @@ export const AuthControl = () => {
   };
 
   const closeAuthPortalHandler = () => {
+    dispatch(resetAuthPath());
+    dispatch(resetRecoveryPassword());
     dispatch(setIsAuthPortal(false));
   };
 

@@ -27,7 +27,7 @@ export const AuthControl = () => {
 
   return (
     <div className={styles.root}>
-      {isAuth ? (
+      {isAuth && !isAuthPortalOpen ? (
         <UserMenu />
       ) : (
         <>

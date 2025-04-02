@@ -21,7 +21,7 @@ export const AuthControl = () => {
     dispatch(setIsAuthPortal(true));
   };
 
-  const closePortalHandler = () => {
+  const closeAuthPortalHandler = () => {
     dispatch(setIsAuthPortal(false));
   };
 
@@ -41,7 +41,7 @@ export const AuthControl = () => {
             </CustomButton>
           )}
           {windowWidth && isAuthPortalOpen && (
-            <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={closePortalHandler}>
+            <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={closeAuthPortalHandler}>
               <CloseIcon className={styles.closeIcon} />
             </CustomButton>
           )}

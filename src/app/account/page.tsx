@@ -13,7 +13,6 @@ import { ChangePassword } from '@/app/account/component/ChangePassword';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
 import { Comment } from '@/components/AccountPage/Comment';
-import { WithAuthPortalProxy } from '@/components/Auth/components/WithAuthPortalProxy';
 import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
@@ -110,7 +109,7 @@ export default function Account() {
   };
 
   return (
-    <WithAuthPortalProxy>
+    <>
       {isInviteFriend ? <FriendForm onClose={() => setIsInviteFriend(false)} /> : null}
       {isTwoFactory ? <TwoFactory onClose={() => setIsTwoFactory(false)} /> : null}
       {isNotification ? <Notification onClose={() => setIsNotification(false)} /> : null}
@@ -177,6 +176,6 @@ export default function Account() {
           </div>
         </section>
       </div>
-    </WithAuthPortalProxy>
+    </>
   );
 }

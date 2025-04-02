@@ -8,7 +8,6 @@ import { AuthControl } from './components/AuthControl';
 import { MobileNav } from './components/MobileNav';
 import { Navigation } from './components/Navigation';
 import styles from './Header.module.scss';
-import { WithAuthPortalProxy } from '@/components/Auth/components/WithAuthPortalProxy';
 import { useAuthCheck } from '@/hooks/useAuthCheck';
 
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
@@ -26,9 +25,7 @@ export const Header = () => {
           <Navigation />
         </div>
         <div className={styles.rightWrapper}>
-          <WithAuthPortalProxy>
-            <AuthControl />
-          </WithAuthPortalProxy>
+          <AuthControl />
 
           <CustomLink href="/create-announcement" theme="primary" className={styles.createAnnouncementLink}>
             Подать объявление

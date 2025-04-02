@@ -1,7 +1,7 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-import { AUTH_PATHS } from "@/components/Auth/constants/AUTH_PATHS";
-import { RootState } from "@/store";
+import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
+import { RootState } from '@/store';
 
 interface IInitialState {
   authPath: string;
@@ -12,7 +12,7 @@ const initialState: IInitialState = {
 };
 
 export const authSlice = createSlice({
-  name: "auth",
+  name: 'auth',
   initialState,
   reducers: {
     setAuthPath(state, action: PayloadAction<string>) {
@@ -24,7 +24,7 @@ export const authSlice = createSlice({
   },
 });
 
-export const selectAuthPath = (state: RootState) => state.auth.authPath;
+export const currentAuthPath = (state: RootState) => state.auth.authPath;
 
 export const { setAuthPath, resetAuthPath } = authSlice.actions;
 

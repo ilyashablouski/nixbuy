@@ -7,14 +7,14 @@ import { LoginPath } from '../LoginPath';
 import { RecoveryPasswordPath } from '../RecoveryPasswordPath';
 import { RegistrationPath } from '../RegistrationPath';
 import { useAppSelector } from '@/store/hooks/hooks';
-import { selectAuthPath } from '@/store/slices/auth/authSlice';
+import { currentAuthPath } from '@/store/slices/auth/authSlice';
 
 interface IProps {
   onClose: () => void;
 }
 
 export const SwitchAuthPath: FC<IProps> = ({ onClose }) => {
-  const authPath = useAppSelector(selectAuthPath);
+  const authPath = useAppSelector(currentAuthPath);
 
   switch (authPath) {
     case AUTH_PATHS.registration:

@@ -1,17 +1,31 @@
 'use client';
 
+import { FC } from 'react';
+
 import styles from './ForgotPasswordCaptionBtn.module.scss';
 import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomCaption } from '@/components/CustomCaption';
 import { useAppDispatch } from '@/store/hooks/hooks';
-import { setAuthPath } from '@/store/slices/auth/authSlice';
+import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
 
-export const ForgotPasswordCaptionBtn = () => {
+interface IForgotPasswordCaptionBtnProps {
+  onCloseForm: (onClose: boolean) => void;
+  isProfile: boolean;
+}
+
+export const ForgotPasswordCaptionBtn: FC<IForgotPasswordCaptionBtnProps> = ({
+  onCloseForm,
+  isProfile = false,
+}) => {
   const dispatch = useAppDispatch();
 
   const forgotPasswordHandler = () => {
     dispatch(setAuthPath(AUTH_PATHS.recoveryPass));
+    if (isProfile) {
+      onCloseForm(true);
+      dispatch(setIsAuthPortal(true));
+    }
   };
 
   return (

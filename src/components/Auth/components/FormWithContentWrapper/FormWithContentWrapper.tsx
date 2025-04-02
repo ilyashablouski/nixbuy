@@ -5,27 +5,22 @@ import { FC, ReactNode } from 'react';
 import styles from './FormWithContentWrapper.module.scss';
 import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
 import { Services } from '../Services';
-import { CustomButton } from '@/components/CustomButton';
-import { CustomCaption } from '@/components/CustomCaption';
+import { ForgotPasswordCaptionBtn } from '@/components/Auth/components/ForgotPasswordCaptionBtn';
 import { CustomTabs } from '@/components/CustomTabs';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectAuthPath, setAuthPath } from '@/store/slices/auth/authSlice';
+import { currentAuthPath, setAuthPath } from '@/store/slices/auth/authSlice';
 
 interface IProps {
   children: ReactNode;
 }
 
 export const FormWithContentWrapper: FC<IProps> = ({ children }) => {
-  const authPath = useAppSelector(selectAuthPath);
+  const authPath = useAppSelector(currentAuthPath);
 
   const dispatch = useAppDispatch();
 
   const setActivePathHandler = (id: string) => {
     dispatch(setAuthPath(id));
-  };
-
-  const forgotPasswordHandler = () => {
-    dispatch(setAuthPath(AUTH_PATHS.recoveryPass));
   };
 
   return (
@@ -52,15 +47,7 @@ export const FormWithContentWrapper: FC<IProps> = ({ children }) => {
           title={authPath === AUTH_PATHS.logIn ? 'Вход через сервисы' : 'Регистрация через сервисы'}
         />
       </div>
-      {authPath === AUTH_PATHS.logIn && (
-        <CustomButton
-          theme="withoutStyles"
-          className={styles.forgotPassword}
-          onClick={forgotPasswordHandler}
-        >
-          <CustomCaption as="c3">Забыли пароль?</CustomCaption>
-        </CustomButton>
-      )}
+      {authPath === AUTH_PATHS.logIn && <ForgotPasswordCaptionBtn />}
     </div>
   );
 };

@@ -4,9 +4,9 @@ import { FC, useState } from 'react';
 import { CustomButton } from '../CustomButton';
 import { CustomInput } from '../CustomInput';
 import styles from './changePasswordForm.module.scss';
-import { CustomCaption } from '@/components/CustomCaption';
+import { ForgotPasswordCaptionBtn } from '@/components/Auth/components/ForgotPasswordCaptionBtn';
 
-import ClouseIcon from '@/assets/icons/CloseIcon.svg';
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
 
 type ForgotPasswordFormProps = {
@@ -44,7 +44,7 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
         <LogoIcon className={styles.logo} />
       </Link>
       <CustomButton theme={'imageOutline'} onClick={() => onClose(false)} className={styles.clouse_icon}>
-        <ClouseIcon />
+        <CloseIcon />
       </CustomButton>
       <p className={styles.title}>Изменить пароль</p>
       <div className={styles.form__wrapper}>
@@ -75,14 +75,7 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
         Изменить пароль
       </CustomButton>
 
-      {/*<p className={styles.forget_password}>Забыли пароль?</p>*/}
-      <CustomButton
-        theme="withoutStyles"
-        className={styles.forget_password}
-        // onClick={forgotPasswordHandler}
-      >
-        <CustomCaption as="c3">Забыли пароль?</CustomCaption>
-      </CustomButton>
+      <ForgotPasswordCaptionBtn onCloseForm={onClose} isProfile />
     </form>
   );
 };

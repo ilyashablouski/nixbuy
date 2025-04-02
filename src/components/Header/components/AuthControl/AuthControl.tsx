@@ -18,7 +18,7 @@ export const AuthControl = () => {
   const windowWidth = useWindowWidth();
 
   const onBtnClick = () => {
-    dispatch(setIsAuthPortal(!isAuthPortalOpen));
+    dispatch(setIsAuthPortal(true));
   };
 
   const closePortalHandler = () => {

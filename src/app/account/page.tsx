@@ -5,11 +5,11 @@ import { toast } from 'react-toastify';
 
 import styles from './account.module.scss';
 // import Notification from "./component/Notification";
-import { ForgetPassword } from './component/ForrgetPassword';
 import { FriendForm } from './component/FriendForm';
 import { Notification } from './component/Notification';
 import { TwoFactory } from './component/TwoFactor';
 import { getServerToken } from '@/api';
+import { ChangePassword } from '@/app/account/component/ChangePassword';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
 import { Comment } from '@/components/AccountPage/Comment';
@@ -65,7 +65,7 @@ const advertising = [
 ];
 
 export default function Account() {
-  const [IsPasswordForgot, setIsPasswordForgot] = useState(false);
+  const [isChangePassword, setIsChangePassword] = useState(false);
   const [isInviteFriend, setIsInviteFriend] = useState(false);
   const [isTwoFactory, setIsTwoFactory] = useState(false);
   const [isNotification, setIsNotification] = useState(false);
@@ -97,7 +97,7 @@ export default function Account() {
 
         reader.onerror = (error) => {
           console.error('Error reading file:', error);
-          toast.error(RESPONSE_MESSAGES.unknownError);
+          toast.error(RESPONSE_MESSAGES.updateAvatarFileError);
         };
       } catch (error) {
         console.error('Error uploading avatar:', error);
@@ -111,7 +111,7 @@ export default function Account() {
       {isInviteFriend ? <FriendForm onClose={() => setIsInviteFriend(false)} /> : null}
       {isTwoFactory ? <TwoFactory onClose={() => setIsTwoFactory(false)} /> : null}
       {isNotification ? <Notification onClose={() => setIsNotification(false)} /> : null}
-      {IsPasswordForgot ? <ForgetPassword onClose={() => setIsPasswordForgot(false)} /> : null}
+      {isChangePassword ? <ChangePassword onClose={() => setIsChangePassword(false)} /> : null}
 
       <div className={styles.container}>
         <div className={styles.header}>
@@ -136,7 +136,7 @@ export default function Account() {
                 />
                 Изменить фото <ArrowIcon />
               </button>
-              <button onClick={() => setIsPasswordForgot(true)}>
+              <button onClick={() => setIsChangePassword(true)}>
                 Изменить пароль <ArrowIcon />
               </button>
               <button onClick={() => setIsNotification(true)}>

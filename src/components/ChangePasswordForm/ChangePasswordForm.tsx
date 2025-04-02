@@ -3,7 +3,8 @@ import { FC, useState } from 'react';
 
 import { CustomButton } from '../CustomButton';
 import { CustomInput } from '../CustomInput';
-import styles from './forgotPassword.module.scss';
+import styles from './changePasswordForm.module.scss';
+import { CustomCaption } from '@/components/CustomCaption';
 
 import ClouseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
@@ -12,7 +13,7 @@ type ForgotPasswordFormProps = {
   onClose: (onClose: boolean) => void;
 };
 
-export const ForgotPasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => {
+export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => {
   // Состояние для хранения всех значений формы
   const [formData, setFormData] = useState({
     currentPassword: '',
@@ -74,7 +75,14 @@ export const ForgotPasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
         Изменить пароль
       </CustomButton>
 
-      <p className={styles.forget_password}>Забыли пароль?</p>
+      {/*<p className={styles.forget_password}>Забыли пароль?</p>*/}
+      <CustomButton
+        theme="withoutStyles"
+        className={styles.forget_password}
+        // onClick={forgotPasswordHandler}
+      >
+        <CustomCaption as="c3">Забыли пароль?</CustomCaption>
+      </CustomButton>
     </form>
   );
 };

@@ -5,10 +5,12 @@ import { RootState } from '@/store';
 
 interface IInitialState {
   authPath: string;
+  isAuthPortal: boolean;
 }
 
 const initialState: IInitialState = {
   authPath: AUTH_PATHS.logIn,
+  isAuthPortal: false,
 };
 
 export const authSlice = createSlice({
@@ -21,11 +23,15 @@ export const authSlice = createSlice({
     resetAuthPath(state) {
       state.authPath = AUTH_PATHS.logIn;
     },
+    setIsAuthPortal(state, action: PayloadAction<boolean>) {
+      state.isAuthPortal = action.payload;
+    },
   },
 });
 
 export const currentAuthPath = (state: RootState) => state.auth.authPath;
+export const isAuthPortal = (state: RootState) => state.auth.isAuthPortal;
 
-export const { setAuthPath, resetAuthPath } = authSlice.actions;
+export const { setAuthPath, resetAuthPath, setIsAuthPortal } = authSlice.actions;
 
 export default authSlice.reducer;

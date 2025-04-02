@@ -1,32 +1,28 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import styles from './AuthControl.module.scss';
+import { UserMenu } from '../UserMenu';
+import { CustomButton } from '@/components/CustomButton';
+import useWindowWidth from '@/hooks/useWindowWidth';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { isAuthPortal, setIsAuthPortal } from '@/store/slices/auth/authSlice';
+import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 
-import styles from "./AuthControl.module.scss";
-import { UserMenu } from "../UserMenu";
-import { Auth } from "@/components/Auth";
-import { BackgroundSubstrate } from "@/components/BackgroundSubstrate";
-import { CustomButton } from "@/components/CustomButton";
-import { Portal } from "@/components/Portal";
-import useWindowWidth from "@/hooks/useWindowWidth";
-import { useAppSelector } from "@/store/hooks/hooks";
-import { selectIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
-
-import CloseIcon from "@/assets/icons/CloseIcon.svg";
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
 export const AuthControl = () => {
-  const [isPortalOpen, setIsPortalOpen] = useState(false);
-
+  const dispatch = useAppDispatch();
   const isAuth = useAppSelector(selectIsUserAuth);
+  const isAuthPortalOpen = useAppSelector(isAuthPortal);
 
   const windowWidth = useWindowWidth();
 
   const onBtnClick = () => {
-    setIsPortalOpen(!isPortalOpen);
+    dispatch(setIsAuthPortal(!isAuthPortalOpen));
   };
 
   const closePortalHandler = () => {
-    setIsPortalOpen(false);
+    dispatch(setIsAuthPortal(false));
   };
 
   return (
@@ -35,30 +31,19 @@ export const AuthControl = () => {
         <UserMenu />
       ) : (
         <>
-          {windowWidth && !isPortalOpen && (
+          {windowWidth && !isAuthPortalOpen && (
             <CustomButton
-              theme={windowWidth > 768 - 0.2 ? "secondary" : "outline"}
+              theme={windowWidth > 768 - 0.2 ? 'secondary' : 'outline'}
               className={styles.logInBtn}
               onClick={onBtnClick}
             >
               Войти
             </CustomButton>
           )}
-          {windowWidth && isPortalOpen && (
-            <CustomButton
-              theme="imageOutline"
-              className={styles.closeBtn}
-              onClick={closePortalHandler}
-            >
+          {windowWidth && isAuthPortalOpen && (
+            <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={closePortalHandler}>
               <CloseIcon className={styles.closeIcon} />
             </CustomButton>
-          )}
-          {isPortalOpen && (
-            <Portal>
-              <BackgroundSubstrate>
-                <Auth onClose={closePortalHandler} />
-              </BackgroundSubstrate>
-            </Portal>
           )}
         </>
       )}

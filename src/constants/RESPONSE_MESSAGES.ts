@@ -7,5 +7,4 @@ export const RESPONSE_MESSAGES = {
   changePasswordSuccess: 'Пароль успешно изменен',
   updateAvatarSuccess: 'Аватар успешно обновлен',
   updateAvatarError: 'Ошибка при обновлении аватара',
-  updateAvatarFileError: 'Ошибка при чтении файла',
 };

@@ -8,7 +8,7 @@ import styles from './account.module.scss';
 import { FriendForm } from './component/FriendForm';
 import { Notification } from './component/Notification';
 import { TwoFactory } from './component/TwoFactor';
-import { getServerToken } from '@/api';
+import { updateUserAvatarReq } from '@/api';
 import { ChangePassword } from '@/app/account/component/ChangePassword';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
@@ -77,28 +77,20 @@ export default function Account() {
     const file = event.target.files?.[0];
     if (file) {
       try {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        // const {
+        //   data: { accessToken },
+        // } = await getServerToken();
 
-        reader.onload = async () => {
-          const base64Avatar = reader.result?.toString().split(',')[1];
-          const {
-            data: { accessToken },
-          } = await getServerToken();
+        // Отправляем запрос на сервер
+        const response = await updateUserAvatarReq(formData);
 
-          if (base64Avatar && accessToken) {
-            //Todo: finish after correct avatar endpoint
-            // await updateProfile({ avatar: base64Avatar }, accessToken);
-
-            dispatch(updateUserAvatar(base64Avatar));
-            toast.success(RESPONSE_MESSAGES.updateAvatarSuccess);
-          }
-        };
-
-        reader.onerror = (error) => {
-          console.error('Error reading file:', error);
-          toast.error(RESPONSE_MESSAGES.updateAvatarFileError);
-        };
+        // Предполагаем, что сервер возвращает URL или идентификатор нового аватара
+        const newAvatarUrl = response.data.avatar; // адаптируй под реальный ответ сервера
+        dispatch(updateUserAvatar(newAvatarUrl));
+        toast.success(RESPONSE_MESSAGES.updateAvatarSuccess);
       } catch (error) {
         console.error('Error uploading avatar:', error);
         toast.error(RESPONSE_MESSAGES.updateAvatarError);

@@ -12,7 +12,7 @@ export const Notification: FC<Props> = ({ onClose }) => {
     <Portal>
       <div className={styles.form}>
         <div className={styles.form__container}>
-          <NotificationForm onClouse={onClose} />
+          <NotificationForm onClose={onClose} />
         </div>
       </div>
     </Portal>

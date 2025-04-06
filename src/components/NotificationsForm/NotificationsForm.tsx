@@ -1,18 +1,18 @@
-import Link from "next/link";
-import { FC } from "react";
+import Link from 'next/link';
+import { FC } from 'react';
 
-import { CustomButton } from "../CustomButton";
-import styles from "./notifications.module.scss";
-import { CustomSwitch } from "../CustomSwitch";
+import { CustomButton } from '../CustomButton';
+import styles from './notifications.module.scss';
+import { CustomSwitch } from '../CustomSwitch';
 
-import ClouseIcon from "@/assets/icons/CloseIcon.svg";
-import LogoIcon from "@/assets/icons/LogoIcon.svg";
-import TelegramIcon from "@/assets/icons/socials/TelegramIcon.svg";
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
+import LogoIcon from '@/assets/icons/LogoIcon.svg';
+import TelegramIcon from '@/assets/icons/socials/TelegramIcon.svg';
 
 type NotificationFormProps = {
-  onClouse: (isCloused: boolean) => void;
+  onClose: (isClosed: boolean) => void;
 };
-export const NotificationForm: FC<NotificationFormProps> = ({ onClouse }) => {
+export const NotificationForm: FC<NotificationFormProps> = ({ onClose }) => {
   return (
     <form className={styles.form}>
       <Link href="/" className={styles.logoLink}>
@@ -20,20 +20,20 @@ export const NotificationForm: FC<NotificationFormProps> = ({ onClouse }) => {
       </Link>
 
       <CustomButton
-        theme={"imageOutline"}
+        theme={'imageOutline'}
         onClick={() => {
-          onClouse(false);
+          onClose(false);
         }}
         className={styles.clouse_icon}
       >
-        <ClouseIcon />
+        <CloseIcon />
       </CustomButton>
 
       <h3 className={styles.title}>Уведомления</h3>
       <div className={styles.block}>🔔 Будем уведомлять о новых сообщениях</div>
 
       <div className={styles.form__footer}>
-        <CustomButton theme={"imageOutline"} onClick={() => {}}>
+        <CustomButton theme={'imageOutline'} onClick={() => {}}>
           <TelegramIcon />
         </CustomButton>
         <div className={styles.form__wrapper}>
@@ -42,9 +42,7 @@ export const NotificationForm: FC<NotificationFormProps> = ({ onClouse }) => {
             @enigie
             <span>Изменить</span>
           </p>
-          <p className={styles.form__inf}>
-            Уведомления присылает телеграм-бот Nixbuy
-          </p>
+          <p className={styles.form__inf}>Уведомления присылает телеграм-бот Nixbuy</p>
         </div>
 
         <div className={styles.switch}>

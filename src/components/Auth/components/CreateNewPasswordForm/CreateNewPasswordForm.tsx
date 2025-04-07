@@ -42,7 +42,7 @@ export const CreateNewPasswordForm = () => {
           dispatch(setIsUserAuth(true));
           toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
         } catch (error) {
-          toast.error(RESPONSE_MESSAGES.updateAvatarFileError);
+          toast.error(RESPONSE_MESSAGES.unknownError);
           console.error(error);
         }
       } else {

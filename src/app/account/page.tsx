@@ -145,7 +145,13 @@ export default function Account() {
 
             <div className={styles.advertising_adaptive}>
               {advertising.map((item, id) => {
-                return <Advertising buttonClick={() => setIsInviteFriend(true)} {...item} key={id} />;
+                return (
+                  <Advertising
+                    {...item}
+                    key={id}
+                    buttonClick={id === 0 ? () => setIsInviteFriend(true) : () => setIsTwoFactory(true)}
+                  />
+                );
               })}
             </div>
 
@@ -159,7 +165,13 @@ export default function Account() {
 
           <div className={styles.advertising}>
             {advertising.map((item, id) => {
-              return <Advertising {...item} key={id} buttonClick={() => setIsInviteFriend(true)} />;
+              return (
+                <Advertising
+                  {...item}
+                  key={id}
+                  buttonClick={id === 0 ? () => setIsInviteFriend(true) : () => setIsTwoFactory(true)}
+                />
+              );
             })}
           </div>
         </section>

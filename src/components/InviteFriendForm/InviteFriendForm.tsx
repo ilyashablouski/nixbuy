@@ -38,7 +38,7 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
             <p>https://nixbuy.com/referral?ref=uniqueID123123123</p>
           </div>
 
-          <div className={styles.link__icon}>
+          <div className={styles.copylinkIcon}>
             <CopyIcon />
           </div>
         </div>

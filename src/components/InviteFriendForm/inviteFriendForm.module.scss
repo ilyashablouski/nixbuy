@@ -182,6 +182,10 @@
   display: none;
 }
 
+.copylinkIcon {
+  cursor: pointer;
+}
+
 @media (max-width: 500px) {
   .form {
     height: 100vh;

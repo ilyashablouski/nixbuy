@@ -79,7 +79,8 @@ export default function Account() {
       try {
         const formData = new FormData();
         formData.append('file', file);
-        
+
+        //ToDo: remove if access_token is not needed
         // const {
         //   data: { accessToken },
         // } = await getServerToken();

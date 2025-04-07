@@ -1,6 +1,6 @@
-import * as Yup from "yup";
+import * as Yup from 'yup';
 
-import { validationErrors } from "@/constants/validationErrors";
+import { validationErrors } from '@/constants/validationErrors';
 
 export const REGISTRATION_FORM_SCHEMES = Yup.object({
   userName: Yup.string().required(validationErrors.userNameError),
@@ -43,7 +43,11 @@ export const RECOVERY_PASSWORD_FORM_SCHEMES = Yup.object({
 });
 
 export const TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES = Yup.object({
-  code: Yup.string().required(validationErrors.code.required),
+  code: Yup.string()
+    .required(validationErrors.code.required)
+    .min(6, validationErrors.code.minMax)
+    .max(6, validationErrors.code.minMax)
+    .matches(/^\d+$/, validationErrors.code.match),
 });
 
 export const CREATE_NEW_PASSWORD_FORM_SCHEMES = Yup.object({
@@ -54,6 +58,6 @@ export const CREATE_NEW_PASSWORD_FORM_SCHEMES = Yup.object({
     .matches(/[a-zA-Z]/, validationErrors.passwordError.matchesLetters)
     .matches(/[0-9]/, validationErrors.passwordError.matchesNumbers),
   repeatPassword: Yup.string()
-    .oneOf([Yup.ref("password")], validationErrors.passwordError.match)
+    .oneOf([Yup.ref('password')], validationErrors.passwordError.match)
     .required(validationErrors.passwordError.required),
 });

@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import { nanoid } from 'nanoid';
-import { ChangeEvent, FC } from 'react';
+import { ChangeEvent, FC, HTMLAttributes } from 'react';
 
 import styles from './CustomInput.module.scss';
 import { CustomParagraph } from '../CustomParagraph';
@@ -19,6 +19,7 @@ interface IProps {
   id?: string;
   type?: 'text' | 'number' | 'password' | 'email';
   maxLength?: number;
+  inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
   isDisabled?: boolean;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
@@ -36,6 +37,7 @@ export const CustomInput: FC<IProps> = ({
   isDisabled,
   errorText,
   maxLength,
+  inputMode,
   onChange,
 }) => {
   return (
@@ -46,6 +48,7 @@ export const CustomInput: FC<IProps> = ({
         name={name}
         type={type}
         maxLength={maxLength}
+        inputMode={inputMode}
         placeholder={placeholder}
         className={classNames(styles.input, { [styles.error]: isError }, { [styles[theme ?? '']]: theme })}
         value={value}

@@ -1,47 +1,45 @@
-import Link from "next/link";
-import { FC } from "react";
+import Link from 'next/link';
+import { FC } from 'react';
 
-import { CustomButton } from "../CustomButton";
-import { CustomInput } from "../CustomInput";
-import styles from "./twoFactor.module.scss";
+import { CustomButton } from '../CustomButton';
+import { CustomInput } from '../CustomInput';
+import styles from './twoFactor.module.scss';
 
-import ClouseIcon from "@/assets/icons/CloseIcon.svg";
-import LogoIcon from "@/assets/icons/LogoIcon.svg";
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
+import LogoIcon from '@/assets/icons/LogoIcon.svg';
 
 type TwoFactorAuthenticationFormProps = {
-  onClouse: (isClouse: boolean) => void;
+  onClose: (onClose: boolean) => void;
 };
 
-export const TwoFactorAuthenticationForm: FC<
-  TwoFactorAuthenticationFormProps
-> = ({ onClouse }) => {
+export const TwoFactorAuthenticationForm: FC<TwoFactorAuthenticationFormProps> = ({ onClose }) => {
   return (
     <form className={styles.form}>
       <Link href="/" className={styles.logoLink}>
         <LogoIcon className={styles.logo} />
       </Link>
       <CustomButton
-        theme={"imageOutline"}
+        theme={'imageOutline'}
         onClick={() => {
-          onClouse(false);
+          onClose(false);
         }}
         className={styles.clouse_icon}
       >
-        <ClouseIcon />
+        <CloseIcon />
       </CustomButton>
       <h3 className={styles.title}>Двухфакторная аутентификация</h3>
       <p className={styles.text}>
-        Пожалуйста, введите код из приложения Google Authenticator,
-        чтобы подтвердить, что вы — владелец аккаунта
+        Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец
+        аккаунта
       </p>
       <CustomInput
         placeholder="Код подтверждения"
-        value={""}
+        value={''}
         className={styles.input}
         onChange={() => {}}
       />
 
-      <CustomButton theme={"tertiary"} className={styles.button}>
+      <CustomButton theme={'tertiary'} className={styles.button}>
         Подтвердить
       </CustomButton>
     </form>

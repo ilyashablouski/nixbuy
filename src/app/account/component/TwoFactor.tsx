@@ -13,7 +13,7 @@ export const TwoFactory: FC<Props> = ({ onClose }) => {
     <Portal>
       <div className={styles.form}>
         <div className={styles.form__container}>
-          <TwoFactorAuthenticationForm onClouse={onClose} />
+          <TwoFactorAuthenticationForm onClose={onClose} />
         </div>
       </div>
     </Portal>

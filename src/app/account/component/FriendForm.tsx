@@ -13,7 +13,7 @@ export const FriendForm: FC<Props> = ({ onClose }) => {
     <Portal>
       <div className={styles.form}>
         <div className={styles.form__container}>
-          <InviteFriendForm onClouse={onClose} />
+          <InviteFriendForm onClose={onClose} />
         </div>
       </div>
     </Portal>

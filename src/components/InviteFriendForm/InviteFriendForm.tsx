@@ -1,46 +1,38 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { FC } from "react";
+import Link from 'next/link';
+import { FC } from 'react';
 
-import { CustomButton } from "../CustomButton";
-import styles from "./inviteFriendForm.module.scss";
+import { CustomButton } from '../CustomButton';
+import styles from './inviteFriendForm.module.scss';
 
-import ClouseIcon from "@/assets/icons/CloseIcon.svg";
-import LogoIcon from "@/assets/icons/LogoIcon.svg";
-import CopyIcon from "@/assets/icons/СopyIcon.svg";
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
+import LogoIcon from '@/assets/icons/LogoIcon.svg';
+import CopyIcon from '@/assets/icons/СopyIcon.svg';
 
 type InviteFriendFormProps = {
-  onClouse: (isClouse: boolean) => void;
+  onClose: (isClose: boolean) => void;
 };
 
-export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClouse }) => {
+export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
   return (
     <form className={styles.form}>
       <Link href="/" className={styles.logoLink}>
         <LogoIcon className={styles.logo} />
       </Link>
-      <CustomButton
-        theme={"imageOutline"}
-        onClick={() => onClouse(false)}
-        className={styles.clouse_icon}
-      >
-        <ClouseIcon />
+      <CustomButton theme={'imageOutline'} onClick={() => onClose(false)} className={styles.close_icon}>
+        <CloseIcon />
       </CustomButton>
-      <h3 className={styles.title}>Приглашай друзей и зарабатывай</h3>
+      <h3 className={styles.title}>Приглашай друзей и зарабатывай</h3>
       <div className={styles.inf}>
+        <p>Получай 5% от покупок нового пользователя и 1% от его последующих покупок.</p>
         <p>
-          Получай 5% от покупок нового пользователя и 1% от его последующих
-          покупок.
-        </p>
-        <p>
-          Начисления происходят моментально, а ты решаешь,
-          выводить ли их или использовать для новых покупок. Зарабатывай
-          на приглашении друзей — это просто!
+          Начисления происходят моментально, а ты решаешь, выводить ли их или использовать для новых
+          покупок. Зарабатывай на приглашении друзей — это просто!
         </p>
       </div>
       <div className={styles.link}>
-        <p className={styles.link__label}>Ссылка на приглашение</p>
+        <p className={styles.link__label}>Ссылка на приглашение</p>
         <div className={styles.link__box}>
           <div className={styles.link__wrapper}>
             <p>https://nixbuy.com/referral?ref=uniqueID123123123</p>
@@ -66,10 +58,10 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClouse }) => {
         </div>
       </div>
       <div className={styles.buttons}>
-        <CustomButton theme={"tertiary"}>
+        <CustomButton theme={'tertiary'}>
           Доход: <span> 0 RUB</span>
         </CustomButton>
-        <CustomButton theme={"tertiary"}>Перевести на баланс</CustomButton>
+        <CustomButton theme={'tertiary'}>Перевести на баланс</CustomButton>
       </div>
     </form>
   );

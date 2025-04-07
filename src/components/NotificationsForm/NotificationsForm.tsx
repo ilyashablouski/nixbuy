@@ -80,7 +80,7 @@ export const NotificationForm: FC<NotificationFormProps> = ({ onClose }) => {
         onClick={() => {
           onClose(false);
         }}
-        className={styles.clouse_icon}
+        className={styles.close_icon}
       >
         <CloseIcon />
       </CustomButton>

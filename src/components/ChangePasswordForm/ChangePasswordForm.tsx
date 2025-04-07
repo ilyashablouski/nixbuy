@@ -43,7 +43,7 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
       <Link href="/" className={styles.logoLink}>
         <LogoIcon className={styles.logo} />
       </Link>
-      <CustomButton theme={'imageOutline'} onClick={() => onClose(false)} className={styles.clouse_icon}>
+      <CustomButton theme={'imageOutline'} onClick={() => onClose(false)} className={styles.close_icon}>
         <CloseIcon />
       </CustomButton>
       <p className={styles.title}>Изменить пароль</p>

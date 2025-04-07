@@ -102,7 +102,7 @@ export default function Account() {
   return (
     <>
       {isInviteFriend ? <FriendForm onClose={() => setIsInviteFriend(false)} /> : null}
-      {isTwoFactory ? <TwoFactory onClose={() => setIsTwoFactory(false)} /> : null}
+      {isTwoFactory ? <TwoFactory type="enable" onClose={() => setIsTwoFactory(false)} /> : null}
       {isNotification ? <Notification onClose={() => setIsNotification(false)} /> : null}
       {isChangePassword ? <ChangePassword onClose={() => setIsChangePassword(false)} /> : null}
 

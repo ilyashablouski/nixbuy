@@ -9,10 +9,11 @@ import CloseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
 
 type TwoFactorAuthenticationFormProps = {
+  type: 'confirm' | 'enable';
   onClose: (onClose: boolean) => void;
 };
 
-export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ onClose }) => {
+export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, onClose }) => {
   return (
     <form className={styles.form}>
       <Link href="/" className={styles.logoLink}>
@@ -29,8 +30,10 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ onClos
       </CustomButton>
       <h3 className={styles.title}>Двухфакторная аутентификация</h3>
       <p className={styles.text}>
-        Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец
-        аккаунта
+        {type === 'confirm'
+          ? 'Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец\n' +
+            'аккаунта'
+          : 'Отсканируйте QR-код, в Google Authenticator появится 6-значный код. Введите код подтверждения для включения аутентификации'}
       </p>
       <CustomInput
         placeholder="Код подтверждения"
@@ -40,7 +43,7 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ onClos
       />
 
       <CustomButton theme={'tertiary'} className={styles.button}>
-        Подтвердить
+        {type === 'confirm' ? 'Подтвердить' : 'Включить'}
       </CustomButton>
     </form>
   );

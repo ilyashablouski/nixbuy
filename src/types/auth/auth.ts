@@ -1,4 +1,4 @@
-import { IRespSkilet } from "../common";
+import { IRespSkilet } from '../common';
 
 export interface ICreateUserReqData {
   name: string;
@@ -46,7 +46,7 @@ export interface IRecoveryPasswordTokens {
 }
 
 export interface IRecoveryPasswordResp {
-  data: IRecoveryPasswordTokens
+  data: IRecoveryPasswordTokens;
   message: string;
   ok: boolean;
 }
@@ -59,5 +59,8 @@ export interface IUserRespData {
   shortName: string;
   balance: number;
   rating: string;
-  reviews: Array<string>
+  reviews: Array<string>;
+  //ToDo: this fields need to be get from backend but not implemented yet
+  telegramNickname: string | null;
+  telegramNotificationsEnabled: boolean;
 }

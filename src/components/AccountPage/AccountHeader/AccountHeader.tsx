@@ -26,7 +26,7 @@ export const AccountHeader: FC<AccountHeaderProps> = ({ userName, rating, avatar
       <div className={styles.circle}>
         {avatar ? (
           <Image
-            src={`data:image/jpeg;base64,${avatar}`}
+            src={avatar}
             alt="User avatar"
             objectFit="cover"
             quality={80}

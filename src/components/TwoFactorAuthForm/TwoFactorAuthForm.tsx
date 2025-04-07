@@ -3,7 +3,7 @@ import { FC } from 'react';
 
 import { CustomButton } from '../CustomButton';
 import { CustomInput } from '../CustomInput';
-import styles from './twoFactor.module.scss';
+import styles from './TwoFactorAuthForm.module.scss';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
@@ -12,7 +12,7 @@ type TwoFactorAuthenticationFormProps = {
   onClose: (onClose: boolean) => void;
 };
 
-export const TwoFactorAuthenticationForm: FC<TwoFactorAuthenticationFormProps> = ({ onClose }) => {
+export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ onClose }) => {
   return (
     <form className={styles.form}>
       <Link href="/" className={styles.logoLink}>

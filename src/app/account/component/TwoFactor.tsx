@@ -2,7 +2,7 @@ import { FC } from 'react';
 
 import styles from './forms.module.scss';
 import { Portal } from '@/components/Portal';
-import { TwoFactorAuthenticationForm } from '@/components/TwoFactorAuthenticationForm';
+import { TwoFactorAuthForm } from '@/components/TwoFactorAuthForm';
 
 type Props = {
   onClose: () => void;
@@ -13,7 +13,7 @@ export const TwoFactory: FC<Props> = ({ onClose }) => {
     <Portal>
       <div className={styles.form}>
         <div className={styles.form__container}>
-          <TwoFactorAuthenticationForm onClose={onClose} />
+          <TwoFactorAuthForm onClose={onClose} />
         </div>
       </div>
     </Portal>

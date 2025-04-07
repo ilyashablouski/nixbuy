@@ -135,7 +135,9 @@ export default function Account() {
               <button onClick={() => setIsNotification(true)}>
                 Уведомления
                 <div className={styles.buttons__wrapper}>
-                  <div className={styles.buttons__second}>Вкл.</div>
+                  <div className={styles.buttons__second}>
+                    {user?.telegramNotificationsEnabled ? 'Вкл.' : 'Выкл.'}
+                  </div>
                   <ArrowIcon />
                 </div>
               </button>

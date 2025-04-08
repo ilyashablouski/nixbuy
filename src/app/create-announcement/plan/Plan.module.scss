@@ -1,0 +1,40 @@
+.content {
+    max-width: 1176px;
+    width: 100%;
+  
+    @include media-max(1176px - 0.2) {
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+}
+
+.pageTitle {
+    color: #fff !important;
+}
+
+.plansTitle {
+    margin-bottom: 16px !important;
+    color: #fff !important;
+}
+
+.plansTips span {
+    color: $text-secondary
+}
+
+.plans {
+    margin-top: 28px;
+    max-width: 676px;
+}
+
+.plansList {
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+}
+
+.plansButtons {
+    margin-top: 52px;
+    display: flex;
+    justify-content: flex-end;
+    column-gap: 12px;
+}

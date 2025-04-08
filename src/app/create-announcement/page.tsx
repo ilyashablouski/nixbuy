@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormik } from "formik";
+import { useRouter } from "next/navigation";
 
 import styles from "./CreateAnnouncement.module.scss";
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
@@ -12,6 +13,8 @@ import { CustomTitle } from "@/components/CustomTitle";
 import { Uploader } from "@/components/DragAndDropUploader/Uploader";
 
 export default function CreateAnnouncement() {
+
+    const router = useRouter();
 
     const formik = useFormik({
         initialValues: {
@@ -26,7 +29,8 @@ export default function CreateAnnouncement() {
         },
         validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
         onSubmit: async (data) => {
-            console.log(data)
+            console.log(data);
+            router.push('/create-announcement/plan')
         },
     });
 

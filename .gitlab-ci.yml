@@ -7,7 +7,7 @@ variables:
   TAG_LATEST: $CI_REGISTRY_IMAGE/frontendreact:latest
   TAG_BRANCH: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:latest
   TAG_COMMIT: $CI_REGISTRY_IMAGE/frontendreact:$CI_COMMIT_SHORT_SHA
-  DOCKER_HOST: tcp://localhost:2375  # Используем локальный Docker вместо DinD
+  DOCKER_HOST: "tcp://docker:2375"
   DOCKER_TLS_CERTDIR: ""
   APP_DIR: "/home/ubuntu/app"
 

@@ -3,12 +3,13 @@ stages:
   - deploy
 
 variables:
-  TAG_COMMIT: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHORT_SHA
-  TAG_LATEST: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:latest
-  DOCKER_HOST: "tcp://docker:2375"
+  # Упрощаем формат тегов для предотвращения проблем с путями
+  TAG_LATEST: $CI_REGISTRY_IMAGE/frontendreact:latest
+  TAG_BRANCH: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:latest
+  TAG_COMMIT: $CI_REGISTRY_IMAGE/frontendreact:$CI_COMMIT_SHORT_SHA
+  DOCKER_HOST: tcp://localhost:2375  # Используем локальный Docker вместо DinD
   DOCKER_TLS_CERTDIR: ""
-  DOCKER_DRIVER: "overlay2"
-  APP_DIR: "/home/ubuntu/app"  # Совпадает с путем для backend
+  APP_DIR: "/home/ubuntu/app"
 
 build-dev:
   stage: build
@@ -22,9 +23,9 @@ build-dev:
   script:
     - cat $ENV_DEV > .env
     - rm -rf .next
-    - docker build --pull -t $TAG_COMMIT -t $TAG_LATEST -f Dockerfile .
+    - docker build --pull -t $TAG_COMMIT -t $TAG_BRANCH -f Dockerfile .
     - docker push $TAG_COMMIT
-    - docker push $TAG_LATEST
+    - docker push $TAG_BRANCH
 
 build-prod:
   stage: build
@@ -55,8 +56,10 @@ deploy-dev:
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$CI_REGISTRY_USER" --password-stdin
     - cd $APP_DIR
-    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA/" .env || echo "FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA" >> .env
-    - docker compose pull frontend
+    # Используем точный путь образа, чтобы избежать проблем с TAG_LATEST
+    - docker pull registry.gitlab.com/nixbuy-dev/frontendreact/develop:latest
+    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=latest/" .env || echo "FRONTEND_VERSION=latest" >> .env
+    # Сначала обновить .env, потом перезапустить
     - docker compose up -d frontend
 
 deploy-prod:
@@ -72,6 +75,7 @@ deploy-prod:
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$CI_REGISTRY_USER" --password-stdin
     - cd $APP_DIR
-    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA/" .env || echo "FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA" >> .env
-    - docker compose pull frontend
+    # Используем точный путь образа
+    - docker pull registry.gitlab.com/nixbuy-dev/frontendreact:latest
+    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=latest/" .env || echo "FRONTEND_VERSION=latest" >> .env
     - docker compose up -d frontend

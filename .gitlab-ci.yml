@@ -16,7 +16,7 @@ build-dev:
   services:
     - docker:dind
   only:
-    - develop
+    - dev
   before_script:
     - echo "${CI_JOB_TOKEN}" | docker login -u ${CI_REGISTRY_USER} --password-stdin "${CI_REGISTRY}"
   script:
@@ -48,7 +48,7 @@ deploy-dev:
     - shell
     - nixbuy
   only:
-    - develop
+    - dev
   environment:
     name: development
     url: https://dev.nixbuy.com

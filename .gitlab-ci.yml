@@ -3,12 +3,12 @@ stages:
   - deploy
 
 variables:
-  # Упрощаем формат тегов для предотвращения проблем с путями
-  TAG_LATEST: $CI_REGISTRY_IMAGE/frontendreact:latest
-  TAG_BRANCH: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:latest
-  TAG_COMMIT: $CI_REGISTRY_IMAGE/frontendreact:$CI_COMMIT_SHORT_SHA
+  # Корректный путь с двойным вложением frontendreact
+  TAG_LATEST: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:latest
+  TAG_COMMIT: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHORT_SHA
   DOCKER_HOST: "tcp://docker:2375"
   DOCKER_TLS_CERTDIR: ""
+  DOCKER_DRIVER: "overlay2"
   APP_DIR: "/home/ubuntu/app"
 
 build-dev:
@@ -23,9 +23,9 @@ build-dev:
   script:
     - cat $ENV_DEV > .env
     - rm -rf .next
-    - docker build --pull -t $TAG_COMMIT -t $TAG_BRANCH -f Dockerfile .
+    - docker build --pull -t $TAG_COMMIT -t $TAG_LATEST -f Dockerfile .
     - docker push $TAG_COMMIT
-    - docker push $TAG_BRANCH
+    - docker push $TAG_LATEST
 
 build-prod:
   stage: build
@@ -53,13 +53,14 @@ deploy-dev:
   environment:
     name: development
     url: https://dev.nixbuy.com
+  variables:
+    DOCKER_HOST: ""  # Отключаем DOCKER_HOST для shell-исполнителя
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$CI_REGISTRY_USER" --password-stdin
     - cd $APP_DIR
-    # Используем точный путь образа, чтобы избежать проблем с TAG_LATEST
-    - docker pull registry.gitlab.com/nixbuy-dev/frontendreact/develop:latest
-    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=latest/" .env || echo "FRONTEND_VERSION=latest" >> .env
-    # Сначала обновить .env, потом перезапустить
+    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA/" .env || echo "FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA" >> .env
+    # Используем точный путь к образу
+    - docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/dev:$CI_COMMIT_SHORT_SHA || docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/dev:latest
     - docker compose up -d frontend
 
 deploy-prod:
@@ -72,10 +73,12 @@ deploy-prod:
   environment:
     name: production
     url: https://nixbuy.com
+  variables:
+    DOCKER_HOST: ""  # Отключаем DOCKER_HOST для shell-исполнителя
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$CI_REGISTRY_USER" --password-stdin
     - cd $APP_DIR
-    # Используем точный путь образа
-    - docker pull registry.gitlab.com/nixbuy-dev/frontendreact:latest
-    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=latest/" .env || echo "FRONTEND_VERSION=latest" >> .env
+    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA/" .env || echo "FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA" >> .env
+    # Используем точный путь к образу
+    - docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/main:$CI_COMMIT_SHORT_SHA || docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/main:latest
     - docker compose up -d frontend

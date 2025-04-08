@@ -11,8 +11,8 @@ import { useAppDispatch } from '@/store/hooks/hooks';
 import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
 
 interface IForgotPasswordCaptionBtnProps {
-  onCloseForm: (onClose: boolean) => void;
-  isProfile: boolean;
+  onCloseForm?: (onClose: boolean) => void;
+  isProfile?: boolean;
   className?: string;
 }
 
@@ -25,7 +25,7 @@ export const ForgotPasswordCaptionBtn: FC<IForgotPasswordCaptionBtnProps> = ({
 
   const forgotPasswordHandler = () => {
     dispatch(setAuthPath(AUTH_PATHS.recoveryPass));
-    if (isProfile) {
+    if (isProfile && onCloseForm) {
       onCloseForm(true);
       dispatch(setIsAuthPortal(true));
     }

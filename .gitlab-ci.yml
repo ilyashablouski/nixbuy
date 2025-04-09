@@ -57,8 +57,7 @@ build-prod:
   before_script:
     - apk add --no-cache openssh-client bash curl jq
     - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY"
-    - cat "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts

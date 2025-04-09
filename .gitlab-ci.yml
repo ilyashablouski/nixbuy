@@ -3,82 +3,108 @@ stages:
   - deploy
 
 variables:
-  # Корректный путь с двойным вложением frontendreact
   TAG_LATEST: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:latest
   TAG_COMMIT: $CI_REGISTRY_IMAGE/frontendreact/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHORT_SHA
   DOCKER_HOST: "tcp://docker:2375"
   DOCKER_TLS_CERTDIR: ""
   DOCKER_DRIVER: "overlay2"
-  APP_DIR: "/home/ubuntu/app"
+
+.build_frontend: &build_frontend
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - echo "${CI_JOB_TOKEN}" | docker login -u ${CI_REGISTRY_USER} --password-stdin "${CI_REGISTRY}"
+  script:
+    - echo "$ENV_CONTENT" > .env
+    - echo "CI_COMMIT_SHA=$CI_COMMIT_SHA" >> .env
+    - echo "CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME" >> .env
+    - echo "CI_ENVIRONMENT_NAME=$CI_ENVIRONMENT_NAME" >> .env
+    - echo "CI_PROJECT_NAME=$CI_PROJECT_NAME" >> .env
+    - docker build --pull -t $TAG_COMMIT -t $TAG_LATEST -f Dockerfile .
+    - docker push $TAG_COMMIT
+    - docker push $TAG_LATEST
+    - echo "{\"version\":\"$CI_COMMIT_SHORT_SHA\",\"branch\":\"$CI_COMMIT_REF_NAME\"}" > deploy-info.json
+  artifacts:
+    paths:
+      - deploy-info.json
+    expire_in: 1 hour
 
 build-dev:
+  <<: *build_frontend
   stage: build
-  image: docker:latest
-  services:
-    - docker:dind
   only:
     - dev
-  before_script:
-    - echo "${CI_JOB_TOKEN}" | docker login -u ${CI_REGISTRY_USER} --password-stdin "${CI_REGISTRY}"
-  script:
-    - cat $ENV_DEV > .env
-    - rm -rf .next
-    - docker build --pull -t $TAG_COMMIT -t $TAG_LATEST -f Dockerfile .
-    - docker push $TAG_COMMIT
-    - docker push $TAG_LATEST
+  environment:
+    name: development
+  variables:
+    ENV_CONTENT: $ENV_DEV_CONTENT
 
 build-prod:
+  <<: *build_frontend
   stage: build
-  image: docker:latest
-  services:
-    - docker:dind
   only:
     - main
+  environment:
+    name: production
+  variables:
+    ENV_CONTENT: $ENV_PROD_CONTENT
+
+.deploy_frontend: &deploy_frontend
+  image: alpine:latest
   before_script:
-    - echo "${CI_JOB_TOKEN}" | docker login -u ${CI_REGISTRY_USER} --password-stdin "${CI_REGISTRY}"
+    - apk add --no-cache openssh-client bash curl jq
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
   script:
-    - cat $ENV_PROD > .env
-    - rm -rf .next
-    - docker build --pull -t $TAG_COMMIT -t $TAG_LATEST -f Dockerfile .
-    - docker push $TAG_COMMIT
-    - docker push $TAG_LATEST
+    - VERSION=$(jq -r '.version' deploy-info.json)
+    - BRANCH=$(jq -r '.branch' deploy-info.json)
+    - |
+      cat > deploy.sh << 'EOF'
+      #!/bin/bash
+      set -e
+      
+      FRONTEND_VERSION=$1
+      BRANCH=$2
+      
+      echo "$REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$REGISTRY_USER" --password-stdin
+      
+      docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/$BRANCH:$FRONTEND_VERSION
+      
+      export FRONTEND_VERSION=$FRONTEND_VERSION
+      
+      cd /home/ubuntu/app && docker compose up -d frontend
+      
+      echo "Развертывание Frontend завершено: версия $FRONTEND_VERSION"
+      EOF
+      
+      chmod +x deploy.sh
+    
+    - scp deploy.sh ubuntu@$SERVER_HOST:/tmp/
+    - ssh ubuntu@$SERVER_HOST "REGISTRY_USER=$CI_REGISTRY_USER REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD /tmp/deploy.sh $VERSION $BRANCH"
 
 deploy-dev:
+  <<: *deploy_frontend
   stage: deploy
-  tags:
-    - shell
-    - nixbuy
   only:
     - dev
   environment:
     name: development
     url: https://dev.nixbuy.com
   variables:
-    DOCKER_HOST: ""  # Отключаем DOCKER_HOST для shell-исполнителя
-  script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$CI_REGISTRY_USER" --password-stdin
-    - cd $APP_DIR
-    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA/" .env || echo "FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA" >> .env
-    # Используем точный путь к образу
-    - docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/dev:$CI_COMMIT_SHORT_SHA || docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/dev:latest
-    - docker compose up -d frontend
+    SERVER_HOST: $DEV_SERVER_HOST
 
 deploy-prod:
+  <<: *deploy_frontend
   stage: deploy
-  tags:
-    - shell
-    - nixbuy
   only:
     - main
   environment:
     name: production
     url: https://nixbuy.com
   variables:
-    DOCKER_HOST: ""  # Отключаем DOCKER_HOST для shell-исполнителя
-  script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$CI_REGISTRY_USER" --password-stdin
-    - cd $APP_DIR
-    - grep -q "FRONTEND_VERSION=" .env && sed -i "s/FRONTEND_VERSION=.*/FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA/" .env || echo "FRONTEND_VERSION=$CI_COMMIT_SHORT_SHA" >> .env
-    # Используем точный путь к образу
-    - docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/main:$CI_COMMIT_SHORT_SHA || docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/main:latest
-    - docker compose up -d frontend
+    SERVER_HOST: $PROD_SERVER_HOST

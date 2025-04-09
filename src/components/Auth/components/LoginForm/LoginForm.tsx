@@ -22,7 +22,7 @@ interface IProps {
 }
 
 export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
-  const twoFactorAuth = false;
+  const twoFactorAuth = true;
 
   const dispatch = useAppDispatch();
   const router = useRouter();

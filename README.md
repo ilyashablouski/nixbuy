@@ -30,8 +30,8 @@
 
 | Имя | Тип | Описание |
 |-----|-----|----------|
-| `ENV_DEV_CONTENT` | Variable (multi-line) | Полное содержимое .env файла для dev окружения |
-| `ENV_PROD_CONTENT` | Variable (multi-line) | Полное содержимое .env файла для prod окружения |
+| `ENV_DEV_CONTENT` | File  | Полное содержимое .env файла для dev окружения |
+| `ENV_PROD_CONTENT` | File  | Полное содержимое .env файла для prod окружения |
 
 ### Пример содержимого переменных окружения
 

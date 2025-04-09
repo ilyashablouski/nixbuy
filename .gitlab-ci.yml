@@ -16,6 +16,7 @@ variables:
   before_script:
     - echo "${CI_JOB_TOKEN}" | docker login -u ${CI_REGISTRY_USER} --password-stdin "${CI_REGISTRY}"
   script:
+    - ENV_CONTENT=$(cat $ENV_CONTENT_FILE)
     - echo "$ENV_CONTENT" > .env
     - echo "CI_COMMIT_SHA=$CI_COMMIT_SHA" >> .env
     - echo "CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME" >> .env
@@ -38,7 +39,7 @@ build-dev:
   environment:
     name: development
   variables:
-    ENV_CONTENT: $ENV_DEV_CONTENT
+    ENV_CONTENT_FILE: $ENV_DEV_CONTENT
 
 build-prod:
   <<: *build_frontend
@@ -48,7 +49,7 @@ build-prod:
   environment:
     name: production
   variables:
-    ENV_CONTENT: $ENV_PROD_CONTENT
+    ENV_CONTENT_FILE: $ENV_PROD_CONTENT
 
 .deploy_frontend: &deploy_frontend
   image: alpine:latest

@@ -1,10 +1,10 @@
-import Image from 'next/image';
-import { FC } from 'react';
+import Image from "next/image";
+import { FC } from "react";
 
-import styles from './SearchAppList.module.scss';
-import { CustomLink } from '@/components/CustomLink';
-import { CustomParagraph } from '@/components/CustomParagraph';
-import { IMainCategories } from '@/types/categories';
+import styles from "./SearchAppList.module.scss";
+import { CustomLink } from "@/components/CustomLink";
+import { CustomParagraph } from "@/components/CustomParagraph";
+import { IMainCategories } from "@/types/categories";
 
 interface IProps {
   categoriesList: IMainCategories[];
@@ -17,7 +17,7 @@ export const SearchAppList: FC<IProps> = ({ categoriesList }) => {
         return (
           <CustomLink key={item.id} href="/" className={styles.link}>
             <Image
-              src={`https://dev-api.nixbuy.com/${item.url}`}
+              src={`https://api.nixbuy.com/${item.url}`}
               alt={item.title}
               width={80}
               height={80}

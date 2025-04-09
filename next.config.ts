@@ -1,25 +1,26 @@
-import path from "path";
+import path from 'path';
 
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  output: "standalone", // Добавлено для сборки standalone
+  output: 'standalone', // Добавлено для сборки standalone
 
   sassOptions: {
-    includePaths: [path.join(__dirname, "src/assets/styles")],
+    includePaths: [path.join(__dirname, 'src/assets/styles')],
     additionalData: `@use "services.scss" as *;`,
   },
 
   images: {
-    remotePatterns: [{
-      protocol: "https",
-      hostname: "lh3.googleusercontent.com",
-    },
+    remotePatterns: [
       {
-        protocol: "https",
-        hostname: "api.nixbuy.com",
-        port: "",
-        pathname: "/**",
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'dev-api.nixbuy.com',
+        port: '',
+        pathname: '/**',
       },
     ],
   },
@@ -27,7 +28,7 @@ const nextConfig: NextConfig = {
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,
-      use: ["@svgr/webpack"],
+      use: ['@svgr/webpack'],
     });
 
     return config;

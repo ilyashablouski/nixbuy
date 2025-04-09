@@ -8,7 +8,7 @@ import CardIcon from "@/assets/icons/userMenu/Card.svg";
 import SettingsIcon from "@/assets/icons/userMenu/Settings.svg";
 
 export const userMenuData: IUserMenuData[] = [
-  { id: "Профиль", text: "Профиль", icon: AccountIcon },
+  { id: "Профиль", text: "Профиль", icon: AccountIcon, link: "/account" },
   { id: "Мои товары", text: "Мои товары", icon: BagIcon },
   { id: "Финансы", text: "Финансы", icon: CardIcon },
   { id: "Настройки", text: "Настройки", icon: SettingsIcon },

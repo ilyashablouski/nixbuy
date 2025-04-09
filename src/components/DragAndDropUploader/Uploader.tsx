@@ -4,6 +4,7 @@ import { ChangeEvent, useRef, useState } from "react"
 
 import { ImageButtons } from "./components/ImageButtons";
 import styles from './Uploader.module.scss'
+import useWindowWidth from "@/hooks/useWindowWidth";
 
 import CameraIcon from "@/assets/icons/CameraIcon.svg";
 
@@ -14,13 +15,15 @@ type TFileData = {
 }
 
 interface IProps {
-    onChangeValue: (data: File[]) => void;
+    onChangeValue: (data: File[], isChanging: boolean) => void;
 }
 
 export const Uploader = ({ onChangeValue }: IProps) => {
     const [imageError, setImageError] = useState<string | null>(null);
     const [images, setImages] = useState<TFileData[]>([]);
     const [loadedFiles, setLoadedFiles] = useState<File[]>([]);
+
+    const windowWidth = useWindowWidth();
 
     const filesSize = useRef<number>(0);
 
@@ -69,33 +72,52 @@ export const Uploader = ({ onChangeValue }: IProps) => {
             return false
         }
 
+        setImageError(null)
+        return true;
+    }
+
+    const isValid = () => {
+
+        const size = images.reduce((acc, file) => acc + file.size, 0);
+
+        if (size > 2_097_152) {
+            setImageError("Размер загруженных файлов превысил 2МБ");
+            return false
+        }
+
+        setImageError(null)
         return true;
     }
 
     const onChangeSelection = (event: ChangeEvent<HTMLInputElement>) => {
-        if (checkMimeType(event) && isSizeValid(event)) {
-            console.log(loadedFiles)
+        if (checkMimeType(event)) {
             const target = (event.target as HTMLInputElement);
             const { files } = target;
             const filesArray = Array.from(files as FileList);
 
-            onChangeValue(filesArray);
-            setLoadedFiles((prev) => [...prev, ...filesArray]);
-
-            filesArray.forEach((file) => {
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                    const result = {
-                        file: reader.result,
-                        size: file.size,
-                        name: file.name
+            if (images.length + filesArray.length <= 5) {
+                filesArray.forEach((file) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        const result = {
+                            file: reader.result,
+                            size: file.size,
+                            name: file.name
+                        };
+                        setImageError(null);
+                        setImages((prev) => [...prev, result]);
                     };
-                    setImageError(null);
-                    setImages((prev) => [...prev, result]);
-                };
 
-                reader.readAsDataURL(file as Blob);
-            });
+                    reader.readAsDataURL(file as Blob);
+                });
+
+                setLoadedFiles((prev) => [...prev, ...filesArray]);
+
+                onChangeValue(filesArray, true);
+            } else {
+                target.files = null;
+                return;
+            }
         }
     }
 
@@ -105,11 +127,10 @@ export const Uploader = ({ onChangeValue }: IProps) => {
             const newFiles = loadedFiles.filter((file) => file.name !== name);
             setImages(() => [...newImages]);
             setLoadedFiles(() => [...newFiles]);
-            onChangeValue(newFiles)
+            onChangeValue(newFiles, false)
         }
     }
 
-    // TODO: close icon color
     const renderImages = () => {
         if (images.length) {
             return images.map((image, ind) => {
@@ -120,8 +141,8 @@ export const Uploader = ({ onChangeValue }: IProps) => {
                             className={styles.image}
                             src={image.file as string}
                             alt={image.name}
-                            width={180}
-                            height={96}
+                            width={windowWidth && windowWidth > 768 - 0.2 ? 180 : 152}
+                            height={windowWidth && windowWidth > 768 - 0.2 ? 96 : 84}
                         />
                     </div>
                 )
@@ -139,16 +160,18 @@ export const Uploader = ({ onChangeValue }: IProps) => {
             )
         }
 
+        const label = windowWidth && windowWidth > 768 - 0.2 ?
+            "Нажмите или перетащите, чтобы загрузить фото" :
+            "Нажмите, чтобы загрузить фото"
+
         return (
             <>
                 <CameraIcon />
-                <p className={styles.label}>Нажмите или перетащите, чтобы загрузить фото</p>
+                <p className={styles.label}>{label}</p>
                 <p className={styles.filesFormats}>SVG, PNG, JPG (MAX. 2 мб)</p>
             </>
         )
     }
-
-    //TODO: стилизовать ошибку
 
     return (
         <div>
@@ -173,13 +196,13 @@ export const Uploader = ({ onChangeValue }: IProps) => {
                             <div className={styles.uploaderContent}>
                                 {renderUploaderContent()}
                             </div>
-                            {imageError ? (
-                                <span className={styles.errorText}>{imageError}</span>
-                            ) : null}
                         </div>
                     </div>
                 )}
             </div>
+            {imageError ? (
+                <span className={styles.errorText}>{imageError}</span>
+            ) : null}
         </div>
     )
 }

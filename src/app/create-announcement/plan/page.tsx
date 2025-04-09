@@ -91,6 +91,7 @@ export default function Plan() {
                             type="button"
                             theme="outline2"
                             onClick={() => router.back()}
+                            className={styles.btn}
                         >
                             Назад
                         </CustomButton>
@@ -98,13 +99,14 @@ export default function Plan() {
                             type="button"
                             theme="tertiary"
                             onClick={handleApply}
+                            className={styles.btn}
                         >
                             {getApplyBtnText()}
                         </CustomButton>
                     </div>
                     {isPayOpened && (
                         <Portal>
-                            <BackgroundSubstrate>
+                            <BackgroundSubstrate className={styles.modalBg}>
                                 <PayChooseModal onClose={() => setIsPayOpened(false)} />
                             </BackgroundSubstrate>
                         </Portal>

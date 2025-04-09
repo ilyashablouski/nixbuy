@@ -30,13 +30,33 @@ export default function CreateAnnouncement() {
         validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
         onSubmit: async (data) => {
             console.log(data);
-            router.push('/create-announcement/plan')
+            // router.push('/create-announcement/plan')
         },
     });
 
-    // TODO: select для категории
-    // TODO: динамические поля
-    // TODO: расчёт цены
+    /* 
+    1) Выбор категорий в форме 
+    2) Динамическая подгрузка подкатегорий в зависимости от выбранной категории
+    3) UI компонент для выпадающего списка (нет в дизайне)
+    4) Публикация объявления бесплатная 
+    5) Баги в загрузчике: размер файлов
+    */
+
+    const getPriceForUsers = (value: string) => {
+        const percent = +value * 0.18;
+        const sum = +value + percent;
+        return String(sum);
+    }
+
+    const onSetImages = (images: File[], isChanging: boolean) => {
+        if (isChanging) {
+            const oldImages = formik.values.images;
+            const newImages = [...oldImages, ...images];
+            formik.setFieldValue('images', newImages);
+        } else {
+            formik.setFieldValue('images', images);
+        }
+    }
 
     return (
         <main>
@@ -49,13 +69,7 @@ export default function CreateAnnouncement() {
                         <CustomTitle as="h4" className={styles.uploaderTitle}>
                             Фотография товара
                         </CustomTitle>
-                        <Uploader onChangeValue={(images) => {
-                            // const oldImages = formik.values.images;
-                            // console.log("old", oldImages, "new", images)
-                            // const newImages = [...oldImages, ...images];
-                            // formik.setFieldValue('images', newImages);
-                            formik.setFieldValue('images', images);
-                        }} />
+                        <Uploader onChangeValue={onSetImages} />
                         {!!formik.errors.images && <div className={styles.imagesError}>{formik.errors.images}</div>}
                     </div>
                     <div className={styles.formField}>
@@ -132,7 +146,12 @@ export default function CreateAnnouncement() {
                             value={formik.values.price}
                             errorText={formik.errors.price}
                             isError={!!formik.errors.price}
-                            onChange={formik.handleChange}
+                            onChange={(event) => {
+                                const price = event.target.value;
+                                formik.setFieldValue('price', price);
+                                const priceForUsers = getPriceForUsers(price);
+                                formik.setFieldValue('priceForUsers', priceForUsers);
+                            }}
                             className={styles.fieldInput}
                         />
                     </div>
@@ -147,8 +166,7 @@ export default function CreateAnnouncement() {
                             theme="valueMoney"
                             nameMoney="RUB"
                             value={formik.values.priceForUsers}
-                            errorText={formik.errors.priceForUsers}
-                            isError={!!formik.errors.priceForUsers}
+                            isDisabled
                             onChange={formik.handleChange}
                             className={styles.fieldInput}
                         />
@@ -172,8 +190,8 @@ export default function CreateAnnouncement() {
                         <CustomButton
                             type="reset"
                             theme="outline2"
-                            isDisabled={!formik.isValid || !formik.dirty}
                             className={styles.submitBtn}
+                            onClick={() => router.back()}
                         >
                             Отмена
                         </CustomButton>

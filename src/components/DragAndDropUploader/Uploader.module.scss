@@ -30,6 +30,10 @@
     background-color: $bg-disable;
     cursor: pointer;
 
+    @include media-max($md) {
+        height: 160px;
+    }
+
     &:hover {
         border: 1px dashed $border-hovered;
     }
@@ -38,6 +42,11 @@
 .uploaderWithImg {
     width: 180px;
 	height: 96px;
+
+    @include media-max($md) {
+        width: 152px;
+        height: 84px;
+    }
 }
 
 .uploaderContent {
@@ -48,11 +57,19 @@
         margin: 0;
         color: #fff;
         font-size: 14px;
+
+        @include media-max($md) {
+            font-size: 12px;
+        }
     }
 
     & .addPhotoLabel {
         margin: 0;
         color: $text-secondary;
+
+        @include media-max($md) {
+            font-size: 12px;
+        }
     }
 
     & .filesFormats {
@@ -77,6 +94,11 @@
     position: relative;
     width: 180px;
     height: 96px;
+
+    @include media-max($md) {
+        width: 152px;
+        height: 84px;
+    }
 }
 
 .image {

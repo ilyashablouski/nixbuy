@@ -3,8 +3,6 @@ import { ReactNode, useState } from "react";
 
 import styles from './Tooltip.module.scss'
 
-//TODO: доработать крайнюю позицию
-
 interface IProps {
     children: ReactNode;
     content: string;

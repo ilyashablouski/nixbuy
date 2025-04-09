@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { CustomButton } from '../CustomButton';
@@ -13,6 +14,7 @@ import { Portal } from '../Portal';
 import useWindowWidth from "@/hooks/useWindowWidth";
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
+import LogoIcon from "@/assets/icons/LogoIcon.svg";
 
 interface IProps {
     onClose: () => void;
@@ -34,17 +36,40 @@ export const PayChooseModal = ({ onClose }: IProps) => {
         }
     }
 
+    const renderModalHeader = () => {
+        if (windowWidth) {
+            if (windowWidth > 768 - 0.2) {
+                return (
+                    <CustomButton
+                        theme="imageOutline"
+                        className={styles.closeBtn}
+                        onClick={onClose}
+                    >
+                        <CloseIcon className={styles.closeIcon} />
+                    </CustomButton>
+                )
+            }
+
+            return (
+                <div className={styles.header}>
+                    <Link href="/" className={styles.logoLink}>
+                        <LogoIcon className={styles.logo} />
+                    </Link>
+                    <CustomButton
+                        theme="imageOutline"
+                        className={styles.closeBtn}
+                        onClick={onClose}
+                    >
+                        <CloseIcon className={styles.closeIcon} />
+                    </CustomButton>
+                </div>
+            )
+        }
+    }
+
     return (
         <div className={styles.root}>
-            {windowWidth && windowWidth > 768 - 0.2 && (
-                <CustomButton
-                    theme="imageOutline"
-                    className={styles.closeBtn}
-                    onClick={onClose}
-                >
-                    <CloseIcon className={styles.closeIcon} />
-                </CustomButton>
-            )}
+            {renderModalHeader()}
             <div>
                 <CustomTitle as="h4" className={styles.modalTitle}>
                     Выберите способ оплаты

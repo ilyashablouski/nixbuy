@@ -50,7 +50,19 @@
 }
 
 .formButtons {
+    margin-top: 24px;
     display: flex;
     justify-content: flex-end;
     column-gap: 12px;
+
+    @include media-max(440px) {
+        flex-direction: column;
+        row-gap: 12px;
+    }
+}
+
+.submitBtn {
+    @include media-max($xs) {
+        justify-content: center;
+    }
 }

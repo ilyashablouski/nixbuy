@@ -17,8 +17,14 @@
     color: #fff !important;
 }
 
-.plansTips span {
-    color: $text-secondary
+.plansTips {
+    & span {
+        color: $text-secondary
+    }
+
+    @include media-max($md) {
+		font-size: 14px;
+	}
 }
 
 .plans {
@@ -37,4 +43,21 @@
     display: flex;
     justify-content: flex-end;
     column-gap: 12px;
+
+    @include media-max(440px) {
+		flex-direction: column;
+        row-gap: 12px;
+	}
+}
+
+.btn {
+    @include media-max(440px) {
+        justify-content: center;
+	}
+}
+
+.modalBg {
+    @include media-max($md) {
+		height: 100% !important;
+	}
 }

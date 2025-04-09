@@ -21,7 +21,7 @@ export const ImageButtons = ({ onDelete }: IProps) => {
                     className={styles.imageButton}
                     onClick={onDelete}
                 >
-                    <CloseIcon />
+                    <CloseIcon className={styles.closeIcon} />
                 </div>
             </Tooltip>
         </div>

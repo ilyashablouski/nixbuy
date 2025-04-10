@@ -57,3 +57,14 @@ export const CREATE_NEW_PASSWORD_FORM_SCHEMES = Yup.object({
     .oneOf([Yup.ref("password")], validationErrors.passwordError.match)
     .required(validationErrors.passwordError.required),
 });
+
+export const CREATE_ANNOUNCEMENT_FORM_SCHEMES = Yup.object({
+    name: Yup.string()
+      .required(validationErrors.createAnnouncement.required),
+    category: Yup.string()
+      .required(validationErrors.createAnnouncement.required),
+    price: Yup.string()
+      .required(validationErrors.createAnnouncement.required),
+    description: Yup.string()
+      .required(validationErrors.createAnnouncement.required),
+  });

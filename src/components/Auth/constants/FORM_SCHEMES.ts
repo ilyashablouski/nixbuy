@@ -59,8 +59,6 @@ export const CREATE_NEW_PASSWORD_FORM_SCHEMES = Yup.object({
 });
 
 export const CREATE_ANNOUNCEMENT_FORM_SCHEMES = Yup.object({
-    images: Yup.array()
-     .max(5, validationErrors.createAnnouncement.imagesCount),
     name: Yup.string()
       .required(validationErrors.createAnnouncement.required),
     category: Yup.string()

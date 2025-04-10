@@ -3,6 +3,7 @@ export const API_PATHS = {
     `v1/api/categories?isMain=true${
       searchString ? `&search=${searchString}` : ""
     }`,
+  getCategoryInfo: (url: string) => `v1/api/category/${url}`,
   auth: {
     createUser: "v1/api/auth/sign-up",
     checkEmail: "/v1/api/auth/check-activation",

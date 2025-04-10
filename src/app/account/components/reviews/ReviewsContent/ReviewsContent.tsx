@@ -9,7 +9,7 @@ interface IReviewsContentProps {
   reviews: ReviewsType;
 }
 
-export const ReviewsContent: FC<IReviewsContentProps> = ({ reviews }) => {
+const ReviewsContent: FC<IReviewsContentProps> = ({ reviews }) => {
   return (
     <div className={styles.reviews}>
       <div className={styles.reviews__header}>Отзывы</div>
@@ -21,3 +21,4 @@ export const ReviewsContent: FC<IReviewsContentProps> = ({ reviews }) => {
     </div>
   );
 };
+export default ReviewsContent;

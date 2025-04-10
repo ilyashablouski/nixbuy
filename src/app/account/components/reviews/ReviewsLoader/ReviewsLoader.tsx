@@ -1,13 +1,12 @@
 import { FC, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
-import { ReviewsContent } from '@/app/account/components/reviews/ReviewsContent/ReviewsContent';
+import ReviewsContent from '@/app/account/components/reviews/ReviewsContent';
 import { ReviewsType } from '@/app/account/components/reviews/types';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 
 interface IReviewsLoaderProps {
   userId: string;
-  accessToken: string;
 }
 
 // тестовые данные (комментарии)
@@ -38,18 +37,17 @@ const reviewsMockData: ReviewsType = [
   },
 ];
 
-export const ReviewsLoader: FC<IReviewsLoaderProps> = ({
-  userId,
-  accessToken,
-}: {
-  userId: string;
-  accessToken: string;
-}) => {
+const ReviewsLoader: FC<IReviewsLoaderProps> = ({ userId }) => {
   const [reviews, setReviews] = useState<ReviewsType>(reviewsMockData);
 
   useEffect(() => {
     async function fetchReviews() {
       try {
+        //Todo: uncomment when access_token is needed
+        // const {
+        //   data: { accessToken },
+        // } = await getServerToken();
+
         // const response = await getUserProfileReq(userId, accessToken);
         // const { reviews } = response.data;
         setReviews(reviewsMockData);
@@ -64,3 +62,5 @@ export const ReviewsLoader: FC<IReviewsLoaderProps> = ({
 
   return <ReviewsContent reviews={reviews} />;
 };
+
+export default ReviewsLoader;

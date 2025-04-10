@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, Suspense, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './account.module.scss';
@@ -9,9 +9,11 @@ import { getServerToken, updateUserAvatarReq } from '@/api';
 import { ChangePassword } from '@/app/account/components/ChangePassword';
 import { FriendForm } from '@/app/account/components/FriendForm';
 import { Notification } from '@/app/account/components/Notification';
+import ReviewsLoader from '@/app/account/components/reviews/ReviewsLoader';
 import { TwoFactory } from '@/app/account/components/TwoFactor';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
+import { CustomParagraph } from '@/components/CustomParagraph';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser, updateUserAvatar } from '@/store/slices/user/userSlice';
@@ -40,23 +42,6 @@ export default function Account() {
   const [isInviteFriend, setIsInviteFriend] = useState(false);
   const [isTwoFactory, setIsTwoFactory] = useState(false);
   const [isNotification, setIsNotification] = useState(false);
-  // const [accessToken, setAccessToken] = useState<string>('');
-
-  // useEffect(() => {
-  //   async function fetchToken() {
-  //     try {
-  //       const { data } = await getServerToken();
-  //       //ToDo: remove after testing
-  //       console.log(data);
-  //       setAccessToken(data.accessToken);
-  //     } catch (error) {
-  //       console.error(RESPONSE_MESSAGES.tokenError, error);
-  //       toast.error(RESPONSE_MESSAGES.tokenError);
-  //     }
-  //   }
-  //
-  //   fetchToken();
-  // }, []);
 
   const dispatch = useAppDispatch();
   const user = useAppSelector(authedUser);
@@ -90,9 +75,9 @@ export default function Account() {
     }
   };
 
-  // if (!user || !accessToken || isNaN(user.id)) {
-  //   return <div>Загрузка...</div>;
-  // }
+  if (!user || isNaN(user.id)) {
+    return <div>Загрузка...</div>;
+  }
 
   return (
     <>
@@ -108,11 +93,7 @@ export default function Account() {
 
         <section className={styles.wrapper}>
           <div className={styles.user}>
-            <AccountHeader
-              userName={user?.name ?? ''}
-              rating={user?.rating ?? '0'}
-              avatar={user?.avatar ?? null}
-            />
+            <AccountHeader userName={user.name} rating={user.rating} avatar={user.avatar} />
             <div className={styles.buttons}>
               <button>
                 <input
@@ -150,9 +131,9 @@ export default function Account() {
               })}
             </div>
 
-            {/*<Suspense fallback={<CustomParagraph>Загрузка отзывов...</CustomParagraph>}>*/}
-            {/*  <ReviewsLoader userId={String(user.id)} accessToken={accessToken} />*/}
-            {/*</Suspense>*/}
+            <Suspense fallback={<CustomParagraph>Загрузка отзывов...</CustomParagraph>}>
+              <ReviewsLoader userId={String(user.id)} />
+            </Suspense>
           </div>
 
           <div className={styles.advertising}>

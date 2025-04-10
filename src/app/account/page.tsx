@@ -5,47 +5,18 @@ import { toast } from 'react-toastify';
 
 import styles from './account.module.scss';
 // import Notification from "./component/Notification";
-import { FriendForm } from './component/FriendForm';
-import { Notification } from './component/Notification';
-import { TwoFactory } from './component/TwoFactor';
-import { getServerToken } from '@/api';
-import { ChangePassword } from '@/app/account/component/ChangePassword';
+import { getServerToken, updateUserAvatarReq } from '@/api';
+import { ChangePassword } from '@/app/account/components/ChangePassword';
+import { FriendForm } from '@/app/account/components/FriendForm';
+import { Notification } from '@/app/account/components/Notification';
+import { TwoFactory } from '@/app/account/components/TwoFactor';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
-import { Comment } from '@/components/AccountPage/Comment';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
-import { useAppSelector } from '@/store/hooks/hooks';
-import { authedUser } from '@/store/slices/user/userSlice';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { authedUser, updateUserAvatar } from '@/store/slices/user/userSlice';
 
 import ArrowIcon from '@/assets/icons/arrows/Arrow.svg';
-
-// тестовые данные (комментарии)
-const comments = [
-  {
-    text: 'Сделал всё по красоте, не первый раз обращаюсь к этому продавцу. Всем советую ребят, всё делает быстро и качественно. Спасибо.',
-    subText: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
-    senderName: 'ShadowFox',
-    senderTime: '12:37',
-    senderDate: '13 марта 2025 ',
-    countOfStars: 3,
-  },
-  {
-    text: 'Всё ок',
-    subText: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
-    senderName: 'ShadowFox',
-    senderTime: '12:37',
-    senderDate: '13 марта 2025 ',
-    countOfStars: 5,
-  },
-  {
-    text: 'Сделал всё по красоте, не первый раз обращаюсь к этому продавцу. Всем советую ребят, всё делает быстро и качественно. Спасибо.',
-    subText: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
-    senderName: 'ShadowFox',
-    senderTime: '12:37',
-    senderDate: '13 марта 2025 ',
-    countOfStars: 3,
-  },
-];
 
 const advertising = [
   {
@@ -69,8 +40,25 @@ export default function Account() {
   const [isInviteFriend, setIsInviteFriend] = useState(false);
   const [isTwoFactory, setIsTwoFactory] = useState(false);
   const [isNotification, setIsNotification] = useState(false);
+  // const [accessToken, setAccessToken] = useState<string>('');
 
-  // const dispatch = useAppDispatch();
+  // useEffect(() => {
+  //   async function fetchToken() {
+  //     try {
+  //       const { data } = await getServerToken();
+  //       //ToDo: remove after testing
+  //       console.log(data);
+  //       setAccessToken(data.accessToken);
+  //     } catch (error) {
+  //       console.error(RESPONSE_MESSAGES.tokenError, error);
+  //       toast.error(RESPONSE_MESSAGES.tokenError);
+  //     }
+  //   }
+  //
+  //   fetchToken();
+  // }, []);
+
+  const dispatch = useAppDispatch();
   const user = useAppSelector(authedUser);
 
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -88,11 +76,12 @@ export default function Account() {
         console.log('accessToken', accessToken);
 
         // Отправляем запрос на сервер
-        // const response = await updateUserAvatarReq(formData);
+        const response = await updateUserAvatarReq(formData, accessToken);
+        console.log('response:', response);
 
         // Предполагаем, что сервер возвращает URL или идентификатор нового аватара
-        // const newAvatarUrl = response.data.avatar; // адаптируй под реальный ответ сервера
-        // dispatch(updateUserAvatar(newAvatarUrl));
+        const newAvatarUrl = response.data.avatar; // адаптируй под реальный ответ сервера
+        dispatch(updateUserAvatar(newAvatarUrl));
         toast.success(RESPONSE_MESSAGES.updateAvatarSuccess);
       } catch (error) {
         console.error('Error uploading avatar:', error);
@@ -100,6 +89,10 @@ export default function Account() {
       }
     }
   };
+
+  // if (!user || !accessToken || isNaN(user.id)) {
+  //   return <div>Загрузка...</div>;
+  // }
 
   return (
     <>
@@ -138,7 +131,7 @@ export default function Account() {
                 Уведомления
                 <div className={styles.buttons__wrapper}>
                   <div className={styles.buttons__second}>
-                    {user?.telegramNotificationsEnabled ? 'Вкл.' : 'Выкл.'}
+                    {/*{user?.telegramNotificationsEnabled ? 'Вкл.' : 'Выкл.'}*/}
                   </div>
                   <ArrowIcon />
                 </div>
@@ -157,12 +150,9 @@ export default function Account() {
               })}
             </div>
 
-            <div className={styles.reviews}>
-              <div className={styles.reviews__header}>Отзывы</div>
-              {comments.map((item, id, arr) => {
-                return <Comment {...item} key={id} isBorder={arr.length !== id + 1} />;
-              })}
-            </div>
+            {/*<Suspense fallback={<CustomParagraph>Загрузка отзывов...</CustomParagraph>}>*/}
+            {/*  <ReviewsLoader userId={String(user.id)} accessToken={accessToken} />*/}
+            {/*</Suspense>*/}
           </div>
 
           <div className={styles.advertising}>

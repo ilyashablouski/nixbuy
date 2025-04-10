@@ -14,8 +14,8 @@ export const API_PATHS = {
     recoveryPassword: '/v1/api/auth/reset-password/change-password',
   },
   user: {
-    getUserById: 'v1/api/user/',
-    updateAvatar: 'v1/api/user/my-profile',
+    getUserById: (id: string) => `v1/api/user/${id}`,
+    updateAvatar: 'v1/api/user/profile',
   },
   apiRouts: {
     setServerToken: 'api/auth/set-token',

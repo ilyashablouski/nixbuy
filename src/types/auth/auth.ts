@@ -59,8 +59,4 @@ export interface IUserRespData {
   shortName: string;
   balance: number;
   rating: string;
-  reviews: Array<any>;
-  //ToDo: this fields need to be get from backend but not implemented yet
-  telegramNickname: string | null;
-  telegramNotificationsEnabled: boolean;
 }

@@ -35,10 +35,12 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+
   button {
     z-index: 0;
     position: relative;
   }
+
   &__input {
     cursor: pointer;
     position: absolute;
@@ -54,6 +56,7 @@
     align-items: center;
     gap: 12px;
   }
+
   &__second {
     font-weight: 500;
     font-size: 14px;
@@ -69,6 +72,7 @@
     background: $buttons-tertiary-default;
     z-index: -1;
   }
+
   button {
     cursor: pointer;
 
@@ -91,32 +95,16 @@
   }
 }
 
-.reviews {
-  margin-top: 60px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-bottom: 240px;
-}
-
 .advertising {
   display: flex;
   flex-direction: column;
   gap: 24px;
+
   &_adaptive {
     display: none;
     justify-content: space-between;
     gap: 24px;
     margin-top: 32px;
-  }
-}
-
-.reviews {
-  &__header {
-    font-weight: 700;
-    font-size: 24px;
-    line-height: 117%;
-    color: rgba(255, 255, 255, 0.96);
   }
 }
 
@@ -128,6 +116,7 @@
   }
   .advertising {
     display: none;
+
     &_adaptive {
       display: flex;
       justify-content: space-around;

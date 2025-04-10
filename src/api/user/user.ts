@@ -2,21 +2,30 @@ import { AxiosResponse } from 'axios';
 
 import { request } from '@/api';
 import { API_PATHS } from '@/api/API_PATHS';
-import { IUpdateTelegramNotificationsData } from '@/types/user/user';
+import { IUpdateTelegramNotificationsData, IUserProfileRespData } from '@/types/user/user';
+
+export const getUserProfileReq = (
+  id: string,
+  accessToken: string,
+): Promise<AxiosResponse<IUserProfileRespData>> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.user.getUserById(id),
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};
 
 //Todo: finish after correct avatar endpoint
-export const updateUserAvatarReq = (data: FormData): Promise<AxiosResponse> => {
+export const updateUserAvatarReq = (data: FormData, accessToken: string): Promise<AxiosResponse> => {
   return request({
     method: 'PUT',
-    ...(process.env.NODE_ENV === 'development' && {
-      baseURL: 'http://localhost:3000/',
-    }),
     url: API_PATHS.user.updateAvatar,
     data,
     headers: {
       'Content-Type': 'multipart/form-data',
-      // ToDo: добавить авторизационный токен, если требуется
-      // 'Authorization': `Bearer ${accessToken}`
+      Authorization: `Bearer ${accessToken}`,
     },
   });
 };

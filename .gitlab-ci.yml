@@ -38,7 +38,7 @@ build-dev:
   only:
     - dev
   environment:
-    name: development
+    name: dev
   variables:
     ENV_CONTENT_FILE: $ENV_DEV_CONTENT
 
@@ -95,8 +95,8 @@ deploy-dev:
   only:
     - dev
   environment:
-    name: development
-    url: https://dev.nixbuy.com
+    name: dev
+    url: https://dev-api.nixbuy.com
   variables:
     SERVER_HOST: $DEV_SERVER_HOST
 
@@ -107,6 +107,6 @@ deploy-prod:
     - main
   environment:
     name: production
-    url: https://nixbuy.com
+    url: https://api.nixbuy.com
   variables:
     SERVER_HOST: $PROD_SERVER_HOST

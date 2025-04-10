@@ -12,6 +12,8 @@ import { RadioLabel } from '../RadioLabel';
 import { payItems } from './constants';
 import { Portal } from '../Portal';
 import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectChosenPlan } from '@/store/slices/announcement/announcementSlice';
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 import LogoIcon from "@/assets/icons/LogoIcon.svg";
@@ -25,6 +27,7 @@ export const PayChooseModal = ({ onClose }: IProps) => {
     const [isBankOpened, setIsBankOpened] = useState(false);
     const [isBalanceOpened, setIsBalanceOpened] = useState(false);
     const windowWidth = useWindowWidth();
+    const chosenPlan = useAppSelector(selectChosenPlan);
 
     const handleChoosePay = () => {
         if (payWay === "balance") {
@@ -88,7 +91,7 @@ export const PayChooseModal = ({ onClose }: IProps) => {
                 </div>
                 <div className={styles.modalFooter}>
                     <PayInfoLabel>
-                        <p className={styles.modalLabel}>К оплате: <span>X руб.</span></p>
+                        <p className={styles.modalLabel}>К оплате: <span>{chosenPlan?.price} руб.</span></p>
                     </PayInfoLabel>
                     <CustomButton
                         type="button"

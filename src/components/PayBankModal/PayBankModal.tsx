@@ -7,6 +7,8 @@ import { PayInfoLabel } from '../PayInfoLabel';
 import { RadioLabel } from '../RadioLabel';
 import { bankCardsItems } from './constants';
 import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectChosenPlan } from '@/store/slices/announcement/announcementSlice';
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 
@@ -17,6 +19,7 @@ interface IProps {
 export const PayBankModal = ({ onClose }: IProps) => {
     const [payWay, setPayWay] = useState("russia");
     const windowWidth = useWindowWidth();
+    const chosenPlan = useAppSelector(selectChosenPlan);
 
     const handlePay = () => {
     }
@@ -50,7 +53,7 @@ export const PayBankModal = ({ onClose }: IProps) => {
                 </div>
                 <div className={styles.modalFooter}>
                     <PayInfoLabel>
-                        <p className={styles.modalLabel}>К оплате: <span>X руб.</span></p>
+                        <p className={styles.modalLabel}>К оплате: <span>{chosenPlan?.price} руб.</span></p>
                     </PayInfoLabel>
                     <CustomButton
                         type="button"

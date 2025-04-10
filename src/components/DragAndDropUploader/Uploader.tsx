@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import Image from "next/image";
-import { ChangeEvent, useRef, useState } from "react"
+import { ChangeEvent, useState } from "react"
 
 import { ImageButtons } from "./components/ImageButtons";
 import styles from './Uploader.module.scss'
@@ -25,12 +25,9 @@ export const Uploader = ({ onChangeValue }: IProps) => {
 
     const windowWidth = useWindowWidth();
 
-    const filesSize = useRef<number>(0);
-
     const checkMimeType = (event: ChangeEvent<HTMLInputElement>) => {
         const target = (event.target as HTMLInputElement);
         const { files } = target;
-        // const errors = "";
 
         const types = ["image/png", "image/jpg", "image/jpeg", "image/svg+xml"];
         const filesArray = Array.from(files as FileList);
@@ -43,50 +40,7 @@ export const Uploader = ({ onChangeValue }: IProps) => {
             }
 
             return true
-            // for (let x = 0; x < files.length; x += 1) {
-            //     if (types.every((type) => files[x].type !== type)) {
-            //         errors += `${files[x].name} is not a supported format\n`;
-            //     }
-            // }
         }
-
-        // if (errors !== "") {
-        //     target.value = "";
-        //     setImageError(errors);
-        //     return false;
-        // }
-        // return true;
-    }
-
-    const isSizeValid = (event: ChangeEvent<HTMLInputElement>) => {
-        const target = (event.target as HTMLInputElement);
-        const { files } = target;
-        const filesArray = Array.from(files as FileList);
-
-        const size = filesArray.reduce((acc, file) => acc + file.size, 0);
-        filesSize.current += size;
-
-        if (filesSize.current > 2_097_152) {
-            target.value = "";
-            setImageError("Размер загруженных файлов превысил 2МБ");
-            return false
-        }
-
-        setImageError(null)
-        return true;
-    }
-
-    const isValid = () => {
-
-        const size = images.reduce((acc, file) => acc + file.size, 0);
-
-        if (size > 2_097_152) {
-            setImageError("Размер загруженных файлов превысил 2МБ");
-            return false
-        }
-
-        setImageError(null)
-        return true;
     }
 
     const onChangeSelection = (event: ChangeEvent<HTMLInputElement>) => {

@@ -5,26 +5,31 @@ import { useState } from 'react';
 
 import { PlanCard } from './components/PlanCard';
 import styles from './Plan.module.scss';
+import { IPlanOption } from '../types';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayChooseModal } from '@/components/PayChooseModal/PayChooseModal';
 import { Portal } from '@/components/Portal';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setChosenPlan } from '@/store/slices/announcement/announcementSlice';
 
 export default function Plan() {
-    const [plan, setPlan] = useState<string>("free");
+    const [plan, setPlan] = useState<IPlanOption>({ title: "free", price: "0"});
     const [isPayOpened, setIsPayOpened] = useState<boolean>(false);
     const router = useRouter();
+    const dispatch = useAppDispatch();
 
     const getApplyBtnText = () => {
-        return plan === "free" ? "Опубликовать" : "Оплатить тариф"
+        return plan.title === "free" ? "Опубликовать" : "Оплатить тариф"
     }
 
     const handleApply = () => {
-        if (plan === "free") {
+        if (plan.title === "free") {
             return;
         }
 
+        dispatch(setChosenPlan(plan))
         setIsPayOpened(true)
     }
 
@@ -40,8 +45,8 @@ export default function Plan() {
                     </CustomTitle>
                     <div className={styles.plansList}>
                         <PlanCard
-                            onChange={() => setPlan("3 days")}
-                            checked={plan === "3 days"}
+                            onChange={() => setPlan({ title: "3 days", price: "20"})}
+                            checked={plan.title === "3 days"}
                             value="3 days"
                             name="plan"
                             title="3 дня"
@@ -53,8 +58,8 @@ export default function Plan() {
                             </div>
                         </PlanCard>
                         <PlanCard
-                            onChange={() => setPlan("7 days")}
-                            checked={plan === "7 days"}
+                            onChange={() => setPlan({ title: "7 days", price: "30"})}
+                            checked={plan.title === "7 days"}
                             value="7 days"
                             name="plan"
                             title="7 дней"
@@ -66,16 +71,16 @@ export default function Plan() {
                             </div>
                         </PlanCard>
                         <PlanCard
-                            onChange={() => setPlan("1 top")}
-                            checked={plan === "1 top"}
+                            onChange={() => setPlan({ title: "1 top", price: "50"})}
+                            checked={plan.title === "1 top"}
                             value="1 top"
                             name="plan"
                             title="Закрепление на первом месте на 3 дня"
                             price="50 руб."
                         />
                         <PlanCard
-                            onChange={() => setPlan("free")}
-                            checked={plan === "free"}
+                            onChange={() => setPlan({ title: "free", price: "0"})}
+                            checked={plan.title === "free"}
                             value="free"
                             name="plan"
                             title="Без тарифа"

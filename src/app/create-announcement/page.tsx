@@ -2,19 +2,27 @@
 
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import styles from "./CreateAnnouncement.module.scss";
+import { IAnnouncement, ICategory, IFilter } from "./types";
+import { getCategoryInfo, getMainSearchCategories } from "@/api/inde";
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
+import { CustomSelect } from "@/components/CustomSelect";
 import { CustomTextarea } from "@/components/CustomTextarea";
 import { CustomTitle } from "@/components/CustomTitle";
 import { Uploader } from "@/components/DragAndDropUploader/Uploader";
+import { useAppDispatch } from "@/store/hooks/hooks";
+import { setAnnouncementData } from "@/store/slices/announcement/announcementSlice";
 
 export default function CreateAnnouncement() {
-
     const router = useRouter();
+    const dispatch = useAppDispatch();
+    const [categories, setCategories] = useState<ICategory[]>([]);
+    const [filters, setFilters] = useState<IFilter[]>([]);
 
     const formik = useFormik({
         initialValues: {
@@ -28,19 +36,11 @@ export default function CreateAnnouncement() {
             description: ""
         },
         validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
-        onSubmit: async (data) => {
-            console.log(data);
-            // router.push('/create-announcement/plan')
+        onSubmit: async (data: IAnnouncement) => {
+            dispatch(setAnnouncementData(data))
+            router.push('/create-announcement/plan')
         },
     });
-
-    /* 
-    1) Выбор категорий в форме 
-    2) Динамическая подгрузка подкатегорий в зависимости от выбранной категории
-    3) UI компонент для выпадающего списка (нет в дизайне)
-    4) Публикация объявления бесплатная 
-    5) Баги в загрузчике: размер файлов
-    */
 
     const getPriceForUsers = (value: string) => {
         const percent = +value * 0.18;
@@ -55,6 +55,26 @@ export default function CreateAnnouncement() {
             formik.setFieldValue('images', newImages);
         } else {
             formik.setFieldValue('images', images);
+        }
+    }
+
+    useEffect(() => {
+        getCategories();
+    }, [])
+
+    const getCategories = async () => {
+        const { data } = await getMainSearchCategories();
+        const categories = data.data.map(({ id, title, url }) => ({ id, title, url }));
+        setCategories(categories)
+    }
+
+    const getSubcategories = async (value: string | number | null) => {
+        setFilters([]);
+
+        const category = categories.find(({ title }) => title === value);
+        if (category) {
+            const { data } = await getCategoryInfo(category.url);
+            setFilters(data.data.filters);
         }
     }
 
@@ -91,47 +111,39 @@ export default function CreateAnnouncement() {
                         <CustomParagraph as="b2" className={styles.fieldTitle}>
                             Категория*
                         </CustomParagraph>
-                        <CustomInput
+                        <CustomSelect
+                            options={categories}
+                            label="title"
                             id="category"
                             name="category"
                             placeholder="Выберите категорию"
                             value={formik.values.category}
                             errorText={formik.errors.category}
                             isError={!!formik.errors.category}
-                            onChange={formik.handleChange}
-                            className={styles.fieldInput}
+                            handleChange={(res) => {
+                                formik.setFieldValue('category', res);
+                                getSubcategories(res);
+                            }}
                         />
                     </div>
-                    <div className={styles.formField}>
+                    {!!filters.length && <div className={styles.formField}>
                         <CustomParagraph as="b2" className={styles.fieldTitle}>
                             Подкатегория 1*
                         </CustomParagraph>
-                        <CustomInput
+                        <CustomSelect
+                            options={filters}
+                            label="title"
                             id="subcategory1"
                             name="subcategory1"
                             placeholder="Выберите подкатегорию 1"
                             value={formik.values.subcategory1}
                             errorText={formik.errors.subcategory1}
                             isError={!!formik.errors.subcategory1}
-                            onChange={formik.handleChange}
-                            className={styles.fieldInput}
+                            handleChange={(res) => {
+                                formik.setFieldValue('subcategory1', res);
+                            }}
                         />
-                    </div>
-                    <div className={styles.formField}>
-                        <CustomParagraph as="b2" className={styles.fieldTitle}>
-                            Подкатегория 2*
-                        </CustomParagraph>
-                        <CustomInput
-                            id="subcategory2"
-                            name="subcategory2"
-                            placeholder="Выберите подкатегорию 2"
-                            value={formik.values.subcategory2}
-                            errorText={formik.errors.subcategory2}
-                            isError={!!formik.errors.subcategory2}
-                            onChange={formik.handleChange}
-                            className={styles.fieldInput}
-                        />
-                    </div>
+                    </div>}
                     <div className={styles.formField}>
                         <CustomParagraph as="b2" className={styles.fieldTitle}>
                             Цена*

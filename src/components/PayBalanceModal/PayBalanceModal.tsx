@@ -4,6 +4,8 @@ import styles from './PayBalanceModal.module.scss'
 import { CustomTitle } from '../CustomTitle';
 import { PayInfoLabel } from '../PayInfoLabel';
 import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectChosenPlan } from '@/store/slices/announcement/announcementSlice';
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 
@@ -13,6 +15,7 @@ interface IProps {
 
 export const PayBalanceModal = ({ onClose }: IProps) => {
     const windowWidth = useWindowWidth();
+    const chosenPlan = useAppSelector(selectChosenPlan);
 
     const enoughMoney = true;
 
@@ -47,7 +50,7 @@ export const PayBalanceModal = ({ onClose }: IProps) => {
                 </div>
                 <div className={styles.modalFooter}>
                     <PayInfoLabel>
-                        <p className={styles.modalLabel}>К оплате: <span>X руб.</span></p>
+                        <p className={styles.modalLabel}>К оплате: <span>{chosenPlan?.price} руб.</span></p>
                     </PayInfoLabel>
                     <CustomButton
                         type="button"

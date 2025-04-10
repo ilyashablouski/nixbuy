@@ -2,6 +2,7 @@ import { announcementSlice } from "./slices/announcement/announcementSlice";
 import { authSlice } from "./slices/auth/authSlice";
 import { isUserAuthSlice } from "./slices/auth/isUserAuthSlice";
 import { recoveryPasswordSlice } from "./slices/auth/recoveryPasswordSlice";
+import { userSlice } from "@/store/slices/user/userSlice";
 
 export const rootReducer = {
   [authSlice.name]: authSlice.reducer,

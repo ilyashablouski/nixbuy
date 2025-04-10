@@ -49,9 +49,9 @@ export const Header = () => {
       <WidthWrapper className={styles.wrapper}>
         <div className={styles.leftWrapper}>
           <Link href="/" className={styles.logoLink}>
-            <LogoIcon className={styles.logo} />
+            <LogoIcon className={styles.logo}/>
           </Link>
-          <Navigation />
+          <Navigation/>
         </div>
         <div className={styles.rightWrapper}>
           <div>
@@ -95,7 +95,7 @@ export const Header = () => {
             Подать объявление
           </CustomButton>
         </div>
-        <MobileNav />
+        <MobileNav/>
       </WidthWrapper>
     </header>
   );

@@ -2,15 +2,19 @@
 
 import { useFormik } from "formik";
 import { FC } from "react";
+import { toast } from "react-toastify";
 
 import styles from "./RecoveryPasswordCodeForm.module.scss";
 import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
+import { getRecoveryPasswordCheckCode } from "@/api/auth/auth";
+import { setServerToken } from "@/api/token/token";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
-import { useAppDispatch } from "@/store/hooks/hooks";
-import { setRecoveryPasswordCode } from "@/store/slices/auth/recoveryPasswordSlice";
+import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
+import { useAppSelector } from "@/store/hooks/hooks";
+import { selectRecoveryData } from "@/store/slices/auth/recoveryPasswordSlice";
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -19,15 +23,40 @@ interface IProps {
 export const RecoveryPasswordCodeForm: FC<IProps> = ({
   setActiveFormHandler,
 }) => {
-  const dispatch = useAppDispatch();
+  const recoveryPassData = useAppSelector(selectRecoveryData);
 
   const formik = useFormik({
     initialValues: {
       code: "",
     },
-    onSubmit: (data) => {
-      dispatch(setRecoveryPasswordCode(data.code));
-      setActiveFormHandler(AUTH_PATHS.recoveryPassSteps.createNewPass);
+    onSubmit: async (data) => {
+      if (recoveryPassData.email) {
+        try {
+          const RecoveryPasswordResp = await getRecoveryPasswordCheckCode({
+            email: recoveryPassData.email,
+            code: +data.code
+          })
+          if (RecoveryPasswordResp.data.ok) {
+            const setTokenResp = await setServerToken({
+              accessToken: RecoveryPasswordResp.data.data.accessToken,
+              refreshToken: RecoveryPasswordResp.data.data.refreshToken,
+            });
+
+            if (setTokenResp.status !== 200) {
+              throw new Error(
+                `Failed to set server tokens. Status: ${setTokenResp.status}`
+              );
+            }
+            setActiveFormHandler(AUTH_PATHS.recoveryPassSteps.createNewPass);
+          }
+        }
+        catch (error) {
+          toast.error(RESPONSE_MESSAGES.unknownError);
+          console.error(error);
+        }
+      } else {
+        toast.error(RESPONSE_MESSAGES.unknownError);
+      }
     },
   });
 

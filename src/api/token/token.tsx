@@ -27,6 +27,17 @@ export const getServerToken = (): Promise<
   });
 };
 
+export const refreshAccessToken = (refreshToken: string): Promise<
+  AxiosResponse<{accessToken: string}>> => {
+  return request({
+    method: "POST",
+    url: API_PATHS.apiRouts.refreshAccessToken,
+    headers: {
+      Authorization: `Bearer ${refreshToken}`,
+    },
+  })
+}
+
 export const deleteServerToken = () => {
   return request({
     method: "POST",

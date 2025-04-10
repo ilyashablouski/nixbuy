@@ -9,4 +9,5 @@ export const rootReducer = {
   [isUserAuthSlice.name]: isUserAuthSlice.reducer,
   [recoveryPasswordSlice.name]: recoveryPasswordSlice.reducer,
   [announcementSlice.name]: announcementSlice.reducer,
+  [userSlice.name]: userSlice.reducer,
 };

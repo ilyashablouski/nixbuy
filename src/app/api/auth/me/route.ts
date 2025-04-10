@@ -38,15 +38,11 @@ export async function GET() {
       { status: 200 },
     );
 
-    responseWithCookies.cookies.set('accessToken', newAccessToken, {
-      httpOnly: true,
-      path: '/',
-      expires: new Date(Date.now() + 3600 * 1000), // 1 час
-    });
+    responseWithCookies.cookies.set('accessToken', newAccessToken, { httpOnly: true });
 
     return responseWithCookies;
   } catch (error) {
-    console.error('Auth check error:', error);
+    console.error(error);
     return NextResponse.json({ isAuth: false, error: 'Internal server error' }, { status: 500 });
   }
 }

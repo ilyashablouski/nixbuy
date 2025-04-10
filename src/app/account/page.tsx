@@ -58,11 +58,8 @@ export default function Account() {
           data: { accessToken },
         } = await getServerToken();
 
-        console.log('accessToken', accessToken);
-
         // Отправляем запрос на сервер
         const response = await updateUserAvatarReq(formData, accessToken);
-        console.log('response:', response);
 
         // Предполагаем, что сервер возвращает URL или идентификатор нового аватара
         const newAvatarUrl = response.data.avatar; // адаптируй под реальный ответ сервера

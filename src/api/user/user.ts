@@ -19,6 +19,7 @@ export const getUserProfileReq = (
 
 //Todo: finish after correct avatar endpoint
 export const updateUserAvatarReq = (data: FormData, accessToken: string): Promise<AxiosResponse> => {
+  console.log('accessToken', accessToken);
   return request({
     method: 'PUT',
     url: API_PATHS.user.updateAvatar,

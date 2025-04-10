@@ -8,14 +8,14 @@ import styles from './account.module.scss';
 import { FriendForm } from './component/FriendForm';
 import { Notification } from './component/Notification';
 import { TwoFactory } from './component/TwoFactor';
-import { updateUserAvatarReq } from '@/api';
+import { getServerToken } from '@/api';
 import { ChangePassword } from '@/app/account/component/ChangePassword';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
 import { Comment } from '@/components/AccountPage/Comment';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
-import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { authedUser, updateUserAvatar } from '@/store/slices/user/userSlice';
+import { useAppSelector } from '@/store/hooks/hooks';
+import { authedUser } from '@/store/slices/user/userSlice';
 
 import ArrowIcon from '@/assets/icons/arrows/Arrow.svg';
 
@@ -70,7 +70,7 @@ export default function Account() {
   const [isTwoFactory, setIsTwoFactory] = useState(false);
   const [isNotification, setIsNotification] = useState(false);
 
-  const dispatch = useAppDispatch();
+  // const dispatch = useAppDispatch();
   const user = useAppSelector(authedUser);
 
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -81,16 +81,18 @@ export default function Account() {
         formData.append('file', file);
 
         //ToDo: remove if access_token is not needed
-        // const {
-        //   data: { accessToken },
-        // } = await getServerToken();
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        console.log('accessToken', accessToken);
 
         // Отправляем запрос на сервер
-        const response = await updateUserAvatarReq(formData);
+        // const response = await updateUserAvatarReq(formData);
 
         // Предполагаем, что сервер возвращает URL или идентификатор нового аватара
-        const newAvatarUrl = response.data.avatar; // адаптируй под реальный ответ сервера
-        dispatch(updateUserAvatar(newAvatarUrl));
+        // const newAvatarUrl = response.data.avatar; // адаптируй под реальный ответ сервера
+        // dispatch(updateUserAvatar(newAvatarUrl));
         toast.success(RESPONSE_MESSAGES.updateAvatarSuccess);
       } catch (error) {
         console.error('Error uploading avatar:', error);

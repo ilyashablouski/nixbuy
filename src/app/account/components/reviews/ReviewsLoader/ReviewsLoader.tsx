@@ -60,7 +60,7 @@ export const ReviewsLoader: FC<IReviewsLoaderProps> = ({
     }
 
     fetchReviews();
-  }, [userId, accessToken]);
+  }, [userId]);
 
   return <ReviewsContent reviews={reviews} />;
 };

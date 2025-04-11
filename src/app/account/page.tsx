@@ -37,6 +37,8 @@ const advertising = [
   },
 ];
 
+// const infinityAccessToken = process.env.NEXT_PUBLIC_ACCESS_TOKEN || '';
+
 export default function Account() {
   const [isChangePassword, setIsChangePassword] = useState(false);
   const [isInviteFriend, setIsInviteFriend] = useState(false);
@@ -50,19 +52,29 @@ export default function Account() {
     const file = event.target.files?.[0];
     if (file) {
       try {
+        // Проверяем, что файл корректен
+        console.log('Selected file:', {
+          name: file.name,
+          size: file.size,
+          type: file.type,
+        });
+
         const formData = new FormData();
         formData.append('file', file);
 
-        //ToDo: remove if access_token is not needed
+        // Для отладки: проверяем содержимое FormData
+        for (const pair of formData.entries()) {
+          console.log(`FormData entry: ${pair[0]} =`, pair[1]);
+        }
+
         const {
           data: { accessToken },
         } = await getServerToken();
 
-        // Отправляем запрос на сервер
         const response = await updateUserAvatarReq(formData, accessToken);
+        console.log('Server response:', response.data);
 
-        // Предполагаем, что сервер возвращает URL или идентификатор нового аватара
-        const newAvatarUrl = response.data.avatar; // адаптируй под реальный ответ сервера
+        const newAvatarUrl = response.data.avatar;
         dispatch(updateUserAvatar(newAvatarUrl));
         toast.success(RESPONSE_MESSAGES.updateAvatarSuccess);
       } catch (error) {
@@ -72,9 +84,9 @@ export default function Account() {
     }
   };
 
-  if (!user || isNaN(user.id)) {
-    return <div>Загрузка...</div>;
-  }
+  // if (!user || isNaN(user.id)) {
+  //   return <div>Загрузка...</div>;
+  // }
 
   return (
     <>
@@ -90,7 +102,11 @@ export default function Account() {
 
         <section className={styles.wrapper}>
           <div className={styles.user}>
-            <AccountHeader userName={user.name} rating={user.rating} avatar={user.avatar} />
+            <AccountHeader
+              userName={user?.name ?? ''}
+              rating={user?.rating ?? ''}
+              avatar={user?.avatar ?? null}
+            />
             <div className={styles.buttons}>
               <button>
                 <input
@@ -129,7 +145,7 @@ export default function Account() {
             </div>
 
             <Suspense fallback={<CustomParagraph>Загрузка отзывов...</CustomParagraph>}>
-              <ReviewsLoader userId={String(user.id)} />
+              <ReviewsLoader userId={String(user?.id)} />
             </Suspense>
           </div>
 

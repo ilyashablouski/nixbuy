@@ -48,7 +48,7 @@ const ReviewsLoader: FC<IReviewsLoaderProps> = ({ userId }) => {
         //   data: { accessToken },
         // } = await getServerToken();
 
-        // const response = await getUserProfileReq(userId, accessToken);
+        // const response = await getUserProfileReq(accessToken);
         // const { reviews } = response.data;
         setReviews(reviewsMockData);
       } catch (error) {

@@ -10,22 +10,19 @@ export const getUserProfileReq = (
 ): Promise<AxiosResponse<IUserProfileRespData>> => {
   return request({
     method: 'GET',
-    url: API_PATHS.user.getUserById(id),
+    url: API_PATHS.user.getUserProfile,
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
   });
 };
 
-//Todo: finish after correct avatar endpoint
 export const updateUserAvatarReq = (data: FormData, accessToken: string): Promise<AxiosResponse> => {
-  console.log('accessToken', accessToken);
   return request({
     method: 'PUT',
     url: API_PATHS.user.updateAvatar,
     data,
     headers: {
-      'Content-Type': 'multipart/form-data',
       Authorization: `Bearer ${accessToken}`,
     },
   });

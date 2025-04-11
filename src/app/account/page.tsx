@@ -106,6 +106,7 @@ export default function Account() {
               userName={user?.name ?? ''}
               rating={user?.rating ?? ''}
               avatar={user?.avatar ?? null}
+              createdAt={user?.createdAt ?? ''}
             />
             <div className={styles.buttons}>
               <button>

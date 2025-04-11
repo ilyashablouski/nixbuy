@@ -4,17 +4,19 @@ import Image from 'next/image';
 import { FC, useEffect, useState } from 'react';
 
 import styles from './accountHeader.module.scss';
+import { getFormattedDate } from '@/utils/getFormattedDate';
 import { generateAvatarName } from '@/utils/transformUserName';
 
 import StarIcon from '@/assets/icons/stars/StarIcon.svg';
 
-type AccountHeaderProps = {
+interface IAccountHeaderProps {
   userName: string;
   rating: string;
   avatar: string | null;
-};
+  createdAt: string;
+}
 
-export const AccountHeader: FC<AccountHeaderProps> = ({ userName, rating, avatar }) => {
+export const AccountHeader: FC<IAccountHeaderProps> = ({ userName, rating, avatar, createdAt }) => {
   const [avatarName, setAvatarName] = useState('');
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export const AccountHeader: FC<AccountHeaderProps> = ({ userName, rating, avatar
 
       <div className={styles.user__info}>
         <p className={styles.user__name}>{userName}</p>
-        <p className={styles.user__last_time}>с 12 января 2024</p>
+        <p className={styles.user__last_time}>с {getFormattedDate(createdAt)}</p>
       </div>
 
       <div className={styles.user__raiting}>

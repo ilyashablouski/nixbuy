@@ -1,13 +1,10 @@
-import { FC, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
+import { getServerToken, getUserProfileReq } from '@/api';
 import ReviewsContent from '@/app/account/components/reviews/ReviewsContent';
 import { ReviewsType } from '@/app/account/components/reviews/types';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
-
-interface IReviewsLoaderProps {
-  userId: string;
-}
 
 // тестовые данные (комментарии)
 const reviewsMockData: ReviewsType = [
@@ -37,20 +34,20 @@ const reviewsMockData: ReviewsType = [
   },
 ];
 
-const ReviewsLoader: FC<IReviewsLoaderProps> = ({ userId }) => {
+const ReviewsLoader = () => {
   const [reviews, setReviews] = useState<ReviewsType>(reviewsMockData);
 
   useEffect(() => {
     async function fetchReviews() {
       try {
-        //Todo: uncomment when access_token is needed
-        // const {
-        //   data: { accessToken },
-        // } = await getServerToken();
+        const {
+          data: { accessToken },
+        } = await getServerToken();
 
-        // const response = await getUserProfileReq(accessToken);
+        const response = await getUserProfileReq(accessToken);
+        console.log('response.data:', response.data);
         // const { reviews } = response.data;
-        setReviews(reviewsMockData);
+        // setReviews(reviews);
       } catch (error) {
         console.error(RESPONSE_MESSAGES.profileReviewsLoadError, error);
         toast.error(RESPONSE_MESSAGES.profileReviewsLoadError);
@@ -58,7 +55,7 @@ const ReviewsLoader: FC<IReviewsLoaderProps> = ({ userId }) => {
     }
 
     fetchReviews();
-  }, [userId]);
+  }, []);
 
   return <ReviewsContent reviews={reviews} />;
 };

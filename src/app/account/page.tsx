@@ -145,7 +145,7 @@ export default function Account() {
             </div>
 
             <Suspense fallback={<CustomParagraph>Загрузка отзывов...</CustomParagraph>}>
-              <ReviewsLoader userId={String(user?.id)} />
+              <ReviewsLoader />
             </Suspense>
           </div>
 

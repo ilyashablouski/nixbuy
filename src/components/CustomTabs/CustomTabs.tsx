@@ -9,15 +9,17 @@ interface IProps {
   tabs: ITab[];
   activeTab: string;
   setActiveTabHandler: (value: string) => void;
+  className?: string;
 }
 
 export const CustomTabs: FC<IProps> = ({
   tabs,
   activeTab,
   setActiveTabHandler,
+  className,
 }) => {
   return (
-    <div className={styles.root}>
+    <div className={classNames(styles.root, className)}>
       {tabs.map((item) => {
         return (
           <CustomButton

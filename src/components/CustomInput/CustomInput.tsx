@@ -16,6 +16,7 @@ interface IProps {
   isError?: boolean;
   errorText?: string;
   className?: string;
+  autoComplete?: string;
   id?: string;
   type?: "text" | "number" | "password" | "email";
   isDisabled?: boolean;
@@ -29,6 +30,7 @@ export const CustomInput: FC<IProps> = ({
   theme,
   nameMoney,
   isError,
+  autoComplete,
   className,
   type = "text",
   id = nanoid(),
@@ -44,6 +46,7 @@ export const CustomInput: FC<IProps> = ({
         name={name}
         type={type}
         placeholder={placeholder}
+        autoComplete={autoComplete}
         className={classNames(
           styles.input,
           { [styles.error]: isError },

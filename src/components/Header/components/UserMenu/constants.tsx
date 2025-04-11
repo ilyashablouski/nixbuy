@@ -8,10 +8,10 @@ import CardIcon from "@/assets/icons/userMenu/Card.svg";
 import SettingsIcon from "@/assets/icons/userMenu/Settings.svg";
 
 export const userMenuData: IUserMenuData[] = [
-  { id: "Профиль", text: "Профиль", icon: AccountIcon },
-  { id: "Мои товары", text: "Мои товары", icon: BagIcon },
-  { id: "Финансы", text: "Финансы", icon: CardIcon },
-  { id: "Настройки", text: "Настройки", icon: SettingsIcon },
+  { id: "Профиль", text: "Профиль", icon: AccountIcon, link: "/" },
+  { id: "Мои товары", text: "Мои товары", icon: BagIcon, link: "/" },
+  { id: "Финансы", text: "Финансы", icon: CardIcon, link: "/finances" },
+  { id: "Настройки", text: "Настройки", icon: SettingsIcon, link: "/" },
 ];
 
 export const userNotificationData: INotificationData[] = [

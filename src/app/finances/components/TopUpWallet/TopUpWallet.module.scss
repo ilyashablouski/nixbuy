@@ -1,0 +1,79 @@
+.form {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  row-gap: 40px;
+}
+
+.formField {
+  max-width: 361px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+
+  & .fieldTitle {
+      color: $text-primary;
+  }
+
+  & .fieldInput {
+      width: 100%;
+  }
+
+  & .fieldValidation {
+    margin: 0;
+    font-size: 14px;
+    color: $text-base-first;
+  }
+}
+
+.payItems {
+  display: flex;
+  justify-content: space-between;
+  column-gap: 24px;
+  flex-wrap: wrap;
+
+  & .payItemsColumn {
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+  }
+
+  & .payItem {
+    padding: 24px;
+    width: 390px;
+  }
+}
+
+.footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  & .footerText {
+    margin: 0;
+    max-width: 230px;
+    color: $text-base-first;
+    font-size: 12px;
+    line-height: 16px;
+
+    & span {
+      color: $text-primary;
+    }
+  }
+
+  & .footerButtons {
+    display: flex;
+    column-gap: 12px;
+  }
+
+  & .footerLabel {
+    margin: 0 24px;
+    color: $text-primary;
+
+    & span {
+      color: $text-green;
+    }
+  }
+}

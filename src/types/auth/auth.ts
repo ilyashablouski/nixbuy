@@ -58,4 +58,5 @@ export interface IUserRespData {
   avatar: string;
   shortName: string;
   balance: number;
+  createdAt: string;
 }

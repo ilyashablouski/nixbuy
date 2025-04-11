@@ -84,9 +84,9 @@ export default function Account() {
     }
   };
 
-  // if (!user || isNaN(user.id)) {
-  //   return <div>Загрузка...</div>;
-  // }
+  if (!user || isNaN(user.id)) {
+    return <CustomParagraph> User not found</CustomParagraph>;
+  }
 
   return (
     <>
@@ -103,10 +103,10 @@ export default function Account() {
         <section className={styles.wrapper}>
           <div className={styles.user}>
             <AccountHeader
-              userName={user?.name ?? ''}
-              rating={user?.rating ?? ''}
-              avatar={user?.avatar ?? null}
-              createdAt={user?.createdAt ?? ''}
+              userName={user.name}
+              rating={user.rating}
+              avatar={user.avatar}
+              createdAt={user.createdAt}
             />
             <div className={styles.buttons}>
               <button>

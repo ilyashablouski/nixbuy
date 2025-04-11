@@ -8,6 +8,7 @@ export interface IUpdateProfileData {
   avatar?: string;
 }
 
+//Todo: remove if not needed
 export interface IUpdateTelegramNotificationsData {
   telegramNickname: string;
   telegramNotificationsEnabled: boolean;

@@ -59,7 +59,7 @@ export interface IUserRespData {
   shortName: string;
   balance: number;
   rating: string;
-  createdAt: Date;
+  createdAt: Date | string;
   reviews: Array<any>;
   isTwoFactorAuthenticationEnabled: boolean;
 }

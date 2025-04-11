@@ -16,6 +16,9 @@ const initialState: IInitialState = {
     avatar: null,
     balance: 0,
     rating: '0',
+    reviews: [],
+    isTwoFactorAuthenticationEnabled: false,
+    createdAt: '',
   },
 };
 

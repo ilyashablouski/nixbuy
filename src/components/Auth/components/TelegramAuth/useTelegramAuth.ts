@@ -1,5 +1,7 @@
 import { toast } from "react-toastify";
 
+import { API_PATHS } from "@/api/API_PATHS";
+
 interface ITelegramUserData {
   id: number;
   first_name: string;
@@ -11,6 +13,7 @@ interface ITelegramUserData {
 }
 
 const useTelegramAuth = () => {
+  const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
 
   const startTelegramAuth = () => {
     if (typeof window === "undefined") return;
@@ -26,7 +29,7 @@ const useTelegramAuth = () => {
       dataOnauth: async (userData: ITelegramUserData) => {
         console.log("TelegramLoginWidget", userData);
         try {
-          const res = await fetch("https://api.nixbuy.com/v1/api/auth/telegram", {
+          const res = await fetch(`${baseURL}${API_PATHS.auth.telegramLogin}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(userData),

@@ -12,6 +12,7 @@ export const API_PATHS = {
     recoveryPasswordEmail: '/v1/api/auth/reset-password/initiate',
     recoveryPasswordCheckCode: '/v1/api/auth/reset-password/check-code',
     recoveryPassword: '/v1/api/auth/reset-password/change-password',
+    twoFactorAuthGenerateQrCode: 'v1/api/auth/2fa/generate',
   },
   user: {
     getUserProfile: 'v1/api/user/my-profile',

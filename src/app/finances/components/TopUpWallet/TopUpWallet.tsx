@@ -1,5 +1,4 @@
 "use client"
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import styles from './TopUpWallet.module.scss'
@@ -11,7 +10,6 @@ import { PayInfoLabel } from "@/components/PayInfoLabel";
 import { RadioLabel } from "@/components/RadioLabel";
 
 export const TopUpWallet = () => {
-  const router = useRouter();
   const [price, setPrice] = useState("");
   const [payMethod, setPayMethod] = useState("russia");
 
@@ -40,41 +38,23 @@ export const TopUpWallet = () => {
         <p className={styles.fieldValidation}>Минимальная сумма пополнения 30 RUB</p>
       </div>
       <div className={styles.payItems}>
-        <div className={styles.payItemsColumn}>
-          {topUpItems.slice(0, 4).map(({ id, label, value, comission }) => (
-            <RadioLabel
-              key={id}
-              label={label}
-              name="method"
-              value={value}
-              checked={value === payMethod}
-              onChange={() => setPayMethod(value)}
-              className={styles.payItem}
-              rightContent={comission}
-            />
-          ))}
-        </div>
-        <div className={styles.payItemsColumn}>
-          {topUpItems.slice(4).map(({ id, label, value, comission }) => (
-            <RadioLabel
-              key={id}
-              label={label}
-              name="method"
-              value={value}
-              checked={value === payMethod}
-              onChange={() => setPayMethod(value)}
-              className={styles.payItem}
-              rightContent={comission}
-            />
-          ))}
-        </div>
+        {topUpItems.map(({ id, label, value, comission }) => (
+          <RadioLabel
+            key={id}
+            label={label}
+            name="topUp"
+            value={value}
+            checked={value === payMethod}
+            onChange={() => setPayMethod(value)}
+            className={styles.payItem}
+            rightContent={comission}
+          />
+        ))}
       </div>
       <div className={styles.footer}>
         <p className={styles.footerText}>При выборе способа оплаты взимается комиссия платежного сервиса <span>70 RUB</span></p>
         <div className={styles.footerButtons}>
-          <PayInfoLabel>
-            <p className={styles.footerLabel}>Сумма к оплате: <span>12 руб.</span></p>
-          </PayInfoLabel>
+          <PayInfoLabel title="Сумма к оплате" sum="12" />
           <CustomButton
             type="button"
             theme="tertiary"

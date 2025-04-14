@@ -90,9 +90,7 @@ export const PayChooseModal = ({ onClose }: IProps) => {
                     ))}
                 </div>
                 <div className={styles.modalFooter}>
-                    <PayInfoLabel>
-                        <p className={styles.modalLabel}>К оплате: <span>{chosenPlan?.price} руб.</span></p>
-                    </PayInfoLabel>
+                    <PayInfoLabel title="К оплате" sum={chosenPlan?.price} />
                     <CustomButton
                         type="button"
                         theme="tertiary"

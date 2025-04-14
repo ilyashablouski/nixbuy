@@ -9,18 +9,46 @@ interface IProps {
   name: string;
   onChange: () => void;
   label: string;
+  theme?: "green" | "yellow";
   className?: string;
   rightContent?: string;
 }
 
-export const RadioLabel = ({ checked, value, name, onChange, className, rightContent, label }: IProps) => {
+export const RadioLabel = ({
+  checked,
+  value,
+  name,
+  onChange,
+  className,
+  rightContent,
+  label,
+  theme = "green"
+}: IProps) => {
   return (
-    <label className={classNames(styles.card, className, { [styles.cardSelected]: checked })}>
+    <label className={classNames(
+      styles.card,
+      className,
+      { [styles.cardSelectedGreen]: checked && theme === "green" },
+      { [styles.cardSelectedYellow]: checked && theme === "yellow" }
+    )}>
       <div className={styles.cardLeft}>
-        <CustomRadio onChange={onChange} value={value} name={name} checked={checked} />
+        <CustomRadio
+          theme={theme}
+          onChange={onChange}
+          value={value}
+          name={name}
+          checked={checked}
+        />
         {label}
       </div>
-      {rightContent && <div className={styles.cardRight}>{rightContent}</div>}
+      {rightContent &&
+        <div className={classNames(
+          { [styles.cardRightGreen]: checked && theme === "green" },
+          { [styles.cardRightYellow]: checked && theme === "yellow" })}
+        >
+          {rightContent}
+        </div>
+      }
     </label>
   )
 }

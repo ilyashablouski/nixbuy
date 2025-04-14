@@ -3,6 +3,10 @@
   display: flex;
   flex-direction: column;
   row-gap: 40px;
+
+  @include media-max(827px - 0.2) {
+    row-gap: 32px;
+  }
 }
 
 .formField {
@@ -25,23 +29,38 @@
     font-size: 14px;
     color: $text-base-first;
   }
+
+  @include media-max(827px - 0.2) {
+    margin: 0 auto;
+  }
+
+  @include media-max(520px - 0.2) {
+    max-width: unset;
+  }
 }
 
 .payItems {
+  max-width: 804px;
   display: flex;
   justify-content: space-between;
-  column-gap: 24px;
+  row-gap: 12px;
   flex-wrap: wrap;
-
-  & .payItemsColumn {
-    display: flex;
-    flex-direction: column;
-    row-gap: 12px;
-  }
 
   & .payItem {
     padding: 24px;
     width: 390px;
+  }
+
+  @include media-max(827px - 0.2) {
+    justify-content: center;
+  }
+
+  @include media-max(520px - 0.2) {
+    & .payItem {
+      padding: 16px;
+      width: 100%;
+      font-size: 12px;
+    }
   }
 }
 
@@ -68,12 +87,36 @@
     column-gap: 12px;
   }
 
-  & .footerLabel {
-    margin: 0 24px;
-    color: $text-primary;
+  & .submitBtn {
+    height: 44px;
+  }
 
-    & span {
-      color: $text-green;
+  @include media-max(827px - 0.2) {
+    margin-top: 0;
+    flex-direction: column;
+    row-gap: 32px;
+
+    & .footerText {
+      text-align: center;
+    }
+
+    & .footerButtons {
+      flex-direction: column;
+      row-gap: 12px;
+    }
+
+    & .submitBtn {
+      justify-content: center;
+    }
+  }
+
+  @include media-max(520px - 0.2) {
+    & .footerText {
+      max-width: unset;
+    }
+
+    & .footerButtons {
+      width: 100%;
     }
   }
 }

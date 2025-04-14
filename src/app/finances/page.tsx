@@ -2,6 +2,7 @@
 import { useState } from 'react';
 
 import { TopUpWallet } from './components/TopUpWallet';
+import { WithdrawWallet } from './components/WithdrawWallet';
 import styles from './Finances.module.scss'
 import { CustomCaption } from '@/components/CustomCaption';
 import { CustomTabs } from '@/components/CustomTabs';
@@ -66,6 +67,7 @@ export default function Finances() {
                     name: "Вывод",
                   },
                 ]}
+                theme={activeTab === "top-up" ? "green" : "yellow"}
                 activeTab={activeTab}
                 setActiveTabHandler={setActiveTab}
               />
@@ -73,7 +75,7 @@ export default function Finances() {
             {activeTab === "top-up" ? (
               <TopUpWallet />
             ) : (
-              <div>Hi</div>
+              <WithdrawWallet />
             )}
           </div>
         </div>

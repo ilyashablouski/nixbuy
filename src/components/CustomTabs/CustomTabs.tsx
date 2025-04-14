@@ -10,6 +10,7 @@ interface IProps {
   activeTab: string;
   setActiveTabHandler: (value: string) => void;
   className?: string;
+  theme?: "green" | "yellow" | "white";
 }
 
 export const CustomTabs: FC<IProps> = ({
@@ -17,6 +18,7 @@ export const CustomTabs: FC<IProps> = ({
   activeTab,
   setActiveTabHandler,
   className,
+  theme = "white"
 }) => {
   return (
     <div className={classNames(styles.root, className)}>
@@ -24,9 +26,11 @@ export const CustomTabs: FC<IProps> = ({
         return (
           <CustomButton
             key={item.id}
-            className={classNames(styles.btn, {
-              [styles.activeBtn]: activeTab === item.id,
-            })}
+            className={classNames(styles.btn, 
+              { [styles.activeBtn]: activeTab === item.id },
+              { [styles.activeGreen]: activeTab === item.id && theme === "green" },
+              { [styles.activeYellow]: activeTab === item.id && theme === "yellow" },
+            )}
             onClick={() => setActiveTabHandler(item.id)}
           >
             {item.name}

@@ -11,6 +11,8 @@ export const API_PATHS = {
     googleLogin: "v1/api/auth/google/login",
     googleCallback: "v1/api/auth/google/callback",
     VKLogin: "/v1/api/auth/vk/login",
+    VKCallback: "v1/api/auth/vk/callback",
+    telegramLogin: "/v1/api/auth/telegram/login",
     recoveryPasswordEmail: "/v1/api/auth/reset-password/initiate",
     recoveryPasswordCheckCode:'/v1/api/auth/reset-password/check-code',
     recoveryPassword: "/v1/api/auth/reset-password/change-password",

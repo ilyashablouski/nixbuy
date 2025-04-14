@@ -1,8 +1,10 @@
 "use client";
 
+import { AxiosError } from "axios";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { FC } from "react";
+import { toast } from "react-toastify";
 
 import styles from "./LoginForm.module.scss";
 import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
@@ -12,9 +14,11 @@ import { logInUser, setServerToken } from "@/api/inde";
 import { LOGIN_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
+import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
 import { useAppDispatch } from "@/store/hooks/hooks";
 import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
 import { setUser } from "@/store/slices/user/userSlice";
+import { ErrorResponse } from "@/types/auth/auth";
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -66,13 +70,29 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
           router.push("/");
 
           onClose();
-        } catch (error) {
+        } catch (error: unknown) {
+          const axiosError = error as AxiosError<ErrorResponse>;
+
           console.error(error);
+
+          if (axiosError.response) {
+            const status = axiosError.response.status;
+
+            if (status === 401) {
+              toast.error('Неверный логин или пароль');
+            } else {
+              toast.error(RESPONSE_MESSAGES.unknownError);
+            }
+
+          } else if (axiosError.request) {
+            toast.error('Сервер не отвечает. Проверьте соединение.');
+          } else {
+            toast.error(axiosError.message || RESPONSE_MESSAGES.unknownError);
+          }
         }
       } else {
         setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
       }
-      //   onClose();
     },
   });
 

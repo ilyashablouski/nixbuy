@@ -59,9 +59,3 @@ export interface IUserRespData {
   shortName: string;
   balance: number;
 }
-
-export interface ErrorResponse  {
-  statusCode: number;
-  error: string;
-  message: string;
-}

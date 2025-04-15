@@ -11,6 +11,8 @@ import { generate2faQrCode, getServerToken, send2faQrCode } from '@/api';
 import { TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { SPINNER_DATA_URL } from '@/constants/urls';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setTwoFactorAuthenticationEnabled } from '@/store/slices/user/userSlice';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
@@ -23,6 +25,8 @@ type TwoFactorAuthenticationFormProps = {
 //FixMe: Remove this duplicate form because we have LogInCode form
 export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, onClose }) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
+  const dispatch = useAppDispatch();
+
   const formik = useFormik({
     initialValues: {
       twoFactorAuthenticationCode: '',
@@ -54,10 +58,11 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
         }
 
         const { ok, message } = response.data;
-        //ToDo: Возможно потребуется добавить ответ в store
-        
+        console.log('response.data', response.data);
+        console.log('ok', ok);
+        dispatch(setTwoFactorAuthenticationEnabled(ok));
         toast.success(type === 'enable' ? `${message}` : 'Код успешно подтвержден');
-        onClose(false); // Закрываем форму после успеха
+        onClose(false);
       } catch (error) {
         toast.error(RESPONSE_MESSAGES.unknownError);
         console.error(error);
@@ -92,7 +97,7 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, '');
-    formik.setFieldValue('code', value);
+    formik.setFieldValue('twoFactorAuthenticationCode', value);
   };
 
   return (
@@ -133,9 +138,9 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
         placeholder="Код подтверждения"
         inputMode="numeric"
         maxLength={6}
-        value={formik.values.code}
-        errorText={formik.errors.code}
-        isError={!!formik.errors.code}
+        value={formik.values.twoFactorAuthenticationCode}
+        errorText={formik.errors.twoFactorAuthenticationCode}
+        isError={!!formik.errors.twoFactorAuthenticationCode}
         onChange={handleInputChange}
         className={styles.input}
       />

@@ -15,7 +15,7 @@ export const validationErrors = {
   captcha: {
     required: 'Пройдите проверку',
   },
-  code: {
+  twoFactorAuthenticationCode: {
     required: 'Введите код',
     match: 'Код должен состоять из 6 цифр',
   },

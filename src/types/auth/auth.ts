@@ -61,6 +61,7 @@ export interface IUserRespData {
   rating: string;
   createdAt: string;
   reviews: Array<any>;
+  isTelegramNotificationsEnabled: boolean;
   isTwoFactorAuthenticationEnabled: boolean;
 }
 

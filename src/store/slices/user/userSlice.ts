@@ -17,6 +17,7 @@ const initialState: IInitialState = {
     balance: 0,
     rating: '0',
     reviews: [],
+    isTelegramNotificationsEnabled: false,
     isTwoFactorAuthenticationEnabled: false,
     createdAt: '',
   },
@@ -38,6 +39,12 @@ export const userSlice = createSlice({
       }
     },
 
+    setTwoFactorAuthenticationEnabled(state, action: PayloadAction<boolean>) {
+      if (state.user) {
+        state.user.isTwoFactorAuthenticationEnabled = action.payload;
+      }
+    },
+
     //Todo: remove if not neaded
     // updateTelegramSettings(state, action: PayloadAction<IUpdateTelegramNotificationsData>) {
     //   if (state.user) {
@@ -50,6 +57,7 @@ export const userSlice = createSlice({
 
 export const authedUser = (state: RootState) => state.user.user;
 
-export const { setUser, resetUser, updateUserAvatar } = userSlice.actions;
+export const { setUser, resetUser, updateUserAvatar, setTwoFactorAuthenticationEnabled } =
+  userSlice.actions;
 
 export default userSlice.reducer;

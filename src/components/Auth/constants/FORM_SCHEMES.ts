@@ -43,9 +43,9 @@ export const RECOVERY_PASSWORD_FORM_SCHEMES = Yup.object({
 });
 
 export const TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES = Yup.object().shape({
-  code: Yup.string()
-    .required(validationErrors.code.required)
-    .matches(/^\d{6}$/, validationErrors.code.match),
+  twoFactorAuthenticationCode: Yup.string()
+    .required(validationErrors.twoFactorAuthenticationCode.required)
+    .matches(/^\d{6}$/, validationErrors.twoFactorAuthenticationCode.match),
 });
 
 export const CREATE_NEW_PASSWORD_FORM_SCHEMES = Yup.object({

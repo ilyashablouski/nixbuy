@@ -42,12 +42,10 @@ export const RECOVERY_PASSWORD_FORM_SCHEMES = Yup.object({
     .required(validationErrors.captcha.required),
 });
 
-export const TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES = Yup.object({
+export const TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES = Yup.object().shape({
   code: Yup.string()
     .required(validationErrors.code.required)
-    .min(6, validationErrors.code.minMax)
-    .max(6, validationErrors.code.minMax)
-    .matches(/^\d+$/, validationErrors.code.match),
+    .matches(/^\d{6}$/, validationErrors.code.match),
 });
 
 export const CREATE_NEW_PASSWORD_FORM_SCHEMES = Yup.object({

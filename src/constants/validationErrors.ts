@@ -17,7 +17,6 @@ export const validationErrors = {
   },
   code: {
     required: 'Введите код',
-    minMax: 'Код должен содержать 6 символов',
-    match: 'Только цифры',
+    match: 'Код должен состоять из 6 цифр',
   },
 };

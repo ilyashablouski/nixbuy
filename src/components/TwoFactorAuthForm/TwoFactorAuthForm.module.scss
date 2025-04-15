@@ -84,4 +84,11 @@
 
 .qrCode {
   margin-top: 24px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 160px;
+  height: 160px;
 }

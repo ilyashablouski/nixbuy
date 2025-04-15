@@ -9,4 +9,7 @@ export const RESPONSE_MESSAGES = {
   updateAvatarError: 'Ошибка при обновлении аватара',
   profileReviewsLoadError: 'Ошибка при загрузке отзывов',
   tokenError: 'Ошибка получения токена:',
+  twoFactorQrCodeResponseError: 'Ошибка при получении QR-кода',
+  twoFactorQrCodeLoadError: 'Не удалось загрузить QR-код',
+  twoFactorQrCodeCheckError: 'Ошибка при проверке QR-кода',
 };

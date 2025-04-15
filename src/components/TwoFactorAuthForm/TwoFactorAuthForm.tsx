@@ -7,9 +7,10 @@ import { toast } from 'react-toastify';
 import { CustomButton } from '../CustomButton';
 import { CustomInput } from '../CustomInput';
 import styles from './TwoFactorAuthForm.module.scss';
-import { getServerToken } from '@/api';
+import { generate2faQrCode, getServerToken, send2faQrCode } from '@/api';
 import { TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { SPINNER_DATA_URL } from '@/constants/urls';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
@@ -21,15 +22,14 @@ type TwoFactorAuthenticationFormProps = {
 
 //FixMe: Remove this duplicate form because we have LogInCode form
 export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, onClose }) => {
-  const [qrCode, setQrCode] = useState<string | null>(null);
+  const [qrCode, setQrCode] = useState<Base64URLString>('');
   const formik = useFormik({
     initialValues: {
-      code: '',
+      twoFactorAuthenticationCode: '',
     },
     validationSchema: TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES,
     onSubmit: async (data) => {
       try {
-        //ToDo: remove if access_token is not needed
         const {
           data: { accessToken },
         } = await getServerToken();
@@ -37,34 +37,26 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
         let response;
 
         if (type === 'enable') {
-          //ToDo:Запрос для активации 2FA, изменить на реальный url
-          response = await fetch('/api/2fa/verify', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({ code: data.code }),
-          });
+          response = await send2faQrCode(data, accessToken);
         } else {
-          //ToDo: Запрос для подтверждения при входе в аккаунт изменить на реальный url
-          response = await fetch('/api/2fa/authenticate', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({ code: data.code }),
-          });
+          // //ToDo: Запрос для подтверждения при входе в аккаунт изменить на реальный url
+          // response = await fetch('/api/2fa/authenticate', {
+          //   method: 'POST',
+          //   headers: {
+          //     Authorization: `Bearer ${accessToken}`,
+          //   },
+          //   body: JSON.stringify({ code: data.twoFactorAuthenticationCode }),
+          // });
         }
 
-        if (!response.ok) {
-          throw new Error('Ошибка при проверке кода');
+        if (response?.status !== 201) {
+          throw new Error(RESPONSE_MESSAGES.twoFactorQrCodeCheckError);
         }
 
+        const { ok, message } = response.data;
         //ToDo: Возможно потребуется добавить ответ в store
-        // const result = await response.json();
-        toast.success(type === 'enable' ? '2FA успешно включена' : 'Код успешно подтвержден');
+        
+        toast.success(type === 'enable' ? `${message}` : 'Код успешно подтвержден');
         onClose(false); // Закрываем форму после успеха
       } catch (error) {
         toast.error(RESPONSE_MESSAGES.unknownError);
@@ -73,32 +65,23 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
     },
   });
 
-  // Загрузка QR-кода при открытии формы в режиме 'enable'
   useEffect(() => {
     if (type === 'enable') {
       const fetchQrCode = async () => {
         try {
-          //ToDo: remove if access_token is not needed
           const {
             data: { accessToken },
           } = await getServerToken();
 
-          //ToDo:Запрос для активации 2FA, изменить на реальный url
-          const response = await fetch('/api/2fa/enable', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          });
+          const qrCodeUrlResp = await generate2faQrCode(accessToken);
 
-          if (!response.ok) {
-            throw new Error('Ошибка при получении QR-кода');
+          if (qrCodeUrlResp.status !== 201) {
+            throw new Error(RESPONSE_MESSAGES.twoFactorQrCodeResponseError);
           }
-          // Предполагаем, что сервер вернет base64 или URL
-          const { qrCodeUrl } = await response.json();
-          setQrCode(qrCodeUrl);
+
+          setQrCode(qrCodeUrlResp.data);
         } catch (error) {
-          toast.error('Не удалось загрузить QR-код');
+          toast.error(RESPONSE_MESSAGES.twoFactorQrCodeLoadError);
           console.error(error);
         }
       };
@@ -134,9 +117,14 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
           : 'Отсканируйте QR-код, в Google Authenticator появится 6-значный код. Введите код подтверждения для включения аутентификации'}
       </p>
 
-      {type === 'enable' && qrCode && (
+      {type === 'enable' && (
         <div className={styles.qrCode}>
-          <Image src={qrCode} alt="QR-код для Google Authenticator" width={160} height={160} />
+          <Image
+            src={qrCode ? qrCode : SPINNER_DATA_URL}
+            alt="QR-код для Google Authenticator"
+            width={qrCode ? 160 : 70}
+            height={qrCode ? 160 : 70}
+          />
         </div>
       )}
 

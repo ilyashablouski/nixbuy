@@ -63,3 +63,12 @@ export interface IUserRespData {
   reviews: Array<any>;
   isTwoFactorAuthenticationEnabled: boolean;
 }
+
+export interface ITwoFactorAuthCodeData {
+  twoFactorAuthenticationCode: string;
+}
+
+export interface ITwoFactorAuthCodeResp {
+  ok: boolean;
+  message: string;
+}

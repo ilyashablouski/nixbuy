@@ -60,3 +60,9 @@ export interface IUserRespData {
   balance: number;
   createdAt: string;
 }
+
+export interface ErrorResponse  {
+  statusCode: number;
+  error: string;
+  message: string;
+}

@@ -24,6 +24,7 @@ export const getServerToken = (): Promise<
       baseURL: "http://localhost:3000/",
     }),
     url: API_PATHS.apiRouts.getServerToken,
+    withCredentials: true,
   });
 };
 

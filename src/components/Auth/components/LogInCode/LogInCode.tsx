@@ -1,17 +1,18 @@
-"use client";
+'use client';
 
-import { useFormik } from "formik";
+import { useFormik } from 'formik';
 
-import styles from "./LogInCode.module.scss";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomInput } from "@/components/CustomInput";
-import { CustomParagraph } from "@/components/CustomParagraph";
-import { CustomTitle } from "@/components/CustomTitle";
+import styles from './LogInCode.module.scss';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomInput } from '@/components/CustomInput';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { CustomTitle } from '@/components/CustomTitle';
 
+//Todo: remove its component if not needed and use TwoFactorAuthForm instead
 export const LogInCode = () => {
   const formik = useFormik({
     initialValues: {
-      code: "",
+      code: '',
     },
     onSubmit: () => {},
   });
@@ -24,8 +25,8 @@ export const LogInCode = () => {
             Двухфакторная аутентификация
           </CustomTitle>
           <CustomParagraph as="b3">
-            Пожалуйста, введите код из приложения Google Authenticator,
-            чтобы подтвердить, что вы — владелец аккаунта
+            Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец
+            аккаунта
           </CustomParagraph>
         </div>
         <CustomInput

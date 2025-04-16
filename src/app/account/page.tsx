@@ -10,12 +10,13 @@ import { ChangePassword } from '@/app/account/components/ChangePassword';
 import { FriendForm } from '@/app/account/components/FriendForm';
 import { Notification } from '@/app/account/components/Notification';
 import ReviewsLoader from '@/app/account/components/reviews/ReviewsLoader';
-import { TwoFactory } from '@/app/account/components/TwoFactor';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
+import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { authedUser, updateUserAvatar } from '@/store/slices/user/userSlice';
 
 import ArrowIcon from '@/assets/icons/arrows/Arrow.svg';
@@ -37,12 +38,9 @@ const advertising = [
   },
 ];
 
-// const infinityAccessToken = process.env.NEXT_PUBLIC_ACCESS_TOKEN || '';
-
 export default function Account() {
   const [isChangePassword, setIsChangePassword] = useState(false);
   const [isInviteFriend, setIsInviteFriend] = useState(false);
-  const [isTwoFactory, setIsTwoFactory] = useState(false);
   const [isNotification, setIsNotification] = useState(false);
 
   const dispatch = useAppDispatch();
@@ -84,6 +82,11 @@ export default function Account() {
     }
   };
 
+  const handleEnable2faClick = () => {
+    dispatch(setAuthPath(AUTH_PATHS.logInCreate2fa));
+    dispatch(setIsAuthPortal(true));
+  };
+
   if (!user || isNaN(user.id)) {
     return <CustomParagraph> User not found</CustomParagraph>;
   }
@@ -91,7 +94,6 @@ export default function Account() {
   return (
     <>
       {isInviteFriend ? <FriendForm onClose={() => setIsInviteFriend(false)} /> : null}
-      {isTwoFactory ? <TwoFactory type="enable" onClose={() => setIsTwoFactory(false)} /> : null}
       {isNotification ? <Notification onClose={() => setIsNotification(false)} /> : null}
       {isChangePassword ? <ChangePassword onClose={() => setIsChangePassword(false)} /> : null}
 
@@ -126,7 +128,7 @@ export default function Account() {
                 Уведомления
                 <div className={styles.buttons__wrapper}>
                   <div className={styles.buttons__second}>
-                    {/*{user?.telegramNotificationsEnabled ? 'Вкл.' : 'Выкл.'}*/}
+                    {user?.isTelegramNotificationsEnabled ? 'Вкл.' : 'Выкл.'}
                   </div>
                   <ArrowIcon />
                 </div>
@@ -141,7 +143,7 @@ export default function Account() {
                   <Advertising
                     {...item}
                     key={index}
-                    buttonClick={index === 0 ? () => setIsInviteFriend(true) : () => setIsTwoFactory(true)}
+                    buttonClick={index === 0 ? () => setIsInviteFriend(true) : () => handleEnable2faClick()}
                   />
                 );
               })}
@@ -158,7 +160,9 @@ export default function Account() {
                 <Advertising
                   {...item}
                   key={id}
-                  buttonClick={id === 0 ? () => setIsInviteFriend(true) : () => setIsTwoFactory(true)}
+                  buttonClick={
+                    id === 0 ? () => setIsInviteFriend(true) : () => () => handleEnable2faClick()
+                  }
                 />
               );
             })}

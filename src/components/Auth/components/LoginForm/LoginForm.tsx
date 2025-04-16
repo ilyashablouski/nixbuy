@@ -12,9 +12,9 @@ import { logInUser, setServerToken } from '@/api';
 import { LOGIN_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
-import { useAppDispatch } from '@/store/hooks/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { setUser } from '@/store/slices/user/userSlice';
+import { authedUser, setUser } from '@/store/slices/user/userSlice';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -22,10 +22,9 @@ interface IProps {
 }
 
 export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
-  const twoFactorAuth = false;
-
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const user = useAppSelector(authedUser);
 
   const formik = useFormik({
     initialValues: {
@@ -35,7 +34,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
     },
     validationSchema: LOGIN_FORM_SCHEMES,
     onSubmit: async (data: ILogInForm) => {
-      if (!twoFactorAuth) {
+      if (!user?.isTwoFactorAuthenticationEnabled) {
         try {
           const logInUserResp = await logInUser({
             login: data.email,
@@ -65,9 +64,8 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
           console.error(error);
         }
       } else {
-        setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
+        setActiveFormHandler(AUTH_PATHS.logInSteps.logInConfirm2fa);
       }
-      //   onClose();
     },
   });
 

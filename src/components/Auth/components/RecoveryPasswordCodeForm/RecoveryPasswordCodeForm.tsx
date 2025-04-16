@@ -13,10 +13,8 @@ import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
 import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
-import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
-import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
+import { useAppSelector } from "@/store/hooks/hooks";
 import { selectRecoveryData } from "@/store/slices/auth/recoveryPasswordSlice";
-import { setUser } from "@/store/slices/user/userSlice";
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -26,7 +24,6 @@ export const RecoveryPasswordCodeForm: FC<IProps> = ({
   setActiveFormHandler,
 }) => {
   const recoveryPassData = useAppSelector(selectRecoveryData);
-  const dispatch = useAppDispatch()
 
   const formik = useFormik({
     initialValues: {
@@ -49,17 +46,6 @@ export const RecoveryPasswordCodeForm: FC<IProps> = ({
               throw new Error(
                 `Failed to set server tokens. Status: ${setTokenResp.status}`
               );
-            }
-            try {
-              const res = await fetch("/api/auth/me");
-              const data = await res.json();
-              if (data.isAuth) {
-                dispatch(setUser(data.user.data));
-              }
-            } catch (error) {
-              toast.error(RESPONSE_MESSAGES.failedAuth);
-              console.error("Ошибка проверки авторизации", error);
-              dispatch(setIsUserAuth(false));
             }
             setActiveFormHandler(AUTH_PATHS.recoveryPassSteps.createNewPass);
           }

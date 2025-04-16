@@ -6,11 +6,9 @@ import {
   ICheckActivationAccountReqData,
   ICreateUserReqData,
   ICreateUserResp,
-  IGetRecoveryPasswordCode,
-  IGetRecoveryPasswordData,
+  IGetRecoveryPasswordCode, IGetRecoveryPasswordData,
   ILogInUserReqData,
-  ILogInUserResp,
-  IRecoveryPasswordResp,
+  ILogInUserResp, IRecoveryPasswordResp,
   ISetRecoveryPasswordData,
 } from "@/types/auth/auth";
 
@@ -96,7 +94,6 @@ export const googleLogin = (): Promise<
     method: "GET",
     baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
     url: "api/auth/google",
-
   });
 };
 

@@ -20,7 +20,6 @@ export const getServerToken = (): Promise<
     method: "GET",
     baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
     url: API_PATHS.apiRouts.getServerToken,
-    withCredentials: true,
   });
 };
 

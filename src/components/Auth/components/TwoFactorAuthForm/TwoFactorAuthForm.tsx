@@ -1,29 +1,28 @@
+'use client';
+
 import { useFormik } from 'formik';
 import Image from 'next/image';
-import Link from 'next/link';
 import { ChangeEvent, FC, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
-import { CustomButton } from '../CustomButton';
-import { CustomInput } from '../CustomInput';
 import styles from './TwoFactorAuthForm.module.scss';
 import { generate2faQrCode, getServerToken, send2faQrCode } from '@/api';
 import { TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomInput } from '@/components/CustomInput';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { SPINNER_DATA_URL } from '@/constants/urls';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import { setTwoFactorAuthenticationEnabled } from '@/store/slices/user/userSlice';
 
-import CloseIcon from '@/assets/icons/CloseIcon.svg';
-import LogoIcon from '@/assets/icons/LogoIcon.svg';
-
-type TwoFactorAuthenticationFormProps = {
+interface ITwoFactorAuthFormProps {
   type: 'confirm' | 'enable';
-  onClose: (onClose: boolean) => void;
-};
+  onClose: () => void;
+}
 
-//FixMe: Remove this duplicate form because we have LogInCode form
-export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, onClose }) => {
+export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({ type, onClose }) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
 
@@ -32,6 +31,7 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
       twoFactorAuthenticationCode: '',
     },
     validationSchema: TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES,
+
     onSubmit: async (data) => {
       try {
         const {
@@ -62,7 +62,7 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
         console.log('ok', ok);
         dispatch(setTwoFactorAuthenticationEnabled(ok));
         toast.success(type === 'enable' ? `${message}` : 'Код успешно подтвержден');
-        onClose(false);
+        onClose();
       } catch (error) {
         toast.error(RESPONSE_MESSAGES.unknownError);
         console.error(error);
@@ -101,49 +101,43 @@ export const TwoFactorAuthForm: FC<TwoFactorAuthenticationFormProps> = ({ type, 
   };
 
   return (
-    <form className={styles.form} onSubmit={formik.handleSubmit}>
-      <Link href="/" className={styles.logoLink}>
-        <LogoIcon className={styles.logo} />
-      </Link>
-      <CustomButton
-        theme={'imageOutline'}
-        onClick={() => {
-          onClose(false);
-        }}
-        className={styles.close_icon}
-      >
-        <CloseIcon />
-      </CustomButton>
-      <h3 className={styles.title}>Двухфакторная аутентификация</h3>
-      <p className={styles.text}>
-        {type === 'confirm'
-          ? 'Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец\n' +
-            'аккаунта'
-          : 'Отсканируйте QR-код, в Google Authenticator появится 6-значный код. Введите код подтверждения для включения аутентификации'}
-      </p>
-
-      {type === 'enable' && (
-        <div className={styles.qrCode}>
-          <Image
-            src={qrCode ? qrCode : SPINNER_DATA_URL}
-            alt="QR-код для Google Authenticator"
-            width={qrCode ? 160 : 70}
-            height={qrCode ? 160 : 70}
-          />
+    <form className={styles.root} onSubmit={formik.handleSubmit}>
+      <div className={styles.wrapper}>
+        <div className={styles.wrapperContent}>
+          <CustomTitle as="h4" className={styles.title}>
+            Двухфакторная аутентификация
+          </CustomTitle>
+          <CustomParagraph as="b2">
+            {type === 'confirm'
+              ? 'Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец\n' +
+                'аккаунта'
+              : 'Отсканируйте QR-код, в Google Authenticator появится 6-значный код. Введите код подтверждения для включения аутентификации'}
+          </CustomParagraph>
         </div>
-      )}
 
-      <CustomInput
-        name="code"
-        placeholder="Код подтверждения"
-        inputMode="numeric"
-        maxLength={6}
-        value={formik.values.twoFactorAuthenticationCode}
-        errorText={formik.errors.twoFactorAuthenticationCode}
-        isError={!!formik.errors.twoFactorAuthenticationCode}
-        onChange={handleInputChange}
-        className={styles.input}
-      />
+        {type === 'enable' && (
+          <div className={styles.qrCode}>
+            <Image
+              src={qrCode ? qrCode : SPINNER_DATA_URL}
+              alt="QR-код для Google Authenticator"
+              width={qrCode ? 160 : 70}
+              height={qrCode ? 160 : 70}
+            />
+          </div>
+        )}
+
+        <CustomInput
+          name="code"
+          placeholder="Код подтверждения"
+          inputMode="numeric"
+          maxLength={6}
+          value={formik.values.twoFactorAuthenticationCode}
+          errorText={formik.errors.twoFactorAuthenticationCode}
+          isError={!!formik.errors.twoFactorAuthenticationCode}
+          onChange={handleInputChange}
+          className={styles.input}
+        />
+      </div>
 
       <CustomButton
         type="submit"

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { FC } from "react";
+import { FC } from 'react';
 
-import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
-import { FormWithContentWrapper } from "../FormWithContentWrapper";
-import { LogInCode } from "../LogInCode";
-import { LoginForm } from "../LoginForm";
+import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
+import { FormWithContentWrapper } from '../FormWithContentWrapper';
+import { LoginForm } from '../LoginForm';
+import { TwoFactorAuthForm } from '../TwoFactorAuthForm';
 
 interface IProps {
   activeForm: string;
@@ -13,21 +13,14 @@ interface IProps {
   onClose: () => void;
 }
 
-export const SwitchLoginActiveForm: FC<IProps> = ({
-  activeForm,
-  setActiveFormHandler,
-  onClose,
-}) => {
+export const SwitchLoginActiveForm: FC<IProps> = ({ activeForm, setActiveFormHandler, onClose }) => {
   switch (activeForm) {
-    case AUTH_PATHS.logInSteps.logInCode:
-      return <LogInCode />;
+    case AUTH_PATHS.logInSteps.logInConfirm2fa:
+      return <TwoFactorAuthForm type="confirm" onClose={onClose} />;
     default:
       return (
         <FormWithContentWrapper>
-          <LoginForm
-            setActiveFormHandler={setActiveFormHandler}
-            onClose={onClose}
-          />
+          <LoginForm setActiveFormHandler={setActiveFormHandler} onClose={onClose} />
         </FormWithContentWrapper>
       );
   }

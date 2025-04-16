@@ -16,7 +16,6 @@ interface IProps {
 
 export const SwitchAuthPath: FC<IProps> = ({ onClose }) => {
   const authPath = useAppSelector(currentAuthPath);
-  console.log('authPath:', authPath);
 
   switch (authPath) {
     case AUTH_PATHS.registration:

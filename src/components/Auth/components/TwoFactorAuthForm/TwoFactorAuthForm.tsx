@@ -1,12 +1,13 @@
 'use client';
 
 import { useFormik } from 'formik';
+import { router } from 'next/client';
 import Image from 'next/image';
 import { ChangeEvent, FC, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './TwoFactorAuthForm.module.scss';
-import { generate2faQrCode, getServerToken, send2faQrCode } from '@/api';
+import { generate2faQrCode, getServerToken, logInUser, send2faQrCode, setServerToken } from '@/api';
 import { TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
@@ -15,14 +16,21 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { SPINNER_DATA_URL } from '@/constants/urls';
 import { useAppDispatch } from '@/store/hooks/hooks';
-import { setTwoFactorAuthenticationEnabled } from '@/store/slices/user/userSlice';
+import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
+import { setTwoFactorAuthenticationEnabled, setUser } from '@/store/slices/user/userSlice';
+import { ICredentials } from '@/types/auth/auth';
 
 interface ITwoFactorAuthFormProps {
   type: 'confirm' | 'enable';
   onClose: () => void;
+  credentials?: ICredentials;
 }
 
-export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({ type, onClose }) => {
+export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
+  type,
+  onClose,
+  credentials = { login: '', password: '' },
+}) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
 
@@ -33,39 +41,51 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({ type, onClose }
     validationSchema: TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES,
 
     onSubmit: async (data) => {
-      try {
-        const {
-          data: { accessToken },
-        } = await getServerToken();
+      if (type === 'enable') {
+        try {
+          const {
+            data: { accessToken },
+          } = await getServerToken();
 
-        let response;
+          const response = await send2faQrCode(data, accessToken);
 
-        if (type === 'enable') {
-          response = await send2faQrCode(data, accessToken);
-        } else {
-          // //ToDo: Запрос для подтверждения при входе в аккаунт изменить на реальный url
-          // response = await fetch('/api/2fa/authenticate', {
-          //   method: 'POST',
-          //   headers: {
-          //     Authorization: `Bearer ${accessToken}`,
-          //   },
-          //   body: JSON.stringify({ code: data.twoFactorAuthenticationCode }),
-          // });
+          if (response?.status !== 201) {
+            throw new Error(RESPONSE_MESSAGES.twoFactorQrCodeCheckError);
+          }
+
+          const { ok, message } = response.data;
+          dispatch(setTwoFactorAuthenticationEnabled(ok));
+          toast.success(type === 'enable' ? `${message}` : 'Код успешно подтвержден');
+          onClose();
+        } catch (error) {
+          toast.error(RESPONSE_MESSAGES.unknownError);
+          console.error(error);
         }
+      } else {
+        try {
+          const logInUserResp = await logInUser({ ...credentials, code: data.twoFactorAuthenticationCode });
 
-        if (response?.status !== 201) {
-          throw new Error(RESPONSE_MESSAGES.twoFactorQrCodeCheckError);
+          if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
+            throw new Error(
+              `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`,
+            );
+          }
+
+          const setTokenResp = await setServerToken({
+            accessToken: logInUserResp.data.accessToken,
+            refreshToken: logInUserResp.data.refreshToken,
+          });
+
+          if (setTokenResp.status !== 200) {
+            throw new Error(`Failed to set server tokens. Status: ${setTokenResp.status}`);
+          }
+          dispatch(setUser(logInUserResp.data.user));
+          dispatch(setIsUserAuth(true));
+          router.push('/');
+        } catch (error) {
+          console.error(error);
         }
-
-        const { ok, message } = response.data;
-        console.log('response.data', response.data);
-        console.log('ok', ok);
-        dispatch(setTwoFactorAuthenticationEnabled(ok));
-        toast.success(type === 'enable' ? `${message}` : 'Код успешно подтвержден');
         onClose();
-      } catch (error) {
-        toast.error(RESPONSE_MESSAGES.unknownError);
-        console.error(error);
       }
     },
   });

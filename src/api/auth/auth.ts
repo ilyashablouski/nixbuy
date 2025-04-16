@@ -10,6 +10,7 @@ import {
   IGetRecoveryPasswordData,
   ILogInUserReqData,
   ILogInUserResp,
+  ILogInUserRespIf2faEnabled,
   IRecoveryPasswordResp,
   ISetRecoveryPasswordData,
   ITwoFactorAuthCodeData,
@@ -32,7 +33,9 @@ export const checkActivationAccount = (data: ICheckActivationAccountReqData) => 
   });
 };
 
-export const logInUser = (data: ILogInUserReqData): Promise<AxiosResponse<ILogInUserResp>> => {
+export const logInUser = (
+  data: ILogInUserReqData,
+): Promise<AxiosResponse<ILogInUserResp & ILogInUserRespIf2faEnabled>> => {
   return request({
     method: 'POST',
     url: API_PATHS.auth.logInUser,

@@ -40,6 +40,10 @@ export interface ILogInUserResp {
   user: IUserRespData;
 }
 
+export interface ILogInUserRespIf2faEnabled {
+  twoFactorAuthenticationRequired: boolean;
+}
+
 export interface IRecoveryPasswordTokens {
   refreshToken: string;
   accessToken: string;
@@ -72,4 +76,9 @@ export interface ITwoFactorAuthCodeData {
 export interface ITwoFactorAuthCodeResp {
   ok: boolean;
   message: string;
+}
+
+export interface ICredentials {
+  login: string;
+  password: string;
 }

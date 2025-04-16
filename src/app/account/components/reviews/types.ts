@@ -1,3 +1,3 @@
-import { IUserProfileRespData } from '@/types/user/user';
+import { IUserRespData } from '@/types/auth/auth';
 
-export type ReviewsType = IUserProfileRespData['reviews'];
+export type ReviewsType = IUserRespData['reviews'];

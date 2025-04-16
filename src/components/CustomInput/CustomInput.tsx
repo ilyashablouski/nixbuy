@@ -17,9 +17,13 @@ interface IProps {
   errorText?: string;
   className?: string;
   autoComplete?: string;
+  min?: number;
+  max?: string;
   id?: string;
-  type?: "text" | "number" | "password" | "email";
+  type?: "text" | "number" | "password" | "email" | "tel";
   isDisabled?: boolean;
+  pattern?: string;
+  maxlength?: number;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -32,11 +36,15 @@ export const CustomInput: FC<IProps> = ({
   isError,
   autoComplete,
   className,
+  min,
+  max,
   type = "text",
   id = nanoid(),
   isDisabled,
   errorText,
   onChange,
+  pattern,
+  maxlength
 }) => {
   return (
     <div className={classNames(styles.root, className)}>
@@ -45,6 +53,10 @@ export const CustomInput: FC<IProps> = ({
         id={id}
         name={name}
         type={type}
+        min={min}
+        max={max}
+        maxLength={maxlength}
+        pattern={pattern}
         placeholder={placeholder}
         autoComplete={autoComplete}
         className={classNames(

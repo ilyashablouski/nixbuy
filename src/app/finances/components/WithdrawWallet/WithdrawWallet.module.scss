@@ -67,24 +67,8 @@
 .footer {
   margin-top: 20px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-
-  & .footerText {
-    margin: 0;
-    max-width: 230px;
-    color: $text-base-first;
-    font-size: 12px;
-    line-height: 16px;
-
-    & span {
-      color: $text-primary;
-    }
-
-    &:first-child {
-      margin-bottom: 4px;
-    }
-  }
 
   & .footerButtons {
     display: flex;
@@ -100,10 +84,6 @@
     flex-direction: column;
     row-gap: 32px;
 
-    & .footerText {
-      text-align: center;
-    }
-
     & .footerButtons {
       flex-direction: column;
       row-gap: 12px;
@@ -115,10 +95,6 @@
   }
 
   @include media-max(520px - 0.2) {
-    & .footerText {
-      max-width: unset;
-    }
-
     & .footerButtons {
       width: 100%;
     }

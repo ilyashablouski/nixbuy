@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import styles from "../Modal.module.scss";
 import { cryptoItems } from './constants';
+import { withdrawWallet } from '@/app/api/payment/payment';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
 import { CustomParagraph } from '@/components/CustomParagraph';
@@ -10,6 +11,8 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { RadioLabel } from '@/components/RadioLabel';
 import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectWithdrawPrice } from '@/store/slices/payments/paymentsSlice';
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 import LogoIcon from "@/assets/icons/LogoIcon.svg";
@@ -22,10 +25,21 @@ export const CryptoModal = ({ onClose }: IProps) => {
   const [cryptoNum, setCryptoNum] = useState("");
   const [coin, setCoin] = useState("usdt");
 
+  const withdrawPrice = useAppSelector(selectWithdrawPrice);
+
   const windowWidth = useWindowWidth();
 
-  const handleApply = () => {
+  const handleApply = async () => {
+    const payload = {
+      amount: Number(withdrawPrice),
+      network: coin,
+      address: cryptoNum,
+      returnUrl: "string"
+    }
 
+    const data = await withdrawWallet("cryptomus", payload);
+
+    console.log(data)
   }
 
   const renderModalHeader = () => {
@@ -67,7 +81,7 @@ export const CryptoModal = ({ onClose }: IProps) => {
           Вывести средства через <span>Криптовалюту</span>
         </CustomTitle>
         <CustomParagraph as="b3" className={styles.graySubtitle}>
-          Комиссия 1,5%. Срок зачисления до 5 рабочих дней.
+          Комиссия 7%. Срок зачисления до 5 рабочих дней.
         </CustomParagraph>
         <div className={styles.cryptoItems}>
           {cryptoItems.map(({ id, label, value }) => (
@@ -83,17 +97,22 @@ export const CryptoModal = ({ onClose }: IProps) => {
             />
           ))}
         </div>
-        <CustomInput
-          id="bank"
-          name="bank"
-          placeholder="Номер кошелька"
-          autoComplete="off"
-          value={cryptoNum}
-          onChange={(e) => setCryptoNum(e.target.value)}
-          className={styles.fieldInput}
-        />
+        <div className={styles.formField}>
+          <CustomParagraph as="b2" className={styles.fieldTitle}>
+            Адрес кошелька
+          </CustomParagraph>
+          <CustomInput
+            id="bank"
+            name="bank"
+            placeholder="Введите адрес"
+            autoComplete="off"
+            value={cryptoNum}
+            onChange={(e) => setCryptoNum(e.target.value)}
+            className={styles.fieldInput}
+          />
+        </div>
         <div className={styles.modalFooter}>
-          <PayInfoLabel title="Сумма к выводу" sum="00" theme="yellow" />
+          <PayInfoLabel title="Сумма к выводу" sum={withdrawPrice} theme="yellow" />
           <CustomButton
             type="button"
             theme="primary"

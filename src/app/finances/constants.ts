@@ -1,45 +1,48 @@
+export const TOP_UP_COMISSION = 11;
+export const WITHDRAW_COMISSION = 7;
+
 export const topUpItems = [
   {
     id: 1,
     label: "Банковская карта / Россия",
     value: "russia",
-    comission: "7%"
+    comission: `${TOP_UP_COMISSION}%`
   },
   {
     id: 2,
     label: "Банковская карта / Беларусь",
     value: "belarus",
-    comission: "7%"
+    comission: `${TOP_UP_COMISSION}%`
   },
   {
     id: 3,
     label: "Банковская карта / Украина",
     value: "ukraine",
-    comission: "12,5%"
+    comission: `${TOP_UP_COMISSION}%`
   },
   {
     id: 4,
-    label: "Банковская карта / Зарубежная",
+    label: "Банковская карта / Иностранная",
     value: "foreign",
-    comission: "11,5%"
+    comission: `${TOP_UP_COMISSION}%`
   },
   {
     id: 5,
     label: "СПБ",
     value: "spb",
-    comission: "5%"
+    comission: `${TOP_UP_COMISSION}%`
   },
   {
     id: 6,
     label: "Юmoney",
     value: "umoney",
-    comission: "5%"
+    comission: `${TOP_UP_COMISSION}%`
   },
   {
     id: 7,
     label: "Криптовалюта",
-    value: "crypto",
-    comission: "1,5%"
+    value: "cryptomus",
+    comission: `${TOP_UP_COMISSION}%`
   },
 ]
 
@@ -48,24 +51,24 @@ export const withdrawItems = [
     id: 1,
     label: "Банковская карта / Россия",
     value: "russia",
-    comission: "7%"
+    comission: `${WITHDRAW_COMISSION}%`
   },
   {
     id: 2,
-    label: "QIWI",
-    value: "qiwi",
-    comission: "8%"
+    label: "Банковская карта / Иностранная",
+    value: "foreign",
+    comission: `${WITHDRAW_COMISSION}%`
   },
   {
     id: 3,
     label: "Юmoney",
     value: "umoney",
-    comission: "5%"
+    comission: `${WITHDRAW_COMISSION}%`
   },
   {
     id: 4,
     label: "Криптовалюта",
-    value: "crypto",
-    comission: "1,5%"
+    value: "cryptomus",
+    comission: `${WITHDRAW_COMISSION}%`
   },
 ]

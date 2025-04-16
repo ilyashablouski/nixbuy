@@ -2,14 +2,14 @@
 	position: relative;
 
 	max-height: 96%;
-	max-width: 520px;
+	max-width: 472px;
 
 	display: flex;
 	flex-direction: column;
 
 	width: 100%;
 
-	padding: 80px;
+	padding: 56px;
 
 	border-radius: 24px;
 	border: 1px solid $extra-border;
@@ -82,8 +82,18 @@
   color: $text-tertiary;
 }
 
-.fieldInput {
-  width: 100%;
+.formField {
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+
+  & .fieldTitle {
+      color: #fff;
+  }
+
+  & .fieldInput {
+      width: 100%;
+  }
 }
 
 .modalFooter {

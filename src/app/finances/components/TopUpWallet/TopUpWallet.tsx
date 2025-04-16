@@ -2,7 +2,9 @@
 import { useState } from "react";
 
 import styles from './TopUpWallet.module.scss'
-import { topUpItems } from "../../constants";
+import { TOP_UP_COMISSION, topUpItems } from "../../constants";
+import { getFinalPrice } from "../../utils";
+import { topUpWallet } from "@/app/api/payment/payment";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
@@ -10,11 +12,23 @@ import { PayInfoLabel } from "@/components/PayInfoLabel";
 import { RadioLabel } from "@/components/RadioLabel";
 
 export const TopUpWallet = () => {
-  const [price, setPrice] = useState("");
+  const [price, setPrice] = useState("30");
   const [payMethod, setPayMethod] = useState("russia");
 
-  const handleSubmit = () => {
-    console.log(price, payMethod)
+  const handleSubmit = async () => {
+    const payload = {
+      amount: Number(price),
+      returnUrl: "string"
+    }
+
+    const data = await topUpWallet(payMethod, payload);
+
+    console.log(data)
+  }
+
+  const getPayLabel = () => {
+    const finalPrice = getFinalPrice(price, TOP_UP_COMISSION);
+    return price.length ? String(finalPrice) : "0"
   }
 
   return (
@@ -31,6 +45,7 @@ export const TopUpWallet = () => {
           nameMoney="RUB"
           type="number"
           autoComplete="off"
+          min={30}
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           className={styles.fieldInput}
@@ -52,9 +67,8 @@ export const TopUpWallet = () => {
         ))}
       </div>
       <div className={styles.footer}>
-        <p className={styles.footerText}>При выборе способа оплаты взимается комиссия платежного сервиса <span>70 RUB</span></p>
         <div className={styles.footerButtons}>
-          <PayInfoLabel title="Сумма к оплате" sum="12" />
+          <PayInfoLabel title="Сумма к оплате" sum={getPayLabel()} />
           <CustomButton
             type="button"
             theme="tertiary"

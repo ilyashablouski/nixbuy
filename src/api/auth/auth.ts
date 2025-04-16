@@ -94,9 +94,7 @@ export const googleLogin = (): Promise<
 > => {
   return request({
     method: "GET",
-    ...(process.env.NODE_ENV === "development" && {
-      baseURL: "http://localhost:3000/",
-    }),
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
     url: "api/auth/google",
 
   });
@@ -105,9 +103,7 @@ export const googleLogin = (): Promise<
 export const vkLogin = () => {
   return request({
     method: "GET",
-    ...(process.env.NODE_ENV === "development" && {
-      baseURL: "http://localhost:3000/",
-    }),
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
     url: "api/auth/vk",
   })
 }

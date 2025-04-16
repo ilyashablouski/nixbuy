@@ -73,8 +73,6 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
         } catch (error: unknown) {
           const axiosError = error as AxiosError<ErrorResponse>;
 
-          console.error(error);
-
           if (axiosError.response) {
             const status = axiosError.response.status;
 

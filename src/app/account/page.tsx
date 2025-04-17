@@ -50,29 +50,17 @@ export default function Account() {
     const file = event.target.files?.[0];
     if (file) {
       try {
-        // Проверяем, что файл корректен
-        console.log('Selected file:', {
-          name: file.name,
-          size: file.size,
-          type: file.type,
-        });
-
         const formData = new FormData();
         formData.append('file', file);
-
-        // Для отладки: проверяем содержимое FormData
-        for (const pair of formData.entries()) {
-          console.log(`FormData entry: ${pair[0]} =`, pair[1]);
-        }
 
         const {
           data: { accessToken },
         } = await getServerToken();
 
         const response = await updateUserAvatarReq(formData, accessToken);
-        console.log('Server response:', response.data);
 
         const newAvatarUrl = response.data.avatar;
+        console.log('newAvatarUrl', newAvatarUrl);
         dispatch(updateUserAvatar(newAvatarUrl));
         toast.success(RESPONSE_MESSAGES.updateAvatarSuccess);
       } catch (error) {

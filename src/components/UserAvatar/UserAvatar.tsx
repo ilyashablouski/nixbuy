@@ -62,7 +62,7 @@ export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
       }}
     >
       <Image
-        src={`data:image/jpeg;base64,${userImg}`}
+        src={userImg}
         alt={getInitials()}
         objectFit="cover"
         quality={80}

@@ -33,9 +33,9 @@ export const userSlice = createSlice({
     resetUser(state) {
       state.user = null;
     },
-    updateUserAvatar(state, action: PayloadAction<IUserRespData>) {
+    updateUserAvatar(state, action: PayloadAction<string>) {
       if (state.user) {
-        state.user.avatar = action.payload.avatar;
+        state.user.avatar = action.payload;
       }
     },
 

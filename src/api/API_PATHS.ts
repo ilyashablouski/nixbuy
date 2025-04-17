@@ -18,6 +18,7 @@ export const API_PATHS = {
   user: {
     getUserProfile: 'v1/api/user/my-profile',
     updateAvatar: 'v1/api/user/profile',
+    toggleTelegramNotifications: '/v1/api/telegram/notifications/toggle',
   },
   apiRouts: {
     setServerToken: 'api/auth/set-token',

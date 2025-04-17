@@ -25,8 +25,6 @@ export interface IUserReviewDTO {
   };
 }
 
-//Todo: remove if not needed
 export interface IUpdateTelegramNotificationsData {
-  telegramNickname: string;
-  telegramNotificationsEnabled: boolean;
+  isTelegramNotificationsEnabled: boolean;
 }

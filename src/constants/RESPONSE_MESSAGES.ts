@@ -12,4 +12,7 @@ export const RESPONSE_MESSAGES = {
   twoFactorQrCodeResponseError: 'Ошибка при получении QR-кода',
   twoFactorQrCodeLoadError: 'Не удалось загрузить QR-код',
   twoFactorQrCodeCheckError: 'Ошибка при проверке QR-кода',
+  telegramNotificationsStatusSuccess: 'Статус уведомлений успешно изменен',
+  telegramNotLinkedOrUserNotFound: 'Telegram не привязан или пользователь не найден',
+  notAuhorized: 'Не авторизован',
 };

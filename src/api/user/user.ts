@@ -29,17 +29,14 @@ export const updateUserAvatarReq = (data: FormData, accessToken: string): Promis
 //Todo: finish after correct telegram endpoint
 export const updateTelegramNotificationsReq = (
   data: IUpdateTelegramNotificationsData,
+  accessToken: string,
 ): Promise<AxiosResponse> => {
   return request({
-    method: 'PUT',
-    ...(process.env.NODE_ENV === 'development' && {
-      baseURL: 'http://localhost:3000/',
-    }),
-    //ToDo: change endpoint after implement
-    url: '/v1/api/user/notifications',
+    method: 'POST',
+    url: API_PATHS.user.toggleTelegramNotifications,
     data,
     headers: {
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
     },
   });
 };

@@ -93,9 +93,9 @@ export const googleLogin = (): Promise<
 > => {
   return request({
     method: "GET",
-    ...(process.env.NODE_ENV === "development" && {
-      baseURL: "http://localhost:3000/",
-    }),
+    // ...(process.env.NODE_ENV === "development" && {
+    //   baseURL: "http://localhost:3000/",
+    // }),
     url: API_PATHS.auth.googleLogin,
   });
 };

@@ -9,7 +9,7 @@ import { getServerToken, updateUserAvatarReq } from '@/api';
 import { ChangePassword } from '@/app/account/components/ChangePassword';
 import { FriendForm } from '@/app/account/components/FriendForm';
 import { Notification } from '@/app/account/components/Notification';
-import ReviewsLoader from '@/app/account/components/reviews/ReviewsLoader';
+import ReviewsContent from '@/app/account/components/reviews/ReviewsContent';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
 import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
@@ -138,7 +138,7 @@ export default function Account() {
             </div>
 
             <Suspense fallback={<CustomParagraph>Загрузка отзывов...</CustomParagraph>}>
-              <ReviewsLoader reviews={user.reviews} />
+              <ReviewsContent reviews={user.reviews} />
             </Suspense>
           </div>
 

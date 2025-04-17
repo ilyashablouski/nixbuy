@@ -1,21 +1,16 @@
-import { FC } from "react";
+import { FC } from 'react';
 
-import styles from "./comment.module.scss";
+import styles from './comment.module.scss';
+import { IReviewComment } from '@/app/account/components/reviews/types';
 
-import GoldStarIcon from "@/assets/icons/stars/GoldStarIcon.svg";
-import GrayStarIcon from "@/assets/icons/stars/GrayStar.svg";
+import GoldStarIcon from '@/assets/icons/stars/GoldStarIcon.svg';
+import GrayStarIcon from '@/assets/icons/stars/GrayStar.svg';
 
-type CommentProps = {
-  text: string;
-  subText: string;
-  senderName: string;
-  senderTime: string;
-  countOfStars: number;
-  senderDate: string;
+interface ICommentProps extends IReviewComment {
   isBorder?: boolean;
-};
+}
 
-export const Comment: FC<CommentProps> = ({
+export const Comment: FC<ICommentProps> = ({
   text,
   subText,
   senderName,
@@ -35,15 +30,14 @@ export const Comment: FC<CommentProps> = ({
   });
 
   return (
-    <div className={`${isBorder ? styles.border : ""} ${styles.reviews__item}`}>
+    <div className={`${isBorder ? styles.border : ''} ${styles.reviews__item}`}>
       <div className={styles.stars}>{stars}</div>
       <p className={styles.text}>{text}</p>
 
       <div className={styles.footer}>
         <p className={styles.footer__account}>{subText}</p>
         <p className={styles.footer__time}>
-          {senderName} <span className={styles.dote}></span> {senderDate} в{" "}
-          {senderTime}
+          {senderName} <span className={styles.dote}></span> {senderDate} в {senderTime}
         </p>
       </div>
     </div>

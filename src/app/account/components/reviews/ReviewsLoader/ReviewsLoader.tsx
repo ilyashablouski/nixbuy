@@ -34,6 +34,7 @@ const reviewsMockData: Array<IUserReviewDTO> = [
   },
 ];
 
+//ToDO: remove if not needed
 const ReviewsLoader = () => {
   const [reviews, setReviews] = useState<Array<IUserReviewDTO>>(reviewsMockData);
 

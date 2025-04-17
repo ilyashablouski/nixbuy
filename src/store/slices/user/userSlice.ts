@@ -45,19 +45,22 @@ export const userSlice = createSlice({
       }
     },
 
-    //Todo: remove if not neaded
-    // updateTelegramSettings(state, action: PayloadAction<IUpdateTelegramNotificationsData>) {
-    //   if (state.user) {
-    //     state.user.telegramNickname = action.payload.telegramNickname;
-    //     state.user.telegramNotificationsEnabled = action.payload.telegramNotificationsEnabled;
-    //   }
-    // },
+    updateTelegramSettings(state, action: PayloadAction<boolean>) {
+      if (state.user) {
+        state.user.isTelegramNotificationsEnabled = action.payload;
+      }
+    },
   },
 });
 
 export const authedUser = (state: RootState) => state.user.user;
 
-export const { setUser, resetUser, updateUserAvatar, setTwoFactorAuthenticationEnabled } =
-  userSlice.actions;
+export const {
+  setUser,
+  resetUser,
+  updateUserAvatar,
+  setTwoFactorAuthenticationEnabled,
+  updateTelegramSettings,
+} = userSlice.actions;
 
 export default userSlice.reducer;

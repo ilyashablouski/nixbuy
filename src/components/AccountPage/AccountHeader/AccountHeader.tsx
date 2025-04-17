@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { FC, useEffect, useState } from 'react';
+import { FC } from 'react';
 
 import styles from './accountHeader.module.scss';
 import { getFormattedDate } from '@/utils/getFormattedDate';
@@ -17,11 +17,7 @@ interface IAccountHeaderProps {
 }
 
 export const AccountHeader: FC<IAccountHeaderProps> = ({ userName, rating, avatar, createdAt }) => {
-  const [avatarName, setAvatarName] = useState('');
-
-  useEffect(() => {
-    setAvatarName(generateAvatarName(userName));
-  }, [userName]);
+  const generatedAvatarName = generateAvatarName(userName);
 
   return (
     <div className={styles.user__header}>
@@ -36,7 +32,7 @@ export const AccountHeader: FC<IAccountHeaderProps> = ({ userName, rating, avata
             className={styles.user__avatar}
           />
         ) : (
-          avatarName
+          generatedAvatarName
         )}
       </div>
 

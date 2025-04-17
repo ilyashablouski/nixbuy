@@ -9,6 +9,11 @@
 
   user-select: none;
 
+  @include media-max($md) {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
   &.primary {
     padding: 8px 20px;
 
@@ -30,11 +35,6 @@
       cursor: default;
 
       pointer-events: none;
-    }
-
-    @include media-max($md) {
-      font-size: 14px;
-      line-height: 20px;
     }
   }
 

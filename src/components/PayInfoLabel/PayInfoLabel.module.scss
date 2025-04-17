@@ -1,9 +1,30 @@
 .label {
+    padding: 0 16px;
     height: 44px;
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
+    font-weight: 500;
     background-color: $bg-disable;
+    text-align: center;
     border-radius: 24px;
+
+    & .labelTitle {
+      margin: 0;
+      color: $text-primary;
+    }
+
+    & .green {
+      color: $text-green;
+    }
+
+    & .yellow {
+      color: $buttons-primary-default;
+    }
+
+    @include media-max($md) {
+      font-size: 14px;
+      line-height: 20px;
+    }
 }

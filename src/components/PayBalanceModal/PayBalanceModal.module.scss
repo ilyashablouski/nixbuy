@@ -87,16 +87,6 @@
     }
 }
 
-.modalLabel {
-    margin: 0;
-    font-weight: 500;
-    color: $text-primary;
-
-    & span {
-        color: $text-green
-    }
-}
-
 .modalFooter {
     display: flex;
     flex-direction: column;

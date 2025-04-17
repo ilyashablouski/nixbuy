@@ -34,5 +34,13 @@
 
       color: $text-primary-inv;
     }
+
+    &.activeGreen {
+      background: $extra-success;
+    }
+
+    &.activeYellow {
+      background: $buttons-primary-default;
+    }
   }
 }

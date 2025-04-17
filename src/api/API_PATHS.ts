@@ -4,6 +4,10 @@ export const API_PATHS = {
       searchString ? `&search=${searchString}` : ""
     }`,
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,
+  payment: {
+    topUp: (type: string) => `v1/api/payment/payment/create/${type}`,
+    withdraw: (type: string) => `v1/api/payment/payout/create/${type}`
+  },
   auth: {
     createUser: "v1/api/auth/sign-up",
     checkEmail: "/v1/api/auth/check-activation",

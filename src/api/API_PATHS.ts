@@ -24,4 +24,8 @@ export const API_PATHS = {
     deleteServerToken: "v1/api/auth/delete-token",
     refreshAccessToken: "/v1/api/auth/refresh",
   },
+  announcement: {
+    createFree: "/v1/api/product",
+    createPaid: "/v1/api/product/paid"
+  }
 };

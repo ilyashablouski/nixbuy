@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import styles from "./CreateAnnouncement.module.scss";
-import { IAnnouncement, ICategory, IFilter } from "./types";
+import { IAnnouncementForm, ICategory, IFilter } from "./types";
 import { getCategoryInfo, getMainSearchCategories } from "@/api/inde";
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
@@ -29,15 +29,27 @@ export default function CreateAnnouncement() {
             images: [],
             name: "",
             category: "",
-            subcategory1: "",
-            subcategory2: "",
+            filter: "",
             price: "",
             priceForUsers: "",
             description: ""
         },
         validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
-        onSubmit: async (data: IAnnouncement) => {
-            dispatch(setAnnouncementData(data))
+        onSubmit: async (data: IAnnouncementForm) => {
+          const catItem = categories.find((cat) => cat.title === data.category);
+          const filterItem = filters.find((filter) => filter.title === data.filter);
+
+          const formattedData = {
+            title: data.name,
+            description: data.description,
+            image: "",
+            price: Number(data.priceForUsers),
+            filterId: filterItem?.id || 0,
+            categoryId: catItem?.id || 0,
+            customFields: [{ value: 0, optionId: 0, customFieldId: 0 }],
+            file: ""
+          }
+            dispatch(setAnnouncementData(formattedData))
             router.push('/create-announcement/plan')
         },
     });
@@ -133,14 +145,14 @@ export default function CreateAnnouncement() {
                         <CustomSelect
                             options={filters}
                             label="title"
-                            id="subcategory1"
-                            name="subcategory1"
+                            id="filter"
+                            name="filter"
                             placeholder="Выберите подкатегорию 1"
-                            value={formik.values.subcategory1}
-                            errorText={formik.errors.subcategory1}
-                            isError={!!formik.errors.subcategory1}
+                            value={formik.values.filter}
+                            errorText={formik.errors.filter}
+                            isError={!!formik.errors.filter}
                             handleChange={(res) => {
-                                formik.setFieldValue('subcategory1', res);
+                                formik.setFieldValue('filter', res);
                             }}
                         />
                     </div>}

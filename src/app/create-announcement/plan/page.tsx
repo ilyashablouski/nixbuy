@@ -6,13 +6,14 @@ import { useState } from 'react';
 import { PlanCard } from './components/PlanCard';
 import styles from './Plan.module.scss';
 import { IPlanOption } from '../types';
+import { createFreeAnnouncement } from '@/api/announcement/announcement';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayChooseModal } from '@/components/PayChooseModal/PayChooseModal';
 import { Portal } from '@/components/Portal';
-import { useAppDispatch } from '@/store/hooks/hooks';
-import { setChosenPlan } from '@/store/slices/announcement/announcementSlice';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectAnnouncementData, setChosenPlan } from '@/store/slices/announcement/announcementSlice';
 
 export default function Plan() {
     const [plan, setPlan] = useState<IPlanOption>({ title: "free", price: "0"});
@@ -20,17 +21,25 @@ export default function Plan() {
     const router = useRouter();
     const dispatch = useAppDispatch();
 
+    const announcementData = useAppSelector(selectAnnouncementData);
+
     const getApplyBtnText = () => {
         return plan.title === "free" ? "Опубликовать" : "Оплатить тариф"
     }
 
     const handleApply = () => {
         if (plan.title === "free") {
+            onCreateFree();
             return;
         }
 
         dispatch(setChosenPlan(plan))
         setIsPayOpened(true)
+    }
+
+    const onCreateFree = async () => {
+      const { data } = await createFreeAnnouncement(announcementData!);
+      console.log(data)
     }
 
     return (

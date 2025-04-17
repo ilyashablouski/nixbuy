@@ -25,13 +25,14 @@ export const createUser = (
 };
 
 export const checkActivationAccount = (
-  data: ICheckActivationAccountReqData) => {
+  data: ICheckActivationAccountReqData
+) => {
   return request({
     method: "POST",
     url: API_PATHS.auth.checkEmail,
     data,
-  })
-}
+  });
+};
 
 export const logInUser = (
   data: ILogInUserReqData
@@ -43,17 +44,15 @@ export const logInUser = (
   });
 };
 
-export const checkLogin = (
-  accessToken: string
-) => {
+export const checkLogin = (accessToken: string) => {
   return request({
     method: "GET",
     url: API_PATHS.auth.checkLogin,
     headers: {
       Authorization: `Bearer ${accessToken}`,
-    }
-  })
-}
+    },
+  });
+};
 
 export const getRecoveryPasswordCode = (
   data: IGetRecoveryPasswordCode
@@ -71,9 +70,9 @@ export const getRecoveryPasswordCheckCode = (
   return request({
     method: "POST",
     url: API_PATHS.auth.recoveryPasswordCheckCode,
-    data
-  })
-}
+    data,
+  });
+};
 
 export const setRecoveryPassword = (
   data: ISetRecoveryPasswordData,
@@ -85,7 +84,7 @@ export const setRecoveryPassword = (
     data,
     headers: {
       Authorization: `Bearer ${accessToken}`,
-    }
+    },
   });
 };
 
@@ -97,8 +96,7 @@ export const googleLogin = (): Promise<
     ...(process.env.NODE_ENV === "development" && {
       baseURL: "http://localhost:3000/",
     }),
-    url: "api/auth/google",
-
+    url: API_PATHS.auth.googleLogin,
   });
 };
 
@@ -108,6 +106,6 @@ export const vkLogin = () => {
     ...(process.env.NODE_ENV === "development" && {
       baseURL: "http://localhost:3000/",
     }),
-    url: "api/auth/vk",
-  })
-}
+    url: API_PATHS.auth.VKLogin,
+  });
+};

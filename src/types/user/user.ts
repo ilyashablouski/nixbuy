@@ -1,9 +1,3 @@
-export interface IUpdateProfileData {
-  oldPassword?: string;
-  newPassword?: string;
-  avatar?: string;
-}
-
 export interface IUserReviewDTO {
   id: number;
   productId: number;
@@ -25,6 +19,12 @@ export interface IUserReviewDTO {
   };
 }
 
-export interface IUpdateTelegramNotificationsData {
-  isTelegramNotificationsEnabled: boolean;
+export interface IReferralStatsResp {
+  data: {
+    code: string;
+    registrations: number;
+    purchases: number;
+    earnings: number;
+  };
+  ok: boolean;
 }

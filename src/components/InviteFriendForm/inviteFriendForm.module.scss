@@ -43,6 +43,7 @@
     }
 
     &__box {
+      position: relative;
       border: 1px solid $inputs-default;
       border-radius: 8px;
       padding: 8px 16px;
@@ -184,6 +185,20 @@
 
 .copylinkIcon {
   cursor: pointer;
+}
+
+.copyBaloonIcon {
+  position: absolute;
+  top: -45px;
+  right: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: all 0.3s;
+
+  &.visible {
+    visibility: visible;
+    opacity: 1;
+  }
 }
 
 @media (max-width: 500px) {

@@ -3,6 +3,7 @@ import { AxiosResponse } from 'axios';
 import { request } from '@/api';
 import { API_PATHS } from '@/api/API_PATHS';
 import { IUserRespData } from '@/types/auth/auth';
+import { IReferralStatsResp } from '@/types/user/user';
 
 export const getUserProfileReq = (accessToken: string): Promise<AxiosResponse<IUserRespData>> => {
   return request({
@@ -29,6 +30,16 @@ export const updateTelegramNotificationsReq = (accessToken: string): Promise<Axi
   return request({
     method: 'POST',
     url: API_PATHS.user.toggleTelegramNotifications,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};
+
+export const getReferralStats = (accessToken: string): Promise<AxiosResponse<IReferralStatsResp>> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.user.getReferralStats,
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },

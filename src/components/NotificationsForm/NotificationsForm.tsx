@@ -1,4 +1,3 @@
-import axios from 'axios';
 import Link from 'next/link';
 import { FC } from 'react';
 import { toast } from 'react-toastify';
@@ -32,20 +31,9 @@ export const NotificationForm: FC<NotificationFormProps> = ({ onClose }) => {
 
       dispatch(updateTelegramSettings(response.data.isTelegramNotificationsEnabled));
       toast.success(RESPONSE_MESSAGES.telegramNotificationsStatusSuccess);
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        if (error.response.status === 400) {
-          toast.error(RESPONSE_MESSAGES.telegramNotLinkedOrUserNotFound);
-          return;
-        }
-        if (error.response.status === 401) {
-          toast.error(RESPONSE_MESSAGES.notAuhorized);
-          return;
-        }
-      }
-
+    } catch (error: any) {
+      toast.error(error.response.data.message);
       console.error(RESPONSE_MESSAGES.unknownError, error);
-      toast.error(RESPONSE_MESSAGES.unknownError);
     }
   };
 

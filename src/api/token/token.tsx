@@ -6,10 +6,10 @@ import { ISetServerTokenData } from "@/types/token/token";
 
 export const setServerToken = (data: ISetServerTokenData) => {
   return request({
-    method: "POST",
-    ...(process.env.NODE_ENV === "development" && {
-      baseURL: "http://localhost:3000/",
-    }),
+    // method: "POST",
+    // ...(process.env.NODE_ENV === "development" && {
+    baseURL: window.location.href,
+    // }),
     url: API_PATHS.apiRouts.setServerToken,
     data,
   });
@@ -28,16 +28,17 @@ export const getServerToken = (): Promise<
   });
 };
 
-export const refreshAccessToken = (refreshToken: string): Promise<
-  AxiosResponse<{accessToken: string}>> => {
+export const refreshAccessToken = (
+  refreshToken: string
+): Promise<AxiosResponse<{ accessToken: string }>> => {
   return request({
     method: "POST",
     url: API_PATHS.apiRouts.refreshAccessToken,
     headers: {
       Authorization: `Bearer ${refreshToken}`,
     },
-  })
-}
+  });
+};
 
 export const deleteServerToken = () => {
   return request({

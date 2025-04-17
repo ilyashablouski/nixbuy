@@ -1,12 +1,13 @@
+import axios from 'axios';
 import Link from 'next/link';
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import { toast } from 'react-toastify';
 
 import { CustomButton } from '../CustomButton';
 import styles from './notifications.module.scss';
 import { CustomSwitch } from '../CustomSwitch';
-import { updateTelegramNotificationsReq } from '@/api';
-import { CustomInput } from '@/components/CustomInput';
+import { getServerToken, updateTelegramNotificationsReq } from '@/api';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser, updateTelegramSettings } from '@/store/slices/user/userSlice';
 
@@ -21,51 +22,30 @@ export const NotificationForm: FC<NotificationFormProps> = ({ onClose }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(authedUser);
 
-  //Todo: finish after correct telegram endpoint
-  const [isEditing, setIsEditing] = useState(false);
-  const [telegramNickname, setTelegramNickname] = useState(user?.telegramNickname || '@enigie');
-
-  const handleToggle = async (checked: boolean) => {
+  const handleToggle = async () => {
     try {
-      const response = await updateTelegramNotificationsReq({
-        telegramNickname: telegramNickname,
-        telegramNotificationsEnabled: checked,
-      });
+      const {
+        data: { accessToken },
+      } = await getServerToken();
 
-      dispatch(
-        updateTelegramSettings({
-          telegramNickname: response.data.telegramNickname,
-          telegramNotificationsEnabled: response.data.telegramNotificationsEnabled,
-        }),
-      );
-      toast.success('Настройки уведомлений обновлены');
+      const response = await updateTelegramNotificationsReq(accessToken);
+
+      dispatch(updateTelegramSettings(response.data.isTelegramNotificationsEnabled));
+      toast.success(RESPONSE_MESSAGES.telegramNotificationsStatusSuccess);
     } catch (error) {
-      console.error('Error updating notifications:', error);
-      toast.error('Ошибка при обновлении настроек');
-    }
-  };
+      if (axios.isAxiosError(error) && error.response) {
+        if (error.response.status === 400) {
+          toast.error(RESPONSE_MESSAGES.telegramNotLinkedOrUserNotFound);
+          return;
+        }
+        if (error.response.status === 401) {
+          toast.error(RESPONSE_MESSAGES.notAuhorized);
+          return;
+        }
+      }
 
-  const handleNicknameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setTelegramNickname(e.target.value);
-  };
-
-  const saveNickname = async () => {
-    try {
-      const response = await updateTelegramNotificationsReq({
-        telegramNickname,
-        telegramNotificationsEnabled: user?.telegramNotificationsEnabled || false,
-      });
-      dispatch(
-        updateTelegramSettings({
-          telegramNickname: response.data.telegramNickname,
-          telegramNotificationsEnabled: response.data.telegramNotificationsEnabled,
-        }),
-      );
-      setIsEditing(false);
-      toast.success('Никнейм обновлен');
-    } catch (error) {
-      console.error('Error updating nickname:', error);
-      toast.error('Ошибка при обновлении никнейма');
+      console.error(RESPONSE_MESSAGES.unknownError, error);
+      toast.error(RESPONSE_MESSAGES.unknownError);
     }
   };
 
@@ -94,30 +74,18 @@ export const NotificationForm: FC<NotificationFormProps> = ({ onClose }) => {
         </CustomButton>
         <div className={styles.form__wrapper}>
           <h4 className={styles.form__title}>Telegram</h4>
-          {isEditing ? (
-            <div>
-              <CustomInput
-                type="text"
-                value={telegramNickname}
-                onChange={handleNicknameChange}
-                // className={styles.nicknameInput}
-              />
-              <CustomButton theme="secondary" onClick={saveNickname}>
-                Сохранить
-              </CustomButton>
-            </div>
-          ) : (
-            <p className={styles.name}>
-              {telegramNickname || user?.telegramNickname}
-              <span onClick={() => setIsEditing(true)}>Изменить</span>
-            </p>
-          )}
+
+          <p className={styles.name}>
+            @enigie
+            <span>Изменить</span>
+          </p>
+
           <p className={styles.form__inf}>Уведомления присылает телеграм-бот Nixbuy</p>
         </div>
 
         <div className={styles.switch}>
           <CustomSwitch
-            initialChecked={user?.telegramNotificationsEnabled || false}
+            initialChecked={user?.isTelegramNotificationsEnabled || false}
             onChange={handleToggle}
           />
         </div>

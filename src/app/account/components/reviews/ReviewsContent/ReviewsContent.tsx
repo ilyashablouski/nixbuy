@@ -12,9 +12,7 @@ interface IReviewsContentProps {
 
 const ReviewsContent: FC<IReviewsContentProps> = ({ reviews }) => {
   const mappedReviews = mapReviewsData(reviews);
-
-  console.log('mappedReviews', mappedReviews);
-
+  
   return (
     <div className={styles.reviews}>
       <div className={styles.reviews__header}>Отзывы</div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, Suspense, useState } from 'react';
+import { ChangeEvent, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './account.module.scss';
@@ -137,9 +137,7 @@ export default function Account() {
               })}
             </div>
 
-            <Suspense fallback={<CustomParagraph>Загрузка отзывов...</CustomParagraph>}>
-              <ReviewsContent reviews={user.reviews} />
-            </Suspense>
+            <ReviewsContent reviews={user.reviews} />
           </div>
 
           <div className={styles.advertising}>

@@ -3,6 +3,8 @@ import { IUserReviewDTO } from '@/types/user/user';
 import { get2DigitNumericDate, get2DigitTime } from '@/utils/getFormattedDate';
 
 export const mapReviewsData = (reviewsData: IUserReviewDTO[]): IReviewComment[] => {
+  if (!reviewsData) return [];
+
   return reviewsData.map((item) => {
     return {
       text: item.text,

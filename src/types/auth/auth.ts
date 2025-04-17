@@ -1,4 +1,5 @@
 import { IRespSkilet } from '../common';
+import { IUserReviewDTO } from '@/types/user/user';
 
 export interface ICreateUserReqData {
   name: string;
@@ -64,7 +65,7 @@ export interface IUserRespData {
   balance: number;
   rating: string;
   createdAt: string;
-  reviews: Array<any>;
+  reviews: Array<IUserReviewDTO> | [];
   isTelegramNotificationsEnabled: boolean;
   isTwoFactorAuthenticationEnabled: boolean;
 }

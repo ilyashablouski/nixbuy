@@ -3,11 +3,11 @@ import { toast } from 'react-toastify';
 
 import { getServerToken, getUserProfileReq } from '@/api';
 import ReviewsContent from '@/app/account/components/reviews/ReviewsContent';
-import { ReviewsType } from '@/app/account/components/reviews/types';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { IUserReviewDTO } from '@/types/user/user';
 
 // тестовые данные (комментарии)
-const reviewsMockData: ReviewsType = [
+const reviewsMockData: Array<IUserReviewDTO> = [
   {
     text: 'Сделал всё по красоте, не первый раз обращаюсь к этому продавцу. Всем советую ребят, всё делает быстро и качественно. Спасибо.',
     subText: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
@@ -35,7 +35,7 @@ const reviewsMockData: ReviewsType = [
 ];
 
 const ReviewsLoader = () => {
-  const [reviews, setReviews] = useState<ReviewsType>(reviewsMockData);
+  const [reviews, setReviews] = useState<Array<IUserReviewDTO>>(reviewsMockData);
 
   useEffect(() => {
     async function fetchReviews() {

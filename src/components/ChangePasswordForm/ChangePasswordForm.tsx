@@ -10,8 +10,6 @@ import { getServerToken, updateUserProfileReq } from '@/api';
 import { ForgotPasswordCaptionBtn } from '@/components/Auth/components/ForgotPasswordCaptionBtn';
 import { CHANGE_PASSWORD_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
-import { useAppSelector } from '@/store/hooks/hooks';
-import { authedUser } from '@/store/slices/user/userSlice';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
@@ -21,8 +19,6 @@ interface ForgotPasswordFormProps {
 }
 
 export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => {
-  const user = useAppSelector(authedUser);
-
   const formik = useFormik({
     initialValues: {
       oldPassword: '',
@@ -35,11 +31,6 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
         const formData = new FormData();
         formData.append('oldPassword', data.oldPassword);
         formData.append('newPassword', data.newPassword);
-        // FixMe:Добавляем заглушку для файла, сделать файл необязательным на сервере
-        const placeholderFile = new Blob([], { type: 'application/octet-stream' });
-        formData.append('file', placeholderFile, 'placeholder.bin');
-
-        console.log('formData', formData);
 
         const {
           data: { accessToken },
@@ -47,8 +38,6 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
 
         await updateUserProfileReq(formData, accessToken);
 
-        // const newAvatarUrl = response.data.avatar;
-        // dispatch(updateUserAvatar(newAvatarUrl));
         toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
         onClose(false);
       } catch (error) {

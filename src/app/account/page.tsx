@@ -60,7 +60,6 @@ export default function Account() {
         const response = await updateUserAvatarReq(formData, accessToken);
 
         const newAvatarUrl = response.data.avatar;
-        console.log('newAvatarUrl', newAvatarUrl);
         dispatch(updateUserAvatar(newAvatarUrl));
         toast.success(RESPONSE_MESSAGES.updateAvatarSuccess);
       } catch (error) {

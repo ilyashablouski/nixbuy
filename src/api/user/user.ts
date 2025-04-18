@@ -36,7 +36,7 @@ export const updateTelegramNotificationsReq = (accessToken: string): Promise<Axi
   });
 };
 
-export const getReferralStats = (accessToken: string): Promise<AxiosResponse<IReferralStatsResp>> => {
+export const getReferralStatsReq = (accessToken: string): Promise<AxiosResponse<IReferralStatsResp>> => {
   return request({
     method: 'GET',
     url: API_PATHS.user.getReferralStats,

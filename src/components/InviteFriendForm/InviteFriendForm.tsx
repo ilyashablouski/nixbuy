@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 
 import { CustomButton } from '../CustomButton';
 import styles from './inviteFriendForm.module.scss';
-import { getReferralStats, getServerToken } from '@/api';
+import { getReferralStatsReq, getServerToken } from '@/api';
 import CircularSpinner from '@/components/CircularSpinner';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { IReferralStatsResp } from '@/types/user/user';
@@ -33,7 +33,7 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
           data: { accessToken },
         } = await getServerToken();
 
-        const { data: responseData } = await getReferralStats(accessToken);
+        const { data: responseData } = await getReferralStatsReq(accessToken);
 
         setReferralStats(responseData.data);
       } catch (error: any) {

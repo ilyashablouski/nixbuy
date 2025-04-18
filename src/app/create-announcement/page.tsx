@@ -155,6 +155,7 @@ export default function CreateAnnouncement() {
                             theme="valueMoney"
                             nameMoney="RUB"
                             type="number"
+                            min={0}
                             value={formik.values.price}
                             errorText={formik.errors.price}
                             isError={!!formik.errors.price}

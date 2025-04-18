@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import styles from "./CustomDropdownForUserMenu.module.scss";
 import { CustomButton } from "../CustomButton";
 import { CustomCaption } from "../CustomCaption";
+import { CustomLink } from "../CustomLink";
 import { IUserMenuData } from "../Header/components/UserMenu/types";
 import { UserAvatar } from "../UserAvatar";
 import { deleteServerToken } from "@/api/inde";
@@ -67,11 +68,10 @@ export const CustomDropdownForUserMenu = ({
         >
           <div className={classNames(styles.dropdownList)}>
             {userMenuData.map((item) => (
-                <CustomButton
-                  theme="withoutStyles"
+                <CustomLink
                   key={item.id}
+                  href={item.link}
                   className={classNames(styles.dropdownItem)}
-                  onClick={item.onClick}
                 >
                   {item.icon && <item.icon />}
                   <CustomCaption
@@ -80,7 +80,7 @@ export const CustomDropdownForUserMenu = ({
                   >
                     {item.text}
                   </CustomCaption>
-                </CustomButton>
+                </CustomLink>
             ))}
             <SeparatorIcon className={classNames(styles.separatorIcon)} />
             <CustomButton

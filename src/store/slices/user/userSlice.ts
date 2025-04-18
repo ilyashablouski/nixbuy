@@ -15,6 +15,7 @@ const initialState: IInitialState = {
     shortName: '',
     avatar: '',
     balance: 0,
+    createdAt: '',
   }
 };
 

@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 
 import { CustomButton } from '../CustomButton';
 import styles from './inviteFriendForm.module.scss';
-import { getReferralStatsReq, getServerToken } from '@/api';
+import { baseURL, getReferralStatsReq, getServerToken } from '@/api';
 import CircularSpinner from '@/components/CircularSpinner';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { IReferralStatsResp } from '@/types/user/user';
@@ -24,6 +24,8 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
   const [referralStats, setReferralStats] = useState<IReferralStatsResp['data'] | null>(null);
   const [isBaloonVisible, setIsBaloonVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  const referralLink = `${baseURL}register?ref=${referralStats?.code}`;
 
   useEffect(() => {
     (async () => {
@@ -46,7 +48,7 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
   }, []);
 
   const handleCopyClick = () => {
-    navigator.clipboard.writeText(referralStats?.code || '');
+    navigator.clipboard.writeText(referralLink);
     setIsBaloonVisible(true);
     setTimeout(() => {
       setIsBaloonVisible(false);
@@ -80,7 +82,7 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
             <p className={styles.link__label}>Ссылка на приглашение</p>
             <div className={styles.link__box}>
               <div className={styles.link__wrapper}>
-                <p>{referralStats?.code}</p>
+                <p>{referralLink}</p>
               </div>
 
               <div className={styles.copylinkIcon}>

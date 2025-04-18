@@ -3,6 +3,7 @@
 import { useFormik } from 'formik';
 import { useRouter } from 'next/navigation';
 import { FC } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from './LoginForm.module.scss';
 import { ILogInForm } from '../../types/logInForm';
@@ -12,6 +13,7 @@ import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { LOGIN_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { setUser } from '@/store/slices/user/userSlice';
@@ -69,7 +71,8 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
         router.push('/');
 
         onClose();
-      } catch (error) {
+      } catch (error: any) {
+        toast.error(error?.response?.data?.message || RESPONSE_MESSAGES.unknownError);
         console.error(error);
       }
     },

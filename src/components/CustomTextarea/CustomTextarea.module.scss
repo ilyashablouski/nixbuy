@@ -1,0 +1,82 @@
+.root {
+    position: relative;
+  
+    width: fit-content;
+  }
+  
+  .errorText {
+    position: absolute;
+    top: 100%;
+  
+    color: $extra-error;
+    font-size: 11px;
+    line-height: 11px;
+  }
+  
+  .textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 14px 16px;
+  
+    border: 1px solid $inputs-default;
+    border-radius: 12px;
+  
+    background: none;
+    resize: none;
+  
+    line-height: 24px;
+  
+    color: $text-primary;
+  
+    outline: none;
+  
+    &::placeholder {
+      font-size: 16px;
+      line-height: 24px;
+  
+      color: $text-placeholder;
+    }
+  
+    &:hover {
+      border-color: $inputs-hover;
+    }
+  
+    &:focus {
+      border-color: $inputs-focused;
+  
+      caret-color: $text-primary;
+  
+      &::placeholder {
+        opacity: 0;
+      }
+    }
+  
+    &:disabled {
+      border-color: $inputs-disabled;
+    }
+  
+    &.error {
+      border-color: $extra-error;
+  
+      color: $extra-error;
+    }
+  
+    &:-webkit-autofill {
+      border-color: $inputs-default;
+  
+      -webkit-text-fill-color: $text-primary;
+      -webkit-box-shadow: 0 0 0 40rem $bg-background inset;
+      transition: background-color 5000s ease-in-out 0s;
+  
+      &:hover {
+        border-color: $inputs-hover;
+      }
+      
+      &:focus {
+        border-color: $inputs-focused;
+        caret-color: $text-primary;
+      }
+    }
+  }
+
+  

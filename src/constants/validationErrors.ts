@@ -19,4 +19,8 @@ export const validationErrors = {
     match: "Код не совпадает",
     required: "Введите код",
   },
+  createAnnouncement: {
+    imagesCount: "Превышено допустимое количество загруженных файлов",
+    required: "Заполните это поле"
+  }
 };

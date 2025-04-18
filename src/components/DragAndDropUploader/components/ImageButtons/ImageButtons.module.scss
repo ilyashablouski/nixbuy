@@ -1,0 +1,28 @@
+.imageButtons {
+	position: absolute;
+	top: 4px;
+	left: 4px;
+	width: calc(100% - 8px);
+	display: flex;
+	justify-content: space-between;
+}
+
+.imageButton {
+	width: 20px;
+	height: 20px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background-color: $bg-overlay-color;
+	border-radius: 50%;
+	cursor: pointer;
+
+	&:hover {
+		background-color: $bg-overlay-hovered-color;
+	}
+}
+
+.closeIcon {
+	width: 16px;
+	height: 16px;
+}

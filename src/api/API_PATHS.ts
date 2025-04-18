@@ -3,6 +3,7 @@ export const API_PATHS = {
     `v1/api/categories?isMain=true${
       searchString ? `&search=${searchString}` : ""
     }`,
+  getCategoryInfo: (url: string) => `v1/api/category/${url}`,
   auth: {
     createUser: "v1/api/auth/sign-up",
     checkEmail: "/v1/api/auth/check-activation",
@@ -14,13 +15,13 @@ export const API_PATHS = {
     VKCallback: "v1/api/auth/vk/callback",
     telegramLogin: "/v1/api/auth/telegram/login",
     recoveryPasswordEmail: "/v1/api/auth/reset-password/initiate",
-    recoveryPasswordCheckCode:'/v1/api/auth/reset-password/check-code',
+    recoveryPasswordCheckCode: "/v1/api/auth/reset-password/check-code",
     recoveryPassword: "/v1/api/auth/reset-password/change-password",
   },
   apiRouts: {
-    setServerToken: "api/auth/set-token",
-    getServerToken: "api/auth/get-token",
-    deleteServerToken: "api/auth/delete-token",
+    setServerToken: "v1/api/auth/set-token",
+    getServerToken: "v1/api/auth/get-token",
+    deleteServerToken: "v1/api/auth/delete-token",
     refreshAccessToken: "/v1/api/auth/refresh",
   },
 };

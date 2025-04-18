@@ -11,3 +11,11 @@ export const getMainSearchCategories = (searchString?: string, signal?: AbortSig
         signal
     })
 }
+
+export const getCategoryInfo = (url: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+    return request({
+        method: 'GET',
+        url: API_PATHS.getCategoryInfo(url),
+        signal
+    })
+}

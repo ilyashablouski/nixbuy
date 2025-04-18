@@ -1,0 +1,119 @@
+.dropdown {
+	position: relative;
+	color: #333;
+	cursor: default;
+
+    & .arrow {
+        border-color: #999 transparent transparent;
+        border-style: solid;
+        border-width: 5px 5px 0;
+        content: " ";
+        display: block;
+        height: 0;
+        margin-top: 0.3rem;
+        position: absolute;
+        right: 10px;
+        top: 14px;
+        width: 0;
+
+        &.open {
+            border-color: transparent transparent #999;
+            border-width: 0 5px 5px;
+        }
+    }
+
+    & .options {
+        margin-top: 4px;
+        max-height: 300px;
+        display: none;
+        position: absolute;
+        top: 100%;
+        width: 100%;
+        z-index: 1000;
+        background-color: $bg-note;
+        border: 1px solid $extra-border;
+        border-radius: 8px;
+        box-sizing: border-box;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+
+        &.open {
+            display: flex;
+            flex-direction: column;
+            row-gap: 4px;
+        }
+    }
+
+    & .option {
+        padding: 10px 24px;
+        box-sizing: border-box;
+        color: $text-primary;
+        display: block;
+        cursor: pointer;
+
+        &.selected, &:hover {
+            margin: 0 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background-color: $bg-disable;
+        }
+    }
+}
+
+.input {
+	height: 44px;
+	width: 100%;
+
+	padding: 14px 16px;
+
+	border: 1px solid $inputs-default;
+	border-radius: 12px;
+
+	background: none;
+
+	line-height: 24px;
+
+	color: $text-primary;
+
+	outline: none;
+
+	&::placeholder {
+		font-size: 16px;
+		line-height: 24px;
+
+		color: $text-placeholder;
+	}
+
+	&:hover {
+		border-color: $inputs-hover;
+	}
+
+	&:focus {
+		border-color: $inputs-focused;
+
+		caret-color: $text-primary;
+
+		&::placeholder {
+			opacity: 0;
+		}
+	}
+
+	&:disabled {
+		border-color: $inputs-disabled;
+	}
+
+	&.error {
+		border-color: $extra-error;
+
+		color: $extra-error;
+	}
+}
+
+.errorText {
+	position: absolute;
+	top: 100%;
+
+	color: $extra-error;
+	font-size: 11px;
+	line-height: 11px;
+}

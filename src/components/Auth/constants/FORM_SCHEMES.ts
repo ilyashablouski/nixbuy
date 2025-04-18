@@ -59,3 +59,21 @@ export const CREATE_NEW_PASSWORD_FORM_SCHEMES = Yup.object({
     .oneOf([Yup.ref('password')], validationErrors.passwordError.match)
     .required(validationErrors.passwordError.required),
 });
+
+export const CHANGE_PASSWORD_FORM_SCHEMES = Yup.object({
+  oldPassword: Yup.string()
+    .required(validationErrors.passwordError.required)
+    .min(8, validationErrors.passwordError.min)
+    .matches(/^\S*$/, validationErrors.passwordError.space)
+    .matches(/[a-zA-Z]/, validationErrors.passwordError.matchesLetters)
+    .matches(/[0-9]/, validationErrors.passwordError.matchesNumbers),
+  newPassword: Yup.string()
+    .required(validationErrors.passwordError.required)
+    .min(8, validationErrors.passwordError.min)
+    .matches(/^\S*$/, validationErrors.passwordError.space)
+    .matches(/[a-zA-Z]/, validationErrors.passwordError.matchesLetters)
+    .matches(/[0-9]/, validationErrors.passwordError.matchesNumbers),
+  confirmNewPassword: Yup.string()
+    .oneOf([Yup.ref('newPassword')], validationErrors.passwordError.match)
+    .required(validationErrors.passwordError.required),
+});

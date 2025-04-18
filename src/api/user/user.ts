@@ -15,7 +15,7 @@ export const getUserProfileReq = (accessToken: string): Promise<AxiosResponse<IU
   });
 };
 
-export const updateUserAvatarReq = (data: FormData, accessToken: string): Promise<AxiosResponse> => {
+export const updateUserProfileReq = (data: FormData, accessToken: string): Promise<AxiosResponse> => {
   return request({
     method: 'PUT',
     url: API_PATHS.user.updateAvatar,

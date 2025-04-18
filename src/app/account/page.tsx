@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 
 import styles from './account.module.scss';
 // import Notification from "./component/Notification";
-import { getServerToken, updateUserAvatarReq } from '@/api';
+import { getServerToken, updateUserProfileReq } from '@/api';
 import { ChangePassword } from '@/app/account/components/ChangePassword';
 import { FriendForm } from '@/app/account/components/FriendForm';
 import { Notification } from '@/app/account/components/Notification';
@@ -48,6 +48,7 @@ export default function Account() {
 
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    console.log('file', file);
     if (file) {
       try {
         const formData = new FormData();
@@ -57,7 +58,7 @@ export default function Account() {
           data: { accessToken },
         } = await getServerToken();
 
-        const response = await updateUserAvatarReq(formData, accessToken);
+        const response = await updateUserProfileReq(formData, accessToken);
 
         const newAvatarUrl = response.data.avatar;
         dispatch(updateUserAvatar(newAvatarUrl));

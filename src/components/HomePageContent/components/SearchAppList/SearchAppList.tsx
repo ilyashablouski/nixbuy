@@ -11,11 +11,12 @@ interface IProps {
 }
 
 export const SearchAppList: FC<IProps> = ({ categoriesList }) => {
+  console.log(categoriesList)
   return (
     <div className={styles.root}>
       {categoriesList.map((item) => {
         return (
-          <CustomLink key={item.id} href="/" className={styles.link}>
+          <CustomLink key={item.id} href={item.url || "/announcements"} className={styles.link}>
             <Image
               src={`https://api.nixbuy.com/${item.url}`}
               alt={item.title}

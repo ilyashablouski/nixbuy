@@ -1,0 +1,44 @@
+.content {
+  max-width: 1176px;
+  width: 100%;
+
+  @include media-max(1176px - 0.2) {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+.pageTitle {
+  color: $text-primary !important;
+}
+
+.banner {
+  margin-bottom: 40px;
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 24px;
+}
+
+.filterBar {
+  margin: 24px 0;
+  display: flex;
+  column-gap: 8px;
+  overflow-x: auto;
+
+  &::-webkit-scrollbar {
+    height: 0;
+  }
+}
+
+.cardsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.modalBg {
+	@include media-max($md) {
+		height: 100% !important;
+	}
+}

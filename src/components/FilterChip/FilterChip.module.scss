@@ -1,0 +1,59 @@
+.chip {
+	padding: 10px 16px;
+	width: fit-content;
+	display: flex;
+	align-items: center;
+	column-gap: 4px;
+	background-color: $bg-disable;
+	border-radius: 64px;
+	cursor: pointer;
+}
+
+.chipTitle {
+	margin: 0;
+  font-weight: 500;
+  color: $text-primary;
+}
+
+.chipIcon {
+	width: 24px;
+	height: 24px;
+
+  & path {
+    stroke: $text-primary;
+		stroke-opacity: 1;
+  }
+}
+
+.dark {
+	background-color: $bg-disable;
+
+	& .chipTitle {
+		color: $text-primary;
+	}
+
+	& .chipIcon path {
+		stroke: $text-primary;
+		stroke-opacity: 1;
+	}
+}
+
+.light {
+  background-color: $text-primary;
+
+  & .chipTitle {
+		color: $text-primary-inv;
+	}
+
+	& .chipIcon path {
+		stroke: $text-primary-inv;
+		stroke-opacity: 1;
+	}
+}
+
+@include media-max($md) {
+	.chipTitle {
+		font-size: 14px;
+    line-height: 20px;
+	}
+}

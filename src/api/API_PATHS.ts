@@ -6,7 +6,7 @@ export const API_PATHS = {
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,
   payment: {
     topUp: (type: string) => `v1/api/payment/payment/create/${type}`,
-    withdraw: (type: string) => `v1/api/payment/payout/create/${type}`
+    withdraw: (type: string) => `v1/api/payment/payout/create/${type}`,
   },
   auth: {
     createUser: "v1/api/auth/sign-up",
@@ -23,9 +23,9 @@ export const API_PATHS = {
     recoveryPassword: "/v1/api/auth/reset-password/change-password",
   },
   apiRouts: {
-    setServerToken: "v1/api/auth/set-token",
-    getServerToken: "v1/api/auth/get-token",
-    deleteServerToken: "v1/api/auth/delete-token",
-    refreshAccessToken: "/v1/api/auth/refresh",
+    setServerToken: "api/auth/set-token",
+    getServerToken: "api/auth/get-token",
+    deleteServerToken: "api/auth/delete-token",
+    refreshAccessToken: "api/auth/refresh",
   },
 };

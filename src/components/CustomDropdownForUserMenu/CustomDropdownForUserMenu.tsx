@@ -2,6 +2,7 @@
 
 import classNames from 'classnames';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
 import styles from './CustomDropdownForUserMenu.module.scss';
@@ -26,6 +27,7 @@ interface DropdownProps {
 
 export const CustomDropdownForUserMenu = ({ userName, userAvatar, userMenuData }: DropdownProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const router = useRouter();
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownMenuRef = useRef<HTMLDivElement>(null);
@@ -37,6 +39,7 @@ export const CustomDropdownForUserMenu = ({ userName, userAvatar, userMenuData }
       await deleteServerToken();
 
       dispatch(setIsUserAuth(false));
+      router.push('/');
     } catch (error) {
       console.error(error);
     }

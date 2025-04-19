@@ -1,33 +1,33 @@
-"use client";
+'use client';
 
-import { AxiosError } from "axios";
-import { useFormik } from "formik";
-import { useRouter } from "next/navigation";
-import { FC } from "react";
-import { toast } from "react-toastify";
+import { AxiosError } from 'axios';
+import { useFormik } from 'formik';
+import { useRouter } from 'next/navigation';
+import { FC } from 'react';
+import { toast } from 'react-toastify';
 
-import styles from "./LoginForm.module.scss";
-import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
-import { ILogInForm } from "../../types/logInForm";
-import { CaptchaForm } from "../CaptchaForm";
-import { logInUser, setServerToken } from "@/api";
-import { LOGIN_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomInput } from "@/components/CustomInput";
-import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
-import { useAppDispatch } from "@/store/hooks/hooks";
-import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
-import { setUser } from "@/store/slices/user/userSlice";
-import { ICredentials } from '@/types/auth/auth';
-import { ErrorResponse } from "@/types/auth/auth";
+import styles from './LoginForm.module.scss';
+import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
+import { ILogInForm } from '../../types/logInForm';
+import { CaptchaForm } from '../CaptchaForm';
+import { logInUser, setServerToken } from '@/api';
+import { LOGIN_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomInput } from '@/components/CustomInput';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
+import { setUser } from '@/store/slices/user/userSlice';
+import { ErrorResponse } from '@/types/auth/auth';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
   onClose: () => void;
-  saveCredentials: (savedCredentials: ICredentials) => void;
 }
 
-export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCredentials }) => {
+export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
+  const twoFactorAuth = false;
+
   const dispatch = useAppDispatch();
   const router = useRouter();
 
@@ -39,38 +39,30 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
     },
     validationSchema: LOGIN_FORM_SCHEMES,
     onSubmit: async (data: ILogInForm) => {
-      try {
-        const logInUserResp = await logInUser({
-          login: data.email,
-          password: data.password,
-        });
-
-        if (logInUserResp.data.twoFactorAuthenticationRequired) {
-          saveCredentials({
+      if (!twoFactorAuth) {
+        try {
+          const logInUserResp = await logInUser({
             login: data.email,
             password: data.password,
           });
 
-          setActiveFormHandler(AUTH_PATHS.logInSteps.logInConfirm2fa);
-        }
+          if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
+            throw new Error(
+              `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`,
+            );
+          }
 
-        if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
-          throw new Error(
-            `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`,
-          );
-        }
+          const setTokenResp = await setServerToken({
+            accessToken: logInUserResp.data.accessToken,
+            refreshToken: logInUserResp.data.refreshToken,
+          });
 
-        const setTokenResp = await setServerToken({
-          accessToken: logInUserResp.data.accessToken,
-          refreshToken: logInUserResp.data.refreshToken,
-        });
-
-        if (setTokenResp.status !== 200) {
-          throw new Error(`Failed to set server tokens. Status: ${setTokenResp.status}`);
-        }
-        dispatch(setUser(logInUserResp.data.user));
-        dispatch(setIsUserAuth(true));
-        router.push('/');
+          if (setTokenResp.status !== 200) {
+            throw new Error(`Failed to set server tokens. Status: ${setTokenResp.status}`);
+          }
+          dispatch(setUser(logInUserResp.data.user));
+          dispatch(setIsUserAuth(true));
+          router.push('/');
 
           onClose();
         } catch (error: unknown) {
@@ -84,7 +76,6 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
             } else {
               toast.error(RESPONSE_MESSAGES.unknownError);
             }
-
           } else if (axiosError.request) {
             toast.error('Сервер не отвечает. Проверьте соединение.');
           } else {

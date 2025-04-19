@@ -4,6 +4,7 @@ export const AUTH_PATHS = {
   recoveryPass: 'recoveryPass',
   logInSteps: {
     logIn: 'logIn',
+    logInCode: 'logInCode',
     logInConfirm2fa: 'logInConfirm2fa',
   },
   logInCreate2fa: 'logInCreate2fa',

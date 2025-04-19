@@ -7,10 +7,10 @@ import { FC } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './LoginForm.module.scss';
-import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
 import { ILogInForm } from '../../types/logInForm';
 import { CaptchaForm } from '../CaptchaForm';
 import { logInUser, setServerToken } from '@/api';
+import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { LOGIN_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
@@ -18,16 +18,15 @@ import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { setUser } from '@/store/slices/user/userSlice';
-import { ErrorResponse } from '@/types/auth/auth';
+import { ErrorResponse, ICredentials } from '@/types/auth/auth';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
   onClose: () => void;
+  saveCredentials: (savedCredentials: ICredentials) => void;
 }
 
-export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
-  const twoFactorAuth = false;
-
+export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCredentials }) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
 
@@ -39,51 +38,56 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
     },
     validationSchema: LOGIN_FORM_SCHEMES,
     onSubmit: async (data: ILogInForm) => {
-      if (!twoFactorAuth) {
-        try {
-          const logInUserResp = await logInUser({
+      try {
+        const logInUserResp = await logInUser({
+          login: data.email,
+          password: data.password,
+        });
+
+        if (logInUserResp.data.twoFactorAuthenticationRequired) {
+          saveCredentials({
             login: data.email,
             password: data.password,
           });
 
-          if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
-            throw new Error(
-              `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`,
-            );
-          }
-
-          const setTokenResp = await setServerToken({
-            accessToken: logInUserResp.data.accessToken,
-            refreshToken: logInUserResp.data.refreshToken,
-          });
-
-          if (setTokenResp.status !== 200) {
-            throw new Error(`Failed to set server tokens. Status: ${setTokenResp.status}`);
-          }
-          dispatch(setUser(logInUserResp.data.user));
-          dispatch(setIsUserAuth(true));
-          router.push('/');
-
-          onClose();
-        } catch (error: unknown) {
-          const axiosError = error as AxiosError<ErrorResponse>;
-
-          if (axiosError.response) {
-            const status = axiosError.response.status;
-
-            if (status === 401) {
-              toast.error('Неверный логин или пароль');
-            } else {
-              toast.error(RESPONSE_MESSAGES.unknownError);
-            }
-          } else if (axiosError.request) {
-            toast.error('Сервер не отвечает. Проверьте соединение.');
-          } else {
-            toast.error(axiosError.message || RESPONSE_MESSAGES.unknownError);
-          }
+          setActiveFormHandler(AUTH_PATHS.logInSteps.logInConfirm2fa);
         }
-      } else {
-        setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
+
+        if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
+          throw new Error(
+            `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`,
+          );
+        }
+
+        const setTokenResp = await setServerToken({
+          accessToken: logInUserResp.data.accessToken,
+          refreshToken: logInUserResp.data.refreshToken,
+        });
+
+        if (setTokenResp.status !== 200) {
+          throw new Error(`Failed to set server tokens. Status: ${setTokenResp.status}`);
+        }
+        dispatch(setUser(logInUserResp.data.user));
+        dispatch(setIsUserAuth(true));
+        router.push('/');
+
+        onClose();
+      } catch (error: unknown) {
+        const axiosError = error as AxiosError<ErrorResponse>;
+
+        if (axiosError.response) {
+          const status = axiosError.response.status;
+
+          if (status === 401) {
+            toast.error('Неверный логин или пароль');
+          } else {
+            toast.error(RESPONSE_MESSAGES.unknownError);
+          }
+        } else if (axiosError.request) {
+          toast.error('Сервер не отвечает. Проверьте соединение.');
+        } else {
+          toast.error(axiosError.message || RESPONSE_MESSAGES.unknownError);
+        }
       }
     },
   });
@@ -132,3 +136,21 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler }) => {
     </form>
   );
 };
+
+// catch (error: unknown) {
+//   const axiosError = error as AxiosError<ErrorResponse>;
+//
+//   if (axiosError.response) {
+//     const status = axiosError.response.status;
+//
+//     if (status === 401) {
+//       toast.error('Неверный логин или пароль');
+//     } else {
+//       toast.error(RESPONSE_MESSAGES.unknownError);
+//     }
+//   } else if (axiosError.request) {
+//     toast.error('Сервер не отвечает. Проверьте соединение.');
+//   } else {
+//     toast.error(axiosError.message || RESPONSE_MESSAGES.unknownError);
+//   }
+// }

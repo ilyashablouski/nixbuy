@@ -7,7 +7,7 @@ export const RESPONSE_MESSAGES = {
   changePasswordSuccess: 'Пароль успешно изменен',
   updateAvatarSuccess: 'Аватар успешно обновлен',
   updateAvatarError: 'Ошибка при обновлении аватара',
-  profileReviewsLoadError: 'Ошибка при загрузке отзывов',
+  getUserError: 'Ошибка при получении данных пользователя',
   tokenError: 'Ошибка получения токена:',
   twoFactorQrCodeResponseError: 'Ошибка при получении QR-кода',
   twoFactorQrCodeLoadError: 'Не удалось загрузить QR-код',

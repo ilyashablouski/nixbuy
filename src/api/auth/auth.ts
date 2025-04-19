@@ -5,7 +5,6 @@ import { request } from '@/api';
 import {
   ICheckActivationAccountReqData,
   ICreateUserReqData,
-  ICreateUserResp,
   IGetRecoveryPasswordCode,
   IGetRecoveryPasswordData,
   ILogInUserReqData,
@@ -15,9 +14,10 @@ import {
   ISetRecoveryPasswordData,
   ITwoFactorAuthCodeData,
   ITwoFactorAuthCodeResp,
+  IUserRespDTO,
 } from '@/types/auth/auth';
 
-export const createUser = (data: ICreateUserReqData): Promise<AxiosResponse<ICreateUserResp>> => {
+export const createUser = (data: ICreateUserReqData): Promise<AxiosResponse<IUserRespDTO>> => {
   return request({
     method: 'POST',
     url: API_PATHS.auth.createUser,

@@ -1,4 +1,4 @@
-import { IRespSkilet } from '../common';
+import { IRespSkillet } from '@/types/common';
 import { IUserReviewDTO } from '@/types/user/user';
 
 export interface ICreateUserReqData {
@@ -31,7 +31,7 @@ export interface ISetRecoveryPasswordData {
   newPassword: string;
 }
 
-export interface ICreateUserResp extends IRespSkilet {
+export interface IUserRespDTO extends IRespSkillet {
   data: IUserRespData;
 }
 

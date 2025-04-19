@@ -1,11 +1,11 @@
 'use client';
 
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './account.module.scss';
 // import Notification from "./component/Notification";
-import { getServerToken, updateUserProfileReq } from '@/api';
+import { getServerToken, getUserProfileReq, updateUserProfileReq } from '@/api';
 import { ChangePassword } from '@/app/account/components/ChangePassword';
 import { FriendForm } from '@/app/account/components/FriendForm';
 import { Notification } from '@/app/account/components/Notification';
@@ -13,11 +13,12 @@ import ReviewsContent from '@/app/account/components/reviews/ReviewsContent';
 import { AccountHeader } from '@/components/AccountPage/AccountHeader';
 import { Advertising } from '@/components/AccountPage/Advertising';
 import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
+import CircularSpinner from '@/components/CircularSpinner';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
-import { authedUser, updateUserAvatar } from '@/store/slices/user/userSlice';
+import { authedUser, setUser, updateUserAvatar } from '@/store/slices/user/userSlice';
 
 import ArrowIcon from '@/assets/icons/arrows/Arrow.svg';
 
@@ -42,13 +43,33 @@ export default function Account() {
   const [isChangePassword, setIsChangePassword] = useState(false);
   const [isInviteFriend, setIsInviteFriend] = useState(false);
   const [isNotification, setIsNotification] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const dispatch = useAppDispatch();
   const user = useAppSelector(authedUser);
 
+  useEffect(() => {
+    (async () => {
+      setIsLoading(true);
+      try {
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        const { data: userResponse } = await getUserProfileReq(accessToken);
+
+        dispatch(setUser(userResponse.data));
+      } catch (error) {
+        toast.error(RESPONSE_MESSAGES.getUserError);
+        console.error(RESPONSE_MESSAGES.getUserError, error);
+      } finally {
+        setIsLoading(false);
+      }
+    })();
+  }, [dispatch]);
+
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    console.log('file', file);
     if (file) {
       try {
         const formData = new FormData();
@@ -77,6 +98,14 @@ export default function Account() {
 
   if (!user || isNaN(user.id)) {
     return <CustomParagraph> User not found</CustomParagraph>;
+  }
+
+  if (isLoading) {
+    return (
+      <div style={{ textAlign: 'center' }}>
+        <CircularSpinner width={100} height={100} />
+      </div>
+    );
   }
 
   return (

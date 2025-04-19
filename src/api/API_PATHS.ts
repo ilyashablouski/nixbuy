@@ -26,6 +26,6 @@ export const API_PATHS = {
     setServerToken: "api/auth/set-token",
     getServerToken: "api/auth/get-token",
     deleteServerToken: "api/auth/delete-token",
-    refreshAccessToken: "api/auth/refresh",
+    refreshAccessToken: "v1/api/auth/refresh",
   },
 };

@@ -7,7 +7,7 @@ import { useRef, useState } from 'react';
 import styles from './CustomDropdownForUserMenu.module.scss';
 import { CustomButton } from '../CustomButton';
 import { CustomCaption } from '../CustomCaption';
-import { CustomLink } from "../CustomLink";
+import { CustomLink } from '../CustomLink';
 import { IUserMenuData } from '../Header/components/UserMenu/types';
 import { UserAvatar } from '../UserAvatar';
 import { deleteServerToken } from '@/api';
@@ -21,7 +21,7 @@ import LogoutIcon from '@/assets/icons/userMenu/Logout.svg';
 
 interface DropdownProps {
   userName: string;
-  userAvatar?: string | undefined;
+  userAvatar?: string | null;
   userMenuData: IUserMenuData[];
 }
 
@@ -59,25 +59,15 @@ export const CustomDropdownForUserMenu = ({ userName, userAvatar, userMenuData }
         <DropdownIcon className={classNames(styles.logo, { [styles.open]: isOpen })} />
       </button>
       {isOpen && (
-        <div
-          ref={dropdownMenuRef}
-          className={classNames(styles.wrapperDropdownList)}
-        >
+        <div ref={dropdownMenuRef} className={classNames(styles.wrapperDropdownList)}>
           <div className={classNames(styles.dropdownList)}>
             {userMenuData.map((item) => (
-                <CustomLink
-                  key={item.id}
-                  href={item.link ?? ''}
-                  className={classNames(styles.dropdownItem)}
-                >
-                  {item.icon && <item.icon />}
-                  <CustomCaption
-                    className={classNames(styles.hoverItem)}
-                    as="c1"
-                  >
-                    {item.text}
-                  </CustomCaption>
-                </CustomLink>
+              <CustomLink key={item.id} href={item.link} className={classNames(styles.dropdownItem)}>
+                {item.icon && <item.icon />}
+                <CustomCaption className={classNames(styles.hoverItem)} as="c1">
+                  {item.text}
+                </CustomCaption>
+              </CustomLink>
             ))}
             <SeparatorIcon className={classNames(styles.separatorIcon)} />
             <CustomButton

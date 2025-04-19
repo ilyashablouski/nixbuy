@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios';
 import Link from 'next/link';
 import { FC } from 'react';
 import { toast } from 'react-toastify';
@@ -9,6 +10,7 @@ import { getServerToken, updateTelegramNotificationsReq } from '@/api';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser, updateTelegramSettings } from '@/store/slices/user/userSlice';
+import { ErrorResponse } from '@/types/auth/auth';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
@@ -31,8 +33,9 @@ export const NotificationForm: FC<NotificationFormProps> = ({ onClose }) => {
 
       dispatch(updateTelegramSettings(response.data.isTelegramNotificationsEnabled));
       toast.success(RESPONSE_MESSAGES.telegramNotificationsStatusSuccess);
-    } catch (error: any) {
-      toast.error(error.response.data.message);
+    } catch (error: unknown) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
       console.error(RESPONSE_MESSAGES.unknownError, error);
     }
   };

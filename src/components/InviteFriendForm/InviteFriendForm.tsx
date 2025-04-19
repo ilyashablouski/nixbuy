@@ -1,5 +1,6 @@
 'use client';
 
+import { AxiosError } from 'axios';
 import Link from 'next/link';
 import { FC, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -9,6 +10,7 @@ import styles from './inviteFriendForm.module.scss';
 import { baseURL, getReferralStatsReq, getServerToken } from '@/api';
 import CircularSpinner from '@/components/CircularSpinner';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { ErrorResponse } from '@/types/auth/auth';
 import { IReferralStatsResp } from '@/types/user/user';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
@@ -38,8 +40,9 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
         const { data: responseData } = await getReferralStatsReq(accessToken);
 
         setReferralStats(responseData.data);
-      } catch (error: any) {
-        toast.error(error.response?.data?.message || RESPONSE_MESSAGES.unknownError);
+      } catch (error: unknown) {
+        const axiosError = error as AxiosError<ErrorResponse>;
+        toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
         console.error(RESPONSE_MESSAGES.unknownError, error);
       } finally {
         setIsLoading(false);

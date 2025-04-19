@@ -102,7 +102,7 @@ export default function Account() {
 
   if (isLoading) {
     return (
-      <div style={{ textAlign: 'center' }}>
+      <div style={{ marginTop: '100px', textAlign: 'center' }}>
         <CircularSpinner width={100} height={100} />
       </div>
     );

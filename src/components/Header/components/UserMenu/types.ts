@@ -4,8 +4,7 @@ export interface IUserMenuData {
   id: string;
   text: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  link?: string;
-  onClick?: () => void;
+  link: string;
 }
 
 export interface INotificationData {

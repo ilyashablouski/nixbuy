@@ -8,9 +8,9 @@ import {
   IGetRecoveryPasswordCode,
   IGetRecoveryPasswordData,
   ILogInUserReqData,
-  ILogInUserResp,
   ILogInUserRespIf2faEnabled,
   IRecoveryPasswordResp,
+  ILogInUserResp,
   ISetRecoveryPasswordData,
   ITwoFactorAuthCodeData,
   ITwoFactorAuthCodeResp,
@@ -49,9 +49,9 @@ export const checkLogin = (accessToken: string) => {
     url: API_PATHS.auth.checkLogin,
     headers: {
       Authorization: `Bearer ${accessToken}`,
-    },
-  });
-};
+    }
+  })
+}
 
 export const getRecoveryPasswordCode = (data: IGetRecoveryPasswordCode): Promise<AxiosResponse> => {
   return request({
@@ -85,25 +85,24 @@ export const setRecoveryPassword = (
   });
 };
 
-export const googleLogin = (): Promise<AxiosResponse<{ redirectUrl: string }>> => {
+export const googleLogin = (): Promise<
+  AxiosResponse<{ redirectUrl: string }>
+> => {
   return request({
-    method: 'GET',
-    ...(process.env.NODE_ENV === 'development' && {
-      baseURL: 'http://localhost:3000/',
-    }),
-    url: 'api/auth/google',
+    method: "GET",
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
+    url: "api/auth/google",
+
   });
 };
 
 export const vkLogin = () => {
   return request({
-    method: 'GET',
-    ...(process.env.NODE_ENV === 'development' && {
-      baseURL: 'http://localhost:3000/',
-    }),
-    url: 'api/auth/vk',
-  });
-};
+    method: "GET",
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
+    url: "api/auth/vk",
+  })
+}
 
 export const generate2faQrCode = (accessToken: string): Promise<AxiosResponse<Base64URLString>> => {
   return request({

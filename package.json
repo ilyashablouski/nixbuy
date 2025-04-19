@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.6.0",
+    "@vkid/sdk": "^2.5.2",
     "axios": "^1.7.9",
     "classnames": "^2.5.1",
+    "dayjs": "^1.11.13",
     "formik": "^2.4.6",
     "jwt-decode": "^4.0.0",
     "nanoid": "^5.1.0",

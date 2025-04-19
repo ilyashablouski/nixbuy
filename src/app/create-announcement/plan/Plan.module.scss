@@ -1,0 +1,63 @@
+.content {
+    max-width: 1176px;
+    width: 100%;
+  
+    @include media-max(1176px - 0.2) {
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+}
+
+.pageTitle {
+    color: $text-primary !important;
+}
+
+.plansTitle {
+    margin-bottom: 16px !important;
+    color: $text-primary !important;
+}
+
+.plansTips {
+    & span {
+        color: $text-secondary
+    }
+
+    @include media-max($md) {
+		font-size: 14px;
+	}
+}
+
+.plans {
+    margin-top: 28px;
+    max-width: 676px;
+}
+
+.plansList {
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+}
+
+.plansButtons {
+    margin-top: 52px;
+    display: flex;
+    justify-content: flex-end;
+    column-gap: 12px;
+
+    @include media-max(440px) {
+		flex-direction: column;
+        row-gap: 12px;
+	}
+}
+
+.btn {
+    @include media-max(440px) {
+        justify-content: center;
+	}
+}
+
+.modalBg {
+    @include media-max($md) {
+		height: 100% !important;
+	}
+}

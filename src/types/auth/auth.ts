@@ -63,8 +63,8 @@ export interface IUserRespData {
   avatar: string | null;
   shortName: string;
   balance: number;
-  rating: string;
   createdAt: string;
+  rating: string;
   reviews: Array<IUserReviewDTO> | [];
   isTelegramNotificationsEnabled: boolean;
   isTwoFactorAuthenticationEnabled: boolean;
@@ -82,4 +82,10 @@ export interface ITwoFactorAuthCodeResp {
 export interface ICredentials {
   login: string;
   password: string;
+}
+
+export interface ErrorResponse  {
+  statusCode: number;
+  error: string;
+  message: string;
 }

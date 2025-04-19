@@ -1,0 +1,129 @@
+import Link from 'next/link';
+import { useState } from 'react';
+
+import styles from "../Modal.module.scss";
+import { cryptoItems } from './constants';
+import { withdrawWallet } from '@/app/api/payment/payment';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomInput } from '@/components/CustomInput';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { CustomTitle } from '@/components/CustomTitle';
+import { PayInfoLabel } from '@/components/PayInfoLabel';
+import { RadioLabel } from '@/components/RadioLabel';
+import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectWithdrawPrice } from '@/store/slices/payments/paymentsSlice';
+
+import CloseIcon from "@/assets/icons/CloseIcon.svg";
+import LogoIcon from "@/assets/icons/LogoIcon.svg";
+
+interface IProps {
+  onClose: () => void;
+}
+
+export const CryptoModal = ({ onClose }: IProps) => {
+  const [cryptoNum, setCryptoNum] = useState("");
+  const [coin, setCoin] = useState("usdt");
+
+  const withdrawPrice = useAppSelector(selectWithdrawPrice);
+
+  const windowWidth = useWindowWidth();
+
+  const handleApply = async () => {
+    const payload = {
+      amount: Number(withdrawPrice),
+      network: coin,
+      address: cryptoNum,
+      returnUrl: "string"
+    }
+
+    const data = await withdrawWallet("cryptomus", payload);
+
+    console.log(data)
+  }
+
+  const renderModalHeader = () => {
+    if (windowWidth) {
+      if (windowWidth > 768 - 0.2) {
+        return (
+          <CustomButton
+            theme="imageOutline"
+            className={styles.closeBtn}
+            onClick={onClose}
+          >
+            <CloseIcon className={styles.closeIcon} />
+          </CustomButton>
+        )
+      }
+
+      return (
+        <div className={styles.header}>
+          <Link href="/" className={styles.logoLink}>
+            <LogoIcon className={styles.logo} />
+          </Link>
+          <CustomButton
+            theme="imageOutline"
+            className={styles.closeBtn}
+            onClick={onClose}
+          >
+            <CloseIcon className={styles.closeIcon} />
+          </CustomButton>
+        </div>
+      )
+    }
+  }
+
+  return (
+    <div className={styles.root}>
+      {renderModalHeader()}
+      <div>
+        <CustomTitle as="h4" className={styles.modalTitle}>
+          Вывести средства через <span>Криптовалюту</span>
+        </CustomTitle>
+        <CustomParagraph as="b3" className={styles.graySubtitle}>
+          Комиссия 7%. Срок зачисления до 5 рабочих дней.
+        </CustomParagraph>
+        <div className={styles.cryptoItems}>
+          {cryptoItems.map(({ id, label, value }) => (
+            <RadioLabel
+              key={id}
+              label={label}
+              name="coin"
+              theme="yellow"
+              value={value}
+              checked={value === coin}
+              onChange={() => setCoin(value)}
+              className={styles.cryptoItem}
+            />
+          ))}
+        </div>
+        <div className={styles.formField}>
+          <CustomParagraph as="b2" className={styles.fieldTitle}>
+            Адрес кошелька
+          </CustomParagraph>
+          <CustomInput
+            id="bank"
+            name="bank"
+            placeholder="Введите адрес"
+            autoComplete="off"
+            value={cryptoNum}
+            onChange={(e) => setCryptoNum(e.target.value)}
+            className={styles.fieldInput}
+          />
+        </div>
+        <div className={styles.modalFooter}>
+          <PayInfoLabel title="Сумма к выводу" sum={withdrawPrice} theme="yellow" />
+          <CustomButton
+            type="button"
+            theme="primary"
+            isDisabled={!cryptoNum.length}
+            className={styles.applyBtn}
+            onClick={handleApply}
+          >
+            Вывести
+          </CustomButton>
+        </div>
+      </div>
+    </div>
+  )
+}

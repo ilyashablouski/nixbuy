@@ -7,9 +7,7 @@ import { ISetServerTokenData } from "@/types/token/token";
 export const setServerToken = (data: ISetServerTokenData) => {
   return request({
     method: "POST",
-    ...(process.env.NODE_ENV === "development" && {
-      baseURL: "http://localhost:3000/",
-    }),
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
     url: API_PATHS.apiRouts.setServerToken,
     data,
   });
@@ -20,10 +18,9 @@ export const getServerToken = (): Promise<
 > => {
   return request({
     method: "GET",
-    ...(process.env.NODE_ENV === "development" && {
-      baseURL: "http://localhost:3000/",
-    }),
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
     url: API_PATHS.apiRouts.getServerToken,
+    withCredentials: true,
   });
 };
 
@@ -41,9 +38,7 @@ export const refreshAccessToken = (refreshToken: string): Promise<
 export const deleteServerToken = () => {
   return request({
     method: "POST",
-    ...(process.env.NODE_ENV === "development" && {
-      baseURL: "http://localhost:3000/",
-    }),
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "",
     url: API_PATHS.apiRouts.deleteServerToken,
   });
 };

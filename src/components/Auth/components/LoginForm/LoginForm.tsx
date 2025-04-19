@@ -1,23 +1,25 @@
-'use client';
+"use client";
 
-import { useFormik } from 'formik';
-import { useRouter } from 'next/navigation';
-import { FC } from 'react';
-import { toast } from 'react-toastify';
+import { AxiosError } from "axios";
+import { useFormik } from "formik";
+import { useRouter } from "next/navigation";
+import { FC } from "react";
+import { toast } from "react-toastify";
 
-import styles from './LoginForm.module.scss';
-import { ILogInForm } from '../../types/logInForm';
-import { CaptchaForm } from '../CaptchaForm';
-import { logInUser, setServerToken } from '@/api';
-import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
-import { LOGIN_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
-import { CustomButton } from '@/components/CustomButton';
-import { CustomInput } from '@/components/CustomInput';
-import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
-import { useAppDispatch } from '@/store/hooks/hooks';
-import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { setUser } from '@/store/slices/user/userSlice';
+import styles from "./LoginForm.module.scss";
+import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
+import { ILogInForm } from "../../types/logInForm";
+import { CaptchaForm } from "../CaptchaForm";
+import { logInUser, setServerToken } from "@/api";
+import { LOGIN_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
+import { CustomButton } from "@/components/CustomButton";
+import { CustomInput } from "@/components/CustomInput";
+import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
+import { useAppDispatch } from "@/store/hooks/hooks";
+import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
+import { setUser } from "@/store/slices/user/userSlice";
 import { ICredentials } from '@/types/auth/auth';
+import { ErrorResponse } from "@/types/auth/auth";
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -70,10 +72,27 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
         dispatch(setIsUserAuth(true));
         router.push('/');
 
-        onClose();
-      } catch (error: any) {
-        toast.error(error?.response?.data?.message || RESPONSE_MESSAGES.unknownError);
-        console.error(error);
+          onClose();
+        } catch (error: unknown) {
+          const axiosError = error as AxiosError<ErrorResponse>;
+
+          if (axiosError.response) {
+            const status = axiosError.response.status;
+
+            if (status === 401) {
+              toast.error('Неверный логин или пароль');
+            } else {
+              toast.error(RESPONSE_MESSAGES.unknownError);
+            }
+
+          } else if (axiosError.request) {
+            toast.error('Сервер не отвечает. Проверьте соединение.');
+          } else {
+            toast.error(axiosError.message || RESPONSE_MESSAGES.unknownError);
+          }
+        }
+      } else {
+        setActiveFormHandler(AUTH_PATHS.logInSteps.logInCode);
       }
     },
   });
@@ -82,7 +101,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
     <form className={styles.root} onSubmit={formik.handleSubmit}>
       <div className={styles.wrapper}>
         <CustomInput
-          id="login_form_email"
+          id="login_email"
           name="email"
           placeholder="E-mail"
           value={formik.values.email}
@@ -92,7 +111,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
           className={styles.input}
         />
         <CustomInput
-          id="login_form_password"
+          id="login_password"
           name="password"
           placeholder="Пароль"
           value={formik.values.password}
@@ -102,7 +121,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
           className={styles.input}
         />
         <CaptchaForm
-          id="login_form_captcha"
+          id="login_captcha"
           name="captcha"
           value={formik.values.captcha}
           onChange={formik.handleChange}

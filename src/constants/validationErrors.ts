@@ -19,4 +19,8 @@ export const validationErrors = {
     required: 'Введите код',
     match: 'Код должен состоять из 6 цифр',
   },
+  createAnnouncement: {
+    imagesCount: "Превышено допустимое количество загруженных файлов",
+    required: "Заполните это поле"
+  }
 };

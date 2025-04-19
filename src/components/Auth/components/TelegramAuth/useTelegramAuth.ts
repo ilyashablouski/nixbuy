@@ -1,4 +1,6 @@
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
+
+import { API_PATHS } from "@/api/API_PATHS";
 
 interface ITelegramUserData {
   id: number;
@@ -11,8 +13,10 @@ interface ITelegramUserData {
 }
 
 const useTelegramAuth = () => {
+  const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
+
   const startTelegramAuth = () => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     const oldScript = document.querySelector('script[data-telegram-login]');
     if (oldScript) {
@@ -20,15 +24,16 @@ const useTelegramAuth = () => {
     }
 
     (window as any).TelegramLoginWidget = {
+
       // todo Сделать запрос на получение токенов и сет их в cookies
       dataOnauth: async (userData: ITelegramUserData) => {
-        console.log('TelegramLoginWidget', userData);
+        console.log("TelegramLoginWidget", userData);
         try {
-          const res = await fetch('https://dev-api.nixbuy.com/v1/api/auth/telegram', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          const res = await fetch(`${baseURL}${API_PATHS.auth.telegramLogin}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(userData),
-            credentials: 'include',
+            credentials: "include",
           });
 
           const data = await res.json();

@@ -26,9 +26,9 @@ export const AccountHeader: FC<IAccountHeaderProps> = ({ userName, rating, avata
           <Image
             src={avatar}
             alt="User avatar"
-            objectFit="cover"
             quality={80}
             fill={true}
+            style={{ objectFit: 'cover' }}
             className={styles.user__avatar}
           />
         ) : (

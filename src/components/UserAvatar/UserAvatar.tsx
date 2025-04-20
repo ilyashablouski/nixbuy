@@ -64,9 +64,9 @@ export const UserAvatar = ({ userName, userImg, radius }: IUserAvatar) => {
       <Image
         src={userImg}
         alt={getInitials()}
-        objectFit="cover"
         quality={80}
         fill={true}
+        style={{ objectFit: 'cover' }}
         className={classNames(styles.img)}
       />
     </div>

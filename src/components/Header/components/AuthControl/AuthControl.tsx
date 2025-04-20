@@ -1,5 +1,7 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+
 import styles from './AuthControl.module.scss';
 import { UserMenu } from '../UserMenu';
 import { CustomButton } from '@/components/CustomButton';
@@ -12,6 +14,7 @@ import { resetRecoveryPassword } from '@/store/slices/auth/recoveryPasswordSlice
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
 export const AuthControl = () => {
+  const router = useRouter();
   const dispatch = useAppDispatch();
   const isAuth = useAppSelector(selectIsUserAuth);
   const isAuthPortalOpen = useAppSelector(isAuthPortal);
@@ -28,28 +31,48 @@ export const AuthControl = () => {
     dispatch(setIsAuthPortal(false));
   };
 
+  const handleGoAnnouncement = () => {
+    if (isAuth) {
+      router.push('/create-announcement');
+    } else {
+      dispatch(setIsAuthPortal(true));
+    }
+  };
+
   return (
     <div className={styles.root}>
-      {isAuth && !isAuthPortalOpen ? (
-        <UserMenu />
-      ) : (
-        <>
-          {windowWidth && !isAuthPortalOpen && (
-            <CustomButton
-              theme={windowWidth > 768 - 0.2 ? 'secondary' : 'outline'}
-              className={styles.logInBtn}
-              onClick={onBtnClick}
-            >
-              Войти
-            </CustomButton>
-          )}
-          {windowWidth && isAuthPortalOpen && (
-            <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={closeAuthPortalHandler}>
-              <CloseIcon className={styles.closeIcon} />
-            </CustomButton>
-          )}
-        </>
-      )}
+      <div className={styles.rightWrapper}>
+        {isAuth && !isAuthPortalOpen ? (
+          <UserMenu />
+        ) : (
+          <>
+            {windowWidth && !isAuthPortalOpen && (
+              <CustomButton
+                theme={windowWidth > 768 - 0.2 ? 'secondary' : 'outline'}
+                className={styles.logInBtn}
+                onClick={onBtnClick}
+              >
+                Войти
+              </CustomButton>
+            )}
+            {windowWidth && isAuthPortalOpen && (
+              <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={closeAuthPortalHandler}>
+                <CloseIcon className={styles.closeIcon} />
+              </CustomButton>
+            )}
+          </>
+        )}
+
+        {!isAuthPortalOpen && (
+          <CustomButton
+            theme="primary"
+            className={styles.createAnnouncementLink}
+            onClick={handleGoAnnouncement}
+          >
+            Подать объявление
+          </CustomButton>
+        )}
+      </div>
     </div>
   );
 };

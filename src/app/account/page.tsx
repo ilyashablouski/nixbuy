@@ -170,14 +170,14 @@ export default function Account() {
           </div>
 
           <div className={styles.advertising}>
-            {advertising.map((item, id) => {
+            {advertising.map((item, index) => {
+              if (index === 1 && user.isTwoFactorAuthenticationEnabled) return null;
+
               return (
                 <Advertising
                   {...item}
-                  key={id}
-                  buttonClick={
-                    id === 0 ? () => setIsInviteFriend(true) : () => () => handleEnable2faClick()
-                  }
+                  key={index}
+                  buttonClick={index === 0 ? () => setIsInviteFriend(true) : () => handleEnable2faClick()}
                 />
               );
             })}

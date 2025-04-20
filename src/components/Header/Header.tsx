@@ -1,26 +1,29 @@
-'use client'
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
-import { Auth } from "../Auth";
-import { BackgroundSubstrate } from "../BackgroundSubstrate";
-import { CustomButton } from "../CustomButton";
-import { Portal } from "../Portal";
-import { WidthWrapper } from "../WidthWrapper";
-import { MobileNav } from "./components/MobileNav";
-import { Navigation } from "./components/Navigation";
-import { UserMenu } from "./components/UserMenu";
-import styles from "./Header.module.scss";
-import useWindowWidth from "@/hooks/useWindowWidth";
-import { useAppSelector } from "@/store/hooks/hooks";
-import { selectIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
+import { Auth } from '../Auth';
+import { BackgroundSubstrate } from '../BackgroundSubstrate';
+import { CustomButton } from '../CustomButton';
+import { Portal } from '../Portal';
+import { WidthWrapper } from '../WidthWrapper';
+import { MobileNav } from './components/MobileNav';
+import { Navigation } from './components/Navigation';
+import { UserMenu } from './components/UserMenu';
+import styles from './Header.module.scss';
+import { useAuthCheck } from '@/hooks/useAuthCheck';
+import useWindowWidth from '@/hooks/useWindowWidth';
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 
-import CloseIcon from "@/assets/icons/CloseIcon.svg";
-import LogoIcon from "@/assets/icons/LogoIcon.svg";
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
+import LogoIcon from '@/assets/icons/LogoIcon.svg';
 
 export const Header = () => {
+  useAuthCheck();
+  
   const [isPortalOpen, setIsPortalOpen] = useState(false);
 
   const isAuth = useAppSelector(selectIsUserAuth);
@@ -38,11 +41,11 @@ export const Header = () => {
 
   const handleGoAnnouncement = () => {
     if (isAuth) {
-      router.push("/create-announcement")
+      router.push('/create-announcement');
     } else {
       setIsPortalOpen(true);
     }
-  }
+  };
 
   return (
     <header className={styles.root}>
@@ -61,7 +64,7 @@ export const Header = () => {
               <>
                 {windowWidth && !isPortalOpen && (
                   <CustomButton
-                    theme={windowWidth > 768 - 0.2 ? "secondary" : "outline"}
+                    theme={windowWidth > 768 - 0.2 ? 'secondary' : 'outline'}
                     className={styles.logInBtn}
                     onClick={onBtnClick}
                   >

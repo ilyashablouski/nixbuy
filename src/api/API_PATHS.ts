@@ -1,7 +1,7 @@
 export const API_PATHS = {
   categories: (searchString?: string) =>
     `v1/api/categories?isMain=true${
-      searchString ? `&search=${searchString}` : ""
+      searchString ? `&search=${searchString}` : ''
     }`,
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,
   payment: {
@@ -9,20 +9,21 @@ export const API_PATHS = {
     withdraw: (type: string) => `v1/api/payment/payout/create/${type}`,
   },
   auth: {
-    createUser: "v1/api/auth/sign-up",
-    checkEmail: "/v1/api/auth/check-activation",
-    logInUser: "v1/api/auth/login",
-    checkLogin: "v1/api/user/my-profile",
-    googleLogin: "v1/api/auth/google/login",
-    googleCallback: "v1/api/auth/google/callback",
-    VKLogin: "/v1/api/auth/vk/login",
-    VKCallback: "v1/api/auth/vk/callback",
-    telegramLogin: "/v1/api/auth/telegram/login",
-    recoveryPasswordEmail: "/v1/api/auth/reset-password/initiate",
-    recoveryPasswordCheckCode: "/v1/api/auth/reset-password/check-code",
-    recoveryPassword: "/v1/api/auth/reset-password/change-password",
+    createUser: 'v1/api/auth/sign-up',
+    checkEmail: '/v1/api/auth/check-activation',
+    logInUser: 'v1/api/auth/login',
+    checkLogin: 'v1/api/user/my-profile',
+    googleLogin: 'v1/api/auth/google/login',
+    googleCallback: 'v1/api/auth/google/callback',
+    VKLogin: '/v1/api/auth/vk/login',
+    VKCallback: 'v1/api/auth/vk/callback',
+    telegramLogin: '/v1/api/auth/telegram/login',
+    recoveryPasswordEmail: '/v1/api/auth/reset-password/initiate',
+    recoveryPasswordCheckCode: '/v1/api/auth/reset-password/check-code',
+    recoveryPassword: '/v1/api/auth/reset-password/change-password',
     twoFactorAuthGenerateQrCode: 'v1/api/auth/2fa/generate',
     twoFactorSendCode: 'v1/api/auth/2fa/turn-on',
+    nextJSAuthCheck: '/api/auth/me',
   },
   user: {
     getUserProfile: 'v1/api/user/my-profile',
@@ -32,9 +33,9 @@ export const API_PATHS = {
     transferReferralPayment: '/v1/api/referral/transfer',
   },
   apiRouts: {
-    setServerToken: "api/auth/set-token",
-    getServerToken: "api/auth/get-token",
-    deleteServerToken: "api/auth/delete-token",
-    refreshAccessToken: "v1/api/auth/refresh",
+    setServerToken: 'api/auth/set-token',
+    getServerToken: 'api/auth/get-token',
+    deleteServerToken: 'api/auth/delete-token',
+    refreshAccessToken: 'v1/api/auth/refresh',
   },
 };

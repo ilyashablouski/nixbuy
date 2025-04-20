@@ -1,8 +1,9 @@
 'use client';
 
+import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
-import { router } from 'next/client';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { ChangeEvent, FC, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -18,7 +19,7 @@ import { SPINNER_DATA_URL } from '@/constants/urls';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { setTwoFactorAuthenticationEnabled, setUser } from '@/store/slices/user/userSlice';
-import { ICredentials } from '@/types/auth/auth';
+import { ErrorResponse, ICredentials } from '@/types/auth/auth';
 
 interface ITwoFactorAuthFormProps {
   type: 'confirm' | 'enable';
@@ -26,13 +27,15 @@ interface ITwoFactorAuthFormProps {
   credentials?: ICredentials;
 }
 
-export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
-  type,
-  onClose,
-  credentials = { login: '', password: '' },
-}) => {
+export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = (
+  {
+    type,
+    onClose,
+    credentials = { login: '', password: '' },
+  }) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
+  const router = useRouter();
 
   const formik = useFormik({
     initialValues: {
@@ -82,8 +85,10 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
           dispatch(setUser(logInUserResp.data.user));
           dispatch(setIsUserAuth(true));
           router.push('/');
-        } catch (error) {
-          console.error(error);
+        } catch (error: unknown) {
+          const axiosError = error as AxiosError<ErrorResponse>;
+          toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
+          console.error(RESPONSE_MESSAGES.unknownError, error);
         }
         onClose();
       }
@@ -92,7 +97,7 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
 
   useEffect(() => {
     if (type === 'enable') {
-      const fetchQrCode = async () => {
+      (async () => {
         try {
           const {
             data: { accessToken },
@@ -109,9 +114,7 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
           toast.error(RESPONSE_MESSAGES.twoFactorQrCodeLoadError);
           console.error(error);
         }
-      };
-
-      fetchQrCode();
+      })();
     }
   }, [type]);
 
@@ -130,7 +133,7 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
           <CustomParagraph as="b2">
             {type === 'confirm'
               ? 'Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец\n' +
-                'аккаунта'
+              'аккаунта'
               : 'Отсканируйте QR-код, в Google Authenticator появится 6-значный код. Введите код подтверждения для включения аутентификации'}
           </CustomParagraph>
         </div>

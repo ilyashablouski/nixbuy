@@ -42,7 +42,7 @@ export interface ILogInUserResp {
 }
 
 export interface ILogInUserRespIf2faEnabled {
-  twoFactorAuthenticationRequired: boolean;
+  twoFactorAuthenticationRequired?: boolean;
 }
 
 export interface IRecoveryPasswordTokens {
@@ -84,7 +84,7 @@ export interface ICredentials {
   password: string;
 }
 
-export interface ErrorResponse  {
+export interface ErrorResponse {
   statusCode: number;
   error: string;
   message: string;

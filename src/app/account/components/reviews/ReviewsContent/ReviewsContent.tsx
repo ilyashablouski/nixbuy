@@ -1,7 +1,7 @@
 import { FC } from 'react';
 
 import styles from './ReviewsContent.module.scss';
-import { mapReviewsData } from '@/app/account/components/reviews/helpers/mapReviewsData';
+import { mapReviewsData } from '@/app/account/components/reviews/utils/mapReviewsData';
 import { Comment } from '@/components/AccountPage/Comment';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { IUserReviewDTO } from '@/types/user/user';
@@ -12,7 +12,7 @@ interface IReviewsContentProps {
 
 const ReviewsContent: FC<IReviewsContentProps> = ({ reviews }) => {
   const mappedReviews = mapReviewsData(reviews);
-  
+
   return (
     <div className={styles.reviews}>
       <div className={styles.reviews__header}>Отзывы</div>

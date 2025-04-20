@@ -51,6 +51,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
           });
 
           setActiveFormHandler(AUTH_PATHS.logInSteps.logInConfirm2fa);
+          return;
         }
 
         if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
@@ -136,21 +137,3 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
     </form>
   );
 };
-
-// catch (error: unknown) {
-//   const axiosError = error as AxiosError<ErrorResponse>;
-//
-//   if (axiosError.response) {
-//     const status = axiosError.response.status;
-//
-//     if (status === 401) {
-//       toast.error('Неверный логин или пароль');
-//     } else {
-//       toast.error(RESPONSE_MESSAGES.unknownError);
-//     }
-//   } else if (axiosError.request) {
-//     toast.error('Сервер не отвечает. Проверьте соединение.');
-//   } else {
-//     toast.error(axiosError.message || RESPONSE_MESSAGES.unknownError);
-//   }
-// }

@@ -25,6 +25,12 @@
   }
 }
 
+.modal {
+  @include media-max($md) {
+    height: calc(100% - 70px) !important;
+  }
+}
+
 .leftWrapper {
   display: flex;
   justify-content: space-between;
@@ -79,5 +85,14 @@
 
   @include media-max($md) {
     display: none;
+  }
+}
+
+.closeIcon {
+  width: 24px;
+  height: 24px;
+
+  & path {
+    fill: $icons-primary-2;
   }
 }

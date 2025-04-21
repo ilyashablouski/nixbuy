@@ -49,9 +49,9 @@ export const Header = () => {
       <WidthWrapper className={styles.wrapper}>
         <div className={styles.leftWrapper}>
           <Link href="/" className={styles.logoLink}>
-            <LogoIcon className={styles.logo}/>
+            <LogoIcon className={styles.logo} />
           </Link>
-          <Navigation/>
+          <Navigation />
         </div>
         <div className={styles.rightWrapper}>
           <div>
@@ -79,7 +79,7 @@ export const Header = () => {
                 )}
                 {isPortalOpen && (
                   <Portal>
-                    <BackgroundSubstrate>
+                    <BackgroundSubstrate className={styles.modal}>
                       <Auth onClose={closePortalHandler} />
                     </BackgroundSubstrate>
                   </Portal>
@@ -87,15 +87,15 @@ export const Header = () => {
               </>
             )}
           </div>
-          <CustomButton
+          {!isPortalOpen && <CustomButton
             theme="primary"
             className={styles.createAnnouncementLink}
             onClick={handleGoAnnouncement}
           >
             Подать объявление
-          </CustomButton>
+          </CustomButton>}
         </div>
-        <MobileNav/>
+        <MobileNav />
       </WidthWrapper>
     </header>
   );

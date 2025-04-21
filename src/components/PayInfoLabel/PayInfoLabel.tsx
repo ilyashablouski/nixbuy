@@ -1,13 +1,18 @@
-import { ReactNode } from 'react'
+import classNames from 'classnames';
 
 import styles from './PayInfoLabel.module.scss'
 
 interface IProps {
-    children: ReactNode;
+  title: string;
+  sum?: string;
+  className?: string;
+  theme?: "green" | "yellow";
 }
 
-export const PayInfoLabel = ({ children }: IProps) => {
-    return (
-        <div className={styles.label}>{children}</div>
-    )
+export const PayInfoLabel = ({ title, sum = "", className, theme = "green" }: IProps) => {
+  return (
+    <div className={styles.label}>
+      <p className={classNames(styles.labelTitle, className)}>{title}: <span className={styles[theme]}>{sum} руб.</span></p>
+    </div>
+  )
 }

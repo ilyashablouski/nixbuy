@@ -1,0 +1,102 @@
+.form {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  row-gap: 40px;
+
+  @include media-max(827px - 0.2) {
+    row-gap: 32px;
+  }
+}
+
+.formField {
+  max-width: 361px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+
+  & .fieldTitle {
+      color: $text-primary;
+  }
+
+  & .fieldInput {
+      width: 100%;
+  }
+
+  & .fieldValidation {
+    margin: 0;
+    font-size: 14px;
+    color: $text-base-first;
+  }
+
+  @include media-max(827px - 0.2) {
+    margin: 0 auto;
+  }
+
+  @include media-max(520px - 0.2) {
+    max-width: unset;
+  }
+}
+
+.payItems {
+  max-width: 804px;
+  display: flex;
+  justify-content: space-between;
+  row-gap: 12px;
+  flex-wrap: wrap;
+
+  & .payItem {
+    padding: 24px;
+    width: 390px;
+  }
+
+  @include media-max(827px - 0.2) {
+    justify-content: center;
+  }
+
+  @include media-max(520px - 0.2) {
+    & .payItem {
+      padding: 16px;
+      width: 100%;
+      font-size: 12px;
+    }
+  }
+}
+
+.footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+
+  & .footerButtons {
+    display: flex;
+    column-gap: 12px;
+  }
+
+  & .submitBtn {
+    height: 44px;
+  }
+
+  @include media-max(827px - 0.2) {
+    margin-top: 0;
+    flex-direction: column;
+    row-gap: 32px;
+
+    & .footerButtons {
+      flex-direction: column;
+      row-gap: 12px;
+    }
+
+    & .submitBtn {
+      justify-content: center;
+    }
+  }
+
+  @include media-max(520px - 0.2) {
+    & .footerButtons {
+      width: 100%;
+    }
+  }
+}

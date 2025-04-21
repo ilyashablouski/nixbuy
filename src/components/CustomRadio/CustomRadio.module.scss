@@ -1,6 +1,6 @@
 .input {
 	margin: 0;
-    width: 16px;
+  width: 16px;
 	height: 16px;
 	appearance: none;
 	background-color: $bg-disable;
@@ -29,4 +29,10 @@
     &:checked::before {
         transform: scale(1);
     }
+}
+
+.inputYellow {
+  &:checked {
+    background-color: $buttons-primary-default;
+  }
 }

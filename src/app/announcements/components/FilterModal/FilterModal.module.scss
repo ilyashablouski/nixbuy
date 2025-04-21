@@ -2,14 +2,14 @@
 	position: relative;
 
 	max-height: 96%;
-	max-width: 472px;
+	max-width: 520px;
 
 	display: flex;
 	flex-direction: column;
 
 	width: 100%;
 
-	padding: 56px;
+	padding: 80px;
 
 	border-radius: 24px;
 	border: 1px solid $extra-border;
@@ -70,39 +70,76 @@
 }
 
 .modalTitle {
-  color: $text-primary !important;
+	text-align: center;
+	color: $text-primary !important;
 
-  & span {
-    color: $text-link;
+	& span {
+		color: $text-link;
+	}
+}
+
+.priceFields {
+  margin-bottom: 40px;
+	display: flex;
+	flex-direction: column;
+	row-gap: 8px;
+
+	& .fields {
+		display: flex;
+		column-gap: 12px;
+	}
+
+	& .fieldInput {
+		width: 100%;
+
+		& input {
+			padding: 12px 16px;
+		}
+	}
+}
+
+.fieldTitle {
+  color: $text-primary !important;
+  font-size: 16px;
+  font-weight: 500;
+
+  @include media-max($md) {
+    font-size: 14px;
+    font-weight: 400;
   }
 }
 
-.formField {
-  display: flex;
-  flex-direction: column;
-  row-gap: 8px;
+.chips {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
 
-  & .fieldTitle {
-      color: #fff;
-  }
-
-  & .fieldInput {
-      width: 100%;
+  & .chipItem {
+    width: 100%;
+    justify-content: center;
   }
 }
 
 .modalFooter {
-  margin-top: 40px;
-  display: flex;
-  column-gap: 12px;
+	margin-top: 40px;
+	height: 44px;
+	display: flex;
+	column-gap: 12px;
 
-  @include media-max($md) {
+	& .applyBtn {
+		width: 100%;
+		justify-content: center;
+	}
+
+	@include media-max($md) {
+		height: fit-content;
 		flex-direction: column;
-    row-gap: 16px;
+		row-gap: 16px;
 
-    & .applyBtn {
-      height: 44px;
-      justify-content: center;
-    }
+		& .applyBtn,
+		.submitBtn {
+			justify-content: center;
+		}
 	}
 }

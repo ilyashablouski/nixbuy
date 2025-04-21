@@ -1,17 +1,14 @@
 .chip {
-	padding: 10px 16px;
 	width: fit-content;
 	display: flex;
 	align-items: center;
 	column-gap: 4px;
 	background-color: $bg-disable;
-	border-radius: 64px;
 	cursor: pointer;
 }
 
 .chipTitle {
 	margin: 0;
-  font-weight: 500;
   color: $text-primary;
 }
 
@@ -25,17 +22,23 @@
   }
 }
 
-.dark {
-	background-color: $bg-disable;
+.rounded {
+	padding: 10px 16px;
+	border-radius: 64px;
 
-	& .chipTitle {
-		color: $text-primary;
-	}
+  & .chipTitle {
+    font-weight: 500;
+  }
+}
 
-	& .chipIcon path {
-		stroke: $text-primary;
-		stroke-opacity: 1;
-	}
+.square {
+  padding: 12px 0;
+  border-radius: 8px;
+
+  & .chipTitle {
+    font-size: 14px;
+    font-weight: 400;
+  }
 }
 
 .light {

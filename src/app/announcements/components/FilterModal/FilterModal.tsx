@@ -1,8 +1,13 @@
 import Link from "next/link";
+import { useState } from "react";
 
 import styles from "./FilterModal.module.scss";
+import { IChip, modalChips } from "../../constants";
 import { CustomButton } from "@/components/CustomButton";
+import { CustomInput } from "@/components/CustomInput";
+import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
+import { FilterChip } from "@/components/FilterChip";
 import useWindowWidth from "@/hooks/useWindowWidth";
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
@@ -10,13 +15,22 @@ import LogoIcon from "@/assets/icons/LogoIcon.svg";
 
 interface IProps {
   onClose: () => void;
+  filterName: string;
 }
 
-export const FilterModal = ({ onClose }: IProps) => {
+export const FilterModal = ({ onClose, filterName }: IProps) => {
+  const [priceMin, setPriceMin] = useState<string>("");
+  const [priceMax, setPriceMax] = useState<string>("");
+  const [activeChip, setActiveChip] = useState<IChip | null>(null);
+
   const windowWidth = useWindowWidth();
 
-  const handleApply = () => {
+  const handleApply = () => { }
 
+  const handleReset = () => {
+    setPriceMin("");
+    setPriceMax("");
+    setActiveChip(null);
   }
 
   const renderModalHeader = () => {
@@ -55,12 +69,68 @@ export const FilterModal = ({ onClose }: IProps) => {
       {renderModalHeader()}
       <div>
         <CustomTitle as="h4" className={styles.modalTitle}>
-          Гемы
+          {filterName}
         </CustomTitle>
+        <div className={styles.priceFields}>
+          <CustomParagraph as="b2" className={styles.fieldTitle}>
+            Цена, RUB
+          </CustomParagraph>
+          <div className={styles.fields}>
+            <CustomInput
+              id="priceMin"
+              name="priceMin"
+              theme="valueMoney"
+              placeholder="от"
+              type="number"
+              autoComplete="off"
+              min={0}
+              value={priceMin}
+              onChange={(e) => setPriceMin(e.target.value)}
+              className={styles.fieldInput}
+            />
+            <CustomInput
+              id="priceMax"
+              name="priceMax"
+              theme="valueMoney"
+              placeholder="до"
+              type="number"
+              autoComplete="off"
+              min={0}
+              value={priceMax}
+              onChange={(e) => setPriceMax(e.target.value)}
+              className={styles.fieldInput}
+            />
+          </div>
+        </div>
+        <div>
+          <CustomParagraph as="b2" className={styles.fieldTitle}>
+            Количество
+          </CustomParagraph>
+          <div className={styles.chips}>
+            {modalChips.map((chip) => (
+              <FilterChip
+                key={chip.id}
+                title={chip.title}
+                type="square"
+                onClickFilter={() => setActiveChip(chip)}
+                isActive={activeChip?.id === chip.id}
+                className={styles.chipItem}
+              />
+            ))}
+          </div>
+        </div>
         <div className={styles.modalFooter}>
           <CustomButton
+            type="reset"
+            theme="outline2"
+            className={styles.submitBtn}
+            onClick={handleReset}
+          >
+            Сбросить
+          </CustomButton>
+          <CustomButton
             type="button"
-            theme="primary"
+            theme="tertiary"
             className={styles.applyBtn}
             onClick={handleApply}
           >

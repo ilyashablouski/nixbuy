@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
 import Link from 'next/link';
 import { FC } from 'react';
@@ -10,6 +11,7 @@ import { getServerToken, updateUserProfileReq } from '@/api';
 import { ForgotPasswordCaptionBtn } from '@/components/Auth/components/ForgotPasswordCaptionBtn';
 import { CHANGE_PASSWORD_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { ErrorResponse } from '@/types/auth/auth';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 import LogoIcon from '@/assets/icons/LogoIcon.svg';
@@ -40,9 +42,10 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
 
         toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
         onClose(false);
-      } catch (error) {
-        toast.error(RESPONSE_MESSAGES.unknownError);
-        console.error(error);
+      } catch (error: unknown) {
+        const axiosError = error as AxiosError<ErrorResponse>;
+        toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
+        console.error(RESPONSE_MESSAGES.unknownError, error);
       }
     },
   });

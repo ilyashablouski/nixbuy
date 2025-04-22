@@ -10,7 +10,7 @@ export interface IFilter {
 }
 
 export interface IAnnouncementForm {
-    images: [],
+    images: File[],
     name: string,
     category: string,
     filter: string,
@@ -22,12 +22,11 @@ export interface IAnnouncementForm {
 export interface ICreateAnnouncement {
   title: string,
   description: string,
-  image: string,
-  price: number,
-  filterId: number,
-  categoryId: number,
+  price: string,
+  filterId: string,
+  categoryId: string,
   customFields: IAnnouncementCustom[],
-  file: string
+  files: File[],
 }
 
 interface IAnnouncementCustom {

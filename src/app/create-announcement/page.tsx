@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import styles from "./CreateAnnouncement.module.scss";
-import { IAnnouncementForm, ICategory, IFilter } from "./types";
+import { IAnnouncementForm, ICategory, ICreateAnnouncement, IFilter } from "./types";
 import { getCategoryInfo, getMainSearchCategories } from "@/api/inde";
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
@@ -39,18 +39,22 @@ export default function CreateAnnouncement() {
           const catItem = categories.find((cat) => cat.title === data.category);
           const filterItem = filters.find((filter) => filter.title === data.filter);
 
-          const formattedData = {
+          const customFields = [{ value: 0, optionId: 0, customFieldId: 0 }];
+          const filterId = String(filterItem?.id || 0);
+          const categoryId = String(catItem?.id || 0);
+
+          const formData: ICreateAnnouncement = {
             title: data.name,
             description: data.description,
-            image: "",
-            price: Number(data.priceForUsers),
-            filterId: filterItem?.id || 0,
-            categoryId: catItem?.id || 0,
-            customFields: [{ value: 0, optionId: 0, customFieldId: 0 }],
-            file: ""
+            price: data.priceForUsers,
+            filterId,
+            categoryId,
+            customFields,
+            files: data.images
           }
-            dispatch(setAnnouncementData(formattedData))
-            router.push('/create-announcement/plan')
+
+          dispatch(setAnnouncementData(formData))
+          router.push('/create-announcement/plan')
         },
     });
 
@@ -102,7 +106,6 @@ export default function CreateAnnouncement() {
                             Фотография товара
                         </CustomTitle>
                         <Uploader onChangeValue={onSetImages} />
-                        {!!formik.errors.images && <div className={styles.imagesError}>{formik.errors.images}</div>}
                     </div>
                     <div className={styles.formField}>
                         <CustomParagraph as="b2" className={styles.fieldTitle}>

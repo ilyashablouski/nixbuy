@@ -16,8 +16,10 @@ export const createFreeAnnouncement = (data: ICreateAnnouncement, signal?: Abort
   formData.append("title", data.title);
   formData.append("description", data.description);
   formData.append("price", data.price);
-  formData.append("filterId", data.filterId);
+  // TODO: выборка фильтров
+  // formData.append("filterId", data.filterId);
   formData.append("categoryId", data.categoryId);
+  // TODO: что это за поле
   formData.append("customFields", customFields);
 
   data.files.forEach((file) => {

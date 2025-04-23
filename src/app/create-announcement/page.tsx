@@ -61,7 +61,7 @@ export default function CreateAnnouncement() {
     const getPriceForUsers = (value: string) => {
         const percent = +value * 0.18;
         const sum = +value + percent;
-        return String(sum);
+        return String(Math.round(sum));
     }
 
     const onSetImages = (images: File[], isChanging: boolean) => {

@@ -23,7 +23,7 @@ export interface ICreateAnnouncement {
   title: string,
   description: string,
   price: string,
-  filterId: string,
+  filterId?: string,
   categoryId: string,
   customFields: IAnnouncementCustom[],
   files: File[],
@@ -32,7 +32,7 @@ export interface ICreateAnnouncement {
 interface IAnnouncementCustom {
   value: number, 
   optionId: number, 
-  customFieldId: number
+  customFieldId?: number
 }
 
 type TPlan = "free" | "3 days" | "7 days" | "1 top";

@@ -4,13 +4,15 @@ import { MouseEventHandler } from 'react';
 import styles from './FilterChip.module.scss'
 
 import ChipIcon from '@/assets/icons/ChipIcon.svg';
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
 interface IProps {
   title: string;
-  hasIcon?: boolean;
-  onClickFilter: MouseEventHandler<HTMLDivElement>;
+  onClickFilter?: MouseEventHandler<HTMLDivElement>;
   onOpenSettings?: () => void;
+  onClose?: () => void;
   type?: "rounded" | "square";
+  icon?: "settings" | "close";
   className?: string;
   isActive: boolean;
 }
@@ -18,11 +20,11 @@ interface IProps {
 export const FilterChip = ({
   title,
   onClickFilter,
-  onOpenSettings,
+  onClose,
   isActive,
   className,
+  icon,
   type = "rounded",
-  hasIcon = false
 }: IProps) => {
   return (
     <div
@@ -36,7 +38,8 @@ export const FilterChip = ({
       onClick={onClickFilter}
     >
       <p className={styles.chipTitle}>{title}</p>
-      {hasIcon && <ChipIcon onClick={onOpenSettings} className={styles.chipIcon} />}
+      {icon === "settings" && <ChipIcon className={styles.settingsIcon} />}
+      {icon === "close" && <CloseIcon onClick={onClose} className={styles.closeIcon} />}
     </div>
   )
 }

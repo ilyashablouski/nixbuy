@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import styles from "./FilterModal.module.scss";
-import { IChip, modalChips } from "../../constants";
+import { IChip } from "../../constants";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
@@ -16,21 +16,31 @@ import LogoIcon from "@/assets/icons/LogoIcon.svg";
 interface IProps {
   onClose: () => void;
   filterName: string;
+  sortFields: IChip[] | [];
+  selectedSortFields: IChip[] | [];
+  onSelectSortFields: (chip: IChip | null) => void;
 }
 
-export const FilterModal = ({ onClose, filterName }: IProps) => {
+export const FilterModal = ({
+  onClose,
+  filterName,
+  sortFields,
+  selectedSortFields,
+  onSelectSortFields,
+}: IProps) => {
   const [priceMin, setPriceMin] = useState<string>("");
   const [priceMax, setPriceMax] = useState<string>("");
-  const [activeChip, setActiveChip] = useState<IChip | null>(null);
 
   const windowWidth = useWindowWidth();
 
-  const handleApply = () => { }
+  const handleApply = () => {
+    onClose();
+  }
 
   const handleReset = () => {
     setPriceMin("");
     setPriceMax("");
-    setActiveChip(null);
+    onSelectSortFields(null);
   }
 
   const renderModalHeader = () => {
@@ -73,7 +83,7 @@ export const FilterModal = ({ onClose, filterName }: IProps) => {
         </CustomTitle>
         <div className={styles.priceFields}>
           <CustomParagraph as="b2" className={styles.fieldTitle}>
-            Цена, RUB
+            Цена, ₽
           </CustomParagraph>
           <div className={styles.fields}>
             <CustomInput
@@ -102,23 +112,25 @@ export const FilterModal = ({ onClose, filterName }: IProps) => {
             />
           </div>
         </div>
-        <div>
-          <CustomParagraph as="b2" className={styles.fieldTitle}>
-            Количество
-          </CustomParagraph>
-          <div className={styles.chips}>
-            {modalChips.map((chip) => (
-              <FilterChip
-                key={chip.id}
-                title={chip.title}
-                type="square"
-                onClickFilter={() => setActiveChip(chip)}
-                isActive={activeChip?.id === chip.id}
-                className={styles.chipItem}
-              />
-            ))}
+        {!!sortFields.length && (
+          <div>
+            <CustomParagraph as="b2" className={styles.fieldTitle}>
+              Количество
+            </CustomParagraph>
+            <div className={styles.chips}>
+              {sortFields.map((chip) => (
+                <FilterChip
+                  key={chip.id}
+                  title={chip.title}
+                  type="square"
+                  onClickFilter={() => onSelectSortFields(chip)}
+                  isActive={!!selectedSortFields.find((field) => field.id === chip.id)}
+                  className={styles.chipItem}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <div className={styles.modalFooter}>
           <CustomButton
             type="reset"

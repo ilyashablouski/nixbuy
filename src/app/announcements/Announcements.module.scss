@@ -23,11 +23,22 @@
 .filterBar {
   margin: 24px 0;
   display: flex;
-  column-gap: 8px;
+  flex-direction: column;
+  row-gap: 12px;
   overflow-x: auto;
 
   &::-webkit-scrollbar {
     height: 0;
+  }
+
+  & .mainChips {
+    display: flex;
+    column-gap: 8px;
+  }
+
+  & .filters {
+    display: flex;
+    column-gap: 12px;
   }
 }
 

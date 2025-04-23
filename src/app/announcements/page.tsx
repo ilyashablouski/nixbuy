@@ -15,6 +15,63 @@ import { Portal } from "@/components/Portal";
 export default function Announcements() {
   const [activeChip, setActiveChip] = useState<IChip>({ id: 0, title: "Все" });
   const [filterModalOpened, setIsFilterModalOpened] = useState<boolean>(false);
+  const [selectedSortFields, setSelectedSortFields] = useState<IChip[]>([]);
+
+  const renderFiltersBtn = () => {
+    if (activeChip.id !== 0) {
+      return (
+        <FilterChip
+          title="Фильтры"
+          icon="settings"
+          onClickFilter={() => setIsFilterModalOpened(true)}
+          isActive={false}
+        />
+      )
+    }
+  }
+
+  const renderSelectedFilters = () => {
+    if (selectedSortFields.length) {
+      return (
+        selectedSortFields.map((field) => (
+          <FilterChip
+            key={field.id}
+            title={field.title}
+            icon="close"
+            onClose={() => removeSelectedField(field.id)}
+            isActive
+          />
+        ))
+      )
+    }
+  }
+
+  const onClickFilter = (chip: IChip) => {
+    setActiveChip(chip);
+    setSelectedSortFields([]);
+  }
+
+  const onSelectSortFields = (newChip: IChip | null) => {
+    const isChipSelected = !!selectedSortFields.find((chip) => chip.id === newChip?.id);
+
+    if (newChip) {
+
+      if (isChipSelected) {
+        const newFields = selectedSortFields.filter((field) => field.id !== newChip.id);
+        setSelectedSortFields(() => newFields);
+      } else {
+        setSelectedSortFields((prev) => [...prev, newChip]);
+      }
+
+    } else {
+      setSelectedSortFields([]);
+    }
+  }
+
+  const removeSelectedField = (fieldId: number) => {
+    const newFields = selectedSortFields.filter((field) => field.id !== fieldId);
+    setSelectedSortFields(() => newFields);
+  }
 
   return (
     <main>
@@ -29,21 +86,25 @@ export default function Announcements() {
             Brawl Stars
           </CustomTitle>
           <div className={styles.filterBar}>
-            <FilterChip
-              title="Все"
-              onClickFilter={() => setActiveChip({ id: 0, title: "Все" })}
-              isActive={activeChip.id === 0}
-            />
-            {filterChips.map((chip) =>
+            <div className={styles.mainChips}>
               <FilterChip
-                key={chip.id}
-                title={chip.title}
-                onClickFilter={() => setActiveChip(chip)}
-                onOpenSettings={() => setIsFilterModalOpened(true)}
-                isActive={activeChip.id === chip.id}
-                hasIcon
+                title="Все"
+                onClickFilter={() => onClickFilter({ id: 0, title: "Все" })}
+                isActive={activeChip.id === 0}
               />
-            )}
+              {filterChips.map((chip) =>
+                <FilterChip
+                  key={chip.id}
+                  title={chip.title}
+                  onClickFilter={() => onClickFilter(chip)}
+                  isActive={activeChip.id === chip.id}
+                />
+              )}
+            </div>
+            <div className={styles.filters}>
+              {renderFiltersBtn()}
+              {renderSelectedFilters()}
+            </div>
           </div>
           <div className={styles.cardsList}>
             <AnnouncementCard />
@@ -59,6 +120,9 @@ export default function Announcements() {
           <BackgroundSubstrate className={styles.modalBg}>
             <FilterModal
               filterName={activeChip.title}
+              sortFields={activeChip.sortFields || []}
+              onSelectSortFields={onSelectSortFields}
+              selectedSortFields={selectedSortFields}
               onClose={() => setIsFilterModalOpened(false)}
             />
           </BackgroundSubstrate>

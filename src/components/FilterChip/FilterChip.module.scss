@@ -4,6 +4,7 @@
 	align-items: center;
 	column-gap: 4px;
 	background-color: $bg-disable;
+  white-space: nowrap;
 	cursor: pointer;
 }
 
@@ -12,7 +13,7 @@
   color: $text-primary;
 }
 
-.chipIcon {
+.settingsIcon {
 	width: 24px;
 	height: 24px;
 
@@ -20,6 +21,12 @@
     stroke: $text-primary;
 		stroke-opacity: 1;
   }
+}
+
+.closeIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
 .rounded {
@@ -48,10 +55,15 @@
 		color: $text-primary-inv;
 	}
 
-	& .chipIcon path {
+	& .settingsIcon path {
 		stroke: $text-primary-inv;
 		stroke-opacity: 1;
 	}
+
+  & .closeIcon path {
+    fill: $text-primary-inv;
+		stroke: $text-primary-inv;
+  }
 }
 
 @include media-max($md) {

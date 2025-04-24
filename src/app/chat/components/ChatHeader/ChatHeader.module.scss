@@ -1,0 +1,40 @@
+.chat_header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    border: 1px solid #303655;
+    border-top-right-radius: 10px;
+    height: 80px;
+
+    .avatar {
+        margin: 10px 24px;
+        border-radius: 50%;
+        height: 48px;
+    }
+
+    .avatarImg {
+        border-radius: 50%;
+    }
+
+    .chatInfo {
+        display: flex;
+        flex-direction: column;
+
+        h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+
+            &.online {
+                color: rgba($color: #ffff, $alpha: 0.5);
+            }
+        }
+    }
+}

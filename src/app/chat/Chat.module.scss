@@ -1,0 +1,54 @@
+.main {
+    padding: 0px;
+    margin: 0px;
+    box-sizing: border-box;
+
+    .title {
+        color: white;
+        position: relative;
+        left: 270px;
+        margin: 20px 0px 28px;
+    }
+
+    .chat_container {
+        width: 1176px;
+        height: 700px;
+        display: flex;
+        margin: 0 auto;
+        border: 1px solid rgba(#fff, 22%);
+        border-radius: 12px;
+        background-color: $bg-background;
+        margin-bottom: 240px;
+    }
+
+    .chat_sidebar {
+        width: 376px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 32px 0px 0px;
+        overflow: hidden;
+        border: 1px solid #303655;
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+
+        .no_results {
+            color: #ffff;
+            margin-left: 5px;
+        }
+
+        .input_message {
+            background-color: $bg-background;
+        }
+    }
+
+    .chat_main {
+        flex: 1;
+        height: 100%;
+        box-sizing: border-box;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+}

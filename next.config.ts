@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    domains: ['placehold.co'], // временно
+    dangerouslyAllowSVG: true,  // временно
     remotePatterns: [{
       protocol: 'https',
       hostname: 'lh3.googleusercontent.com',

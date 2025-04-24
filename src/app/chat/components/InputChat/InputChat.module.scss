@@ -1,0 +1,35 @@
+.chatInput {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    width: 100%;
+
+    .fileButton {
+        background-color: $bg-background;
+        border: none;
+        cursor: pointer;
+    }
+
+    &__textWrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+
+        input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 16px;
+            background-color: $bg-background;
+            border: none;
+            color: #ffff;
+        }
+    }
+
+    .voiceButton {
+        cursor: pointer;
+        font-size: 20px;
+        margin-left: 8px;
+        background-color: $bg-background;
+        border: none;
+    }
+}

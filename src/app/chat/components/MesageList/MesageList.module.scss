@@ -1,0 +1,32 @@
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+
+    // Скрытие скроллбара, но оставляем прокрутку
+    &::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+    }
+
+    scrollbar-width: none; // Firefox
+    -ms-overflow-style: none; // IE и Edge
+
+    .message {
+        background-color: #2a2a2a;
+        padding: 10px;
+        border-radius: 8px;
+        color: white;
+        max-width: 70%;
+    }
+
+    .time {
+        font-size: 10px;
+        color: #aaa;
+        margin-top: 4px;
+    }
+}

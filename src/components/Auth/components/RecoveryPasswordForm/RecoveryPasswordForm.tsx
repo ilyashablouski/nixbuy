@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import { useFormik } from "formik";
-import { FC } from "react";
-import { toast } from "react-toastify";
+import { useFormik } from 'formik';
+import { FC } from 'react';
+import { toast } from 'react-toastify';
 
-import styles from "./RecoveryPasswordForm.module.scss";
-import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
-import { RECOVERY_PASSWORD_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
-import { CaptchaForm } from "../CaptchaForm";
-import { getRecoveryPasswordCode } from "@/api/inde";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomInput } from "@/components/CustomInput";
-import { CustomParagraph } from "@/components/CustomParagraph";
-import { CustomTitle } from "@/components/CustomTitle";
-import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
-import { useAppDispatch } from "@/store/hooks/hooks";
-import { setRecoveryPasswordEmail } from "@/store/slices/auth/recoveryPasswordSlice";
+import styles from './RecoveryPasswordForm.module.scss';
+import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
+import { RECOVERY_PASSWORD_FORM_SCHEMES } from '../../constants/FORM_SCHEMES';
+import { CaptchaForm } from '../CaptchaForm';
+import { getRecoveryPasswordCode } from '@/api';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomInput } from '@/components/CustomInput';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { CustomTitle } from '@/components/CustomTitle';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setRecoveryPasswordEmail } from '@/store/slices/auth/recoveryPasswordSlice';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -26,7 +26,7 @@ export const RecoveryPasswordForm: FC<IProps> = ({ setActiveFormHandler }) => {
 
   const formik = useFormik({
     initialValues: {
-      email: "",
+      email: '',
       captcha: false,
     },
     validationSchema: RECOVERY_PASSWORD_FORM_SCHEMES,
@@ -54,12 +54,11 @@ export const RecoveryPasswordForm: FC<IProps> = ({ setActiveFormHandler }) => {
             Восстановление пароля
           </CustomTitle>
           <CustomParagraph as="b3">
-            Введите e-mail от своего профиля на Nixbuy. Отправим на него ссылку
-            для восстановления пароля
+            Введите e-mail от своего профиля на Nixbuy. Отправим на него ссылку для восстановления пароля
           </CustomParagraph>
         </div>
         <CustomInput
-          id="login_email"
+          id="recovery_form_email"
           name="email"
           placeholder="E-mail"
           value={formik.values.email}
@@ -69,7 +68,7 @@ export const RecoveryPasswordForm: FC<IProps> = ({ setActiveFormHandler }) => {
           className={styles.input}
         />
         <CaptchaForm
-          id="login_captcha"
+          id="recovery_form_captcha"
           name="captcha"
           value={formik.values.captcha}
           onChange={formik.handleChange}

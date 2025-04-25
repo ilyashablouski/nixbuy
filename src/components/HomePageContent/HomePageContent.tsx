@@ -1,7 +1,7 @@
 import { MainBlock } from "./components/MainBlock";
 import { SearchBlock } from "./components/SearchBlock";
 import styles from "./HomePageContent.module.scss";
-import { getMainSearchCategories } from "@/api/inde";
+import { getMainSearchCategories } from "@/api";
 import { IMainCategories } from "@/types/categories";
 
 export const HomePageContent = async () => {

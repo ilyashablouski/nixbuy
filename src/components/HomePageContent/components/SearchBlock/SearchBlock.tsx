@@ -5,7 +5,7 @@ import { FC, useEffect, useRef, useState } from 'react';
 
 import styles from './SearchBlock.module.scss'
 import { SearchAppList } from '../SearchAppList';
-import { getMainSearchCategories } from '@/api/inde';
+import { getMainSearchCategories } from '@/api';
 import { CustomInput } from "@/components/CustomInput"
 import { WidthWrapper } from '@/components/WidthWrapper';
 import { IMainCategories } from '@/types/categories'

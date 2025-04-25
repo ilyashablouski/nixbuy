@@ -1,9 +1,10 @@
-"use client";
+'use client';
 
-import { FC, ReactNode, useRef } from "react";
-import { Provider } from "react-redux";
+import { FC, ReactNode, useRef } from 'react';
+import { Provider } from 'react-redux';
 
-import { AppStore, makeStore } from "@/store";
+import { WithAuthPortalProxy } from '@/components/Auth/components/WithAuthPortalProxy';
+import { AppStore, makeStore } from '@/store';
 
 interface IProps {
   children: ReactNode;
@@ -16,7 +17,11 @@ const StoreProvider: FC<IProps> = ({ children }) => {
     storeRef.current = makeStore();
   }
 
-  return <Provider store={storeRef.current}>{children}</Provider>;
+  return (
+    <Provider store={storeRef.current}>
+      <WithAuthPortalProxy>{children}</WithAuthPortalProxy>
+    </Provider>
+  );
 };
 
 export default StoreProvider;

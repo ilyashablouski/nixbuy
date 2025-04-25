@@ -64,7 +64,7 @@
 
 .dropdownItem {
   padding: 9px 20px;
-
+  width: 100%;
   display: flex;
   gap: 12px;
   align-items: center;
@@ -73,11 +73,11 @@
 
   &:hover {
     p {
-      color:#01072B;
+      color: #01072B;
     }
 
     border-radius: 8px;
-    color:#01072B;
+    color: #01072B;
     background: #ffffff !important;
 
     svg path {
@@ -89,7 +89,7 @@
 .hoverItem {
   &:hover {
     border-radius: 8px;
-    color:#01072B;
+    color: #01072B;
     background: #ffffff !important;
 
     svg path {

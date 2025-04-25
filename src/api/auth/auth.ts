@@ -1,53 +1,51 @@
-import { AxiosResponse } from "axios";
+import { AxiosResponse } from 'axios';
 
-import { API_PATHS } from "../API_PATHS";
-import { request } from "../utils";
+import { API_PATHS } from '../API_PATHS';
+import { request } from '@/api';
 import {
   ICheckActivationAccountReqData,
   ICreateUserReqData,
-  ICreateUserResp,
   IGetRecoveryPasswordCode,
   IGetRecoveryPasswordData,
   ILogInUserReqData,
-  ILogInUserResp,
+  ILogInUserRespIf2faEnabled,
   IRecoveryPasswordResp,
+  ILogInUserResp,
   ISetRecoveryPasswordData,
-} from "@/types/auth/auth";
+  ITwoFactorAuthCodeData,
+  ITwoFactorAuthCodeResp,
+  IUserRespDTO,
+} from '@/types/auth/auth';
 
-export const createUser = (
-  data: ICreateUserReqData
-): Promise<AxiosResponse<ICreateUserResp>> => {
+export const createUser = (data: ICreateUserReqData): Promise<AxiosResponse<IUserRespDTO>> => {
   return request({
-    method: "POST",
+    method: 'POST',
     url: API_PATHS.auth.createUser,
     data,
   });
 };
 
-export const checkActivationAccount = (
-  data: ICheckActivationAccountReqData) => {
+export const checkActivationAccount = (data: ICheckActivationAccountReqData) => {
   return request({
-    method: "POST",
+    method: 'POST',
     url: API_PATHS.auth.checkEmail,
     data,
-  })
-}
+  });
+};
 
 export const logInUser = (
-  data: ILogInUserReqData
-): Promise<AxiosResponse<ILogInUserResp>> => {
+  data: ILogInUserReqData,
+): Promise<AxiosResponse<ILogInUserResp & ILogInUserRespIf2faEnabled>> => {
   return request({
-    method: "POST",
+    method: 'POST',
     url: API_PATHS.auth.logInUser,
     data,
   });
 };
 
-export const checkLogin = (
-  accessToken: string
-) => {
+export const checkLogin = (accessToken: string) => {
   return request({
-    method: "GET",
+    method: 'GET',
     url: API_PATHS.auth.checkLogin,
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -55,37 +53,35 @@ export const checkLogin = (
   })
 }
 
-export const getRecoveryPasswordCode = (
-  data: IGetRecoveryPasswordCode
-): Promise<AxiosResponse> => {
+export const getRecoveryPasswordCode = (data: IGetRecoveryPasswordCode): Promise<AxiosResponse> => {
   return request({
-    method: "POST",
+    method: 'POST',
     url: API_PATHS.auth.recoveryPasswordEmail,
     data,
   });
 };
 
 export const getRecoveryPasswordCheckCode = (
-  data: IGetRecoveryPasswordData
+  data: IGetRecoveryPasswordData,
 ): Promise<AxiosResponse<IRecoveryPasswordResp>> => {
   return request({
-    method: "POST",
+    method: 'POST',
     url: API_PATHS.auth.recoveryPasswordCheckCode,
-    data
-  })
-}
+    data,
+  });
+};
 
 export const setRecoveryPassword = (
   data: ISetRecoveryPasswordData,
-  accessToken: string
+  accessToken: string,
 ): Promise<AxiosResponse> => {
   return request({
-    method: "POST",
+    method: 'POST',
     url: API_PATHS.auth.recoveryPassword,
     data,
     headers: {
       Authorization: `Bearer ${accessToken}`,
-    }
+    },
   });
 };
 
@@ -107,3 +103,27 @@ export const vkLogin = () => {
     url: "api/auth/vk",
   })
 }
+
+export const generate2faQrCode = (accessToken: string): Promise<AxiosResponse<Base64URLString>> => {
+  return request({
+    method: 'POST',
+    url: API_PATHS.auth.twoFactorAuthGenerateQrCode,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};
+
+export const send2faQrCode = (
+  data: ITwoFactorAuthCodeData,
+  accessToken: string,
+): Promise<AxiosResponse<ITwoFactorAuthCodeResp>> => {
+  return request({
+    method: 'POST',
+    url: API_PATHS.auth.twoFactorSendCode,
+    data,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};

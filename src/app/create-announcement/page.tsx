@@ -15,8 +15,8 @@ import { CustomSelect } from "@/components/CustomSelect";
 import { CustomTextarea } from "@/components/CustomTextarea";
 import { CustomTitle } from "@/components/CustomTitle";
 import { Uploader } from "@/components/DragAndDropUploader/Uploader";
-import { useAppDispatch } from "@/store/hooks/hooks";
-import { setAnnouncementData } from "@/store/slices/announcement/announcementSlice";
+import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
+import { selectAnnouncementData, setAnnouncementData } from "@/store/slices/announcement/announcementSlice";
 
 export default function CreateAnnouncement() {
     const router = useRouter();
@@ -24,15 +24,15 @@ export default function CreateAnnouncement() {
     const [categories, setCategories] = useState<ICategory[]>([]);
     const [filters, setFilters] = useState<IFilter[]>([]);
 
+    const announcementData = useAppSelector(selectAnnouncementData);
+
     const formik = useFormik({
         initialValues: {
             images: [],
             name: "",
             category: "",
             subcategory1: "",
-            subcategory2: "",
             price: "",
-            priceForUsers: "",
             description: ""
         },
         validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
@@ -42,11 +42,19 @@ export default function CreateAnnouncement() {
         },
     });
 
-    const getPriceForUsers = (value: string) => {
-        const percent = +value * 0.18;
-        const sum = +value + percent;
-        return String(sum);
-    }
+    useEffect(() => {
+      if (announcementData) {
+        formik.setFieldValue('images', announcementData.images);
+        formik.setValues({
+          images: announcementData.images,
+          name: announcementData.name,
+          category: announcementData.category,
+          subcategory1: announcementData.subcategory1,
+          price: announcementData.price,
+          description: announcementData.description
+        });
+      }
+    }, []);
 
     const onSetImages = (images: File[], isChanging: boolean) => {
         if (isChanging) {
@@ -89,7 +97,7 @@ export default function CreateAnnouncement() {
                         <CustomTitle as="h4" className={styles.uploaderTitle}>
                             Фотография товара
                         </CustomTitle>
-                        <Uploader onChangeValue={onSetImages} />
+                        <Uploader onChangeValue={onSetImages} loadedImages={announcementData?.images} />
                         {!!formik.errors.images && <div className={styles.imagesError}>{formik.errors.images}</div>}
                     </div>
                     <div className={styles.formField}>
@@ -153,34 +161,15 @@ export default function CreateAnnouncement() {
                             name="price"
                             placeholder="Цена"
                             theme="valueMoney"
-                            nameMoney="RUB"
+                            nameMoney="₽"
                             type="number"
-                            min={0}
+                            min={1}
                             value={formik.values.price}
                             errorText={formik.errors.price}
                             isError={!!formik.errors.price}
-                            onChange={(event) => {
-                                const price = event.target.value;
-                                formik.setFieldValue('price', price);
-                                const priceForUsers = getPriceForUsers(price);
-                                formik.setFieldValue('priceForUsers', priceForUsers);
+                            onChange={(res) => {
+                              formik.setFieldValue('price', res.target.value);
                             }}
-                            className={styles.fieldInput}
-                        />
-                    </div>
-                    <div className={styles.formField}>
-                        <CustomParagraph as="b2" className={styles.fieldTitle}>
-                            Итоговая цена для покупателей
-                        </CustomParagraph>
-                        <CustomInput
-                            id="priceForUsers"
-                            name="priceForUsers"
-                            placeholder="Цена"
-                            theme="valueMoney"
-                            nameMoney="RUB"
-                            value={formik.values.priceForUsers}
-                            isDisabled
-                            onChange={formik.handleChange}
                             className={styles.fieldInput}
                         />
                     </div>

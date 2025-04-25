@@ -59,12 +59,13 @@ export const CREATE_NEW_PASSWORD_FORM_SCHEMES = Yup.object({
 });
 
 export const CREATE_ANNOUNCEMENT_FORM_SCHEMES = Yup.object({
-    name: Yup.string()
-      .required(validationErrors.createAnnouncement.required),
-    category: Yup.string()
-      .required(validationErrors.createAnnouncement.required),
-    price: Yup.string()
-      .required(validationErrors.createAnnouncement.required),
-    description: Yup.string()
-      .required(validationErrors.createAnnouncement.required),
-  });
+  name: Yup.string()
+    .required(validationErrors.createAnnouncement.required),
+  category: Yup.string()
+    .required(validationErrors.createAnnouncement.required),
+  price: Yup.string()
+    .required(validationErrors.createAnnouncement.required)
+    .matches(/^[1-9][0-9]*$/, validationErrors.createAnnouncement.minPrice),
+  description: Yup.string()
+    .required(validationErrors.createAnnouncement.required),
+});

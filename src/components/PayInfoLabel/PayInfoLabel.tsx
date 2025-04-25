@@ -12,7 +12,7 @@ interface IProps {
 export const PayInfoLabel = ({ title, sum = "", className, theme = "green" }: IProps) => {
   return (
     <div className={styles.label}>
-      <p className={classNames(styles.labelTitle, className)}>{title}: <span className={styles[theme]}>{sum} руб.</span></p>
+      <p className={classNames(styles.labelTitle, className)}>{title}: <span className={styles[theme]}>{sum} ₽</span></p>
     </div>
   )
 }

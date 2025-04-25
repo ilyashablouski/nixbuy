@@ -14,15 +14,26 @@ export type ChatCardProps = {
     chatId: string;
     chatName: string;
     messages: { id: string; text: string; time: string }[];
-    unreadCount: number;
+    unreadCount?: number;
     isActive: boolean;
     onClick: () => void;
+    isSupport?: boolean;
+    avatar?: string;
 };
 
 export interface Message {
     id: string;
     text: string;
     time: string;
+}
+export interface MessagesListProps {
+    chatId: string;
+    messages: {
+        id: string;
+        chatId: string;
+        senderId: string;
+        text: string;
+    }[];
 }
 
 export interface ChatListProps {
@@ -36,11 +47,11 @@ export interface ChatInputProps {
     onSendMessage: (text: string) => void;
     onSendFile: (file: File) => void;
     onSendVoice: (audioBlob: Blob) => void;
-};
-
-export interface MessagesListProps {
-    messages: Message[];
 }
+
+// export interface MessagesListProps {
+//     messages: Message[];
+// }
 
 export interface SearchInputProps {
     value: string;

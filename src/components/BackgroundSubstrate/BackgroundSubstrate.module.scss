@@ -16,9 +16,6 @@
 
   @include media-max($md) {
     top: auto;
-
-    height: 90%;
-
-    backdrop-filter: 0;
+    height: calc(90% + 1px);
   }
 }

@@ -1,17 +1,17 @@
-import classNames from "classnames";
-import { nanoid } from "nanoid";
-import { ChangeEvent, FC } from "react";
+import classNames from 'classnames';
+import { nanoid } from 'nanoid';
+import { ChangeEvent, FC, HTMLAttributes } from 'react';
 
-import styles from "./CustomInput.module.scss";
-import { CustomParagraph } from "../CustomParagraph";
+import styles from './CustomInput.module.scss';
+import { CustomParagraph } from '../CustomParagraph';
 
-import SearchIcon from "@/assets/icons/SearchIcon.svg";
+import SearchIcon from '@/assets/icons/SearchIcon.svg';
 
 interface IProps {
   value: string;
   name?: string;
   placeholder?: string;
-  theme?: "search" | "valueMoney";
+  theme?: 'search' | 'valueMoney';
   nameMoney?: string;
   isError?: boolean;
   errorText?: string;
@@ -21,6 +21,8 @@ interface IProps {
   max?: string;
   id?: string;
   type?: "text" | "number" | "password" | "email" | "tel";
+  maxLength?: number;
+  inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
   isDisabled?: boolean;
   pattern?: string;
   maxlength?: number;
@@ -38,39 +40,37 @@ export const CustomInput: FC<IProps> = ({
   className,
   min,
   max,
-  type = "text",
+  type = 'text',
   id = nanoid(),
   isDisabled,
   errorText,
+  inputMode,
   onChange,
   pattern,
-  maxlength
+  maxLength,
 }) => {
   return (
     <div className={classNames(styles.root, className)}>
-      {theme === "search" && <SearchIcon className={styles.searchIcon} />}
+      {theme === 'search' && <SearchIcon className={styles.searchIcon} />}
       <input
         id={id}
         name={name}
         type={type}
+        maxLength={maxLength}
+        inputMode={inputMode}
         min={min}
         max={max}
-        maxLength={maxlength}
         pattern={pattern}
         placeholder={placeholder}
+        className={classNames(styles.input, { [styles.error]: isError }, { [styles[theme ?? '']]: theme })}
         autoComplete={autoComplete}
-        className={classNames(
-          styles.input,
-          { [styles.error]: isError },
-          { [styles[theme ?? ""]]: theme }
-        )}
         value={value}
         onChange={(e) => {
           onChange(e);
         }}
         disabled={isDisabled}
       />
-      {theme === "valueMoney" && nameMoney && (
+      {theme === 'valueMoney' && nameMoney && (
         <CustomParagraph
           as="b2"
           className={classNames(styles.nameMoney, {

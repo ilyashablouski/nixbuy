@@ -1,12 +1,11 @@
-"use client";
+'use client';
 
-import { useFormik } from "formik";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useFormik } from 'formik';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 import styles from "./CreateAnnouncement.module.scss";
 import { IAnnouncement, ICategory, IFilter } from "./types";
-import { getCategoryInfo, getMainSearchCategories } from "@/api/inde";
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
@@ -17,6 +16,8 @@ import { CustomTitle } from "@/components/CustomTitle";
 import { Uploader } from "@/components/DragAndDropUploader/Uploader";
 import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
 import { selectAnnouncementData, setAnnouncementData } from "@/store/slices/announcement/announcementSlice";
+
+import { getCategoryInfo, getMainSearchCategories } from "@/api/inde";
 
 export default function CreateAnnouncement() {
     const router = useRouter();
@@ -56,35 +57,35 @@ export default function CreateAnnouncement() {
       }
     }, []);
 
-    const onSetImages = (images: File[], isChanging: boolean) => {
-        if (isChanging) {
-            const oldImages = formik.values.images;
-            const newImages = [...oldImages, ...images];
-            formik.setFieldValue('images', newImages);
-        } else {
-            formik.setFieldValue('images', images);
-        }
+  const onSetImages = (images: File[], isChanging: boolean) => {
+    if (isChanging) {
+      const oldImages = formik.values.images;
+      const newImages = [...oldImages, ...images];
+      formik.setFieldValue('images', newImages);
+    } else {
+      formik.setFieldValue('images', images);
     }
+  };
 
-    useEffect(() => {
-        getCategories();
-    }, [])
+  useEffect(() => {
+    getCategories();
+  }, []);
 
-    const getCategories = async () => {
-        const { data } = await getMainSearchCategories();
-        const categories = data.data.map(({ id, title, url }) => ({ id, title, url }));
-        setCategories(categories)
+  const getCategories = async () => {
+    const { data } = await getMainSearchCategories();
+    const categories = data.data.map(({ id, title, url }) => ({ id, title, url }));
+    setCategories(categories);
+  };
+
+  const getSubcategories = async (value: string | number | null) => {
+    setFilters([]);
+
+    const category = categories.find(({ title }) => title === value);
+    if (category) {
+      const { data } = await getCategoryInfo(category.url);
+      setFilters(data.data.filters);
     }
-
-    const getSubcategories = async (value: string | number | null) => {
-        setFilters([]);
-
-        const category = categories.find(({ title }) => title === value);
-        if (category) {
-            const { data } = await getCategoryInfo(category.url);
-            setFilters(data.data.filters);
-        }
-    }
+  };
 
     return (
         <main>

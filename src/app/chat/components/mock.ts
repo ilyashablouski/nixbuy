@@ -1,3 +1,14 @@
+export const supportChat = {
+    id: 'support',
+    name: 'Поддержка',
+    status: 'Онлайн',
+    messages: [
+        { id: '1', text: 'Привет!', time: '10:00' },
+        { id: '2', text: 'Как дела?', time: '10:02' },
+        { id: '3', text: 'Как дела?', time: '10:02' },
+    ],
+};
+
 export const chatcards = [
     {
         id: '1',
@@ -28,14 +39,14 @@ export const chatcards = [
         id: '2',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [{ id: '1', text: 'Добрый день!', time: '14:30' }],
     },
     {
         id: '3',
         name: 'Артем Гусев123',
         avatar: 'https://placehold.co/44',
-        status: 'Онлайн', 
+        status: 'Онлайн',
         messages: [
             { id: '1', text: 'Привет!', time: '10:00' },
             { id: '2', text: 'Как дела?', time: '10:02' },
@@ -45,35 +56,35 @@ export const chatcards = [
         id: '4',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [{ id: '1', text: 'Добрый день!', time: '14:30' }],
     },
     {
         id: '5',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [{ id: '1', text: 'Добрый день!', time: '14:30' }],
     },
     {
         id: '6',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [{ id: '1', text: 'Добрый день!', time: '14:30' }],
     },
     {
         id: '7',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [{ id: '1', text: 'Добрыйasdasdasd день!', time: '14:30' }],
     },
     {
         id: '8',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [
             { id: '1', text: 'Добрый дqqqqqqqwwwwwwень!', time: '14:30' },
         ],
@@ -82,21 +93,21 @@ export const chatcards = [
         id: '9',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [{ id: '1', text: 'Добрый денaaaaь!', time: '14:30' }],
     },
     {
         id: '10',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [{ id: '1', text: 'Добрый день123123!', time: '14:30' }],
     },
     {
         id: '11',
         name: 'Николай Чернов',
         avatar: 'https://placehold.co/44',
-        status: 'Оффлайн', 
+        status: 'Оффлайн',
         messages: [{ id: '1', text: 'Добрый деasdqweqweнь!', time: '14:30' }],
     },
 ];

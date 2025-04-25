@@ -4,10 +4,9 @@
     margin-top: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     padding: 10px;
 
-    // Скрытие скроллбара, но оставляем прокрутку
     &::-webkit-scrollbar {
         width: 0;
         height: 0;
@@ -19,9 +18,22 @@
     .message {
         background-color: #2a2a2a;
         padding: 10px;
-        border-radius: 8px;
         color: white;
-        max-width: 70%;
+        max-width: 50%;
+    }
+
+    .my_message {
+        align-self: flex-end;
+        background-color: rgba(#ffff, 12%);
+        text-align: left;
+        padding: 12px 16px;
+        border-radius: 8px 0 8px 8px;
+    }
+
+    .other_message {
+        align-self: flex-start;
+        background-color: #2a2a2a;
+        text-align: left;
     }
 
     .time {

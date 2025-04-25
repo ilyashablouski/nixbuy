@@ -1,22 +1,37 @@
+import { nanoid } from 'nanoid';
 import React, { useState, useRef } from 'react';
+import { useDispatch } from 'react-redux';
 
 import styles from './InputChat.module.scss';
 import { ClipIcon, MicIcon } from '../../icons';
 import { ChatInputProps } from '../../types';
+import { addMessage } from '@/store/slices/chat/chatSlice';
 
 const ChatInput = ({
     onSendMessage,
     onSendFile,
     onSendVoice,
-}: ChatInputProps) => {
+    chatId,
+    senderId,
+}: ChatInputProps & { chatId: string; senderId: string }) => {
     const [text, setText] = useState('');
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [isRecording, setIsRecording] = useState(false);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
 
+    const dispatch = useDispatch();
+
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' && text.trim()) {
+            const message = {
+                id: nanoid(),
+                chatId,
+                senderId,
+                text: text.trim(),
+            };
+
+            dispatch(addMessage(message));
             onSendMessage(text.trim());
             setText('');
         }

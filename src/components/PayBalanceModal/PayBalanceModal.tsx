@@ -8,7 +8,7 @@ import { PayInfoLabel } from '../PayInfoLabel';
 import useWindowWidth from "@/hooks/useWindowWidth";
 import { useAppSelector } from '@/store/hooks/hooks';
 import { selectChosenPlan } from '@/store/slices/announcement/announcementSlice';
-import { selectUser } from '@/store/slices/user/userSlice';
+import { authedUser } from '@/store/slices/user/userSlice';
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 import LogoIcon from "@/assets/icons/LogoIcon.svg";
@@ -20,7 +20,7 @@ interface IProps {
 export const PayBalanceModal = ({ onClose }: IProps) => {
   const windowWidth = useWindowWidth();
   const chosenPlan = useAppSelector(selectChosenPlan);
-  const user = useAppSelector(selectUser);
+  const user = useAppSelector(authedUser);
 
   const enoughMoney = user!.balance >= Number(chosenPlan?.price);
   const diff = Number(chosenPlan?.price) - user!.balance;

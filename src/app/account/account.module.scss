@@ -11,10 +11,15 @@
 
 .header {
   &__title {
+    margin-top: 40px;
     font-weight: 700;
     font-size: 40px;
     line-height: 100%;
     color: #fff;
+
+    @include media-max($md) {
+      margin-top: 24px;
+    }
   }
 }
 

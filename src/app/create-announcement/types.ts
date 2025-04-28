@@ -14,9 +14,7 @@ export interface IAnnouncement {
     name: string,
     category: string,
     subcategory1: string,
-    subcategory2: string,
     price: string,
-    priceForUsers: string,
     description: string
 }
 

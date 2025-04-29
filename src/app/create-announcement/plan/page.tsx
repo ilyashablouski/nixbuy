@@ -59,7 +59,7 @@ export default function Plan() {
                             value="3 days"
                             name="plan"
                             title="3 дня"
-                            price="20 руб."
+                            price="20 ₽"
                         >
                             <div className={styles.plansTips}>
                                 <div>⤴️ <span>Поднятие каждый день</span></div>
@@ -72,7 +72,7 @@ export default function Plan() {
                             value="7 days"
                             name="plan"
                             title="7 дней"
-                            price="30 руб."
+                            price="30 ₽"
                         >
                             <div className={styles.plansTips}>
                                 <div>⤴️ <span>Поднятие каждый день</span></div>
@@ -85,7 +85,7 @@ export default function Plan() {
                             value="1 top"
                             name="plan"
                             title="Закрепление на первом месте на 3 дня"
-                            price="50 руб."
+                            price="50 ₽"
                         />
                         <PlanCard
                             onChange={() => setPlan({ title: "free", price: "0"})}

@@ -37,7 +37,9 @@ main {
   }
 }
 
-html, body, main {
+html,
+body,
+main {
   ::-webkit-scrollbar {
     width: 0.4rem;
   }
@@ -54,3 +56,16 @@ html, body, main {
   }
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+p,
+a,
+ul,
+li {
+  text-decoration: none;
+  margin: 0;
+  padding: 0;
+}

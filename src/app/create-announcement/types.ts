@@ -15,7 +15,6 @@ export interface IAnnouncementForm {
     category: string,
     filter: string,
     price: string,
-    priceForUsers: string,
     description: string
 }
 

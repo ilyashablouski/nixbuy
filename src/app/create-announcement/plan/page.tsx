@@ -13,7 +13,7 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { PayChooseModal } from '@/components/PayChooseModal/PayChooseModal';
 import { Portal } from '@/components/Portal';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectAnnouncementData, setChosenPlan } from '@/store/slices/announcement/announcementSlice';
+import { selectAnnouncementData, setAnnouncementData, setChosenPlan } from '@/store/slices/announcement/announcementSlice';
 
 export default function Plan() {
     const [plan, setPlan] = useState<IPlanOption>({ title: "free", price: "0"});
@@ -40,6 +40,7 @@ export default function Plan() {
     const onCreateFree = async () => {
       const { data } = await createFreeAnnouncement(announcementData!);
       console.log(data)
+      dispatch(setAnnouncementData(null));
     }
 
     return (

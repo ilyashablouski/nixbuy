@@ -17,7 +17,7 @@ export const announcementSlice = createSlice({
   name: "announcement",
   initialState,
   reducers: {
-    setAnnouncementData(state, action: PayloadAction<ICreateAnnouncement>) {
+    setAnnouncementData(state, action: PayloadAction<ICreateAnnouncement | null>) {
       state.announcementData = action.payload;
     },
     setChosenPlan(state, action: PayloadAction<IPlanOption>) {

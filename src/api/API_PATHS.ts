@@ -1,6 +1,6 @@
 export const API_PATHS = {
-  categories: (searchString?: string) =>
-    `v1/api/categories?isMain=true${
+  categories: (searchString?: string | null, isMain?: boolean) =>
+    `v1/api/categories?isMain=${isMain}${
       searchString ? `&search=${searchString}` : ''
     }`,
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,

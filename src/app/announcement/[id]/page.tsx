@@ -9,6 +9,7 @@ import { IAnnouncementInfo } from '@/app/create-announcement/types';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
+import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -135,7 +136,9 @@ export default function Announcement({
               <div>
                 <p className={styles.sellerName}>{product.owner.name}</p>
                 <div className={styles.sellerInfo}>
-                  <div className={styles.sellerInfoItem}>оценки</div>
+                  <div className={styles.sellerInfoItem}>
+                    <Rating rating={product.owner.rating} />
+                  </div>
                   <div className={styles.sellerInfoItem}>на Nixbuy с {getUserCreateDate(product.owner.createdAt)}</div>
                 </div>
               </div>

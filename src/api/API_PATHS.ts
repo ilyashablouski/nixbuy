@@ -40,6 +40,7 @@ export const API_PATHS = {
   },
   announcement: {
     createFree: "/v1/api/product",
-    createPaid: "/v1/api/product/paid"
+    createPaid: "/v1/api/product/paid",
+    getById: (id: string) => `v1/api/product/${id}`,
   }
 };

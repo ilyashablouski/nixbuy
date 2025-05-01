@@ -56,3 +56,39 @@ export interface IPlanOption {
   title: TPlan;
   price: string;
 }
+
+export interface IAnnouncementInfo {
+  category: ICategory;
+  categoryId: number;
+  chatId: null;
+  customFields: {
+    id: number;
+    label: string;
+    instructions: string;
+    required: boolean | null;
+    value: string;
+  }[];
+  description: string;
+  filter: IFilter;
+  filterId: number;
+  id: number;
+  image: string; 
+  metaDescription: string;
+  metaKeywords: string;
+  metaTitle: string;
+  owner: {
+    name: string;
+    id: number;
+    avatar: null | string;
+    online: boolean;
+    nameShort: string;
+    createdAt: string;
+    rating: string;
+  };
+  ownerId: number;
+  price: number;
+  purchaseDetails: any;
+  purchaseStatus: boolean;
+  status: string;
+  title: string;
+}

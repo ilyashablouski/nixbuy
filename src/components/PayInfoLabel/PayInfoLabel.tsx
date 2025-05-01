@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import styles from './PayInfoLabel.module.scss'
 
 interface IProps {
-  title: string;
+  title?: string;
   sum?: string;
   className?: string;
   theme?: "green" | "yellow";
@@ -11,8 +11,10 @@ interface IProps {
 
 export const PayInfoLabel = ({ title, sum = "", className, theme = "green" }: IProps) => {
   return (
-    <div className={styles.label}>
-      <p className={classNames(styles.labelTitle, className)}>{title}: <span className={styles[theme]}>{sum} ₽</span></p>
+    <div className={classNames(styles.label, className)}>
+      <p className={styles.labelTitle}>
+        {title && <span>{title}:</span>} <span className={styles[theme]}>{sum} ₽</span>
+      </p>
     </div>
   )
 }

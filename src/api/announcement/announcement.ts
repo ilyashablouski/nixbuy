@@ -10,7 +10,7 @@ const { accessToken } = respTokens.data;
 
 export const createFreeAnnouncement = (data: ICreateAnnouncement, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
 
-  const filterId = String(data.filterItem?.id);
+  const filterId = data.filterItem?.id && String(data.filterItem.id);
   const categoryId = String(data.categoryItem?.id);
 
   const customFields = JSON.stringify(data.customFields.map((field) => ({ ...field, value: 0 })));
@@ -20,7 +20,9 @@ export const createFreeAnnouncement = (data: ICreateAnnouncement, signal?: Abort
   formData.append("title", data.title);
   formData.append("description", data.description);
   formData.append("price", data.price);
-  formData.append("filterId", filterId);
+  if (filterId) {
+    formData.append("filterId", filterId);
+  }
   formData.append("categoryId", categoryId);
   formData.append("customFields", customFields);
 
@@ -44,6 +46,14 @@ export const createPaidAnnouncement = (data: ICreateAnnouncement, signal?: Abort
     method: 'POST',
     url: API_PATHS.announcement.createPaid,
     data,
+    signal
+  })
+}
+
+export const getAnnouncementInfo = (id: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.announcement.getById(id),
     signal
   })
 }

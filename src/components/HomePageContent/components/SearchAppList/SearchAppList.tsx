@@ -10,14 +10,20 @@ interface IProps {
   categoriesList: IMainCategories[];
 }
 
+const FALLBACK_IMAGE = '/placeholder-image.jpg'; 
+
 export const SearchAppList: FC<IProps> = ({ categoriesList }) => {
   return (
     <div className={styles.root}>
       {categoriesList.map((item) => {
+        const imageUrl = item.icon && item.icon.trim() !== '' 
+          ? item.icon 
+          : FALLBACK_IMAGE;
+          
         return (
           <CustomLink key={item.id} href="/" className={styles.link}>
             <Image
-              src={`https://dev-api.nixbuy.com/${item.url}`}
+              src={imageUrl}
               alt={item.title}
               width={80}
               height={80}

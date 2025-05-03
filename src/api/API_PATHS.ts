@@ -1,6 +1,6 @@
 export const API_PATHS = {
-  categories: (searchString?: string) =>
-    `v1/api/categories?isMain=true${
+  categories: (searchString?: string | null, isMain?: boolean) =>
+    `v1/api/categories?isMain=${isMain}${
       searchString ? `&search=${searchString}` : ''
     }`,
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,
@@ -38,4 +38,9 @@ export const API_PATHS = {
     deleteServerToken: 'api/auth/delete-token',
     refreshAccessToken: 'v1/api/auth/refresh',
   },
+  announcement: {
+    createFree: "/v1/api/product",
+    createPaid: "/v1/api/product/paid",
+    getById: (id: string) => `v1/api/product/${id}`,
+  }
 };

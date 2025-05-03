@@ -44,7 +44,7 @@ export const SearchBlock: FC<IProps> = ({ categoriesList }) => {
         activeRequest.current = abortController;
 
         try {
-            const data = await getMainSearchCategories(searchValue, abortController.signal);
+            const data = await getMainSearchCategories(searchValue, true, abortController.signal);
 
             setSearchList(data.data.data);
         } catch (error) {

@@ -2,11 +2,12 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { toast } from "react-toastify";
+import { toast } from 'react-toastify';
 
 import { PlanCard } from './components/PlanCard';
 import styles from './Plan.module.scss';
 import { IPlanOption } from '../types';
+import { getServerToken } from '@/api';
 import { createFreeAnnouncement } from '@/api/announcement/announcement';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
@@ -35,14 +36,18 @@ export default function Plan() {
       return;
     }
 
-    dispatch(setChosenPlan(plan))
-    setIsPayOpened(true)
+      dispatch(setChosenPlan(plan))
+      setIsPayOpened(true)
   }
 
   const onCreateFree = async () => {
     try {
-      const { data } = await createFreeAnnouncement(announcementData!);
-      const productId = data.data?.product?.id;
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+
+      const { data } = await createFreeAnnouncement(announcementData!, accessToken);
+      const productId = data?.data?.product?.id;
       if (productId) {
         dispatch(setAnnouncementData(null));
         router.push(`/announcement/${productId}`);

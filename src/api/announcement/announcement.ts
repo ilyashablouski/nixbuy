@@ -1,14 +1,10 @@
 import { AxiosResponse } from "axios"
 
 import { API_PATHS } from "../API_PATHS"
-import { getServerToken } from "../token/token";
 import { request } from "../utils"
 import { ICreateAnnouncement } from "@/app/create-announcement/types"
 
-const respTokens = await getServerToken();
-const { accessToken } = respTokens.data;
-
-export const createFreeAnnouncement = (data: ICreateAnnouncement, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+export const createFreeAnnouncement = (data: ICreateAnnouncement, accessToken: string, signal?: AbortSignal): Promise<AxiosResponse> => {
 
   const filterId = data.filterItem?.id && String(data.filterItem.id);
   const categoryId = String(data.categoryItem?.id);

@@ -2,18 +2,18 @@ import clsx from 'clsx';
 import Image from 'next/image';
 import React from 'react';
 
-import { ConfirmedIcon, PinIcon, SupportAvatarIcon } from '../../icons';
-import { MAX_MESSAGE_LENGTH } from '../constants';
 import styles from './ChatCard.module.scss';
+import {
+    ConfirmedIcon,
+    PinIcon,
+    SupportAvatarIcon,
+    StatusIcon,
+    userIcon,
+} from '../../icons';
+import { formatTime } from '../../utils/formatTime';
+import { truncateMessage } from '../../utils/truncateMessage';
 
 import type { ChatCardProps } from '../../types';
-
-const truncateMessage = (message: string) => {
-    if (message.length > MAX_MESSAGE_LENGTH) {
-        return message.slice(0, MAX_MESSAGE_LENGTH) + '...';
-    }
-    return message;
-};
 
 const ChatCard = ({
     chatName,
@@ -23,9 +23,15 @@ const ChatCard = ({
     onClick,
     isSupport = false,
     avatar,
+    online,
 }: ChatCardProps) => {
-    const latestMessage = messages[messages.length - 1]?.text || ''; // Последнее сообщение
-    const lastMessageTime = messages[messages.length - 1]?.time || ''; // Время последнего сообщения
+    const lastMsg =
+        Array.isArray(messages) && messages.length > 0
+            ? messages[messages.length - 1]
+            : null;
+
+    const latestMessage = lastMsg?.text || '';
+    const lastMessageTime = formatTime(lastMsg?.createdAt);
 
     const truncatedMessage = isSupport
         ? 'Задать вопрос'
@@ -41,11 +47,22 @@ const ChatCard = ({
                     <SupportAvatarIcon />
                 ) : (
                     <Image
-                        src={avatar || '/default-avatar.png'}
-                        alt="Avatar"
+                        src={avatar || userIcon}
+                        alt="Img"
                         width={44}
                         height={44}
                         className={styles.avatarImg}
+                        priority
+                    />
+                )}
+
+                {!isSupport && (
+                    <StatusIcon
+                        online={online}
+                        className={clsx(
+                            styles.statusIndicator,
+                            online ? styles.online : styles.offline
+                        )}
                     />
                 )}
             </div>

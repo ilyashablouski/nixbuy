@@ -1,50 +1,47 @@
-import { nanoid } from 'nanoid';
 import React, { useState, useRef } from 'react';
-import { useDispatch } from 'react-redux';
+import { toast } from 'react-toastify';
 
 import styles from './InputChat.module.scss';
 import { ClipIcon, MicIcon } from '../../icons';
 import { ChatInputProps } from '../../types';
-import { addMessage } from '@/store/slices/chat/chatSlice';
+import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { getSocket } from '@/app/api/chat/socket';
 
-const ChatInput = ({
-    onSendMessage,
-    onSendFile,
-    onSendVoice,
-    chatId,
-    senderId,
-}: ChatInputProps & { chatId: string; senderId: string }) => {
+const ChatInput = ({ chatId }: ChatInputProps & { chatId: string }) => {
     const [text, setText] = useState('');
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [isRecording, setIsRecording] = useState(false);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
-
-    const dispatch = useDispatch();
+    const socket = getSocket();
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' && text.trim()) {
+            if (!socket || !socket.connected) {
+                toast.error('Соединение не установлено');
+                return;
+            }
+
             const message = {
-                id: nanoid(),
                 chatId,
-                senderId,
                 text: text.trim(),
             };
 
-            dispatch(addMessage(message));
-            onSendMessage(text.trim());
+            socket.emit(SubscribeEventEnum.CreateMessage, message);
+
             setText('');
         }
     };
 
+    {/* TO DO */}
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            onSendFile(file);
             e.target.value = '';
         }
     };
 
+     {/* TO DO */}
     const handleStartRecording = async () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -60,12 +57,7 @@ const ChatInput = ({
                 }
             };
 
-            mediaRecorder.onstop = () => {
-                const audioBlob = new Blob(audioChunksRef.current, {
-                    type: 'audio/webm',
-                });
-                onSendVoice(audioBlob);
-            };
+            mediaRecorder.onstop = () => {};
 
             mediaRecorder.start();
             setIsRecording(true);
@@ -74,6 +66,7 @@ const ChatInput = ({
         }
     };
 
+     {/* TO DO */}
     const handleStopRecording = () => {
         mediaRecorderRef.current?.stop();
         setIsRecording(false);

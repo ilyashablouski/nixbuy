@@ -22,7 +22,7 @@ export const SearchAppList: FC<IProps> = ({ categoriesList }) => {
           : FALLBACK_IMAGE;
           
         return (
-          <CustomLink key={item.id} href={item.url || "/announcements"} className={styles.link}>
+          <CustomLink key={item.id} href={`/announcements/${item.url}`} className={styles.link}>
             <Image
               src={imageUrl}
               alt={item.title}

@@ -12,10 +12,18 @@ import { CustomTitle } from "@/components/CustomTitle";
 import { FilterChip } from "@/components/FilterChip";
 import { Portal } from "@/components/Portal";
 
-export default function Announcements() {
+interface IProps {
+  params: Promise<{ slug: string }>;
+}
+
+export default function Announcements({
+  params
+}: IProps) {
   const [activeChip, setActiveChip] = useState<IChip>({ id: 0, title: "Все" });
   const [filterModalOpened, setIsFilterModalOpened] = useState<boolean>(false);
   const [selectedSortFields, setSelectedSortFields] = useState<IChip[]>([]);
+
+  // const { slug } = await params;
 
   const renderFiltersBtn = () => {
     if (activeChip.id !== 0) {

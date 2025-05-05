@@ -1,34 +1,41 @@
 import { useState } from 'react';
+
 import { useDebouncedValue } from './useDebounceValue';
-import { chatcards } from '@/app/chat/components/mock';
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectChats } from '@/store/slices/chat/chatListSlice';
+import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 
 export const useChatLogic = () => {
-  const [inputValue, setInputValue] = useState('');
-  const [activeChatId, setActiveChatId] = useState<string | null>(null);
-  const debouncedSearch = useDebouncedValue(inputValue, 500);
+    const [inputValue, setInputValue] = useState('');
+    const [activeChatId, setActiveChatId] = useState<string | null>(null);
 
-  const filteredChats = chatcards.filter((chat) =>
-    chat.name.toLowerCase().includes(debouncedSearch.toLowerCase())
-  );
+    const chats = useAppSelector(selectChats);
+    const supportChat = useAppSelector(selectSupportChat);
+    const debouncedSearch = useDebouncedValue(inputValue, 500);
 
-  const activeChat = chatcards.find((chat) => chat.id === activeChatId);
+    const filteredChats = chats.filter((chat) =>
+        (chat.name || '').toLowerCase().includes(debouncedSearch.toLowerCase())
+    );
 
-  const noChatsAtAll = chatcards.length === 0;
-  const noSearchResults = filteredChats.length === 0 && inputValue !== '';
+    const allChats = [supportChat, ...filteredChats];
+    const activeChat = allChats.find((chat) => chat.id === activeChatId);
+    const noChatsAtAll = chats.length === 0;
+    const noSearchResults = filteredChats.length === 0 && inputValue !== '';
 
-  const calculateUnreadCount = (
-    messages: { id: string; text: string; time: string }[]
-  ) => messages.length;
+    const calculateUnreadCount = (
+        messages?: { id: string; text: string; createdAt: string }[]
+    ) => messages?.length ?? 0;
 
-  return {
-    inputValue,
-    setInputValue,
-    activeChatId,
-    setActiveChatId,
-    filteredChats,
-    activeChat,
-    noChatsAtAll,
-    noSearchResults,
-    calculateUnreadCount,
-  };
+    return {
+        inputValue,
+        setInputValue,
+        activeChatId,
+        setActiveChatId,
+        filteredChats,
+        activeChat,
+        noChatsAtAll,
+        noSearchResults,
+        calculateUnreadCount,
+        allChats,
+    };
 };

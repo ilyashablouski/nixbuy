@@ -7,8 +7,8 @@ import {
     NotSelectedChat,
     SearchInput,
 } from './components';
-import { CustomTitle } from '@/components/CustomTitle';
 import { useChatLogic } from '@/hooks/chat/useChatLogic';
+import { useSocketInit } from '@/hooks/chat/useSocketInit';
 
 export default function Chat() {
     const {
@@ -23,17 +23,26 @@ export default function Chat() {
         calculateUnreadCount,
     } = useChatLogic();
 
+    useSocketInit();
+    
+    const handleBackToChats = () => {
+        setActiveChatId(null);
+    };
+
     return (
         <div className={styles.main}>
-            <CustomTitle className={styles.title} as="h2">
+            <h2 className={styles.title}>
                 Чаты
-            </CustomTitle>
-
+            </h2>
             {noChatsAtAll ? (
                 <EmptyChatsMessage />
             ) : (
                 <div className={styles.chat_container}>
-                    <div className={styles.chat_sidebar}>
+                    <div
+                        className={`${styles.chat_sidebar} ${
+                            activeChatId ? styles.chat_sidebar__hidden : ''
+                        }`}
+                    >
                         <SearchInput
                             value={inputValue}
                             placeholder="Поиск"
@@ -53,9 +62,16 @@ export default function Chat() {
                         )}
                     </div>
 
-                    <div className={styles.chat_main}>
+                    <div
+                        className={`${styles.chat_main} ${
+                            activeChatId ? styles.chat_main__active : ''
+                        }`}
+                    >
                         {activeChat ? (
-                            <ChatMessages chat={activeChat} />
+                            <ChatMessages
+                                chat={activeChat}
+                                onBack={handleBackToChats}
+                            />
                         ) : (
                             <NotSelectedChat />
                         )}

@@ -1,14 +1,15 @@
 "use client";
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { PlanCard } from './components/PlanCard';
 import styles from './Plan.module.scss';
-import { IPlanOption } from '../types';
+import { IPlanOption, IPlanPrice } from '../types';
 import { getServerToken } from '@/api';
-import { createFreeAnnouncement } from '@/api/announcement/announcement';
+import { createAnnouncement } from '@/api/announcement/announcement';
+import { getPricing } from '@/api/pricing/pricing';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
@@ -19,34 +20,58 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectAnnouncementData, setAnnouncementData, setChosenPlan } from '@/store/slices/announcement/announcementSlice';
 
 export default function Plan() {
-  const [plan, setPlan] = useState<IPlanOption>({ title: "free", price: "0" });
+  const [plan, setPlan] = useState<IPlanOption>({ title: "free", price: 0, id: 0 });
+  const [prices, setPrices] = useState<IPlanPrice[] | []>([]);
   const [isPayOpened, setIsPayOpened] = useState<boolean>(false);
   const router = useRouter();
   const dispatch = useAppDispatch();
 
   const announcementData = useAppSelector(selectAnnouncementData);
 
+  useEffect(() => {
+    getPlanPricing();
+  }, []);
+
   const getApplyBtnText = () => {
     return plan.title === "free" ? "Опубликовать" : "Оплатить тариф"
   }
 
   const handleApply = () => {
-    if (plan.title === "free") {
-      onCreateFree();
-      return;
-    }
+    const isFree = plan.title === "free";
+    dispatch(setChosenPlan(plan))
 
-      dispatch(setChosenPlan(plan))
-      setIsPayOpened(true)
+    onCreateAnnouncement(isFree);
+
+    // setIsPayOpened(true)
   }
 
-  const onCreateFree = async () => {
+  const getPlanPricing = async () => {
+    try {
+      const { data } = await getPricing();
+      const prices = data?.data;
+      if (prices?.length) {
+        setPrices(prices);
+      }
+    } catch (e) {
+      toast.error(RESPONSE_MESSAGES.unknownError);
+      console.error(RESPONSE_MESSAGES.unknownError, e);
+    }
+  }
+
+  const onCreateAnnouncement = async (isFree = true) => {
     try {
       const {
         data: { accessToken },
       } = await getServerToken();
 
-      const { data } = await createFreeAnnouncement(announcementData!, accessToken);
+      const pricingId = plan.id && plan.id;
+
+      const annData = {
+        ...announcementData!,
+        pricingId
+      };
+
+      const { data } = await createAnnouncement(annData, isFree, accessToken);
       const productId = data?.data?.product?.id;
       if (productId) {
         dispatch(setAnnouncementData(null));
@@ -70,42 +95,19 @@ export default function Plan() {
             Выбор тарифа
           </CustomTitle>
           <div className={styles.plansList}>
+            {prices.map(({ id, comment, price }) => (
+              <PlanCard
+                key={id}
+                onChange={() => setPlan({ title: comment, price, id })}
+                checked={plan.title === comment}
+                value={comment || ""}
+                name="plan"
+                title={comment}
+                price={`${price} ₽`}
+              />
+            ))}
             <PlanCard
-              onChange={() => setPlan({ title: "3 days", price: "20" })}
-              checked={plan.title === "3 days"}
-              value="3 days"
-              name="plan"
-              title="3 дня"
-              price="20 ₽"
-            >
-              <div className={styles.plansTips}>
-                <div>⤴️ <span>Поднятие каждый день</span></div>
-                <div>🔥 <span>Выделение цветом</span></div>
-              </div>
-            </PlanCard>
-            <PlanCard
-              onChange={() => setPlan({ title: "7 days", price: "30" })}
-              checked={plan.title === "7 days"}
-              value="7 days"
-              name="plan"
-              title="7 дней"
-              price="30 ₽"
-            >
-              <div className={styles.plansTips}>
-                <div>⤴️ <span>Поднятие каждый день</span></div>
-                <div>🔥 <span>Выделение цветом</span></div>
-              </div>
-            </PlanCard>
-            <PlanCard
-              onChange={() => setPlan({ title: "1 top", price: "50" })}
-              checked={plan.title === "1 top"}
-              value="1 top"
-              name="plan"
-              title="Закрепление на первом месте на 3 дня"
-              price="50 ₽"
-            />
-            <PlanCard
-              onChange={() => setPlan({ title: "free", price: "0" })}
+              onChange={() => setPlan({ title: "free", price: 0, id: 0 })}
               checked={plan.title === "free"}
               value="free"
               name="plan"

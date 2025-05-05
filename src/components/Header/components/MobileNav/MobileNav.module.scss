@@ -37,3 +37,9 @@
     color: $text-secondary;
   }
 }
+
+.hideOnMobileChat {
+  @include media-max($md) {
+      display: none; 
+  }
+}

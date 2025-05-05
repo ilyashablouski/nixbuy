@@ -5,8 +5,7 @@ import { FC, ReactNode } from "react";
 
 import styles from "./CustomButton.module.scss";
 
-interface IProps {
-  children: ReactNode;
+export interface IButtonTheme {
   theme?:
     | "primary"
     | "tertiary"
@@ -16,6 +15,11 @@ interface IProps {
     | "bunner"
     | "imageOutline"
     | "withoutStyles";
+}
+
+interface IProps extends IButtonTheme {
+  children: ReactNode;
+
   type?: "button" | "reset" | "submit";
   className?: string;
   isDisabled?: boolean;

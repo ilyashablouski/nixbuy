@@ -1,67 +1,78 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import { useRouter } from 'next/navigation';
 
-import styles from "./AuthControl.module.scss";
-import { UserMenu } from "../UserMenu";
-import { Auth } from "@/components/Auth";
-import { BackgroundSubstrate } from "@/components/BackgroundSubstrate";
-import { CustomButton } from "@/components/CustomButton";
-import { Portal } from "@/components/Portal";
-import useWindowWidth from "@/hooks/useWindowWidth";
-import { useAppSelector } from "@/store/hooks/hooks";
-import { selectIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
+import styles from './AuthControl.module.scss';
+import { UserMenu } from '../UserMenu';
+import { CustomButton } from '@/components/CustomButton';
+import useWindowWidth from '@/hooks/useWindowWidth';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { isAuthPortal, resetAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
+import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
+import { resetRecoveryPassword } from '@/store/slices/auth/recoveryPasswordSlice';
 
-import CloseIcon from "@/assets/icons/CloseIcon.svg";
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
 export const AuthControl = () => {
-  const [isPortalOpen, setIsPortalOpen] = useState(false);
-
+  const router = useRouter();
+  const dispatch = useAppDispatch();
   const isAuth = useAppSelector(selectIsUserAuth);
+  const isAuthPortalOpen = useAppSelector(isAuthPortal);
 
   const windowWidth = useWindowWidth();
 
   const onBtnClick = () => {
-    setIsPortalOpen(!isPortalOpen);
+    dispatch(setIsAuthPortal(true));
   };
 
-  const closePortalHandler = () => {
-    setIsPortalOpen(false);
+  const closeAuthPortalHandler = () => {
+    dispatch(resetAuthPath());
+    dispatch(resetRecoveryPassword());
+    dispatch(setIsAuthPortal(false));
+  };
+
+  const handleGoAnnouncement = () => {
+    if (isAuth) {
+      router.push('/create-announcement');
+    } else {
+      dispatch(setIsAuthPortal(true));
+    }
   };
 
   return (
     <div className={styles.root}>
-      {isAuth ? (
-        <UserMenu />
-      ) : (
-        <>
-          {windowWidth && !isPortalOpen && (
-            <CustomButton
-              theme={windowWidth > 768 - 0.2 ? "secondary" : "outline"}
-              className={styles.logInBtn}
-              onClick={onBtnClick}
-            >
-              Войти
-            </CustomButton>
-          )}
-          {windowWidth && isPortalOpen && (
-            <CustomButton
-              theme="imageOutline"
-              className={styles.closeBtn}
-              onClick={closePortalHandler}
-            >
-              <CloseIcon className={styles.closeIcon} />
-            </CustomButton>
-          )}
-          {isPortalOpen && (
-            <Portal>
-              <BackgroundSubstrate>
-                <Auth onClose={closePortalHandler} />
-              </BackgroundSubstrate>
-            </Portal>
-          )}
-        </>
-      )}
+      <div className={styles.rightWrapper}>
+        {isAuth && !isAuthPortalOpen ? (
+          <UserMenu />
+        ) : (
+          <>
+            {windowWidth && !isAuthPortalOpen && (
+              <CustomButton
+                theme={windowWidth > 768 - 0.2 ? 'secondary' : 'outline'}
+                className={styles.logInBtn}
+                onClick={onBtnClick}
+              >
+                Войти
+              </CustomButton>
+            )}
+            {windowWidth && isAuthPortalOpen && (
+              <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={closeAuthPortalHandler}>
+                <CloseIcon className={styles.closeIcon} />
+              </CustomButton>
+            )}
+          </>
+        )}
+
+        {!isAuthPortalOpen && (
+          <CustomButton
+            theme="primary"
+            className={styles.createAnnouncementLink}
+            onClick={handleGoAnnouncement}
+          >
+            Подать объявление
+          </CustomButton>
+        )}
+      </div>
     </div>
   );
 };

@@ -1,40 +1,40 @@
-"use client";
+'use client';
 
-import { useFormik } from "formik";
-import { FC } from "react";
-import { toast } from "react-toastify";
+import { useFormik } from 'formik';
+import { FC } from 'react';
+import { toast } from 'react-toastify';
 
-import styles from "./RegistrationForm.module.scss";
-import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
-import { REGISTRATION_FORM_SCHEMES } from "../../constants/FORM_SCHEMES";
-import { IRegistrationForm } from "../../types/registrationForm";
-import { CaptchaForm } from "../CaptchaForm";
-import { createUser } from "@/api/inde";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomInput } from "@/components/CustomInput";
-import { CustomLink } from "@/components/CustomLink";
-import { CustomParagraph } from "@/components/CustomParagraph";
-import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
-import useWindowWidth from "@/hooks/useWindowWidth";
+import styles from './RegistrationForm.module.scss';
+import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
+import { REGISTRATION_FORM_SCHEMES } from '../../constants/FORM_SCHEMES';
+import { IRegistrationForm } from '../../types/registrationForm';
+import { CaptchaForm } from '../CaptchaForm';
+import { createUser } from '@/api';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomInput } from '@/components/CustomInput';
+import { CustomLink } from '@/components/CustomLink';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import useWindowWidth from '@/hooks/useWindowWidth';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
 }
 
-export const RegistrationForm: FC<IProps> = ({setActiveFormHandler}) => {
+export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
   const windowWidth = useWindowWidth();
 
   const formik = useFormik({
     initialValues: {
-      userName: "",
-      email: "",
-      password: "",
+      userName: '',
+      email: '',
+      password: '',
       captcha: false,
     },
     validationSchema: REGISTRATION_FORM_SCHEMES,
     onSubmit: async (data: IRegistrationForm) => {
       try {
-        const  resp = await createUser({
+        const resp = await createUser({
           name: data.userName,
           email: data.email,
           password: data.password,
@@ -42,9 +42,8 @@ export const RegistrationForm: FC<IProps> = ({setActiveFormHandler}) => {
         if (resp.data.ok) {
           setActiveFormHandler(AUTH_PATHS.registrationSteps.registrationCode);
         } else {
-          toast.error(RESPONSE_MESSAGES.occupiedEmail)
+          toast.error(RESPONSE_MESSAGES.occupiedEmail);
         }
-
       } catch (error) {
         console.error(error);
       }
@@ -55,7 +54,7 @@ export const RegistrationForm: FC<IProps> = ({setActiveFormHandler}) => {
     <form className={styles.root} onSubmit={formik.handleSubmit}>
       <div className={styles.wrapper}>
         <CustomInput
-          id="user_name"
+          id="registration_form_user_name"
           name="userName"
           placeholder="Имя"
           value={formik.values.userName}
@@ -65,7 +64,7 @@ export const RegistrationForm: FC<IProps> = ({setActiveFormHandler}) => {
           className={styles.input}
         />
         <CustomInput
-          id="login_email"
+          id="registration_form_email"
           name="email"
           placeholder="E-mail"
           value={formik.values.email}
@@ -75,7 +74,7 @@ export const RegistrationForm: FC<IProps> = ({setActiveFormHandler}) => {
           className={styles.input}
         />
         <CustomInput
-          id="login_password"
+          id="registration_form_password"
           name="password"
           placeholder="Пароль"
           value={formik.values.password}
@@ -85,7 +84,7 @@ export const RegistrationForm: FC<IProps> = ({setActiveFormHandler}) => {
           className={styles.input}
         />
         <CaptchaForm
-          id="login_captcha"
+          id="registration_form_captcha"
           name="captcha"
           value={formik.values.captcha}
           onChange={formik.handleChange}
@@ -123,19 +122,19 @@ export const RegistrationForm: FC<IProps> = ({setActiveFormHandler}) => {
           </div>
         ) : (
           <div className={styles.wrapperButtonsBlock}>
-               <CustomParagraph as="b6">
+            <CustomParagraph as="b6">
               Нажимая на кнопку “Зарегистрироваться”, вы соглашаетесь с
-               </CustomParagraph>
-                <CustomLink href="/privacy-policy">
-                  <CustomParagraph as="b6" className={styles.colorBtn}>
-                    Политикой конфиденциальности
-                  </CustomParagraph>
-                </CustomLink>
-                <CustomLink href="/user-agreement">
-                  <CustomParagraph as="b6" className={styles.colorBtn}>
-                    Пользовательским соглашением
-                  </CustomParagraph>
-                </CustomLink>
+            </CustomParagraph>
+            <CustomLink href="/privacy-policy">
+              <CustomParagraph as="b6" className={styles.colorBtn}>
+                Политикой конфиденциальности
+              </CustomParagraph>
+            </CustomLink>
+            <CustomLink href="/user-agreement">
+              <CustomParagraph as="b6" className={styles.colorBtn}>
+                Пользовательским соглашением
+              </CustomParagraph>
+            </CustomLink>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
-import path from 'path';
+import path from "path";
 
-import type { NextConfig } from 'next';
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: 'standalone', // Добавлено для сборки standalone
@@ -11,19 +11,22 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    remotePatterns: [{
-      protocol: 'https',
-      hostname: 'lh3.googleusercontent.com',
-    },
+    remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'api.nixbuy.com',
+        hostname: 'lh3.googleusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'dev-api.nixbuy.com',
         port: '',
         pathname: '/**',
       },
       {
         protocol: 'https',
         hostname: 'storage.yandexcloud.net',
+        port: '',
+        pathname: '/**',
       },
     ],
   },

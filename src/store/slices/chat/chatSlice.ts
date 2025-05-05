@@ -1,47 +1,143 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction, createSelector } from '@reduxjs/toolkit';
 
-interface Message {
-    id: string;
-    chatId: string;
-    senderId: string;
-    text: string;
-    // createdAt: string;
-}
+import { Message } from '@/app/chat/types';
+
+import type { ChatType } from '@/app/chat/types';
 
 interface ChatState {
-    messages: Record<string, Message[]>; // ключ - chatId
+    chats: Record<string, ChatType>;
 }
 
 const initialState: ChatState = {
-    messages: {},
+    chats: {},
 };
+
+interface RootState {
+    chat: ChatState;
+}
 
 export const chatSlice = createSlice({
     name: 'chat',
     initialState,
     reducers: {
-        addMessage: (state, action: PayloadAction<Message>) => {
-            const { chatId } = action.payload;
-            if (!state.messages[chatId]) {
-                state.messages[chatId] = [];
+        addMessage: (
+            state,
+            action: PayloadAction<{
+                message: Message;
+                userId: string;
+                customerId: number;
+            }>
+        ) => {
+            const { message } = action.payload;
+            const { chatId } = message;
+            if (!state.chats[chatId]) {
+                state.chats[chatId] = {
+                    id: chatId,
+                    messages: [],
+                    unreadCount: 0,
+                    name: '',
+                    avatar: '',
+                    online: false,
+                };
             }
-            state.messages[chatId].push(action.payload);
+            state.chats[chatId].messages.push(message);
         },
         setMessages: (
             state,
-            action: PayloadAction<{ chatId: string; messages: Message[] }>
+            action: PayloadAction<{
+                chatId: string;
+                messages: Message[];
+                userId: string;
+                customerId: number;
+            }>
         ) => {
-            const { chatId, messages } = action.payload;
-            state.messages[chatId] = messages;
+            const { chatId, messages, userId, customerId } = action.payload;
+            if (!state.chats[chatId]) {
+                state.chats[chatId] = {
+                    id: chatId,
+                    messages: [],
+                    unreadCount: 0,
+                    name: '',
+                    avatar: '',
+                    online: false,
+                    chatType: 'default',
+                    customerId,
+                };
+            }
+            state.chats[chatId] = {
+                ...state.chats[chatId],
+                messages,
+                unreadCount: messages.filter(
+                    (msg) => !msg.read && String(msg.senderId) !== userId
+                ).length,
+            };
+        },
+        markMessageAsRead: (
+            state,
+            action: PayloadAction<{
+                chatId: string;
+                messageId: string;
+                userId: string;
+            }>
+        ) => {
+            const { chatId, messageId, userId } = action.payload;
+            const chat = state.chats[chatId];
+            if (chat) {
+                const message = chat.messages.find(
+                    (msg) => msg.id === messageId
+                );
+                if (message && !message.read) {
+                    message.read = true;
+                    chat.unreadCount = chat.messages.filter(
+                        (msg) => !msg.read && String(msg.senderId) !== userId
+                    ).length;
+                }
+            }
+        },
+        markMessagesAsRead: (
+            state,
+            action: PayloadAction<{
+                chatId: string;
+                messageIds: string[];
+                userId: string;
+            }>
+        ) => {
+            const { chatId, messageIds, userId } = action.payload;
+            const chat = state.chats[chatId];
+            if (chat) {
+                chat.messages = chat.messages.map((msg) =>
+                    messageIds.includes(msg.id) && !msg.read
+                        ? { ...msg, read: true }
+                        : msg
+                );
+                chat.unreadCount = chat.messages.filter(
+                    (msg) => !msg.read && String(msg.senderId) !== userId
+                ).length;
+            }
         },
     },
 });
 
-export const { addMessage, setMessages } = chatSlice.actions;
+export const {
+    addMessage,
+    setMessages,
+    markMessageAsRead,
+    markMessagesAsRead,
 
-// Селектор для получения сообщений по chatId
-export const selectMessagesByChatId = (chatId: string) => (state: any) => {
-    return state.chat.messages[chatId] || [];
-};
+} = chatSlice.actions;
+
+const selectChatState = (state: RootState) => state.chat;
+
+export const selectMessagesByChatId = (chatId: string) =>
+    createSelector(
+        [selectChatState],
+        (chatState) => chatState.chats[chatId]?.messages || []
+    );
+
+export const selectUnreadCountByChatId = (chatId: string) =>
+    createSelector(
+        [selectChatState],
+        (chatState) => chatState.chats[chatId]?.unreadCount || 0
+    );
 
 export default chatSlice.reducer;

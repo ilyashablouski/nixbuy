@@ -1,61 +1,109 @@
-export interface Chat {
+export interface ChatType {
     id: string;
     name: string;
     avatar: string;
-    status: 'Онлайн' | 'Оффлайн' | string;
-    messages: { id: string; text: string; time: string }[];
+    online?: boolean;
+    messages: Message[];
+    chatType?: string;
+    unreadCount?: number;
+    customerId?: number;
 }
 
 export type ChatMessagesProps = {
-    chat: Chat;
+    chat: ChatType;
 };
 
 export type ChatCardProps = {
     chatId: string;
     chatName: string;
-    messages: { id: string; text: string; time: string }[];
+    messages: Message[];
     unreadCount?: number;
     isActive: boolean;
     onClick: () => void;
     isSupport?: boolean;
     avatar?: string;
+    online?: boolean;
 };
 
 export interface Message {
     id: string;
+    chatId: string;
+    senderId: string;
     text: string;
-    time: string;
+    createdAt: string;
+    read: boolean;
 }
+
 export interface MessagesListProps {
     chatId: string;
-    messages: {
-        id: string;
-        chatId: string;
-        senderId: string;
-        text: string;
-    }[];
+    messages: Message[];
 }
 
 export interface ChatListProps {
-    chats: Chat[];
+    chats: ChatType[];
     activeChatId: string | null;
     onSelectChat: (id: string) => void;
-    calculateUnreadCount: (messages: Chat['messages']) => number;
+    calculateUnreadCount: (messages: ChatType['messages']) => number;
 }
 
 export interface ChatInputProps {
-    onSendMessage: (text: string) => void;
-    onSendFile: (file: File) => void;
-    onSendVoice: (audioBlob: Blob) => void;
+    chatId: string;
+    senderId: string;
 }
-
-// export interface MessagesListProps {
-//     messages: Message[];
-// }
 
 export interface SearchInputProps {
     value: string;
     placeholder?: string;
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     className?: string;
+}
+
+export interface User {
+    id: number;
+    name: string;
+    avatar: string;
+    email: string;
+}
+
+// ChatHeader
+
+export type ChatHeaderProps = {
+    chatName: string;
+    avatar: string;
+    online: boolean;
+    onBack: () => void;
+};
+
+// ChatMessages
+
+interface SocketMessage extends Message {
+    to?: string | null;
+    updatedAt?: string;
+}
+
+interface SocketChat {
+    id: string;
+}
+
+export interface CreateMessagePayload {
+    ok: boolean;
+    data: {
+        message: SocketMessage;
+        chat: SocketChat;
+        newChat: boolean;
+    };
+    message?: string;
+}
+
+export interface GetMessagesPayload {
+    ok: boolean;
+    data: {
+        messages: SocketMessage[];
+        lastId: string | null;
+    };
+    message?: string;
+}
+
+export interface ExtendedChatMessagesProps extends ChatMessagesProps {
+    onBack: () => void;
 }

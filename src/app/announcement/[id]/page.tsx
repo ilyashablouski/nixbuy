@@ -1,7 +1,6 @@
 "use client"
-// import Image from 'next/image';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { SyntheticEvent, useEffect, useRef, useState } from 'react';
 
 import styles from './Announcement.module.scss';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
@@ -15,6 +14,8 @@ import { useAppSelector } from '@/store/hooks/hooks';
 import { authedUser } from '@/store/slices/user/userSlice';
 import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
+import CloseIcon from "@/assets/icons/CloseIcon.svg";
+
 interface IProps {
   params: Promise<{ id: string }>;
 }
@@ -24,6 +25,7 @@ export default function Announcement({
 }: IProps) {
   const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const user = useAppSelector(authedUser);
+  const fullImage = useRef<HTMLImageElement | null>(null);
 
   const images = product && product.image.split(",");
   const isUserOwner = user?.id === product?.owner.id;
@@ -49,6 +51,26 @@ export default function Announcement({
 
     return `${day} ${transformedMonth} ${year}`;
   };
+
+  const onOpenFullImage = (e: SyntheticEvent<HTMLImageElement>) => {
+    const imagePath = e.currentTarget.src;
+
+    if (fullImage.current) {
+      const body = fullImage.current.parentElement!.parentElement;
+
+      fullImage.current.style.backgroundImage = 'url(' + imagePath + ')';
+      fullImage.current.style.display = 'block';
+      body!.scrollIntoView();
+      body!.style.overflow = 'hidden';
+    }
+  }
+
+  const onCloseFullImage = () => {
+    if (fullImage.current) {
+      fullImage.current.style.display = 'none';
+      fullImage.current.parentElement!.parentElement!.style.overflow = 'visible';
+    }
+  }
 
   const renderActionButton = () => {
     if (isUserOwner) {
@@ -89,6 +111,7 @@ export default function Announcement({
               height={200}
               width={676}
               className={styles.galleryMain}
+              onClick={onOpenFullImage}
             />
             <div className={styles.galleryOthers}>
               {images!.map((image, ind) => {
@@ -103,6 +126,7 @@ export default function Announcement({
                     width={102}
                     height={54}
                     alt="Карточка товара"
+                    onClick={onOpenFullImage}
                   />
                 )
               })}
@@ -149,6 +173,15 @@ export default function Announcement({
           <PayInfoLabel className={styles.footerPrice} sum={`${product.price}`} />
           {renderActionButton()}
         </div>
+      </div>
+      <div ref={fullImage} className={styles.fullImage}>
+        <CustomButton
+          theme="imageOutline"
+          className={styles.closeBtn}
+          onClick={onCloseFullImage}
+        >
+          <CloseIcon className={styles.closeIcon} />
+        </CustomButton>
       </div>
     </main>
   )

@@ -115,3 +115,9 @@
     height: 44px;
     justify-content: center;
 }
+
+.modalBg {
+  @include media-max($md) {
+  height: 100% !important;
+}
+}

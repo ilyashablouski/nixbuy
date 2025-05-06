@@ -13,7 +13,7 @@ import { getPricing } from '@/api/pricing/pricing';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
-import { PayChooseModal } from '@/components/PayChooseModal/PayChooseModal';
+import { PayBalanceModal } from '@/components/PayBalanceModal';
 import { Portal } from '@/components/Portal';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
@@ -22,7 +22,7 @@ import { selectAnnouncementData, setAnnouncementData, setChosenPlan } from '@/st
 export default function Plan() {
   const [plan, setPlan] = useState<IPlanOption>({ title: "free", price: 0, id: 0 });
   const [prices, setPrices] = useState<IPlanPrice[] | []>([]);
-  const [isPayOpened, setIsPayOpened] = useState<boolean>(false);
+  const [isBalanceOpened, setIsBalanceOpened] = useState<boolean>(false);
   const router = useRouter();
   const dispatch = useAppDispatch();
 
@@ -37,12 +37,13 @@ export default function Plan() {
   }
 
   const handleApply = () => {
-    const isFree = plan.title === "free";
-    dispatch(setChosenPlan(plan))
+    dispatch(setChosenPlan(plan));
 
-    onCreateAnnouncement(isFree);
-
-    // setIsPayOpened(true)
+    if (plan.title === "free") {
+      onCreateFreeAnnouncement();
+    } else {
+      setIsBalanceOpened(true);
+    }
   }
 
   const getPlanPricing = async () => {
@@ -58,20 +59,13 @@ export default function Plan() {
     }
   }
 
-  const onCreateAnnouncement = async (isFree = true) => {
+  const onCreateFreeAnnouncement = async () => {
     try {
       const {
         data: { accessToken },
       } = await getServerToken();
 
-      const pricingId = plan.id && plan.id;
-
-      const annData = {
-        ...announcementData!,
-        pricingId
-      };
-
-      const { data } = await createAnnouncement(annData, isFree, accessToken);
+      const { data } = await createAnnouncement(announcementData!, true, accessToken);
       const productId = data?.data?.product?.id;
       if (productId) {
         dispatch(setAnnouncementData(null));
@@ -137,10 +131,10 @@ export default function Plan() {
               {getApplyBtnText()}
             </CustomButton>
           </div>
-          {isPayOpened && (
+          {isBalanceOpened && (
             <Portal>
               <BackgroundSubstrate className={styles.modalBg}>
-                <PayChooseModal onClose={() => setIsPayOpened(false)} />
+                <PayBalanceModal onClose={() => setIsBalanceOpened(false)} />
               </BackgroundSubstrate>
             </Portal>
           )}

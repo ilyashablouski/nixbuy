@@ -31,4 +31,5 @@ export const Footer = () => {
             </div>
         </WidthWrapper>
     </footer>
-}
+  );
+};

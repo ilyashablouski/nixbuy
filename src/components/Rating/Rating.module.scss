@@ -1,0 +1,22 @@
+.rating {
+  display: flex;
+  align-items: center;
+  column-gap: 4px;
+}
+
+.ratingStar {
+  width: 12px;
+  height: 12px;
+}
+
+.ratingStarActive path {
+  fill: $buttons-primary-default;
+  fill-opacity: 1;
+}
+
+.ratingTitle {
+  margin: 0;
+  color: $text-tertiary;
+  font-size: 14px;
+  line-height: 20px;
+}

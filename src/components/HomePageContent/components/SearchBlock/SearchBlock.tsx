@@ -5,7 +5,7 @@ import { FC, useEffect, useRef, useState } from 'react';
 
 import styles from './SearchBlock.module.scss'
 import { SearchAppList } from '../SearchAppList';
-import { getMainSearchCategories } from '@/api/inde';
+import { getMainSearchCategories } from '@/api';
 import { CustomInput } from "@/components/CustomInput"
 import { WidthWrapper } from '@/components/WidthWrapper';
 import { IMainCategories } from '@/types/categories'
@@ -44,7 +44,7 @@ export const SearchBlock: FC<IProps> = ({ categoriesList }) => {
         activeRequest.current = abortController;
 
         try {
-            const data = await getMainSearchCategories(searchValue, abortController.signal);
+            const data = await getMainSearchCategories(searchValue, true, abortController.signal);
 
             setSearchList(data.data.data);
         } catch (error) {

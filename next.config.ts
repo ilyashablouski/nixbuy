@@ -1,6 +1,6 @@
-import path from 'path';
+import path from "path";
 
-import type { NextConfig } from 'next';
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: 'standalone', // Добавлено для сборки standalone
@@ -19,13 +19,15 @@ const nextConfig: NextConfig = {
     },
       {
         protocol: 'https',
-        hostname: 'api.nixbuy.com',
+        hostname: 'dev-api.nixbuy.com',
         port: '',
         pathname: '/**',
       },
       {
         protocol: 'https',
         hostname: 'storage.yandexcloud.net',
+        port: '',
+        pathname: '/**',
       },
     ],
   },

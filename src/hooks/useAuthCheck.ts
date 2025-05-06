@@ -1,20 +1,21 @@
-'use client'
+'use client';
 
-import { useEffect } from "react";
-import { toast } from "react-toastify";
+import { useEffect } from 'react';
+import { toast } from 'react-toastify';
 
-import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
-import { useAppDispatch } from "@/store/hooks/hooks";
-import { setIsUserAuth } from "@/store/slices/auth/isUserAuthSlice";
-import { setUser } from "@/store/slices/user/userSlice";
+import { API_PATHS } from '@/api/API_PATHS';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
+import { setUser } from '@/store/slices/user/userSlice';
 
 export const useAuthCheck = () => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    const checkAuth = async () => {
+    (async () => {
       try {
-        const res = await fetch("/api/auth/me");
+        const res = await fetch(API_PATHS.auth.nextJSAuthCheck);
         const data = await res.json();
         if (data.isAuth) {
           dispatch(setIsUserAuth(data.isAuth));
@@ -22,11 +23,9 @@ export const useAuthCheck = () => {
         }
       } catch (error) {
         toast.error(RESPONSE_MESSAGES.failedAuth);
-        console.error("Ошибка проверки авторизации", error);
+        console.error('Ошибка проверки авторизации', error);
         dispatch(setIsUserAuth(false));
       }
-    };
-
-    checkAuth();
+    })();
   }, [dispatch]);
 };

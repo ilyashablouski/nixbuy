@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { FC, useState } from "react";
+import { FC, useState } from 'react';
 
-import { AUTH_PATHS } from "../../constants/AUTH_PATHS";
-import { SwitchLoginActiveForm } from "../SwitchLoginActiveForm";
+import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
+import { SwitchLoginActiveForm } from '../SwitchLoginActiveForm';
 
 interface IProps {
   onClose: () => void;

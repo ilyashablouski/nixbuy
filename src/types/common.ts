@@ -1,4 +1,4 @@
-export interface IRespSkilet {
+export interface IRespSkillet {
   ok: boolean;
-  message: string;
+  message?: string;
 }

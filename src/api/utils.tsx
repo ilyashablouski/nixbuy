@@ -1,13 +1,13 @@
-import axios, { AxiosRequestConfig } from "axios";
+import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 
-const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
+export const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
 
 export const axiosInstance = axios.create({
   baseURL,
   withCredentials: true,
 });
 
-export const request = (params: AxiosRequestConfig) => {
+export const request = (params: AxiosRequestConfig): Promise<AxiosResponse> => {
   return axiosInstance({
     ...params,
   });

@@ -14,7 +14,7 @@ export const createAnnouncement = (
   const filterId = data.filterItem?.id && String(data.filterItem.id);
   const categoryId = String(data.categoryItem?.id);
   const customFields = JSON.stringify(data.customFields.map((field) => ({ ...field, value: 0 })));
-  const pricingId = String(data?.pricingId);
+  const pricingId = data?.pricingId && String(data?.pricingId);
 
   const formData = new FormData();
 

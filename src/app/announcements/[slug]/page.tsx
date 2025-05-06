@@ -1,11 +1,11 @@
 "use client"
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import styles from './Announcements.module.scss';
-import brawlPic from './brawl.png';
 import { FilterModal } from "./components/FilterModal";
-import { filterChips, IChip } from "./constants";
+import { getCategoryInfo } from "@/api";
+import { ICategory, IFilter } from "@/app/create-announcement/types";
 import { AnnouncementCard } from "@/components/AnnouncementCard/AnnouncementCard";
 import { BackgroundSubstrate } from "@/components/BackgroundSubstrate";
 import { CustomTitle } from "@/components/CustomTitle";
@@ -19,11 +19,24 @@ interface IProps {
 export default function Announcements({
   params
 }: IProps) {
-  const [activeChip, setActiveChip] = useState<IChip>({ id: 0, title: "Все" });
+  const [categoryData, setCategoryData] = useState<ICategory | null>(null);
+  const [activeChip, setActiveChip] = useState<IFilter>({ id: 0, title: "Все" });
   const [filterModalOpened, setIsFilterModalOpened] = useState<boolean>(false);
-  const [selectedSortFields, setSelectedSortFields] = useState<IChip[]>([]);
+  const [selectedSortFields, setSelectedSortFields] = useState<IFilter[]>([]);
 
-  // const { slug } = await params;
+  useEffect(() => {
+    getCategoryData();
+  }, []);
+
+  const getCategoryData = async () => {
+    try {
+      const { slug } = await params;
+      const { data } = await getCategoryInfo(slug);
+      setCategoryData(data?.data);
+    } catch (e) {
+      console.log(e)
+    }
+  }
 
   const renderFiltersBtn = () => {
     if (activeChip.id !== 0) {
@@ -54,12 +67,13 @@ export default function Announcements({
     }
   }
 
-  const onClickFilter = (chip: IChip) => {
+  const onClickFilter = (chip: IFilter) => {
+    console.log(chip)
     setActiveChip(chip);
     setSelectedSortFields([]);
   }
 
-  const onSelectSortFields = (newChip: IChip | null) => {
+  const onSelectSortFields = (newChip: IFilter | null) => {
     const isChipSelected = !!selectedSortFields.find((chip) => chip.id === newChip?.id);
 
     if (newChip) {
@@ -84,14 +98,18 @@ export default function Announcements({
   return (
     <main>
       <div className={styles.content}>
-        <Image
-          src={brawlPic}
-          alt="Баннер"
-          className={styles.banner}
-        />
+        {categoryData?.headerImage && (
+          <Image
+            src={categoryData.headerImage}
+            width={100}
+            height={280}
+            alt="Баннер"
+            className={styles.banner}
+          />
+        )}
         <div>
           <CustomTitle as="h1" className={styles.pageTitle}>
-            Brawl Stars
+            {categoryData?.title}
           </CustomTitle>
           <div className={styles.filterBar}>
             <div className={styles.mainChips}>
@@ -100,7 +118,7 @@ export default function Announcements({
                 onClickFilter={() => onClickFilter({ id: 0, title: "Все" })}
                 isActive={activeChip.id === 0}
               />
-              {filterChips.map((chip) =>
+              {categoryData?.filters.map((chip) =>
                 <FilterChip
                   key={chip.id}
                   title={chip.title}
@@ -128,7 +146,7 @@ export default function Announcements({
           <BackgroundSubstrate className={styles.modalBg}>
             <FilterModal
               filterName={activeChip.title}
-              sortFields={activeChip.sortFields || []}
+              sortFields={activeChip.customFields || []}
               onSelectSortFields={onSelectSortFields}
               selectedSortFields={selectedSortFields}
               onClose={() => setIsFilterModalOpened(false)}

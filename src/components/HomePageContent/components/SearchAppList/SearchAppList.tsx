@@ -13,7 +13,6 @@ interface IProps {
 const FALLBACK_IMAGE = '/placeholder-image.jpg'; 
 
 export const SearchAppList: FC<IProps> = ({ categoriesList }) => {
-  console.log(categoriesList)
   return (
     <div className={styles.root}>
       {categoriesList.map((item) => {

@@ -2,6 +2,19 @@ export interface ICategory {
   id: number;
   title: string;
   url: string;
+  description: string | null;
+  metaDescription: string;
+  metaKeywords: string;
+  metaTitle: string;
+  headerImage: string | null;
+  icon: string | null;
+  filters: IFilter[] | [];
+}
+
+export interface ICategoryItem {
+  id: number;
+  title: string;
+  url: string;
 }
 
 export interface IFilter {
@@ -39,7 +52,7 @@ export interface ICreateAnnouncement {
   description: string;
   price: string;
   filterItem?: IFilter;
-  categoryItem?: ICategory;
+  categoryItem?: ICategoryItem;
   customFields: IAnnouncementCustom[];
   files: File[];
 }
@@ -58,7 +71,7 @@ export interface IPlanOption {
 }
 
 export interface IAnnouncementInfo {
-  category: ICategory;
+  category: ICategoryItem;
   categoryId: number;
   chatId: null;
   customFields: {

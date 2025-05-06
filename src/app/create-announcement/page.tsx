@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import styles from "./CreateAnnouncement.module.scss";
-import { IAnnouncementForm, ICategory, ICreateAnnouncement, ICustomField, IFilter } from "./types";
+import { IAnnouncementForm, ICategoryItem, ICreateAnnouncement, ICustomField, IFilter } from "./types";
 import { getCategoryInfo, getMainSearchCategories } from "@/api";
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
@@ -21,7 +21,7 @@ import { selectAnnouncementData, setAnnouncementData } from "@/store/slices/anno
 export default function CreateAnnouncement() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const [categories, setCategories] = useState<ICategory[]>([]);
+  const [categories, setCategories] = useState<ICategoryItem[]>([]);
   const [filters, setFilters] = useState<IFilter[]>([]);
   const [customFields, setCustomFields] = useState<ICustomField[]>([]);
 
@@ -95,7 +95,7 @@ export default function CreateAnnouncement() {
     setCategories(categories);
   };
 
-  const getSubcategories = async (value: string | number | null, item?: ICategory) => {
+  const getSubcategories = async (value: string | number | null, item?: ICategoryItem) => {
     setFilters([]);
     setCustomFields([]);
     let category = null;

@@ -37,6 +37,7 @@
     max-width: 676px;
     object-fit: cover;
     border-radius: 16px;
+    cursor: pointer;
   }
 
   & .galleryOthers {
@@ -54,6 +55,37 @@
       height: 54px;
       border-radius: 8px;
       object-fit: cover;
+      cursor: pointer;
+    }
+  }
+}
+
+.fullImage {
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  position: absolute;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  background-size: contain;
+  background-repeat: no-repeat no-repeat;
+  background-position: center center;
+  background-color: $bg-overlay-color;
+  backdrop-filter: $bg-overlay-blur;
+
+  & .closeBtn {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+	}
+
+  & .closeIcon {
+    width: 24px;
+    height: 24px;
+  
+    & path {
+      fill: $icons-primary-2;
     }
   }
 }

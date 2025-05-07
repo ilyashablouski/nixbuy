@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './InputChat.module.scss';
@@ -7,12 +7,16 @@ import { ChatInputProps } from '../../types';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
 
-const ChatInput = ({ chatId }: ChatInputProps & { chatId: string }) => {
+interface ExtendedChatInputProps extends ChatInputProps {
+    chatId: string;
+    sendMessage?: (text: string, file?: { name: string; type: string; data: string }) => void;
+    className?: string;
+}
+
+const ChatInput = ({ chatId, senderId, sendMessage, className }: ExtendedChatInputProps) => {
     const [text, setText] = useState('');
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [isRecording, setIsRecording] = useState(false);
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const audioChunksRef = useRef<Blob[]>([]);
+
     const socket = getSocket();
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -22,68 +26,43 @@ const ChatInput = ({ chatId }: ChatInputProps & { chatId: string }) => {
                 return;
             }
 
-            const message = {
-                chatId,
-                text: text.trim(),
-            };
-
-            socket.emit(SubscribeEventEnum.CreateMessage, message);
-
-            setText('');
+            if (sendMessage) {
+                sendMessage(text.trim());
+                setText('');
+            } else {
+                const message = {
+                    chatId,
+                    senderId,
+                    text: text.trim(),
+                };
+                socket.emit(SubscribeEventEnum.CreateMessage, message);
+                setText('');
+            }
         }
     };
 
-    {/* TO DO */}
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            e.target.value = '';
-        }
+    const handleFileChange = () => {
+        // Логика обработки файла
     };
 
-     {/* TO DO */}
     const handleStartRecording = async () => {
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                audio: true,
-            });
-            const mediaRecorder = new MediaRecorder(stream);
-            mediaRecorderRef.current = mediaRecorder;
-            audioChunksRef.current = [];
-
-            mediaRecorder.ondataavailable = (event) => {
-                if (event.data.size > 0) {
-                    audioChunksRef.current.push(event.data);
-                }
-            };
-
-            mediaRecorder.onstop = () => {};
-
-            mediaRecorder.start();
-            setIsRecording(true);
-        } catch (err) {
-            console.error('Ошибка доступа к микрофону:', err);
-        }
+        // Логика начала записи
     };
 
-     {/* TO DO */}
     const handleStopRecording = () => {
-        mediaRecorderRef.current?.stop();
-        setIsRecording(false);
+        // Логика остановки записи
     };
 
     return (
-        <div className={styles.chatInput}>
+        <div className={`${styles.chatInput} ${className || ''}`}>
             <button
-                onClick={() => fileInputRef.current?.click()}
-                className={styles.fileButton}
+                className={`${styles.fileButton} ${className ? styles.roundedButtons : ''}`} // Добавляем roundedButtons, если className передан
                 title="Отправить файл"
             >
                 <ClipIcon />
             </button>
             <input
                 type="file"
-                ref={fileInputRef}
                 onChange={handleFileChange}
                 style={{ display: 'none' }}
                 accept="image/*, .pdf, .doc, .docx, .txt"
@@ -102,7 +81,7 @@ const ChatInput = ({ chatId }: ChatInputProps & { chatId: string }) => {
             {!isRecording ? (
                 <button
                     onClick={handleStartRecording}
-                    className={styles.voiceButton}
+                    className={`${styles.voiceButton} ${className ? styles.roundedButtons : ''}`} 
                     title="Записать голосовое"
                 >
                     <MicIcon />
@@ -110,7 +89,7 @@ const ChatInput = ({ chatId }: ChatInputProps & { chatId: string }) => {
             ) : (
                 <button
                     onClick={handleStopRecording}
-                    className={styles.voiceButton}
+                    className={`${styles.voiceButton} ${className ? styles.roundedButtons : ''}`} 
                     title="Остановить запись"
                 >
                     ⏹️

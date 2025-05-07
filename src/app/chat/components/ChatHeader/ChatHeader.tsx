@@ -11,12 +11,12 @@ import {
 import { ChatHeaderProps } from '../../types';
 import { OFFLINE, ONLINE, SUPPORT } from '../constants';
 
-const ChatHeader = ({ chatName, avatar, online, onBack }: ChatHeaderProps) => {
+const ChatHeader = ({ chatName, avatar, online, onBack, className }: ChatHeaderProps) => {
     const isSupport = chatName === SUPPORT;
     const displayOnline = isSupport ? true : online;
 
     return (
-        <div className={styles.chat_header}>
+        <div className={`${styles.chat_header} ${className || ''}`}>
             <div className={styles.left_section}>
                 <div className={styles.back_button}>
                     <BackIcon onClick={onBack} />

@@ -17,9 +17,12 @@ import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useSocketMessages } from '@/hooks/chat/useChatMessages';
 import { useHandleCreateChat } from '@/hooks/chat/useHandleCreateChat';
-import { useAppSelector } from '@/store/hooks/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { addMessage } from '@/store/slices/chat/chatSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
+
+import type { Message } from '@/app/chat/types';
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 
@@ -27,36 +30,44 @@ interface IProps {
   params: Promise<{ id: string }>;
 }
 
+interface ChatCreatedPayload {
+  ok: boolean;
+  data: {
+    chat?: {
+      id: string | number;
+    };
+    chatId?: string | number;
+    id?: string | number;
+  };
+  message?: string;
+}
+
 export default function Announcement({ params }: IProps) {
+  const dispatch = useAppDispatch();
   const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const user = useAppSelector(authedUser);
   const fullImage = useRef<HTMLImageElement | null>(null);
 
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
-  const [chatCreated, setChatCreated] = useState(false);
-  const [userID, setUserID] = useState<string | null>(null); // Состояние для userID
+  const [pendingMessage, setPendingMessage] = useState<string | null>(null); 
+  const [userID, setUserID] = useState<string | null>(null);
 
   const images = product && product.image.split(",");
   const isUserOwner = user?.id === product?.owner.id;
 
   useSocketMessages();
-  const handleCreateChat = useHandleCreateChat(true, userID); // Передаём userID
+  const handleCreateChat = useHandleCreateChat(true, userID);
 
   useEffect(() => {
     const fetchUserID = async () => {
       try {
         const id = await getCurrentUserId();
-        setUserID(String(id)); 
-        console.log('Получен userID:', id, 'как строка:', String(id));
-      } catch (error) {
-        console.error('Ошибка получения userID:', error);
+        setUserID(String(id));
+      } catch {
         setUserID(null);
       }
     };
     fetchUserID();
-  }, []);
-
-  useEffect(() => {
     getInfo();
   }, []);
 
@@ -105,49 +116,68 @@ export default function Announcement({ params }: IProps) {
       return;
     }
 
-    console.log('sendMessage вызван с текстом:', text);
-    console.log('currentChatId:', currentChatId, 'chatCreated:', chatCreated, 'product?.owner:', product?.owner, 'userID:', userID);
-
     if (!userID) {
       toast.error('Пользователь не авторизован или ID не получен');
       return;
     }
 
-    if (!currentChatId && !chatCreated && product?.owner) {
-      const ownerUser = {
-        id: product.owner.id,
-        name: product.owner.name,
-        avatar: product.owner.avatar || '',
-      };
-      console.log('Вызываем handleCreateChat с ownerUser:', ownerUser, 'и userID:', userID);
-      handleCreateChat(ownerUser);
-      return;
+    const optimisticMessage: Message = {
+      id: `temp_${Date.now()}`, 
+      chatId: currentChatId || '',
+      senderId: userID,
+      text,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    dispatch(addMessage({
+        message: optimisticMessage,
+        userId: userID,
+        customerId: Number(userID),
+    }));
+
+    if (!currentChatId && product?.owner) {
+        setPendingMessage(text);
+        handleCreateChat({
+            id: product.owner.id,
+            name: product.owner.name,
+            avatar: product.owner.avatar || ''
+        });
+        return;
     }
 
-    if (currentChatId) {
-      const messagePayload = {
+    socket.emit(SubscribeEventEnum.CreateMessage, {
         chatId: currentChatId,
-        senderId: userID, // Используем userID из состояния
-        text: text || undefined,
-      };
-      console.log('Отправляем CreateMessage для существующего чата:', messagePayload);
-      socket.emit(SubscribeEventEnum.CreateMessage, messagePayload);
-    }
-  };
+        senderId: userID,
+        text
+    });
+};
 
   useEffect(() => {
     const socket = getSocket();
     if (!socket) return;
 
-    const handleChatCreated = (payload: { ok: boolean; data?: { chatId: string }; message?: string }) => {
-      console.log('Получено событие chat:new:conversation в Announcement:', payload);
-      if (payload.ok && payload.data?.chatId) {
-        setCurrentChatId(payload.data.chatId);
-        setChatCreated(true);
-        console.log('Установлен currentChatId:', payload.data.chatId);
-        socket.emit(SubscribeEventEnum.GetMessages, { chatId: payload.data.chatId });
+    const handleChatCreated = (payload: ChatCreatedPayload) => {
+      if (payload.ok) {
+        const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
+        if (chatId) {
+          setCurrentChatId(String(chatId));
+          socket.emit(SubscribeEventEnum.GetMessages, { chatId: String(chatId) });
+
+          if (pendingMessage) {
+            const messagePayload = {
+              chatId: String(chatId),
+              senderId: userID,
+              text: pendingMessage,
+            };
+            socket.emit(SubscribeEventEnum.CreateMessage, messagePayload);
+            setPendingMessage(null);
+          }
+        } else {
+          toast.error('Не удалось получить ID чата от сервера');
+        }
       } else {
-        console.error('Ошибка создания чата:', payload?.message);
+        toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));
       }
     };
 
@@ -156,7 +186,7 @@ export default function Announcement({ params }: IProps) {
     return () => {
       socket.off(EmitEventEnum.NewChatConversation, handleChatCreated);
     };
-  }, [product?.owner]);
+  }, [product?.owner, pendingMessage, userID]);
 
   const renderActionButton = () => {
     if (isUserOwner) {
@@ -189,88 +219,92 @@ export default function Announcement({ params }: IProps) {
   return (
     <main>
       <div className={styles.container}>
-      <div className={styles.content}>
-        {!!images!.length && (
-          <div className={styles.gallery}>
-            <Image
-              src={images![0]}
-              alt="Карточка товара"
-              height={200}
-              width={676}
-              className={styles.galleryMain}
-              onClick={onOpenFullImage}
-            />
-            <div className={styles.galleryOthers}>
-              {images!.map((image, ind) => {
-                if (ind === 0) {
-                  return null;
-                }
-                return (
-                  <Image
-                    key={`image-${ind}`}
-                    src={image}
-                    width={102}
-                    height={54}
-                    alt="Карточка товара"
-                    onClick={onOpenFullImage}
-                  />
-                )
-              })}
-            </div>
-          </div>
-        )}
-        <div>
-          <CustomTitle as="h2" className={styles.pageTitle}>
-            {product.title}
-          </CustomTitle>
-          <div className={styles.description}>
-            <div className={styles.label}>Описание</div>
-            <p className={styles.descriptionText}>
-              {product.description}
-            </p>
-          </div>
-          {!!product.customFields?.length && (
-            <div className={styles.categoriesList}>
-              {product.customFields.map((field) => (
-                <div key={field.id} className={styles.categoryItem}>
-                  <div className={styles.categoryName}>{field.label}</div>
-                  <div className={styles.categoryValue}>{field.value}</div>
-                </div>
-              ))}
+        <div className={styles.content}>
+          {!!images!.length && (
+            <div className={styles.gallery}>
+              <Image
+                src={images![0]}
+                alt="Карточка товара"
+                height={200}
+                width={676}
+                className={styles.galleryMain}
+                onClick={onOpenFullImage}
+              />
+              <div className={styles.galleryOthers}>
+                {images!.map((image, ind) => {
+                  if (ind === 0) {
+                    return null;
+                  }
+                  return (
+                    <Image
+                      key={`image-${ind}`}
+                      src={image}
+                      width={102}
+                      height={54}
+                      alt="Карточка товара"
+                      onClick={onOpenFullImage}
+                    />
+                  );
+                })}
+              </div>
             </div>
           )}
-          <div className={styles.seller}>
-            <div className={styles.label}>Продавец</div>
-            <div className={styles.sellerContainer}>
-              <UserAvatar userImg={product.owner.avatar} userName={product.owner.name} radius={68} />
-              <div>
-                <p className={styles.sellerName}>{product.owner.name}</p>
-                <div className={styles.sellerInfo}>
-                  <div className={styles.sellerInfoItem}>
-                    <Rating rating={product.owner.rating} />
+          <div>
+            <CustomTitle as="h2" className={styles.pageTitle}>
+              {product.title}
+            </CustomTitle>
+            <div className={styles.description}>
+              <div className={styles.label}>Описание</div>
+              <p className={styles.descriptionText}>{product.description}</p>
+            </div>
+            {!!product.customFields?.length && (
+              <div className={styles.categoriesList}>
+                {product.customFields.map((field) => (
+                  <div key={field.id} className={styles.categoryItem}>
+                    <div className={styles.categoryName}>{field.label}</div>
+                    <div className={styles.categoryValue}>{field.value}</div>
                   </div>
-                  <div className={styles.sellerInfoItem}>на Nixbuy с {getUserCreateDate(product.owner.createdAt)}</div>
+                ))}
+              </div>
+            )}
+            <div className={styles.seller}>
+              <div className={styles.label}>Продавец</div>
+              <div className={styles.sellerContainer}>
+                <UserAvatar
+                  userImg={product.owner.avatar}
+                  userName={product.owner.name}
+                  radius={68}
+                />
+                <div>
+                  <p className={styles.sellerName}>{product.owner.name}</p>
+                  <div className={styles.sellerInfo}>
+                    <div className={styles.sellerInfoItem}>
+                      <Rating rating={product.owner.rating} />
+                    </div>
+                    <div className={styles.sellerInfoItem}>
+                      на Nixbuy с {getUserCreateDate(product.owner.createdAt)}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+          <div className={styles.footer}>
+            <PayInfoLabel className={styles.footerPrice} sum={`${product.price}`} />
+            {renderActionButton()}
+          </div>
         </div>
-        <div className={styles.footer}>
-          <PayInfoLabel className={styles.footerPrice} sum={`${product.price}`} />
-          {renderActionButton()}
+        <div ref={fullImage} className={styles.fullImage}>
+          <CustomButton
+            theme="imageOutline"
+            className={styles.closeBtn}
+            onClick={onCloseFullImage}
+          >
+            <CloseIcon className={styles.closeIcon} />
+          </CustomButton>
         </div>
-      </div>
-      <div ref={fullImage} className={styles.fullImage}>
-        <CustomButton
-          theme="imageOutline"
-          className={styles.closeBtn}
-          onClick={onCloseFullImage}
-        >
-          <CloseIcon className={styles.closeIcon} />
-        </CustomButton>
-      </div>
-      {!isUserOwner && userID && (
-        <div className={styles.chatContainer}>
+        {!isUserOwner && userID && (
+          <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements
               chat={{
                 id: currentChatId as string,
@@ -287,8 +321,8 @@ export default function Announcement({ params }: IProps) {
               onBack={() => {}}
               sendMessage={sendMessage}
             />
-        </div>
-      )}
+          </div>
+        )}
       </div>
     </main>
   );

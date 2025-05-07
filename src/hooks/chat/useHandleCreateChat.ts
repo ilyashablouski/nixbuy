@@ -14,13 +14,11 @@ export const useHandleCreateChat = (socketInitialized: boolean, userID: string |
 
     const handleCreateChat = useCallback((user: User) => {
         if (!socketInitialized || !socket?.connected) {
-            console.error('Socket не инициализирован или не подключён:', { socketInitialized, connected: socket?.connected });
             toast.error('Соединение не установлено');
             return;
         }
 
         if (!userID) {
-            console.error('userID не доступен, невозможно создать чат. Текущее значение:', userID);
             toast.error('Ошибка авторизации. Пожалуйста, войдите в аккаунт');
             return;
         }
@@ -32,42 +30,33 @@ export const useHandleCreateChat = (socketInitialized: boolean, userID: string |
         }
 
         const newChat = {
-            id: String(user.id), // ID чата = ID владельца товара
-            name: user.name,    // Имя владельца товара
-            avatar: user.avatar, // Аватар владельца товара
+            id: String(user.id), 
+            name: user.name, 
+            avatar: user.avatar,
             status: 'online',
             messages: [],
         };
 
         const userIdNumber = Number(userID);
         if (isNaN(userIdNumber)) {
-            console.error('Невозможно преобразовать userID в число:', userID);
             toast.error('Ошибка обработки идентификатора пользователя');
             return;
         }
 
         const ownerIdNumber = Number(user.id);
         if (isNaN(ownerIdNumber)) {
-            console.error('Невозможно преобразовать ownerId в число:', user.id);
             toast.error('Ошибка обработки идентификатора владельца');
             return;
         }
 
-        console.log('Отправка NewChatConversation:', { 
-            userId: ownerIdNumber, 
-            ownerId: userIdNumber, 
-            userName: user.name, 
-            userAvatar: user.avatar 
-        });
         socket.emit(EmitEventEnum.NewChatConversation, {
-            userId: ownerIdNumber,    // ID текущего пользователя
-            ownerId: userIdNumber,  // ID владельца товара
-            userName: user.name,     // Имя владельца товара
+            userId: ownerIdNumber,   
+            ownerId: userIdNumber, 
+            userName: user.name,     
             userAvatar: user.avatar, 
         });
 
         dispatch(addChat(newChat));
-        console.log('Чат временно добавлен с id:', newChat.id);
     }, [socketInitialized, socket?.connected, userID, chats]);
 
     return handleCreateChat;

@@ -1,15 +1,14 @@
-import Image from 'next/image';
 import React from 'react';
 
 import styles from './ChatHeader.module.scss';
 import {
     SupportAvatarIcon,
     BackIcon,
-    userIcon,
     ComplaintIcon,
 } from '../../icons';
 import { ChatHeaderProps } from '../../types';
 import { OFFLINE, ONLINE, SUPPORT } from '../constants';
+import { UserAvatar } from '@/components/UserAvatar';
 
 const ChatHeader = ({ chatName, avatar, online, onBack, className }: ChatHeaderProps) => {
     const isSupport = chatName === SUPPORT;
@@ -25,13 +24,11 @@ const ChatHeader = ({ chatName, avatar, online, onBack, className }: ChatHeaderP
                     {isSupport ? (
                         <SupportAvatarIcon />
                     ) : (
-                        <Image
-                            width={48}
-                            height={48}
-                            src={avatar || userIcon}
-                            alt="Img"
-                            className={styles.avatarImg}
-                        />
+                        <UserAvatar
+                            userImg={avatar}
+                            userName={chatName}
+                            radius={48}
+                         />
                     )}
                 </div>
                 <div className={styles.chatInfo}>

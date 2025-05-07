@@ -1,5 +1,4 @@
 import clsx from 'clsx';
-import Image from 'next/image';
 import React from 'react';
 
 import styles from './ChatCard.module.scss';
@@ -8,10 +7,10 @@ import {
     PinIcon,
     SupportAvatarIcon,
     StatusIcon,
-    userIcon,
 } from '../../icons';
 import { formatTime } from '../../utils/formatTime';
 import { truncateMessage } from '../../utils/truncateMessage';
+import { UserAvatar } from '@/components/UserAvatar';
 
 import type { ChatCardProps } from '../../types';
 
@@ -46,13 +45,10 @@ const ChatCard = ({
                 {isSupport ? (
                     <SupportAvatarIcon />
                 ) : (
-                    <Image
-                        src={avatar || userIcon}
-                        alt="Img"
-                        width={44}
-                        height={44}
-                        className={styles.avatarImg}
-                        priority
+                    <UserAvatar
+                        userImg={avatar}
+                        userName={chatName}
+                        radius={44}
                     />
                 )}
 

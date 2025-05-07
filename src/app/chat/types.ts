@@ -7,6 +7,11 @@ export interface ChatType {
     chatType?: string;
     unreadCount?: number;
     customerId?: number;
+    owner?: {
+        id: number;
+        name: string;
+        avatar: string;
+    }
 }
 
 export type ChatMessagesProps = {
@@ -32,6 +37,7 @@ export interface Message {
     text: string;
     createdAt: string;
     read: boolean;
+    customerId?: number | undefined;
 }
 
 export interface MessagesListProps {
@@ -49,6 +55,12 @@ export interface ChatListProps {
 export interface ChatInputProps {
     chatId: string;
     senderId: string;
+    owner?: {
+        id: number;
+        name: string;
+        avatar: string;
+    };
+    sendMessage?: (text: string, file?: { name: string; type: string; data: string }) => void; 
 }
 
 export interface SearchInputProps {
@@ -62,7 +74,7 @@ export interface User {
     id: number;
     name: string;
     avatar: string;
-    email: string;
+    email?: string;
 }
 
 // ChatHeader
@@ -72,6 +84,7 @@ export type ChatHeaderProps = {
     avatar: string;
     online: boolean;
     onBack: () => void;
+    className?: string;
 };
 
 // ChatMessages

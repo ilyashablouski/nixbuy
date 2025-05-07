@@ -16,7 +16,7 @@ export interface ICustomFieldOption {
 }
 
 export interface ICustomField {
-  id: number;
+  id: number | string;
   instructions?: string;
   label: string;
   required: boolean | null;

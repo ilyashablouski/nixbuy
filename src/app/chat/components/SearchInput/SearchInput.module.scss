@@ -1,31 +1,31 @@
 .inputWrapper {
+  display: flex;
+  align-items: center;
+  border-radius: 20px;
+  border: 1px solid rgba($color: #ffff, $alpha: 0.22);
+  margin: 25px;
+  padding: 8px 12px;
+  gap: 8px;
+  height: 44px;
+
+  .icon {
     display: flex;
     align-items: center;
-    border-radius: 20px;
-    border: 1px solid rgba($color: #ffff, $alpha: 0.22);
-    margin: 25px;
-    padding: 8px 12px;
-    gap: 8px;
-    height: 44px;
+    justify-content: center;
+  }
 
-    .icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .input {
-        background: transparent;
-        border: none;
-        outline: none;
-        color: white;
-        font-size: 14px;
-        flex: 1;
-    }
+  .input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 14px;
+    flex: 1;
+  }
 }
 
 @media (max-width: 480px) {
-    .inputWrapper {
-        display: none;
-    }
+  .inputWrapper {
+    display: none;
+  }
 }

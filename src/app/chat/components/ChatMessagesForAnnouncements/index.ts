@@ -1,1 +1,1 @@
-export {default} from './ChatMessagesForAnnouncements'
+export { default } from './ChatMessagesForAnnouncements';

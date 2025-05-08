@@ -9,4 +9,3 @@ export { default as UnReadIcon } from './UnReadIcon';
 export { default as StatusIcon } from './StatusIcon';
 export { default as BackIcon } from './BackIcon';
 export { default as ComplaintIcon } from './СomplaintIcon';
-export { default as userIcon } from './userIcon.png';

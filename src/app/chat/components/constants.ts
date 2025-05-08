@@ -1,0 +1,10 @@
+export const MAX_MESSAGE_LENGTH = 25;
+export const SUPPORT = 'Поддержка';
+export const ONLINE = 'Онлайн';
+export const OFFLINE = 'Оффлайн';
+export const SUPPORT_CHAT_TYPE = 'support_chat';
+export const TWO_DIGIT = '2-digit';
+export const RU = 'ru-RU';
+export const WEEKDAY_SHORT = 'short';
+export const NUMERIC = 'numeric';
+export const MILLISECONDS_IN_WEEK = 7 * 24 * 60 * 60 * 1000;

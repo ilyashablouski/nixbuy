@@ -1,0 +1,12 @@
+export { default as ClipIcon } from './ClipIcon';
+export { default as MicIcon } from './MicIcon';
+export { default as SearchIcon } from './SearchIcon';
+export { default as PinIcon } from './PinIcon';
+export { default as SupportAvatarIcon } from './SupportAvatarIcon';
+export { default as ConfirmedIcon } from './ConfirmedIcon';
+export { default as ReadIcon } from './ReadIcon';
+export { default as UnReadIcon } from './UnReadIcon';
+export { default as StatusIcon } from './StatusIcon';
+export { default as BackIcon } from './BackIcon';
+export { default as ComplaintIcon } from './СomplaintIcon';
+export { default as userIcon } from './userIcon.png';

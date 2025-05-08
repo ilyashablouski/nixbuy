@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import Image from 'next/image';
 import { SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -24,7 +24,7 @@ import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
 import type { Message } from '@/app/chat/types';
 
-import CloseIcon from "@/assets/icons/CloseIcon.svg";
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
 interface IProps {
   params: Promise<{ id: string }>;
@@ -49,10 +49,10 @@ export default function Announcement({ params }: IProps) {
   const fullImage = useRef<HTMLImageElement | null>(null);
 
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
-  const [pendingMessage, setPendingMessage] = useState<string | null>(null); 
+  const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
 
-  const images = product && product.image.split(",");
+  const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
 
   useSocketMessages();
@@ -69,17 +69,17 @@ export default function Announcement({ params }: IProps) {
     };
     fetchUserID();
     getInfo();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getInfo = async () => {
     try {
       const { id } = await params;
       const data = await getAnnouncementInfo(id);
-      setProduct(data.data.data)
+      setProduct(data.data.data);
     } catch (e) {
-      console.log(e)
+      console.log(e);
     }
-  }
+  };
 
   const getUserCreateDate = (date: string) => {
     const day = getDayOfDate(date);
@@ -100,14 +100,14 @@ export default function Announcement({ params }: IProps) {
       body!.scrollIntoView();
       body!.style.overflow = 'hidden';
     }
-  }
+  };
 
   const onCloseFullImage = () => {
     if (fullImage.current) {
       fullImage.current.style.display = 'none';
       fullImage.current.parentElement!.parentElement!.style.overflow = 'visible';
     }
-  }
+  };
 
   const sendMessage = (text: string) => {
     const socket = getSocket();
@@ -122,7 +122,7 @@ export default function Announcement({ params }: IProps) {
     }
 
     const optimisticMessage: Message = {
-      id: `temp_${Date.now()}`, 
+      id: `temp_${Date.now()}`,
       chatId: currentChatId || '',
       senderId: userID,
       text,
@@ -130,28 +130,30 @@ export default function Announcement({ params }: IProps) {
       createdAt: new Date().toISOString(),
     };
 
-    dispatch(addMessage({
+    dispatch(
+      addMessage({
         message: optimisticMessage,
         userId: userID,
         customerId: Number(userID),
-    }));
+      }),
+    );
 
     if (!currentChatId && product?.owner) {
-        setPendingMessage(text);
-        handleCreateChat({
-            id: product.owner.id,
-            name: product.owner.name,
-            avatar: product.owner.avatar || ''
-        });
-        return;
+      setPendingMessage(text);
+      handleCreateChat({
+        id: product.owner.id,
+        name: product.owner.name,
+        avatar: product.owner.avatar || '',
+      });
+      return;
     }
 
     socket.emit(SubscribeEventEnum.CreateMessage, {
-        chatId: currentChatId,
-        senderId: userID,
-        text
+      chatId: currentChatId,
+      senderId: userID,
+      text,
     });
-};
+  };
 
   useEffect(() => {
     const socket = getSocket();
@@ -191,26 +193,18 @@ export default function Announcement({ params }: IProps) {
   const renderActionButton = () => {
     if (isUserOwner) {
       return (
-        <CustomButton
-          type="button"
-          theme="outline2"
-          className={styles.btn}
-        >
+        <CustomButton type="button" theme="outline2" className={styles.btn}>
           Редактировать
         </CustomButton>
-      )
+      );
     }
 
     return (
-      <CustomButton
-        type="button"
-        theme="tertiary"
-        className={styles.btn}
-      >
+      <CustomButton type="button" theme="tertiary" className={styles.btn}>
         Купить
       </CustomButton>
-    )
-  }
+    );
+  };
 
   if (!product) {
     return;
@@ -270,11 +264,7 @@ export default function Announcement({ params }: IProps) {
             <div className={styles.seller}>
               <div className={styles.label}>Продавец</div>
               <div className={styles.sellerContainer}>
-                <UserAvatar
-                  userImg={product.owner.avatar}
-                  userName={product.owner.name}
-                  radius={68}
-                />
+                <UserAvatar userImg={product.owner.avatar} userName={product.owner.name} radius={68} />
                 <div>
                   <p className={styles.sellerName}>{product.owner.name}</p>
                   <div className={styles.sellerInfo}>
@@ -295,11 +285,7 @@ export default function Announcement({ params }: IProps) {
           </div>
         </div>
         <div ref={fullImage} className={styles.fullImage}>
-          <CustomButton
-            theme="imageOutline"
-            className={styles.closeBtn}
-            onClick={onCloseFullImage}
-          >
+          <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={onCloseFullImage}>
             <CloseIcon className={styles.closeIcon} />
           </CustomButton>
         </div>
@@ -325,11 +311,7 @@ export default function Announcement({ params }: IProps) {
         )}
       </div>
       <div ref={fullImage} className={styles.fullImage}>
-        <CustomButton
-          theme="imageOutline"
-          className={styles.closeBtn}
-          onClick={onCloseFullImage}
-        >
+        <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={onCloseFullImage}>
           <CloseIcon className={styles.closeIcon} />
         </CustomButton>
       </div>

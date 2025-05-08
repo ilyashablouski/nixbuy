@@ -56,7 +56,6 @@
 }
 
 .gallery {
-
   & .galleryMain {
     width: 100%;
     max-height: 200px;
@@ -71,7 +70,7 @@
     display: flex;
     column-gap: 8px;
     overflow-x: auto;
-    
+
     &::-webkit-scrollbar {
       height: 0;
     }
@@ -101,15 +100,15 @@
   backdrop-filter: $bg-overlay-blur;
 
   & .closeBtn {
-		position: absolute;
-		top: 16px;
-		right: 16px;
-	}
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
 
   & .closeIcon {
     width: 24px;
     height: 24px;
-  
+
     & path {
       fill: $icons-primary-2;
     }
@@ -211,6 +210,6 @@
 
 .btn {
   @include media-max(520px - 0.2) {
-      justify-content: center;
+    justify-content: center;
   }
 }

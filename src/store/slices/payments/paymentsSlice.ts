@@ -5,11 +5,13 @@ import { RootState } from '@/store';
 interface IInitialState {
   withdrawPrice: string;
   isPaymentPortal: boolean;
+  paymentPath: string;
 }
 
 const initialState: IInitialState = {
   withdrawPrice: '',
   isPaymentPortal: false,
+  paymentPath: '',
 };
 
 export const paymentsSlice = createSlice({
@@ -22,12 +24,15 @@ export const paymentsSlice = createSlice({
     setIsPaymentPortal(state, action: PayloadAction<boolean>) {
       state.isPaymentPortal = action.payload;
     },
+    setPaymentPath(state, action: PayloadAction<string>) {
+      state.paymentPath = action.payload;
+    },
   },
 });
 
 export const selectWithdrawPrice = (state: RootState) => state.payments.withdrawPrice;
 export const isPaymentPortal = (state: RootState) => state.payments.isPaymentPortal;
 
-export const { setWithdrawPrice, setIsPaymentPortal } = paymentsSlice.actions;
+export const { setWithdrawPrice, setIsPaymentPortal, setPaymentPath } = paymentsSlice.actions;
 
 export default paymentsSlice.reducer;

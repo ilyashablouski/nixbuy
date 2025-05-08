@@ -11,11 +11,12 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'lh3.googleusercontent.com',
-      },
+    domains: ['placehold.co'], // временно
+    dangerouslyAllowSVG: true,  // временно
+    remotePatterns: [{
+      protocol: 'https',
+      hostname: 'lh3.googleusercontent.com',
+    },
       {
         protocol: 'https',
         hostname: 'dev-api.nixbuy.com',

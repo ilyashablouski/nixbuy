@@ -1,0 +1,122 @@
+export interface ChatType {
+    id: string;
+    name: string;
+    avatar: string;
+    online?: boolean;
+    messages: Message[];
+    chatType?: string;
+    unreadCount?: number;
+    customerId?: number;
+    owner?: {
+        id: number;
+        name: string;
+        avatar: string;
+    }
+}
+
+export type ChatMessagesProps = {
+    chat: ChatType;
+};
+
+export type ChatCardProps = {
+    chatId: string;
+    chatName: string;
+    messages: Message[];
+    unreadCount?: number;
+    isActive: boolean;
+    onClick: () => void;
+    isSupport?: boolean;
+    avatar?: string;
+    online?: boolean;
+};
+
+export interface Message {
+    id: string;
+    chatId: string;
+    senderId: string;
+    text: string;
+    createdAt: string;
+    read: boolean;
+    customerId?: number | undefined;
+}
+
+export interface MessagesListProps {
+    chatId: string;
+    messages: Message[];
+}
+
+export interface ChatListProps {
+    chats: ChatType[];
+    activeChatId: string | null;
+    onSelectChat: (id: string) => void;
+    calculateUnreadCount: (messages: ChatType['messages']) => number;
+}
+
+export interface ChatInputProps {
+    chatId: string;
+    senderId: string;
+    owner?: {
+        id: number;
+        name: string;
+        avatar: string;
+    };
+    sendMessage?: (text: string, file?: { name: string; type: string; data: string }) => void; 
+}
+
+export interface SearchInputProps {
+    value: string;
+    placeholder?: string;
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    className?: string;
+}
+
+export interface User {
+    id: number;
+    name: string;
+    avatar: string;
+    email?: string;
+}
+
+// ChatHeader
+
+export type ChatHeaderProps = {
+    chatName: string;
+    avatar: string;
+    online: boolean;
+    onBack: () => void;
+    className?: string;
+};
+
+// ChatMessages
+
+interface SocketMessage extends Message {
+    to?: string | null;
+    updatedAt?: string;
+}
+
+interface SocketChat {
+    id: string;
+}
+
+export interface CreateMessagePayload {
+    ok: boolean;
+    data: {
+        message: SocketMessage;
+        chat: SocketChat;
+        newChat: boolean;
+    };
+    message?: string;
+}
+
+export interface GetMessagesPayload {
+    ok: boolean;
+    data: {
+        messages: SocketMessage[];
+        lastId: string | null;
+    };
+    message?: string;
+}
+
+export interface ExtendedChatMessagesProps extends ChatMessagesProps {
+    onBack: () => void;
+}

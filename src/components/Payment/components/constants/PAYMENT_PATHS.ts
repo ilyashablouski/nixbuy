@@ -1,4 +1,4 @@
-const PAYMENT_PATHS = {
+export const PAYMENT_PATHS = {
   withMoney: 'withMoney',
   withNoMoney: 'withNoMoney',
   withNoMoneySteps: {

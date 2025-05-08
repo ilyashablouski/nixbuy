@@ -59,7 +59,6 @@ const ChatMessagesForAnnouncements = ({ chat, onBack, sendMessage }: ExtendedCha
 
     useEffect(() => {
         if (!user?.id) {
-            toast.error('Пользователь не авторизован');
             return;
         }
 
@@ -70,7 +69,6 @@ const ChatMessagesForAnnouncements = ({ chat, onBack, sendMessage }: ExtendedCha
         }
 
         if (!chat.id) {
-            console.error('chat.id отсутствует, пропускаем подписку на события');
             return;
         }
 

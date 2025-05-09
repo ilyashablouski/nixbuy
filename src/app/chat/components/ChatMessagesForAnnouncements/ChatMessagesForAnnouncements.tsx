@@ -115,17 +115,21 @@ const ChatMessagesForAnnouncements = ({ chat, onBack, sendMessage }: ExtendedCha
         />
       </div>
       <div className={styles.messages_list}>
-        <MessagesList
-          chatId={chat.id}
-          messages={messages.map((msg: Message) => ({
-            id: msg.id,
-            text: msg.text,
-            createdAt: msg.createdAt ?? new Date().toISOString(),
-            senderId: msg.senderId,
-            read: msg.read,
-            chatId: msg.chatId,
-          }))}
-        />
+        {messages.length === 0 ? (
+          <div className={styles.no_messages}>Напишите продавцу, чтобы начать диалог</div>
+        ) : (
+          <MessagesList
+            chatId={chat.id}
+            messages={messages.map((msg: Message) => ({
+              id: msg.id,
+              text: msg.text,
+              createdAt: msg.createdAt ?? new Date().toISOString(),
+              senderId: msg.senderId,
+              read: msg.read,
+              chatId: msg.chatId,
+            }))}
+          />
+        )}
       </div>
       <div className={styles.input_area}>
         <ChatInput

@@ -12,6 +12,16 @@
     background: $bg-background;
     border-left: 1px solid rgba(#ffff, 12%);
     border-right: 1px solid rgba(#ffff, 12%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    .no_messages {
+      padding: 10px 20px;
+      border-radius: 30px;
+      text-align: center;
+      color: #fff;
+      background-color: rgba(#ffff, 12%);
+    }
   }
 
   .chatHeaderWithRadius {
@@ -37,12 +47,12 @@
       background: $bg-background;
       height: 64px;
       box-sizing: border-box;
-      font-size: 0.875rem; // Сброс до базового размера
-      padding-bottom: 0.5rem; // Сброс до базового значения
+      font-size: 0.875rem;
+      padding-bottom: 0.5rem;
     }
 
     .messages_list {
-      padding: 0 10px 60px; // Добавляем отступ снизу для input_area
+      padding: 0 10px 60px;
     }
 
     .input_area {

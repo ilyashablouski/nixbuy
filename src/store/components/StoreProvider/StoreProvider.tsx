@@ -20,8 +20,9 @@ const StoreProvider: FC<IProps> = ({ children }) => {
 
   return (
     <Provider store={storeRef.current}>
-      <WithAuthPortalProxy>{children}</WithAuthPortalProxy>
-      <WithPaymentModalProxy>{children}</WithPaymentModalProxy>
+      <WithAuthPortalProxy>
+        <WithPaymentModalProxy>{children}</WithPaymentModalProxy>
+      </WithAuthPortalProxy>
     </Provider>
   );
 };

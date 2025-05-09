@@ -1,17 +1,20 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
+import { PAYMENT_PATHS } from '@/components/Payment/components/constants/PAYMENT_PATHS';
 import { RootState } from '@/store';
 
 interface IInitialState {
   withdrawPrice: string;
   isPaymentPortal: boolean;
   paymentPath: string;
+  totalPrice: string;
 }
 
 const initialState: IInitialState = {
   withdrawPrice: '',
   isPaymentPortal: false,
-  paymentPath: '',
+  paymentPath: PAYMENT_PATHS.payment,
+  totalPrice: '',
 };
 
 export const paymentsSlice = createSlice({
@@ -27,12 +30,18 @@ export const paymentsSlice = createSlice({
     setPaymentPath(state, action: PayloadAction<string>) {
       state.paymentPath = action.payload;
     },
+    setTotalPrice(state, action: PayloadAction<string>) {
+      state.totalPrice = action.payload;
+    },
   },
 });
 
 export const selectWithdrawPrice = (state: RootState) => state.payments.withdrawPrice;
 export const isPaymentPortal = (state: RootState) => state.payments.isPaymentPortal;
+export const currentPaymentPath = (state: RootState) => state.payments.paymentPath;
+export const currentTotalPrice = (state: RootState) => state.payments.totalPrice;
 
-export const { setWithdrawPrice, setIsPaymentPortal, setPaymentPath } = paymentsSlice.actions;
+export const { setWithdrawPrice, setIsPaymentPortal, setPaymentPath, setTotalPrice } =
+  paymentsSlice.actions;
 
 export default paymentsSlice.reducer;

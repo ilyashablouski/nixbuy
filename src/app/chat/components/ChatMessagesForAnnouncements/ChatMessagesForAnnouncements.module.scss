@@ -85,7 +85,7 @@
   }
 
   @media (max-width: 480px) {
-    height: calc(100vh - 64px); // Учитываем высоту основного хедера (64px)
+    height: 100%; 
     padding-top: 64px; // Отступ сверху для основного хедера
 
     .chat_header {
@@ -108,6 +108,10 @@
     .input_area {
       gap: 0.2rem;
       padding: 0.2rem;
+      border-top: 1px solid rgba(#ffff, 12%);
+    }
+    .inputChatWithBorder {
+      border: 0px;
     }
 
     .back_button {

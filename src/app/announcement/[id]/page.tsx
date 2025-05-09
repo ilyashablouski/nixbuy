@@ -51,6 +51,7 @@ export default function Announcement({ params }: IProps) {
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
+  const [isChatOpen, setIsChatOpen] = useState(false); 
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
@@ -206,6 +207,20 @@ export default function Announcement({ params }: IProps) {
     );
   };
 
+  const renderChatButton = () => {
+    if (isUserOwner || !userID || isChatOpen) return null;
+
+    return (
+      <CustomButton
+        type="button"
+        className={styles.chatButton}
+        onClick={() => setIsChatOpen(true)}
+      >
+        Написать продавцу
+      </CustomButton>
+    );
+  };
+
   if (!product) {
     return;
   }
@@ -282,6 +297,7 @@ export default function Announcement({ params }: IProps) {
           <div className={styles.footer}>
             <PayInfoLabel className={styles.footerPrice} sum={`${product.price}`} />
             {renderActionButton()}
+            {renderChatButton()}
           </div>
         </div>
         <div ref={fullImage} className={styles.fullImage}>
@@ -305,6 +321,26 @@ export default function Announcement({ params }: IProps) {
                 },
               }}
               onBack={() => {}}
+              sendMessage={sendMessage}
+            />
+          </div>
+        )}
+        {!isUserOwner && userID && isChatOpen && (
+          <div className={`${styles.chatContainerFullScreen} ${isChatOpen ? styles.active : ''}`}>
+            <ChatMessagesForAnnouncements
+              chat={{
+                id: currentChatId as string,
+                name: product.owner.name,
+                avatar: product.owner.avatar || '',
+                messages: [],
+                customerId: Number(userID),
+                owner: {
+                  id: product.owner.id,
+                  name: product.owner.name,
+                  avatar: product.owner.avatar || '',
+                },
+              }}
+              onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
             />
           </div>

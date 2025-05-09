@@ -206,10 +206,43 @@
       width: 100%;
     }
   }
+
+  .chatButton {
+    display: none;
+    padding: 10px 20px;
+    background-color: $bg-background;
+    color: #fff;
+    border: 1px solid white;
+    border-radius: 20px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba($color: #fff, $alpha: 13%);
+    }
+
+    @include media-max(768px) {
+      display: block;
+    }
+  }
 }
 
 .btn {
   @include media-max(520px - 0.2) {
     justify-content: center;
+  }
+}
+
+.chatContainerFullScreen {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1000;
+  background-color: $bg-background;
+
+  @include media-max(768px) {
+    display: block; 
   }
 }

@@ -76,18 +76,20 @@ const FillBalanceForm = () => {
             <p className={styles.formFieldValidation}>Минимальная сумма пополнения 30&nbsp;₽</p>
           </div>
 
-          <div className={styles.payItems}>
-            {topUpItems.map(({ id, label, value }) => (
-              <RadioLabel
-                key={id}
-                label={label}
-                name="topUp"
-                value={value}
-                checked={value === payMethod}
-                onChange={() => setPayMethod(value)}
-                className={styles.payItem}
-              />
-            ))}
+          <div className={styles.payItemsWrapper}>
+            <div className={styles.payItems}>
+              {topUpItems.map(({ id, label, value }) => (
+                <RadioLabel
+                  key={id}
+                  label={label}
+                  name="topUp"
+                  value={value}
+                  checked={value === payMethod}
+                  onChange={() => setPayMethod(value)}
+                  className={styles.payItem}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>

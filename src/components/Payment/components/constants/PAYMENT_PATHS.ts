@@ -1,5 +1,5 @@
 export const PAYMENT_PATHS = {
   payment: 'payment',
-  fillTheBalance: 'fillBalance',
+  fillBalance: 'fillBalance',
   paidSuccessfully: 'paidSuccessfully',
 };

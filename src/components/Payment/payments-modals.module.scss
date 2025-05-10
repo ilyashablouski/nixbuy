@@ -25,7 +25,7 @@
 
 .title {
   text-align: center;
-  color: $text-primary;
+  color: $text-primary !important;
 
   @include media-max($md) {
     text-align: left;

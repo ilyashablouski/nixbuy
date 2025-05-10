@@ -6,7 +6,11 @@ import SwitchPaymentPath from '@/components/Payment/components/SwitchPaymentPath
 import { Portal } from '@/components/Portal';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { isPaymentPortal, setIsPaymentPortal } from '@/store/slices/payments/paymentsSlice';
+import {
+  isPaymentPortal,
+  resetPaymentPath,
+  setIsPaymentPortal,
+} from '@/store/slices/payments/paymentsSlice';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
@@ -23,6 +27,7 @@ const WithPaymentModalProxy: FC<IWithPaymentPortalProxy> = ({ children }) => {
 
   const onClose = () => {
     dispatch(setIsPaymentPortal(false));
+    dispatch(resetPaymentPath());
   };
 
   return (

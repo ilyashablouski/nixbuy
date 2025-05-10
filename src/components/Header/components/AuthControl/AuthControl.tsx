@@ -10,7 +10,11 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { isAuthPortal, resetAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { resetRecoveryPassword } from '@/store/slices/auth/recoveryPasswordSlice';
-import { isPaymentPortal, setIsPaymentPortal } from '@/store/slices/payments/paymentsSlice';
+import {
+  isPaymentPortal,
+  resetPaymentPath,
+  setIsPaymentPortal,
+} from '@/store/slices/payments/paymentsSlice';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
@@ -35,6 +39,7 @@ export const AuthControl = () => {
   };
 
   const closePaymentPortalHandler = () => {
+    dispatch(resetPaymentPath());
     dispatch(setIsPaymentPortal(false));
   };
 

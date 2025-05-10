@@ -94,10 +94,12 @@ const FillBalanceForm = () => {
 
       <div className={commonStyles.footer}>
         <div className={styles.extraPrices}>
-          <span className={styles.extraPricesSum}>{price}&nbsp;₽</span>Сумма пополнения
-          <br />
-          <span className={styles.extraPricesComission}>+{ExtraPriceEnum.serviceComission}&nbsp;₽</span>
-          Комиссия сервиса&nbsp;11%
+          <p>
+            <span>{price}&nbsp;₽</span> Сумма пополнения
+          </p>
+          <p>
+            <span>+{ExtraPriceEnum.serviceComission}&nbsp;₽</span> Комиссия сервиса&nbsp;11%
+          </p>
         </div>
 
         <div className={commonStyles.footerButtons}>

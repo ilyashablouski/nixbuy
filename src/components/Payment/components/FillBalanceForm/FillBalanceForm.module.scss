@@ -36,11 +36,20 @@
 }
 
 .extraPrices {
-  &Sum {
-    
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: $text-primary;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+
+  @include media-max($sm) {
+    margin-bottom: 28px;
   }
 
-  &Comission {
-
+  span {
+    color: $text-green;
   }
 }

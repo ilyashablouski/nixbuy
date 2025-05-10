@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 
-import styles from './Raiting.module.scss';
+import styles from './Rating.module.scss';
 
 import StarIcon from '@/assets/icons/StarIcon.svg';
 
@@ -8,7 +8,7 @@ interface IProps {
   rating: string;
 }
 
-export const Raiting = ({ rating }: IProps) => {
+export const Rating = ({ rating }: IProps) => {
   const numRating = Number(rating);
 
   return (

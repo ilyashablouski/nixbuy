@@ -25,9 +25,25 @@ const testSellingProductItem = {
   evaluationCount: 32,
 };
 
+const user = {
+  id: NaN,
+  name: '',
+  email: '',
+  shortName: '',
+  avatar: null,
+  balance: 1000,
+  rating: '0',
+  reviews: [],
+  isTelegramNotificationsEnabled: false,
+  isTwoFactorAuthenticationEnabled: false,
+  createdAt: '',
+};
+
 const PaymentForm = () => {
   const dispatch = useAppDispatch();
+  // const user = useAppSelector(authedUser);
   const totalPrice = useAppSelector(currentTotalPrice);
+  const isEnoughMoney = user!.balance >= totalPrice;
 
   const handleOperatorCheckChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
@@ -86,7 +102,7 @@ const PaymentForm = () => {
             className={styles.submitBtn}
             // onClick={handleSubmit}
           >
-            Пополнить
+            {isEnoughMoney ? 'Оплатить' : 'Пополнить баланс'}
           </CustomButton>
         </div>
 

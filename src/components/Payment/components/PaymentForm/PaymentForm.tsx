@@ -7,10 +7,11 @@ import { CustomButton } from '@/components/CustomButton';
 import { CustomCheckbox } from '@/components/CustomCheckbox';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
+import { PAYMENT_PATHS } from '@/components/Payment/components/constants/PAYMENT_PATHS';
 import { ExtrasEnum } from '@/components/Payment/types/extras';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { currentTotalPrice, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
+import { currentTotalPrice, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 
 import img from '@/app/catalog/component/testPhoto.png';
 
@@ -41,6 +42,7 @@ const user = {
 
 const PaymentForm = () => {
   const dispatch = useAppDispatch();
+  //Todo: return when finish modals dev
   // const user = useAppSelector(authedUser);
   const totalPrice = useAppSelector(currentTotalPrice);
   const isEnoughMoney = user!.balance >= totalPrice;
@@ -53,6 +55,14 @@ const PaymentForm = () => {
   const handleInsuranceChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
     dispatch(setTotalPrice(totalPrice + (checked ? ExtrasEnum.insurance : -ExtrasEnum.insurance)));
+  };
+
+  const handlePay = () => {
+    //Todo: add real payment api logic
+  };
+
+  const handleFillBalance = () => {
+    dispatch(setPaymentPath(PAYMENT_PATHS.fillBalance));
   };
 
   return (
@@ -98,9 +108,8 @@ const PaymentForm = () => {
           <CustomButton
             type="button"
             theme="tertiary"
-            // isDisabled={Number(price) < 30}
             className={styles.submitBtn}
-            // onClick={handleSubmit}
+            onClick={isEnoughMoney ? handlePay : handleFillBalance}
           >
             {isEnoughMoney ? 'Оплатить' : 'Пополнить баланс'}
           </CustomButton>

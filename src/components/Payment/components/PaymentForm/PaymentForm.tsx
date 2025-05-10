@@ -15,7 +15,7 @@ import { currentTotalPrice, setPaymentPath, setTotalPrice } from '@/store/slices
 
 import img from '@/app/catalog/component/testPhoto.png';
 
-import styles from '@/components/Payment/PaymentForm.module.scss';
+import styles from '@/components/Payment/payments-modals.module.scss';
 
 const testSellingProductItem = {
   title: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',

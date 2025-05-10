@@ -7,14 +7,14 @@ interface IInitialState {
   withdrawPrice: string;
   isPaymentPortal: boolean;
   paymentPath: string;
-  totalPrice: string;
+  totalPrice: number;
 }
 
 const initialState: IInitialState = {
   withdrawPrice: '',
   isPaymentPortal: false,
   paymentPath: PAYMENT_PATHS.payment,
-  totalPrice: '',
+  totalPrice: 0,
 };
 
 export const paymentsSlice = createSlice({
@@ -30,7 +30,7 @@ export const paymentsSlice = createSlice({
     setPaymentPath(state, action: PayloadAction<string>) {
       state.paymentPath = action.payload;
     },
-    setTotalPrice(state, action: PayloadAction<string>) {
+    setTotalPrice(state, action: PayloadAction<number>) {
       state.totalPrice = action.payload;
     },
   },

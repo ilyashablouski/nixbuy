@@ -100,7 +100,7 @@ export function Catalog() {
   };
 
   const handleBuyClick = () => {
-    dispatch(setTotalPrice(testSellingProductItem.price.toString()));
+    dispatch(setTotalPrice(testSellingProductItem.price));
     dispatch(setIsPaymentPortal(true));
   };
 

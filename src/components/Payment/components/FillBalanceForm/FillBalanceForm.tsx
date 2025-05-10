@@ -68,7 +68,7 @@ const FillBalanceForm = () => {
               nameMoney="₽"
               type="number"
               autoComplete="off"
-              min={30}
+              min={ExtraPriceEnum.minTopUp}
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               className={styles.formFieldInput}

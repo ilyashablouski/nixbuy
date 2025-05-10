@@ -3,7 +3,6 @@
 import { FC } from 'react';
 
 import { CustomButton } from '../CustomButton';
-import styles from './Auth.module.scss';
 import { SwitchAuthPath } from './components/SwitchAuthPath';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch } from '@/store/hooks/hooks';
@@ -11,6 +10,8 @@ import { resetAuthPath } from '@/store/slices/auth/authSlice';
 import { resetRecoveryPassword } from '@/store/slices/auth/recoveryPasswordSlice';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
+
+import styles from '@/assets/styles/modules/modals.module.scss';
 
 interface IProps {
   onClose: () => void;

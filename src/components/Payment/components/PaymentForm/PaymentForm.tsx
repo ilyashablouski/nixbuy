@@ -8,7 +8,7 @@ import { CustomCheckbox } from '@/components/CustomCheckbox';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { PAYMENT_PATHS } from '@/components/Payment/components/constants/PAYMENT_PATHS';
-import { ExtrasEnum } from '@/components/Payment/types/extras';
+import { ExtraPriceEnum } from '@/components/Payment/types/extra-prices';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { currentTotalPrice, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
@@ -32,7 +32,7 @@ const user = {
   email: '',
   shortName: '',
   avatar: null,
-  balance: 1000,
+  balance: 1020,
   rating: '0',
   reviews: [],
   isTelegramNotificationsEnabled: false,
@@ -49,12 +49,14 @@ const PaymentForm = () => {
 
   const handleOperatorCheckChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
-    dispatch(setTotalPrice(totalPrice + (checked ? ExtrasEnum.operatorCheck : -ExtrasEnum.operatorCheck)));
+    dispatch(
+      setTotalPrice(totalPrice + (checked ? ExtraPriceEnum.operatorCheck : -ExtraPriceEnum.operatorCheck)),
+    );
   };
 
   const handleInsuranceChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
-    dispatch(setTotalPrice(totalPrice + (checked ? ExtrasEnum.insurance : -ExtrasEnum.insurance)));
+    dispatch(setTotalPrice(totalPrice + (checked ? ExtraPriceEnum.insurance : -ExtraPriceEnum.insurance)));
   };
 
   const handlePay = () => {
@@ -82,7 +84,8 @@ const PaymentForm = () => {
               onChange={handleOperatorCheckChange}
               labelStyles={styles.checkboxLabel}
             >
-              Проверка оператором <span className={styles.price}>+{ExtrasEnum.operatorCheck}&nbsp;₽</span>
+              Проверка оператором{' '}
+              <span className={styles.price}>+{ExtraPriceEnum.operatorCheck}&nbsp;₽</span>
               <br />
               <span className={styles.checkboxSubLabel}>Оператор проверяет товар в течение 15 минут</span>
             </CustomCheckbox>
@@ -92,7 +95,7 @@ const PaymentForm = () => {
               onChange={handleInsuranceChange}
               labelStyles={styles.checkboxLabel}
             >
-              Страхование сделки <span className={styles.price}>+{ExtrasEnum.insurance}&nbsp;₽</span>
+              Страхование сделки <span className={styles.price}>+{ExtraPriceEnum.insurance}&nbsp;₽</span>
               <br />
               <span className={styles.checkboxSubLabel}>
                 В случае мошенничества покупатель получит возврат средств

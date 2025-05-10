@@ -30,6 +30,9 @@ export const paymentsSlice = createSlice({
     setPaymentPath(state, action: PayloadAction<string>) {
       state.paymentPath = action.payload;
     },
+    resetPaymentPath(state) {
+      state.paymentPath = PAYMENT_PATHS.payment;
+    },
     setTotalPrice(state, action: PayloadAction<number>) {
       state.totalPrice = action.payload;
     },
@@ -41,7 +44,7 @@ export const isPaymentPortal = (state: RootState) => state.payments.isPaymentPor
 export const currentPaymentPath = (state: RootState) => state.payments.paymentPath;
 export const currentTotalPrice = (state: RootState) => state.payments.totalPrice;
 
-export const { setWithdrawPrice, setIsPaymentPortal, setPaymentPath, setTotalPrice } =
+export const { setWithdrawPrice, setIsPaymentPortal, setPaymentPath, resetPaymentPath, setTotalPrice } =
   paymentsSlice.actions;
 
 export default paymentsSlice.reducer;

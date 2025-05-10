@@ -2,7 +2,7 @@ import Image, { StaticImageData } from 'next/image';
 import { FC } from 'react';
 
 import styles from './ProductCardHoriz.module.scss';
-import { Rating } from '@/components/Rating';
+import { Rating } from '../Rating';
 
 interface ProductCardHorizProps {
   title: string;

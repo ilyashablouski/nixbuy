@@ -44,6 +44,10 @@
     display: flex;
     width: 100%;
     gap: 12px;
+
+    @include media-max($sm) {
+      flex-direction: column;
+    }
   }
 
   &Agreement {
@@ -69,6 +73,10 @@
 .submitBtn, .payInfoLabel {
   height: 44px;
   flex: 1 1 50%;
+
+  @include media-max($sm) {
+    flex: 1 1 44px;
+  }
 }
 
 .submitBtn {

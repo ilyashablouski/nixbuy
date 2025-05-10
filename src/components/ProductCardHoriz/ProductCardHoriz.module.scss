@@ -32,11 +32,13 @@
 
   &Title {
     display: inline-block;
-    max-width: 176px;
+    max-width: 170px;
     white-space: nowrap;
+    color: $text-primary;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: $text-primary;
   }
 
   &Price {

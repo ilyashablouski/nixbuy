@@ -1,5 +1,5 @@
-"use client"
-// import Image from 'next/image';
+'use client';
+
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
@@ -19,13 +19,11 @@ interface IProps {
   params: Promise<{ id: string }>;
 }
 
-export default function Announcement({
-  params,
-}: IProps) {
+export default function Announcement({ params }: IProps) {
   const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const user = useAppSelector(authedUser);
 
-  const images = product && product.image.split(",");
+  const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
 
   useEffect(() => {
@@ -36,11 +34,11 @@ export default function Announcement({
     try {
       const { id } = await params;
       const data = await getAnnouncementInfo(id);
-      setProduct(data.data.data)
+      setProduct(data.data.data);
     } catch (e) {
-      console.log(e)
+      console.log(e);
     }
-  }
+  };
 
   const getUserCreateDate = (date: string) => {
     const day = getDayOfDate(date);
@@ -53,26 +51,18 @@ export default function Announcement({
   const renderActionButton = () => {
     if (isUserOwner) {
       return (
-        <CustomButton
-          type="button"
-          theme="outline2"
-          className={styles.btn}
-        >
+        <CustomButton type="button" theme="outline2" className={styles.btn}>
           Редактировать
         </CustomButton>
-      )
+      );
     }
 
     return (
-      <CustomButton
-        type="button"
-        theme="tertiary"
-        className={styles.btn}
-      >
+      <CustomButton type="button" theme="tertiary" className={styles.btn}>
         Купить
       </CustomButton>
-    )
-  }
+    );
+  };
 
   if (!product) {
     return;
@@ -97,14 +87,8 @@ export default function Announcement({
                 }
 
                 return (
-                  <Image
-                    key={`image-${ind}`}
-                    src={image}
-                    width={102}
-                    height={54}
-                    alt="Карточка товара"
-                  />
-                )
+                  <Image key={`image-${ind}`} src={image} width={102} height={54} alt="Карточка товара" />
+                );
               })}
             </div>
           </div>
@@ -115,9 +99,7 @@ export default function Announcement({
           </CustomTitle>
           <div className={styles.description}>
             <div className={styles.label}>Описание</div>
-            <p className={styles.descriptionText}>
-              {product.description}
-            </p>
+            <p className={styles.descriptionText}>{product.description}</p>
           </div>
           {!!product.customFields?.length && (
             <div className={styles.categoriesList}>
@@ -139,7 +121,9 @@ export default function Announcement({
                   <div className={styles.sellerInfoItem}>
                     <Rating rating={product.owner.rating} />
                   </div>
-                  <div className={styles.sellerInfoItem}>на Nixbuy с {getUserCreateDate(product.owner.createdAt)}</div>
+                  <div className={styles.sellerInfoItem}>
+                    на Nixbuy с {getUserCreateDate(product.owner.createdAt)}
+                  </div>
                 </div>
               </div>
             </div>
@@ -151,5 +135,5 @@ export default function Announcement({
         </div>
       </div>
     </main>
-  )
+  );
 }

@@ -8,6 +8,8 @@ import img from './testPhoto.png';
 import { CustomButton } from '@/components/CustomButton';
 import { ProductCard } from '@/components/ProductCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setIsPaymentPortal, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 
 const testSellingProductItem = {
   title: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
@@ -83,6 +85,7 @@ export function Catalog() {
   const [activeTab, setActiveTab] = useState<'selling' | 'purchases'>(
     (searchParams.get('tab') as 'selling' | 'purchases') || 'selling',
   );
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const tab = searchParams.get('tab');
@@ -94,6 +97,11 @@ export function Catalog() {
   const handleTabClick = (tab: 'selling' | 'purchases') => {
     setActiveTab(tab);
     router.push(`?tab=${tab}`);
+  };
+
+  const handleBuyClick = () => {
+    dispatch(setTotalPrice(testSellingProductItem.price.toString()));
+    dispatch(setIsPaymentPortal(true));
   };
 
   const filteredItems = testProductItem.filter((item) => {
@@ -130,7 +138,11 @@ export function Catalog() {
 
         <ProductCard
           {...testSellingProductItem}
-          buyButton={<CustomButton theme="tertiary">{testSellingProductItem.statusText}</CustomButton>}
+          buyButton={
+            <CustomButton theme="tertiary" onClick={handleBuyClick}>
+              {testSellingProductItem.statusText}
+            </CustomButton>
+          }
           key={Date.now()}
         />
       </div>

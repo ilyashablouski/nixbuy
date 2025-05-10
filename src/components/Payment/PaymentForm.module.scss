@@ -20,39 +20,75 @@
 .wrapperContent {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  row-gap: 24px;
 }
 
 .title {
   line-height: 120%;
-  color: $text-primary !important;
+  color: $text-primary;
+  text-align: center;
 }
 
 
 .footer {
-  margin-top: 20px;
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  
+  &Buttons {
+    display: flex;
+    width: 100%;
+    gap: 12px;
+  }
 
-  @include media-max($md) {
-    margin-top: 0;
-    flex-direction: column;
-    row-gap: 32px;
+  &Agreement {
+    margin: 0 auto;
+    text-align: center;
+    max-width: 312px;
+    font-size: 11px;
+    font-weight: 300;
+    line-height: 16px;
+    color: $text-tertiary;
+  }
 
-    & .footerButtons {
-      flex-direction: column;
-      row-gap: 12px;
+  &ContractLink {
+    font-weight: 500;
+    color: $text-primary;
+
+    &:hover {
+      color: $buttons-primary-hover
     }
   }
 }
 
-.footerButtons {
-  display: flex;
-  column-gap: 12px;
+.submitBtn, .payInfoLabel {
+  height: 44px;
+  flex: 1 1 50%;
 }
 
 .submitBtn {
-  height: 44px;
+  justify-content: center;
 }
 
+.checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.price {
+  color: $text-green;
+}
+
+.checkboxLabel {
+  align-items: flex-start;
+
+  &::before {
+    margin-top: 1px;
+  }
+}
+
+.checkboxSubLabel {
+  margin-top: 4px;
+  color: $text-tertiary;
+}

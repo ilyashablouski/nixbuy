@@ -1,6 +1,7 @@
 'use client';
 
-import { ChangeEvent, useState } from 'react';
+import Link from 'next/link';
+import { ChangeEvent } from 'react';
 
 import { CustomButton } from '@/components/CustomButton';
 import { CustomCheckbox } from '@/components/CustomCheckbox';
@@ -27,18 +28,14 @@ const testSellingProductItem = {
 const PaymentForm = () => {
   const dispatch = useAppDispatch();
   const totalPrice = useAppSelector(currentTotalPrice);
-  const [, setIsOperatorCheckActive] = useState(false);
-  const [, setIsInsuranceActive] = useState(false);
 
   const handleOperatorCheckChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
-    setIsOperatorCheckActive(checked);
     dispatch(setTotalPrice(totalPrice + (checked ? ExtrasEnum.operatorCheck : -ExtrasEnum.operatorCheck)));
   };
 
   const handleInsuranceChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
-    setIsInsuranceActive(checked);
     dispatch(setTotalPrice(totalPrice + (checked ? ExtrasEnum.insurance : -ExtrasEnum.insurance)));
   };
 
@@ -53,11 +50,27 @@ const PaymentForm = () => {
           <ProductCardHoriz {...testSellingProductItem} />
 
           <div className={styles.checkboxes}>
-            <CustomCheckbox id="operator-check" name="operator" onChange={handleOperatorCheckChange}>
-              Проверка оператором <span>+{ExtrasEnum.operatorCheck}&nbsp;₽</span>
+            <CustomCheckbox
+              id="operator-check"
+              name="operator"
+              onChange={handleOperatorCheckChange}
+              labelStyles={styles.checkboxLabel}
+            >
+              Проверка оператором <span className={styles.price}>+{ExtrasEnum.operatorCheck}&nbsp;₽</span>
+              <br />
+              <span className={styles.checkboxSubLabel}>Оператор проверяет товар в течение 15 минут</span>
             </CustomCheckbox>
-            <CustomCheckbox id="insurance-check" name="insurance" onChange={handleInsuranceChange}>
-              Страхование сделки <span>+{ExtrasEnum.insurance}&nbsp;₽</span>
+            <CustomCheckbox
+              id="insurance-check"
+              name="insurance"
+              onChange={handleInsuranceChange}
+              labelStyles={styles.checkboxLabel}
+            >
+              Страхование сделки <span className={styles.price}>+{ExtrasEnum.insurance}&nbsp;₽</span>
+              <br />
+              <span className={styles.checkboxSubLabel}>
+                В случае мошенничества покупатель получит возврат средств
+              </span>
             </CustomCheckbox>
           </div>
         </div>
@@ -65,7 +78,7 @@ const PaymentForm = () => {
 
       <div className={styles.footer}>
         <div className={styles.footerButtons}>
-          <PayInfoLabel title="Сумма к оплате" sum={String(totalPrice)} />
+          <PayInfoLabel sum={String(totalPrice)} className={styles.payInfoLabel} />
           <CustomButton
             type="button"
             theme="tertiary"
@@ -76,6 +89,13 @@ const PaymentForm = () => {
             Пополнить
           </CustomButton>
         </div>
+
+        <p className={styles.footerAgreement}>
+          Продолжая, вы соглашаетесь с
+          <Link href="#" className={styles.footerContractLink}>
+            &nbsp;Договором между продавцом и покупателем
+          </Link>
+        </p>
       </div>
     </form>
   );

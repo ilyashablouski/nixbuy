@@ -6,6 +6,7 @@ import { CustomButton } from '@/components/CustomButton';
 import { CustomCheckbox } from '@/components/CustomCheckbox';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
+import { ExtrasEnum } from '@/components/Payment/types/extras';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { currentTotalPrice, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
@@ -32,13 +33,13 @@ const PaymentForm = () => {
   const handleOperatorCheckChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
     setIsOperatorCheckActive(checked);
-    dispatch(setTotalPrice(totalPrice + (checked ? 40 : -40)));
+    dispatch(setTotalPrice(totalPrice + (checked ? ExtrasEnum.operatorCheck : -ExtrasEnum.operatorCheck)));
   };
 
   const handleInsuranceChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
     setIsInsuranceActive(checked);
-    dispatch(setTotalPrice(totalPrice + (checked ? 100 : -100)));
+    dispatch(setTotalPrice(totalPrice + (checked ? ExtrasEnum.insurance : -ExtrasEnum.insurance)));
   };
 
   return (
@@ -53,10 +54,10 @@ const PaymentForm = () => {
 
           <div className={styles.checkboxes}>
             <CustomCheckbox id="operator-check" name="operator" onChange={handleOperatorCheckChange}>
-              Проверка оператором +40 ₽
+              Проверка оператором <span>+{ExtrasEnum.operatorCheck}&nbsp;₽</span>
             </CustomCheckbox>
             <CustomCheckbox id="insurance-check" name="insurance" onChange={handleInsuranceChange}>
-              Страхование сделки +100 ₽
+              Страхование сделки <span>+{ExtrasEnum.insurance}&nbsp;₽</span>
             </CustomCheckbox>
           </div>
         </div>

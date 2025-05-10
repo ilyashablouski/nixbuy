@@ -10,6 +10,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { isAuthPortal, resetAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { resetRecoveryPassword } from '@/store/slices/auth/recoveryPasswordSlice';
+import { isPaymentPortal, setIsPaymentPortal } from '@/store/slices/payments/paymentsSlice';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
@@ -18,6 +19,8 @@ export const AuthControl = () => {
   const dispatch = useAppDispatch();
   const isAuth = useAppSelector(selectIsUserAuth);
   const isAuthPortalOpen = useAppSelector(isAuthPortal);
+  const isPaymentPortalOpen = useAppSelector(isPaymentPortal);
+  const isAnyModalOpen = isAuthPortalOpen || isPaymentPortalOpen;
 
   const windowWidth = useWindowWidth();
 
@@ -31,6 +34,19 @@ export const AuthControl = () => {
     dispatch(setIsAuthPortal(false));
   };
 
+  const closePaymentPortalHandler = () => {
+    dispatch(setIsPaymentPortal(false));
+  };
+
+  const closeModalHandler = () => {
+    if (isAuthPortalOpen) {
+      closeAuthPortalHandler();
+    }
+    if (isPaymentPortalOpen) {
+      closePaymentPortalHandler();
+    }
+  };
+
   const handleGoAnnouncement = () => {
     if (isAuth) {
       router.push('/create-announcement');
@@ -42,11 +58,11 @@ export const AuthControl = () => {
   return (
     <div className={styles.root}>
       <div className={styles.rightWrapper}>
-        {isAuth && !isAuthPortalOpen ? (
+        {isAuth && !isAnyModalOpen ? (
           <UserMenu />
         ) : (
           <>
-            {windowWidth && !isAuthPortalOpen && (
+            {windowWidth && !isAnyModalOpen && (
               <CustomButton
                 theme={windowWidth > 768 - 0.2 ? 'secondary' : 'outline'}
                 className={styles.logInBtn}
@@ -55,15 +71,15 @@ export const AuthControl = () => {
                 Войти
               </CustomButton>
             )}
-            {windowWidth && isAuthPortalOpen && (
-              <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={closeAuthPortalHandler}>
+            {windowWidth && isAnyModalOpen && (
+              <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={closeModalHandler}>
                 <CloseIcon className={styles.closeIcon} />
               </CustomButton>
             )}
           </>
         )}
 
-        {!isAuthPortalOpen && (
+        {!isAnyModalOpen && (
           <CustomButton
             theme="primary"
             className={styles.createAnnouncementLink}

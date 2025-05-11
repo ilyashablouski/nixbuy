@@ -42,7 +42,7 @@ const WithPaymentModalProxy: FC<IWithPaymentPortalProxy> = ({ children }) => {
                   <CloseIcon className={styles.closeIcon} />
                 </CustomButton>
               )}
-              <SwitchPaymentPath onClose={onClose} />
+              <SwitchPaymentPath />
             </div>
           </BackgroundSubstrate>
         </Portal>

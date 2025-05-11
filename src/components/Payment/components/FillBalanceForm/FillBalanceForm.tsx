@@ -12,17 +12,14 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { ExtraPriceEnum } from '@/components/Payment/types/extra-prices';
 import { RadioLabel } from '@/components/RadioLabel';
-import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { useAppSelector } from '@/store/hooks/hooks';
 import { currentTotalPrice } from '@/store/slices/payments/paymentsSlice';
+import { authedUser } from '@/store/slices/user/userSlice';
 
 import commonStyles from '@/components/Payment/payments-modals.module.scss';
 
-//Todo: remove before deploy and replace with real user
-const user = {
-  balance: 1000,
-};
-
 const FillBalanceForm = () => {
+  const user = useAppSelector(authedUser);
   const totalPrice = useAppSelector(currentTotalPrice);
   const topUpSum = totalPrice - user!.balance;
   const isMoreThenMinPrice = topUpSum >= ExtraPriceEnum.minTopUp;
@@ -31,10 +28,6 @@ const FillBalanceForm = () => {
     isMoreThenMinPrice ? String(topUpSum) : String(ExtraPriceEnum.minTopUp),
   );
   const [payMethod, setPayMethod] = useState<string>('russia');
-
-  const dispatch = useAppDispatch();
-  //Todo: return when finish modals dev
-  // const user = useAppSelector(authedUser);
 
   const handleFillBalance = async () => {
     //Todo: complete with real payment api logic

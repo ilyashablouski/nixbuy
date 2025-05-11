@@ -13,6 +13,7 @@ import { ExtraPriceEnum } from '@/components/Payment/types/extra-prices';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { currentTotalPrice, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
+import { authedUser } from '@/store/slices/user/userSlice';
 
 import img from '@/app/catalog/component/testPhoto.png';
 
@@ -28,24 +29,9 @@ const testSellingProductItem = {
   evaluationCount: 32,
 };
 
-const user = {
-  id: NaN,
-  name: '',
-  email: '',
-  shortName: '',
-  avatar: null,
-  balance: 1020,
-  rating: '0',
-  reviews: [],
-  isTelegramNotificationsEnabled: false,
-  isTwoFactorAuthenticationEnabled: false,
-  createdAt: '',
-};
-
 const PaymentForm = () => {
   const dispatch = useAppDispatch();
-  //Todo: return when finish modals dev
-  // const user = useAppSelector(authedUser);
+  const user = useAppSelector(authedUser);
   const totalPrice = useAppSelector(currentTotalPrice);
   const isEnoughMoney = user!.balance >= totalPrice;
 
@@ -64,6 +50,7 @@ const PaymentForm = () => {
   const handlePay = () => {
     //Todo: add real payment api logic
 
+    //then successfully redirect to success modal
     dispatch(setPaymentPath(PAYMENT_PATHS.paidSuccessfully));
   };
 

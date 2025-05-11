@@ -1,11 +1,12 @@
 import classNames from 'classnames';
 import { nanoid } from 'nanoid';
-import { ChangeEvent, FC, HTMLAttributes } from 'react';
+import { ChangeEvent, FC, HTMLAttributes, useState } from 'react';
 
 import styles from './CustomInput.module.scss';
 import { CustomParagraph } from '../CustomParagraph';
 
 import SearchIcon from '@/assets/icons/SearchIcon.svg';
+import ShowPasswordIcon from '@/assets/icons/ShowPasswordIcon.svg';
 
 interface IProps {
   value: string;
@@ -20,7 +21,7 @@ interface IProps {
   min?: number;
   max?: string;
   id?: string;
-  type?: "text" | "number" | "password" | "email" | "tel";
+  type?: 'text' | 'number' | 'password' | 'email' | 'tel';
   maxLength?: number;
   inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
   isDisabled?: boolean;
@@ -49,13 +50,16 @@ export const CustomInput: FC<IProps> = ({
   pattern,
   maxLength,
 }) => {
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const inputType = type === 'password' ? (showPassword ? 'text' : 'password') : type;
+
   return (
     <div className={classNames(styles.root, className)}>
       {theme === 'search' && <SearchIcon className={styles.searchIcon} />}
       <input
         id={id}
         name={name}
-        type={type}
+        type={inputType}
         maxLength={maxLength}
         inputMode={inputMode}
         min={min}
@@ -79,6 +83,14 @@ export const CustomInput: FC<IProps> = ({
         >
           {nameMoney}
         </CustomParagraph>
+      )}
+      {type === 'password' && (
+        <ShowPasswordIcon
+          className={styles.showPasswordIcon}
+          onClick={() => {
+            setShowPassword(!showPassword);
+          }}
+        />
       )}
       {errorText && <div className={styles.errorText}>{errorText}</div>}
     </div>

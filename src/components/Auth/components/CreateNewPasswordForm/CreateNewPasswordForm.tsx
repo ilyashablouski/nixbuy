@@ -65,6 +65,7 @@ export const CreateNewPasswordForm = () => {
         <CustomInput
           id="new_password"
           name="password"
+          type="password"
           placeholder="Новый пароль"
           value={formik.values.password}
           errorText={formik.errors.password}
@@ -75,6 +76,7 @@ export const CreateNewPasswordForm = () => {
         <CustomInput
           id="repeat_new_password"
           name="repeatPassword"
+          type="password"
           placeholder="Повторите пароль"
           value={formik.values.repeatPassword}
           errorText={formik.errors.repeatPassword}

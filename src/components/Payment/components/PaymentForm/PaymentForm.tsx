@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { ChangeEvent } from 'react';
 
 import { CustomButton } from '@/components/CustomButton';
 import { CustomCheckbox } from '@/components/CustomCheckbox';
+import { CustomLink } from '@/components/CustomLink';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { PAYMENT_PATHS } from '@/components/Payment/components/constants/PAYMENT_PATHS';
@@ -17,6 +17,7 @@ import img from '@/app/catalog/component/testPhoto.png';
 
 import styles from '@/components/Payment/payments-modals.module.scss';
 
+//Todo: remove & replace when ready a real data
 const testSellingProductItem = {
   title: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
   imgUrl: img,
@@ -61,6 +62,8 @@ const PaymentForm = () => {
 
   const handlePay = () => {
     //Todo: add real payment api logic
+
+    dispatch(setPaymentPath(PAYMENT_PATHS.paidSuccessfully));
   };
 
   const handleFillBalance = () => {
@@ -120,9 +123,9 @@ const PaymentForm = () => {
 
         <p className={styles.footerAgreement}>
           Продолжая, вы соглашаетесь с
-          <Link href="#" className={styles.footerContractLink}>
+          <CustomLink href="#" className={styles.footerContractLink}>
             &nbsp;Договором между продавцом и покупателем
-          </Link>
+          </CustomLink>
         </p>
       </div>
     </form>

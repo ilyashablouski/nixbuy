@@ -2,6 +2,7 @@
 
 import { ChangeEvent } from 'react';
 
+import styles from './PaymentForm.module.scss';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomCheckbox } from '@/components/CustomCheckbox';
 import { CustomLink } from '@/components/CustomLink';
@@ -15,7 +16,7 @@ import { currentTotalPrice, setPaymentPath, setTotalPrice } from '@/store/slices
 
 import img from '@/app/catalog/component/testPhoto.png';
 
-import styles from '@/components/Payment/payments-modals.module.scss';
+import commonStyles from '@/components/Payment/payments-modals.module.scss';
 
 //Todo: remove & replace when ready a real data
 const testSellingProductItem = {
@@ -71,10 +72,10 @@ const PaymentForm = () => {
   };
 
   return (
-    <form className={styles.root}>
-      <div className={styles.wrapper}>
-        <div className={styles.wrapperContent}>
-          <CustomTitle as="h4" className={styles.title}>
+    <form className={commonStyles.root}>
+      <div className={commonStyles.wrapper}>
+        <div className={commonStyles.wrapperContent}>
+          <CustomTitle as="h4" className={commonStyles.title}>
             Оплата
           </CustomTitle>
 
@@ -108,22 +109,22 @@ const PaymentForm = () => {
         </div>
       </div>
 
-      <div className={styles.footer}>
-        <div className={styles.footerButtons}>
-          <PayInfoLabel sum={String(totalPrice)} className={styles.payInfoLabel} />
+      <div className={commonStyles.footer}>
+        <div className={commonStyles.footerButtons}>
+          <PayInfoLabel sum={String(totalPrice)} className={commonStyles.payInfoLabel} />
           <CustomButton
             type="button"
             theme="tertiary"
-            className={styles.submitBtn}
+            className={commonStyles.submitBtn}
             onClick={isEnoughMoney ? handlePay : handleFillBalance}
           >
             {isEnoughMoney ? 'Оплатить' : 'Пополнить баланс'}
           </CustomButton>
         </div>
 
-        <p className={styles.footerAgreement}>
+        <p className={commonStyles.footerAgreement}>
           Продолжая, вы соглашаетесь с
-          <CustomLink href="#" className={styles.footerContractLink}>
+          <CustomLink href="#" className={commonStyles.footerContractLink}>
             &nbsp;Договором между продавцом и покупателем
           </CustomLink>
         </p>

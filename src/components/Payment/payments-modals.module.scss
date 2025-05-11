@@ -84,25 +84,4 @@
   justify-content: center;
 }
 
-.checkboxes {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
 
-.price {
-  color: $text-green;
-}
-
-.checkboxLabel {
-  align-items: flex-start;
-
-  &::before {
-    margin-top: 1px;
-  }
-}
-
-.checkboxSubLabel {
-  margin-top: 4px;
-  color: $text-tertiary;
-}

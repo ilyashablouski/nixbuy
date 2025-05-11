@@ -27,12 +27,11 @@ interface ITwoFactorAuthFormProps {
   credentials?: ICredentials;
 }
 
-export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = (
-  {
-    type,
-    onClose,
-    credentials = { login: '', password: '' },
-  }) => {
+export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
+  type,
+  onClose,
+  credentials = { login: '', password: '' },
+}) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -133,7 +132,7 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = (
           <CustomParagraph as="b2">
             {type === 'confirm'
               ? 'Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец\n' +
-              'аккаунта'
+                'аккаунта'
               : 'Отсканируйте QR-код, в Google Authenticator появится 6-значный код. Введите код подтверждения для включения аутентификации'}
           </CustomParagraph>
         </div>
@@ -164,7 +163,7 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = (
 
       <CustomButton
         type="submit"
-        theme={'tertiary'}
+        theme="tertiary"
         isDisabled={!formik.isValid || !formik.dirty}
         className={styles.button}
       >

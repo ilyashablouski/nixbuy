@@ -1,13 +1,11 @@
 .root {
   display: flex;
   align-items: center;
-
   border-radius: 40px;
   border: none;
-
   cursor: pointer;
-
   user-select: none;
+  color: $text-primary-inv;
 
   @include media-max($md) {
     font-size: 14px;

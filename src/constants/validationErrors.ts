@@ -20,7 +20,7 @@ export const validationErrors = {
     match: 'Код должен состоять из 6 цифр',
   },
   createAnnouncement: {
-    imagesCount: "Превышено допустимое количество загруженных файлов",
-    required: "Заполните это поле"
+    required: "Заполните это поле",
+    minPrice: "Цена должна быть положительным числом"
   }
 };

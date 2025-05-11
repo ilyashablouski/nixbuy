@@ -4,49 +4,58 @@ import { useFormik } from 'formik';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import styles from './CreateAnnouncement.module.scss';
-import { IAnnouncement, ICategory, IFilter } from './types';
-import { getCategoryInfo, getMainSearchCategories } from '@/api';
-import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
-import { CustomButton } from '@/components/CustomButton';
-import { CustomInput } from '@/components/CustomInput';
-import { CustomParagraph } from '@/components/CustomParagraph';
-import { CustomSelect } from '@/components/CustomSelect';
-import { CustomTextarea } from '@/components/CustomTextarea';
-import { CustomTitle } from '@/components/CustomTitle';
-import { Uploader } from '@/components/DragAndDropUploader/Uploader';
-import { useAppDispatch } from '@/store/hooks/hooks';
-import { setAnnouncementData } from '@/store/slices/announcement/announcementSlice';
+import styles from "./CreateAnnouncement.module.scss";
+import { IAnnouncementForm, ICategory, ICreateAnnouncement, ICustomField, IFilter } from "./types";
+import { getCategoryInfo, getMainSearchCategories } from "@/api";
+import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
+import { CustomButton } from "@/components/CustomButton";
+import { CustomInput } from "@/components/CustomInput";
+import { CustomParagraph } from "@/components/CustomParagraph";
+import { CustomSelect } from "@/components/CustomSelect";
+import { CustomTextarea } from "@/components/CustomTextarea";
+import { CustomTitle } from "@/components/CustomTitle";
+import { Uploader } from "@/components/DragAndDropUploader/Uploader";
+import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
+import { selectAnnouncementData, setAnnouncementData } from "@/store/slices/announcement/announcementSlice";
 
 export default function CreateAnnouncement() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [categories, setCategories] = useState<ICategory[]>([]);
   const [filters, setFilters] = useState<IFilter[]>([]);
+  const [customFields, setCustomFields] = useState<ICustomField[]>([]);
+
+  const announcementData = useAppSelector(selectAnnouncementData);
 
   const formik = useFormik({
     initialValues: {
       images: [],
-      name: '',
-      category: '',
-      subcategory1: '',
-      subcategory2: '',
-      price: '',
-      priceForUsers: '',
-      description: '',
+      name: "",
+      category: "",
+      filter: "",
+      price: "",
+      customFields: [],
+      description: ""
     },
     validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
-    onSubmit: async (data: IAnnouncement) => {
-      dispatch(setAnnouncementData(data));
-      router.push('/create-announcement/plan');
+    onSubmit: async (data: IAnnouncementForm) => {
+      const categoryItem = categories.find((cat) => cat.title === data.category);
+      const filterItem = filters.find((filter) => filter.title === data.filter);
+
+      const formData: ICreateAnnouncement = {
+        title: data.name,
+        description: data.description,
+        price: data.price,
+        filterItem,
+        categoryItem,
+        customFields: data.customFields,
+        files: data.images
+      }
+
+      dispatch(setAnnouncementData(formData))
+      router.push('/create-announcement/plan')
     },
   });
-
-  const getPriceForUsers = (value: string) => {
-    const percent = +value * 0.18;
-    const sum = +value + percent;
-    return String(sum);
-  };
 
   const onSetImages = (images: File[], isChanging: boolean) => {
     if (isChanging) {
@@ -60,23 +69,119 @@ export default function CreateAnnouncement() {
 
   useEffect(() => {
     getCategories();
+    setForm();
   }, []);
 
+  const setForm = () => {
+    if (announcementData) {
+      formik.setFieldValue('images', announcementData.files);
+      formik.setValues({
+        images: announcementData.files,
+        name: announcementData.title,
+        category: announcementData.categoryItem?.title || "",
+        filter: announcementData.filterItem?.title || "",
+        customFields: announcementData.customFields,
+        price: announcementData.price,
+        description: announcementData.description
+      });
+      getSubcategories(null, announcementData.categoryItem);
+      getCustomFields(null, announcementData.filterItem);
+    }
+  }
+
   const getCategories = async () => {
-    const { data } = await getMainSearchCategories();
+    const { data } = await getMainSearchCategories(null, false);
     const categories = data.data.map(({ id, title, url }) => ({ id, title, url }));
     setCategories(categories);
   };
 
-  const getSubcategories = async (value: string | number | null) => {
+  const getSubcategories = async (value: string | number | null, item?: ICategory) => {
     setFilters([]);
+    setCustomFields([]);
+    let category = null;
 
-    const category = categories.find(({ title }) => title === value);
+    if (value && categories.length) {
+      category = categories.find(({ title }) => title === value);
+    } else {
+      category = item;
+    }
+
     if (category) {
       const { data } = await getCategoryInfo(category.url);
       setFilters(data.data.filters);
     }
   };
+
+  const getCustomFields = (filter: string | null, item?: IFilter) => {
+    setCustomFields([]);
+    let selectedFilter = null;
+
+    if (filter && filters.length) {
+      selectedFilter = filters.find((fil) => fil.title === filter);
+    } else {
+      selectedFilter = item;
+    }
+
+    if (selectedFilter && selectedFilter.customFields) {
+      setCustomFields(selectedFilter.customFields)
+    }
+  }
+
+  const renderCustomFields = () => {
+    if (customFields.length) {
+      return customFields.map((field, index) => {
+        if (field.options?.length) {
+          return (
+            <div key={field.id} className={styles.formField}>
+              <CustomParagraph as="b2" className={styles.fieldTitle}>
+                {field.label}
+              </CustomParagraph>
+              <CustomSelect
+                options={field.options}
+                label="label"
+                id={customFields[index].label}
+                name={customFields[index].label}
+                placeholder={field.instructions}
+                value={formik.values.customFields[index]?.value}
+                handleChange={(res) => {
+                  const option = field.options?.find((opt) => opt.label === res);
+                  const item = {
+                    value: res,
+                    optionId: option?.id,
+                    customFieldId: field.id
+                  }
+                  formik.setFieldValue(`customFields[${index}]`, item);
+                }}
+              />
+            </div>
+          )
+        }
+
+        return (
+          <div key={field.id} className={styles.formField}>
+            <CustomParagraph as="b2" className={styles.fieldTitle}>
+              {field.label}
+            </CustomParagraph>
+            <CustomInput
+              id={customFields[index].label}
+              name={customFields[index].label}
+              placeholder=""
+              value={formik.values.customFields[index]?.value}
+              onChange={(e) => {
+                const item = {
+                  value: e.target.value,
+                  optionId: 0,
+                  customFieldId: field.id
+                }
+                formik.setFieldValue(`customFields[${index}]`, item);
+              }}
+              className={styles.fieldInput}
+            />
+          </div>
+        )
+      })
+    }
+  }
 
   return (
     <main>
@@ -89,8 +194,7 @@ export default function CreateAnnouncement() {
             <CustomTitle as="h4" className={styles.uploaderTitle}>
               Фотография товара
             </CustomTitle>
-            <Uploader onChangeValue={onSetImages} />
-            {!!formik.errors.images && <div className={styles.imagesError}>{formik.errors.images}</div>}
+            <Uploader onChangeValue={onSetImages} loadedImages={announcementData?.files} />
           </div>
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>
@@ -122,30 +226,34 @@ export default function CreateAnnouncement() {
               isError={!!formik.errors.category}
               handleChange={(res) => {
                 formik.setFieldValue('category', res);
+                if (formik.values.filter.length) {
+                  formik.setFieldValue('filter', "");
+                }
                 getSubcategories(res);
               }}
             />
           </div>
-          {!!filters.length && (
-            <div className={styles.formField}>
-              <CustomParagraph as="b2" className={styles.fieldTitle}>
-                Подкатегория 1*
-              </CustomParagraph>
-              <CustomSelect
-                options={filters}
-                label="title"
-                id="subcategory1"
-                name="subcategory1"
-                placeholder="Выберите подкатегорию 1"
-                value={formik.values.subcategory1}
-                errorText={formik.errors.subcategory1}
-                isError={!!formik.errors.subcategory1}
-                handleChange={(res) => {
-                  formik.setFieldValue('subcategory1', res);
-                }}
-              />
-            </div>
-          )}
+          {!!filters.length && <div className={styles.formField}>
+            <CustomParagraph as="b2" className={styles.fieldTitle}>
+              Выберите подкатегорию
+            </CustomParagraph>
+            <CustomSelect
+              options={filters}
+              label="title"
+              id="filter"
+              name="filter"
+              placeholder="Выберите подкатегорию"
+              value={formik.values.filter}
+              errorText={formik.errors.filter}
+              isError={!!formik.errors.filter}
+              handleChange={(res) => {
+                formik.setFieldValue('filter', res);
+                formik.setFieldValue('customFields', []);
+                getCustomFields(res as string);
+              }}
+            />
+          </div>}
+          {renderCustomFields()}
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>
               Цена*
@@ -155,34 +263,15 @@ export default function CreateAnnouncement() {
               name="price"
               placeholder="Цена"
               theme="valueMoney"
-              nameMoney="RUB"
+              nameMoney="₽"
               type="number"
-              min={0}
+              min={1}
               value={formik.values.price}
               errorText={formik.errors.price}
               isError={!!formik.errors.price}
-              onChange={(event) => {
-                const price = event.target.value;
-                formik.setFieldValue('price', price);
-                const priceForUsers = getPriceForUsers(price);
-                formik.setFieldValue('priceForUsers', priceForUsers);
+              onChange={(res) => {
+                formik.setFieldValue('price', res.target.value);
               }}
-              className={styles.fieldInput}
-            />
-          </div>
-          <div className={styles.formField}>
-            <CustomParagraph as="b2" className={styles.fieldTitle}>
-              Итоговая цена для покупателей
-            </CustomParagraph>
-            <CustomInput
-              id="priceForUsers"
-              name="priceForUsers"
-              placeholder="Цена"
-              theme="valueMoney"
-              nameMoney="RUB"
-              value={formik.values.priceForUsers}
-              isDisabled
-              onChange={formik.handleChange}
               className={styles.fieldInput}
             />
           </div>
@@ -222,5 +311,5 @@ export default function CreateAnnouncement() {
         </form>
       </div>
     </main>
-  );
+  )
 }

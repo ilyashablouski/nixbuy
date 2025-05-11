@@ -44,13 +44,11 @@
   }
 
   & .btn {
-    height: 44px;
-
     margin-top: 22px;
+    height: 44px;
 
     @include media-max($md) {
       justify-content: center;
-
       width: 100%;
     }
   }

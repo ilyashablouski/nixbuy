@@ -1,14 +1,13 @@
 'use client';
 
-import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import { ChangeEvent, FC, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './TwoFactorAuthForm.module.scss';
-import { generate2faQrCode, getServerToken, logInUser, send2faQrCode, setServerToken } from '@/api';
+import { generate2faQrCode, getServerToken, send2faQrCode } from '@/api';
+import useLoginWith2faReq from '@/components/Auth/components/TwoFactorAuthForm/hooks/useLoginWith2faReq';
 import { TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
@@ -17,9 +16,8 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { SPINNER_DATA_URL } from '@/constants/urls';
 import { useAppDispatch } from '@/store/hooks/hooks';
-import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { setTwoFactorAuthenticationEnabled, setUser } from '@/store/slices/user/userSlice';
-import { ErrorResponse, ICredentials } from '@/types/auth/auth';
+import { setTwoFactorAuthenticationEnabled } from '@/store/slices/user/userSlice';
+import { ICredentials } from '@/types/auth/auth';
 
 interface ITwoFactorAuthFormProps {
   type: 'confirm' | 'enable';
@@ -34,7 +32,8 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
 }) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
-  const router = useRouter();
+
+  const sendLogin2FaCodeReq = useLoginWith2faReq();
 
   const formik = useFormik({
     initialValues: {
@@ -64,31 +63,8 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
           console.error(error);
         }
       } else {
-        try {
-          const logInUserResp = await logInUser({ ...credentials, code: data.twoFactorAuthenticationCode });
+        await sendLogin2FaCodeReq(credentials, data.twoFactorAuthenticationCode);
 
-          if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
-            throw new Error(
-              `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`,
-            );
-          }
-
-          const setTokenResp = await setServerToken({
-            accessToken: logInUserResp.data.accessToken,
-            refreshToken: logInUserResp.data.refreshToken,
-          });
-
-          if (setTokenResp.status !== 200) {
-            throw new Error(`Failed to set server tokens. Status: ${setTokenResp.status}`);
-          }
-          dispatch(setUser(logInUserResp.data.user));
-          dispatch(setIsUserAuth(true));
-          router.push('/');
-        } catch (error: unknown) {
-          const axiosError = error as AxiosError<ErrorResponse>;
-          toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
-          console.error(RESPONSE_MESSAGES.unknownError, error);
-        }
         onClose();
       }
     },

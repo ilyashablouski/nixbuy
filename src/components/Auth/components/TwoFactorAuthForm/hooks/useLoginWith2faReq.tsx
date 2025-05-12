@@ -13,7 +13,7 @@ const useLoginWith2faReq = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
 
-  return async (credentials: ICredentials, code: string) => {
+  return async (code: string, credentials: ICredentials) => {
     try {
       const logInUserResp = await logInUser({ ...credentials, code });
 

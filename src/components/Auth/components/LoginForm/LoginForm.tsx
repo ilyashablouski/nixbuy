@@ -16,6 +16,7 @@ import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch } from '@/store/hooks/hooks';
+import { setAuthPath } from '@/store/slices/auth/authSlice';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { setUser } from '@/store/slices/user/userSlice';
 import { ErrorResponse, ICredentials } from '@/types/auth/auth';
@@ -50,6 +51,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
             password: data.password,
           });
 
+          dispatch(setAuthPath(AUTH_PATHS.logInSteps.logInConfirm2fa));
           setActiveFormHandler(AUTH_PATHS.logInSteps.logInConfirm2fa);
           return;
         }

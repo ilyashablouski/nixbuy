@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 
 import styles from './TwoFactorAuthForm.module.scss';
 import { generate2faQrCode, getServerToken, send2faQrCode } from '@/api';
-import useLoginWith2faReq from '@/components/Auth/components/TwoFactorAuthForm/hooks/useLoginWith2faReq';
+import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
@@ -15,25 +15,28 @@ import { CustomParagraph } from '@/components/CustomParagraph';
 import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { SPINNER_DATA_URL } from '@/constants/urls';
-import { useAppDispatch } from '@/store/hooks/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { currentAuthPath, resetAuthPath } from '@/store/slices/auth/authSlice';
 import { setTwoFactorAuthenticationEnabled } from '@/store/slices/user/userSlice';
 import { ICredentials } from '@/types/auth/auth';
 
 interface ITwoFactorAuthFormProps {
   type: 'confirm' | 'enable';
   onClose: () => void;
+  sendReqWithCode?: (code: string, formData?: any) => Promise<void>;
   credentials?: ICredentials;
 }
 
 export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
   type,
   onClose,
+  sendReqWithCode,
+  //Todo: refactor this logic & move to 2fa slice
   credentials = { login: '', password: '' },
 }) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
-
-  const sendLogin2FaCodeReq = useLoginWith2faReq();
+  const currentPath = useAppSelector(currentAuthPath);
 
   const formik = useFormik({
     initialValues: {
@@ -57,16 +60,25 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
           const { ok, message } = response.data;
           dispatch(setTwoFactorAuthenticationEnabled(ok));
           toast.success(type === 'enable' ? `${message}` : 'Код успешно подтвержден');
-          onClose();
         } catch (error) {
           toast.error(RESPONSE_MESSAGES.unknownError);
           console.error(error);
         }
       } else {
-        await sendLogin2FaCodeReq(credentials, data.twoFactorAuthenticationCode);
-
-        onClose();
+        switch (currentPath) {
+          case AUTH_PATHS.logInSteps.logInConfirm2fa: {
+            await sendReqWithCode!(data.twoFactorAuthenticationCode, credentials);
+            break;
+          }
+          case AUTH_PATHS.confirm2fa: {
+            await sendReqWithCode!(data.twoFactorAuthenticationCode);
+            break;
+          }
+        }
       }
+
+      onClose();
+      dispatch(resetAuthPath());
     },
   });
 

@@ -16,7 +16,7 @@ export interface ICustomFieldOption {
 }
 
 export interface ICustomField {
-  id: number;
+  id: number | string;
   instructions?: string;
   label: string;
   required: boolean | null;
@@ -38,6 +38,7 @@ export interface ICreateAnnouncement {
   title: string;
   description: string;
   price: string;
+  pricingId?: number;
   filterItem?: IFilter;
   categoryItem?: ICategory;
   customFields: IAnnouncementCustom[];
@@ -50,11 +51,19 @@ interface IAnnouncementCustom {
   customFieldId?: number;
 }
 
-type TPlan = "free" | "3 days" | "7 days" | "1 top";
-
 export interface IPlanOption {
-  title: TPlan;
-  price: string;
+  id: number;
+  title: string;
+  price: number;
+}
+
+export interface IPlanPrice {
+  comment: string;
+  createdAt: string;
+  entityType: string;
+  id: number;
+  price: number;
+  updatedAt: string;
 }
 
 export interface IAnnouncementInfo {

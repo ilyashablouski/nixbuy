@@ -87,19 +87,20 @@ export const setRecoveryPassword = (
 
 export const googleLogin = (): Promise<AxiosResponse<{ redirectUrl: string }>> => {
   return request({
-    method: 'GET',
-    baseURL: process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : '',
-    url: 'api/auth/google',
+    method: "GET",
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "/",
+    url: "api/auth/google",
+
   });
 };
 
 export const vkLogin = () => {
   return request({
-    method: 'GET',
-    baseURL: process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : '',
-    url: 'api/auth/vk',
-  });
-};
+    method: "GET",
+    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "/",
+    url: "api/auth/vk",
+  })
+}
 
 export const generate2faQrCode = (accessToken: string): Promise<AxiosResponse<Base64URLString>> => {
   return request({

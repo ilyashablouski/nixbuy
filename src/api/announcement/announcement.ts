@@ -4,12 +4,17 @@ import { API_PATHS } from "../API_PATHS"
 import { request } from "../utils"
 import { ICreateAnnouncement } from "@/app/create-announcement/types"
 
-export const createFreeAnnouncement = (data: ICreateAnnouncement, accessToken: string, signal?: AbortSignal): Promise<AxiosResponse> => {
+export const createAnnouncement = (
+  data: ICreateAnnouncement, 
+  isFree: boolean, 
+  accessToken: string, 
+  signal?: AbortSignal
+): Promise<AxiosResponse> => {
 
   const filterId = data.filterItem?.id && String(data.filterItem.id);
   const categoryId = String(data.categoryItem?.id);
-
   const customFields = JSON.stringify(data.customFields.map((field) => ({ ...field, value: 0 })));
+  const pricingId = data?.pricingId && String(data?.pricingId);
 
   const formData = new FormData();
 
@@ -21,14 +26,19 @@ export const createFreeAnnouncement = (data: ICreateAnnouncement, accessToken: s
   }
   formData.append("categoryId", categoryId);
   formData.append("customFields", customFields);
+  if (pricingId) {
+    formData.append("pricingId", pricingId);
+  }
 
   data.files.forEach((file) => {
     formData.append("files", file);
   })
 
+  const url = isFree ? API_PATHS.announcement.createFree : API_PATHS.announcement.createPaid;
+
   return request({
     method: 'POST',
-    url: API_PATHS.announcement.createFree,
+    url,
     data: formData,
     signal,
     headers: {

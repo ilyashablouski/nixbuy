@@ -1,3 +1,12 @@
+.container {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1176px;
+  width: 100%;
+  margin: 0 auto;
+  gap: 24px;
+}
+
 .content {
   max-width: 676px;
   width: 100%;
@@ -11,6 +20,23 @@
 
   @include media-max($md) {
     row-gap: 24px;
+  }
+}
+
+.chatContainer {
+  width: 476px;
+  height: 700px;
+  background-color: $bg-overlay-1;
+  border-radius: 16px;
+  overflow: hidden;
+
+  @include media-max(1176px) {
+    width: 400px;
+    height: 700px;
+  }
+
+  @include media-max($md) {
+    display: none;
   }
 }
 
@@ -30,13 +56,13 @@
 }
 
 .gallery {
-
   & .galleryMain {
     width: 100%;
     max-height: 200px;
     max-width: 676px;
     object-fit: cover;
     border-radius: 16px;
+    cursor: pointer;
   }
 
   & .galleryOthers {
@@ -44,7 +70,7 @@
     display: flex;
     column-gap: 8px;
     overflow-x: auto;
-    
+
     &::-webkit-scrollbar {
       height: 0;
     }
@@ -54,6 +80,37 @@
       height: 54px;
       border-radius: 8px;
       object-fit: cover;
+      cursor: pointer;
+    }
+  }
+}
+
+.fullImage {
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  position: absolute;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  background-size: contain;
+  background-repeat: no-repeat no-repeat;
+  background-position: center center;
+  background-color: $bg-overlay-color;
+  backdrop-filter: $bg-overlay-blur;
+
+  & .closeBtn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+
+  & .closeIcon {
+    width: 24px;
+    height: 24px;
+
+    & path {
+      fill: $icons-primary-2;
     }
   }
 }
@@ -153,6 +210,6 @@
 
 .btn {
   @include media-max(520px - 0.2) {
-      justify-content: center;
+    justify-content: center;
   }
 }

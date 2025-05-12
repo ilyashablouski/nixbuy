@@ -72,20 +72,20 @@ export const CHANGE_PASSWORD_FORM_SCHEMES = Yup.object({
     .min(8, validationErrors.passwordError.min)
     .matches(/^\S*$/, validationErrors.passwordError.space)
     .matches(/[a-zA-Z]/, validationErrors.passwordError.matchesLetters)
-    .matches(/[0-9]/, validationErrors.passwordError.matchesNumbers),
+    .matches(/[0-9]/, validationErrors.passwordError.matchesNumbers)
+    .test('not-same-as-old', validationErrors.passwordError.sameAsOld, function (value) {
+      return value !== this.parent.oldPassword;
+    }),
   confirmNewPassword: Yup.string()
     .oneOf([Yup.ref('newPassword')], validationErrors.passwordError.match)
     .required(validationErrors.passwordError.required),
 });
 
 export const CREATE_ANNOUNCEMENT_FORM_SCHEMES = Yup.object({
-  name: Yup.string()
-    .required(validationErrors.createAnnouncement.required),
-  category: Yup.string()
-    .required(validationErrors.createAnnouncement.required),
+  name: Yup.string().required(validationErrors.createAnnouncement.required),
+  category: Yup.string().required(validationErrors.createAnnouncement.required),
   price: Yup.string()
     .required(validationErrors.createAnnouncement.required)
     .matches(/^[1-9][0-9]*$/, validationErrors.createAnnouncement.minPrice),
-  description: Yup.string()
-    .required(validationErrors.createAnnouncement.required),
+  description: Yup.string().required(validationErrors.createAnnouncement.required),
 });

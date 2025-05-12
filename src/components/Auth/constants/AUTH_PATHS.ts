@@ -17,4 +17,5 @@ export const AUTH_PATHS = {
     recoveryPassCode: 'recoveryPassCode',
     createNewPass: 'createNewPass',
   },
+  confirm2fa: 'confirm2fa',
 };

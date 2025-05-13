@@ -41,7 +41,7 @@ export interface ILogInUserResp {
   user: IUserRespData;
 }
 
-export interface ILogInUserRespIf2faEnabled {
+export interface IRespIf2faEnabled {
   twoFactorAuthenticationRequired?: boolean;
 }
 
@@ -82,6 +82,11 @@ export interface ITwoFactorAuthCodeResp {
 export interface ICredentials {
   login: string;
   password: string;
+}
+
+export interface IChangePasswords {
+  oldPassword: string;
+  newPassword: string;
 }
 
 export interface ErrorResponse {

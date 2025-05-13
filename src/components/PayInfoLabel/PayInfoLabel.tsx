@@ -4,7 +4,7 @@ import styles from './PayInfoLabel.module.scss'
 
 interface IProps {
   title?: string;
-  sum?: string;
+  sum?: string | number;
   className?: string;
   theme?: "green" | "yellow";
 }

@@ -1,13 +1,22 @@
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { toast } from 'react-toastify';
 
-import { CustomButton } from '../CustomButton';
 import styles from './PayBalanceModal.module.scss'
-import { CustomTitle } from '../CustomTitle';
-import { PayInfoLabel } from '../PayInfoLabel';
+import { PayChooseModal } from '../PayChooseModal/PayChooseModal';
+import { getServerToken } from '@/api';
+import { createAnnouncement } from '@/api/announcement/announcement';
+import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomTitle } from '@/components/CustomTitle';
+import { PayInfoLabel } from '@/components/PayInfoLabel';
+import { Portal } from '@/components/Portal';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import useWindowWidth from "@/hooks/useWindowWidth";
-import { useAppSelector } from '@/store/hooks/hooks';
-import { selectChosenPlan } from '@/store/slices/announcement/announcementSlice';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectAnnouncementData, selectChosenPlan, setAnnouncementData } from '@/store/slices/announcement/announcementSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
@@ -20,16 +29,45 @@ interface IProps {
 export const PayBalanceModal = ({ onClose }: IProps) => {
   const windowWidth = useWindowWidth();
   const chosenPlan = useAppSelector(selectChosenPlan);
+  const announcementData = useAppSelector(selectAnnouncementData);
   const user = useAppSelector(authedUser);
+  const dispatch = useAppDispatch();
+  const router = useRouter();
 
-  const enoughMoney = user!.balance >= Number(chosenPlan?.price);
-  const diff = Number(chosenPlan?.price) - user!.balance;
+  const [isPayChooseOpened, setIsPayChooseOpened] = useState(false);
 
-  const getApplyBtnText = () => {
-    return enoughMoney ? "Оплатить с баланса" : "Пополнить кошелек"
+  const enoughMoney = user!.balance >= chosenPlan!.price;
+  const diff = chosenPlan!.price - user!.balance;
+
+  const onCreatePaidAnnouncement = async () => {
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+
+      const pricingId = chosenPlan?.id && chosenPlan.id;
+
+      const annData = {
+        ...announcementData!,
+        pricingId
+      };
+
+      const { data } = await createAnnouncement(annData, false, accessToken);
+      const productId = data?.data?.product?.id;
+      if (productId) {
+        dispatch(setAnnouncementData(null));
+        onClose();
+        router.push(`/announcement/${productId}`);
+        toast.success(RESPONSE_MESSAGES.announcementCreated);
+      }
+    } catch (e) {
+      toast.error(RESPONSE_MESSAGES.unknownError);
+      console.error(RESPONSE_MESSAGES.unknownError, e);
+    }
   }
 
-  const handlePay = () => {
+  const handleChoosePay = () => {
+    setIsPayChooseOpened(true);
   }
 
   const renderModalHeader = () => {
@@ -80,27 +118,44 @@ export const PayBalanceModal = ({ onClose }: IProps) => {
           </div>
           <div className={styles.modalFooter}>
             <PayInfoLabel title="К оплате" sum={chosenPlan?.price} />
-            <CustomButton
-              type="button"
-              theme="tertiary"
-              className={styles.applyBtn}
-              onClick={handlePay}
-            >
-              {getApplyBtnText()}
-            </CustomButton>
-            {!enoughMoney && (
+            {enoughMoney ? (
               <CustomButton
                 type="button"
-                theme="outline2"
+                theme="tertiary"
                 className={styles.applyBtn}
-                onClick={onClose}
+                onClick={onCreatePaidAnnouncement}
               >
-                Выбрать другой способ оплаты
+                Оплатить с баланса
               </CustomButton>
+            ) : (
+              <>
+                <CustomButton
+                  type="button"
+                  theme="tertiary"
+                  className={styles.applyBtn}
+                >
+                  Пополнить кошелек
+                </CustomButton>
+                <CustomButton
+                  type="button"
+                  theme="outline2"
+                  className={styles.applyBtn}
+                  onClick={handleChoosePay}
+                >
+                  Выбрать другой способ оплаты
+                </CustomButton>
+              </>
             )}
           </div>
         </div>
       </div>
+      {isPayChooseOpened && (
+        <Portal>
+          <BackgroundSubstrate className={styles.modalBg}>
+            <PayChooseModal onClose={() => setIsPayChooseOpened(false)} />
+          </BackgroundSubstrate>
+        </Portal>
+      )}
     </div>
   )
 }

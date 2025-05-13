@@ -1,6 +1,5 @@
 import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
-import Link from 'next/link';
 import { FC } from 'react';
 import { toast } from 'react-toastify';
 
@@ -10,6 +9,7 @@ import styles from './changePasswordForm.module.scss';
 import { getServerToken, updateUserProfileReq } from '@/api';
 import { ForgotPasswordCaptionBtn } from '@/components/Auth/components/ForgotPasswordCaptionBtn';
 import { CHANGE_PASSWORD_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
+import { CustomLink } from '@/components/CustomLink';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { ErrorResponse } from '@/types/auth/auth';
 
@@ -52,9 +52,9 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
 
   return (
     <form className={styles.form} onSubmit={formik.handleSubmit}>
-      <Link href="/" className={styles.logoLink}>
+      <CustomLink href="/" className={styles.logoLink}>
         <LogoIcon className={styles.logo} />
-      </Link>
+      </CustomLink>
       <CustomButton theme={'imageOutline'} onClick={() => onClose(false)} className={styles.close_icon}>
         <CloseIcon />
       </CustomButton>

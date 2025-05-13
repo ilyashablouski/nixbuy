@@ -123,7 +123,8 @@ export default function CreateAnnouncement() {
     }
 
     if (selectedFilter && selectedFilter.customFields) {
-      setCustomFields(selectedFilter.customFields)
+      const formattedCustomFields = selectedFilter.customFields.filter((field) => field.id !== "price");
+      setCustomFields(formattedCustomFields)
     }
   }
 

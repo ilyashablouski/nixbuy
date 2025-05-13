@@ -42,5 +42,8 @@ export const API_PATHS = {
     createFree: "/v1/api/product",
     createPaid: "/v1/api/product/paid",
     getById: (id: string) => `v1/api/product/${id}`,
+  },
+  pricing: {
+    get: "/v1/api/pricing"
   }
 };

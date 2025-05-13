@@ -1,23 +1,22 @@
 "use client";
 
-import { toast } from "react-toastify";
-
 import styles from "./MobileNav.module.scss";
-import { CustomButton } from "@/components/CustomButton";
 import { CustomLink } from "@/components/CustomLink";
-import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
+import { useAppSelector } from '@/store/hooks/hooks'; 
+import { selectActiveChatId } from '@/store/slices/chat/chatListSlice'; 
 
 import CatalogIcon from "@/assets/icons/CatalogIcon.svg";
 import ChatIcon from "@/assets/icons/ChatsIcon.svg";
 import PlusIcon from "@/assets/icons/PlusIcon.svg";
 
 export const MobileNav = () => {
-  const onClick = () => {
-    toast.warn(RESPONSE_MESSAGES.unloggedUser);
-  };
+  const activeChatId = useAppSelector(selectActiveChatId); 
+  const isSpecificChatOpen = !!activeChatId;
+
+  const navClassName = `${styles.root} ${isSpecificChatOpen ? styles.hideOnMobileChat : ''}`;
 
   return (
-    <nav className={styles.root}>
+    <nav className={navClassName}>
       <CustomLink href="/catalog" className={styles.link}>
         <CatalogIcon />
         Каталог
@@ -26,14 +25,10 @@ export const MobileNav = () => {
         <PlusIcon />
         Подать
       </CustomLink>
-      <CustomButton
-        theme="withoutStyles"
-        className={styles.btn}
-        onClick={onClick}
-      >
+      <CustomLink href="/chat" className={styles.link}>
         <ChatIcon />
         Чаты
-      </CustomButton>
+      </CustomLink>
     </nav>
   );
 };

@@ -58,6 +58,23 @@ export interface ICreateAnnouncement {
   files: File[];
 }
 
+export interface IFilteredAnnouncement {
+  categoryId: number;
+  description: string;
+  filterId: number;
+  id: number;
+  image: string;
+  metaDescription: string;
+  metaKeywords: string;
+  metaTitle: string;
+  ownerId: number;
+  owner: IOwner;
+  price: number;
+  pricingId: number | null;
+  status: string;
+  title: string;
+}
+
 interface IAnnouncementCustom {
   value: string;
   optionId: number;
@@ -79,6 +96,17 @@ export interface IPlanPrice {
   updatedAt: string;
 }
 
+interface IOwner {
+  name: string;
+  id: number;
+  avatar: null | string;
+  lastName?: string | null;
+  online: boolean;
+  nameShort: string;
+  createdAt?: string;
+  rating: string;
+}
+
 export interface IAnnouncementInfo {
   category: ICategoryItem;
   categoryId: number;
@@ -94,23 +122,25 @@ export interface IAnnouncementInfo {
   filter: IFilter;
   filterId: number;
   id: number;
-  image: string; 
+  image: string;
   metaDescription: string;
   metaKeywords: string;
   metaTitle: string;
-  owner: {
-    name: string;
-    id: number;
-    avatar: null | string;
-    online: boolean;
-    nameShort: string;
-    createdAt: string;
-    rating: string;
-  };
+  owner: IOwner;
   ownerId: number;
   price: number;
   purchaseDetails: any;
   purchaseStatus: boolean;
   status: string;
   title: string;
+}
+
+export interface IAnnouncementsParams {
+  filterId?: number;
+  categoryIds: string[];
+  customFieldId?: number;
+  optionId?: number[];
+  valueFrom?: number;
+  valueTo?: number;
+  count?: boolean;
 }

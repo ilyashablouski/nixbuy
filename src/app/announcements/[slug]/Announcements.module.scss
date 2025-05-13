@@ -48,6 +48,20 @@
   gap: 24px;
 }
 
+.empty {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  text-align: center;
+  color: rgba(#fff, 0.8);
+
+  @include media-max($md) {
+		font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+	}
+}
+
 .modalBg {
 	@include media-max($md) {
 		height: 100% !important;

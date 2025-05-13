@@ -1,16 +1,19 @@
 "use client"
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import styles from './Announcements.module.scss';
 import { FilterModal } from "./components/FilterModal";
 import { getCategoryInfo } from "@/api";
-import { ICategory, IFilter } from "@/app/create-announcement/types";
+import { ICategory, ICustomFieldOption, IFilter } from "@/app/create-announcement/types";
 import { AnnouncementCard } from "@/components/AnnouncementCard/AnnouncementCard";
 import { BackgroundSubstrate } from "@/components/BackgroundSubstrate";
 import { CustomTitle } from "@/components/CustomTitle";
 import { FilterChip } from "@/components/FilterChip";
 import { Portal } from "@/components/Portal";
+import { useAppSelector } from "@/store/hooks/hooks";
+import { selectFilteredAnnouncements } from "@/store/slices/announcement/announcementSlice";
 
 interface IProps {
   params: Promise<{ slug: string }>;
@@ -22,7 +25,12 @@ export default function Announcements({
   const [categoryData, setCategoryData] = useState<ICategory | null>(null);
   const [activeChip, setActiveChip] = useState<IFilter>({ id: 0, title: "Все" });
   const [filterModalOpened, setIsFilterModalOpened] = useState<boolean>(false);
-  const [selectedSortFields, setSelectedSortFields] = useState<IFilter[]>([]);
+  const [selectedSortFields, setSelectedSortFields] = useState<ICustomFieldOption[]>([]);
+
+  const filteredAnnouncements = useAppSelector(selectFilteredAnnouncements);
+  const router = useRouter();
+
+  const filteredCustomFields = activeChip.customFields?.filter((field) => field.id !== "price");
 
   useEffect(() => {
     getCategoryData();
@@ -36,6 +44,10 @@ export default function Announcements({
     } catch (e) {
       console.log(e)
     }
+  }
+
+  const handleGoAnnouncement = (id: number) => {
+    router.push(`/announcement/${id}`)
   }
 
   const renderFiltersBtn = () => {
@@ -57,7 +69,7 @@ export default function Announcements({
         selectedSortFields.map((field) => (
           <FilterChip
             key={field.id}
-            title={field.title}
+            title={field.label}
             icon="close"
             onClose={() => removeSelectedField(field.id)}
             isActive
@@ -68,12 +80,11 @@ export default function Announcements({
   }
 
   const onClickFilter = (chip: IFilter) => {
-    console.log(chip)
     setActiveChip(chip);
     setSelectedSortFields([]);
   }
 
-  const onSelectSortFields = (newChip: IFilter | null) => {
+  const onSelectSortFields = (newChip: ICustomFieldOption | null) => {
     const isChipSelected = !!selectedSortFields.find((chip) => chip.id === newChip?.id);
 
     if (newChip) {
@@ -132,13 +143,21 @@ export default function Announcements({
               {renderSelectedFilters()}
             </div>
           </div>
-          <div className={styles.cardsList}>
-            <AnnouncementCard />
-            <AnnouncementCard />
-            <AnnouncementCard />
-            <AnnouncementCard />
-            <AnnouncementCard />
-          </div>
+          {!!filteredAnnouncements.length ? (
+            <div className={styles.cardsList}>
+              {filteredAnnouncements.map((announcement) => (
+                <AnnouncementCard
+                  key={announcement.id}
+                  data={announcement}
+                  onClickCard={() => handleGoAnnouncement(announcement.id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className={styles.empty}>
+              Объявления не найдены
+            </div>
+          )}
         </div>
       </div>
       {filterModalOpened && (
@@ -146,7 +165,9 @@ export default function Announcements({
           <BackgroundSubstrate className={styles.modalBg}>
             <FilterModal
               filterName={activeChip.title}
-              sortFields={activeChip.customFields || []}
+              filterId={activeChip.id}
+              categoryId={categoryData!.id}
+              sortFields={filteredCustomFields || []}
               onSelectSortFields={onSelectSortFields}
               selectedSortFields={selectedSortFields}
               onClose={() => setIsFilterModalOpened(false)}

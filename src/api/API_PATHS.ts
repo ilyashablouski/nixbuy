@@ -1,7 +1,8 @@
+import { IAnnouncementsParams } from "@/app/create-announcement/types";
+
 export const API_PATHS = {
   categories: (searchString?: string | null, isMain?: boolean) =>
-    `v1/api/categories?isMain=${isMain}${
-      searchString ? `&search=${searchString}` : ''
+    `v1/api/categories?isMain=${isMain}${searchString ? `&search=${searchString}` : ''
     }`,
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,
   payment: {
@@ -30,7 +31,7 @@ export const API_PATHS = {
     updateAvatar: 'v1/api/user/profile',
     toggleTelegramNotifications: '/v1/api/telegram/notifications/toggle',
     getReferralStats: '/v1/api/referral/stats',
-    transferReferralPayment: '/v1/api/referral/transfer',
+    transferReferralPayment: '/v1/api/referral/transfer'
   },
   apiRouts: {
     setServerToken: 'api/auth/set-token',
@@ -42,6 +43,26 @@ export const API_PATHS = {
     createFree: "/v1/api/product",
     createPaid: "/v1/api/product/paid",
     getById: (id: string) => `v1/api/product/${id}`,
+    getAll: (params: IAnnouncementsParams) => {
+      const {
+        categoryIds,
+        filterId,
+        customFieldId,
+        optionId,
+        valueFrom,
+        valueTo,
+        count
+      } = params;
+
+      return `/v1/api/products?${categoryIds.map((id) => `categoryIds[]=${id}&`)}
+        ${filterId ? `filterId=${filterId}&` : ''}
+        ${customFieldId ? `customFieldId=${customFieldId}&` : ''}
+        ${!!optionId?.length ? optionId.map((id) => `optionId[]=${id}&`) : ''}
+        ${valueFrom ? `valueFrom=${valueFrom}&` : ''}
+        ${valueTo ? `valueTo=${valueTo}&` : ''}
+        ${count ? `count=${count}` : ''}
+      `
+    }
   },
   pricing: {
     get: "/v1/api/pricing"

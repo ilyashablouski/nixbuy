@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import styles from "./FilterModal.module.scss";
-import { IChip } from "../../constants";
+import { getAnnouncements } from "@/api/announcement/announcement";
+import { IAnnouncementsParams, ICustomField, ICustomFieldOption } from "@/app/create-announcement/types";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
 import { FilterChip } from "@/components/FilterChip";
 import useWindowWidth from "@/hooks/useWindowWidth";
+import { useAppDispatch } from "@/store/hooks/hooks";
+import { setFilteredAnnouncements } from "@/store/slices/announcement/announcementSlice";
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 import LogoIcon from "@/assets/icons/LogoIcon.svg";
@@ -16,14 +19,18 @@ import LogoIcon from "@/assets/icons/LogoIcon.svg";
 interface IProps {
   onClose: () => void;
   filterName: string;
-  sortFields: IChip[] | [];
-  selectedSortFields: IChip[] | [];
-  onSelectSortFields: (chip: IChip | null) => void;
+  filterId: number;
+  categoryId: number;
+  sortFields: ICustomField[] | [];
+  selectedSortFields: ICustomFieldOption[] | [];
+  onSelectSortFields: (option: ICustomFieldOption | null) => void;
 }
 
 export const FilterModal = ({
   onClose,
   filterName,
+  filterId,
+  categoryId,
   sortFields,
   selectedSortFields,
   onSelectSortFields,
@@ -31,11 +38,51 @@ export const FilterModal = ({
   const [priceMin, setPriceMin] = useState<string>("");
   const [priceMax, setPriceMax] = useState<string>("");
 
-  const windowWidth = useWindowWidth();
+  const [dataCount, setDataCount] = useState<number>(0);
 
-  const handleApply = () => {
-    onClose();
+  const timeoutId = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const windowWidth = useWindowWidth();
+  const dispatch = useAppDispatch();
+
+  const debounce = (func: () => void, delay: number) => {
+    return function () {
+      clearTimeout(timeoutId.current as ReturnType<typeof setTimeout>);
+      timeoutId.current = setTimeout(func, delay);
+    }
   }
+
+  useEffect(() => {
+    const handleApply = () => {
+      const categoryIds = [String(categoryId)];
+      const optionId = selectedSortFields.map(({ id }) => id);
+      const valueFrom = Number(priceMin);
+      const valueTo = Number(priceMax);
+
+      const params = {
+        filterId,
+        categoryIds,
+        optionId,
+        valueFrom,
+        valueTo,
+      }
+
+      filterAnnouncements(params);
+    }
+
+    debounce(handleApply, 500)();
+  }, [priceMax, priceMin, selectedSortFields]);
+
+  const filterAnnouncements = async (params: IAnnouncementsParams) => {
+    try {
+      const data = await getAnnouncements(params);
+      const filteredData = data.data.data;
+      setDataCount(filteredData.length);
+      dispatch(setFilteredAnnouncements(filteredData));
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
   const handleReset = () => {
     setPriceMin("");
@@ -113,22 +160,26 @@ export const FilterModal = ({
           </div>
         </div>
         {!!sortFields.length && (
-          <div>
-            <CustomParagraph as="b2" className={styles.fieldTitle}>
-              Количество
-            </CustomParagraph>
-            <div className={styles.chips}>
-              {sortFields.map((chip) => (
-                <FilterChip
-                  key={chip.id}
-                  title={chip.title}
-                  type="square"
-                  onClickFilter={() => onSelectSortFields(chip)}
-                  isActive={!!selectedSortFields.find((field) => field.id === chip.id)}
-                  className={styles.chipItem}
-                />
-              ))}
-            </div>
+          <div className={styles.fieldsContainer}>
+            {sortFields.map((field) => (
+              <div key={field.id}>
+                <CustomParagraph as="b2" className={styles.fieldTitle}>
+                  {field.label}
+                </CustomParagraph>
+                <div className={styles.chips}>
+                  {!!field.options?.length && field.options.map((option) => (
+                    <FilterChip
+                      key={option.id}
+                      title={option.label}
+                      type="square"
+                      onClickFilter={() => onSelectSortFields(option)}
+                      isActive={!!selectedSortFields.find((field) => field.id === option.id)}
+                      className={styles.chipItem}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         )}
         <div className={styles.modalFooter}>
@@ -144,9 +195,9 @@ export const FilterModal = ({
             type="button"
             theme="tertiary"
             className={styles.applyBtn}
-            onClick={handleApply}
+            onClick={onClose}
           >
-            Показать 250 товаров
+            Показать {dataCount} товаров
           </CustomButton>
         </div>
       </div>

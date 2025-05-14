@@ -60,6 +60,20 @@
     border-radius: 0 0.5rem 0.5rem 0.5rem;
   }
 
+  .system_message {
+    border-radius: 0.5rem;
+    width: 100%;
+    padding: 0.625rem 1rem;
+  }
+
+  .system_label {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: black;
+    margin-bottom: 0.25rem;
+    text-align: left;
+  }
+
   .time {
     font-size: 0.875rem;
     color: #aaa;

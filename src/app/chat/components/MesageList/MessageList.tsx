@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-import styles from './MesageList.module.scss';
+import styles from './MesageList.module.scss'
 import { ReadIcon, UnReadIcon } from '../../icons';
 import { MessageTypeEnum } from '../../types';
 import { TWO_DIGIT } from '../constants';
@@ -47,6 +47,7 @@ const MessagesList = ({ messages, ownerId }: MessagesListProps) => {
           const isOwnMessage = String(msg.senderId) === String(userID);
           const isSystemMessage = msg.messageType === MessageTypeEnum.SYSTEM;
 
+          // Фильтрация системных сообщений: продавец видит четные, покупатель — нечетные
           if (isSystemMessage) {
             if (isSeller && index % 2 === 0) {
               // Продавец видит сообщения с четным индексом
@@ -83,7 +84,18 @@ const MessagesList = ({ messages, ownerId }: MessagesListProps) => {
                     <div className={styles.system_label}>Nixbuy</div>
                   </div>
                 )}
-                <div>{msg.text}</div>
+                {isSystemMessage ? (
+                  msg.text.split('\n').map((line, lineIndex) => (
+                    <div
+                      key={`${msg.id}-line-${lineIndex}`}
+                      className={lineIndex === 0 ? styles.system_message_main : styles.system_message_secondary}
+                    >
+                      {line}
+                    </div>
+                  ))
+                ) : (
+                  <div>{msg.text}</div>
+                )}
               </div>
               <div className={styles.time}>
                 {new Date(msg.createdAt).toLocaleTimeString([], {

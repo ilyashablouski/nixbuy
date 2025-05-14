@@ -65,13 +65,19 @@
     width: 100%;
     padding: 0.625rem 1rem;
   }
-
-  .system_label {
-    font-size: 0.75rem;
-    font-weight: bold;
-    color: black;
-    margin-bottom: 0.25rem;
-    text-align: left;
+  .system_message_wrapper {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: 8px 0px 12px;
+    .system_label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: black;
+      padding: 4px 8px;
+      background-color: #ddc1ff;
+      border-radius: 8px;
+    }
   }
 
   .time {

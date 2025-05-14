@@ -77,7 +77,12 @@ const MessagesList = ({ messages, ownerId }: MessagesListProps) => {
                       : styles.other_message
                 }`}
               >
-                {isSystemMessage && <div className={styles.system_label}>Оповещение</div>}
+                {isSystemMessage && (
+                  <div className={styles.system_message_wrapper}>
+                    <div className={styles.system_label}>Оповещение</div>
+                    <div className={styles.system_label}>Nixbuy</div>
+                  </div>
+                )}
                 <div>{msg.text}</div>
               </div>
               <div className={styles.time}>

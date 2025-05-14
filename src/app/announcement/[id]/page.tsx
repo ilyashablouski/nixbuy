@@ -16,12 +16,61 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
-import { useSendMessage, useSendSystemMessage, useHandlePurchase, useHandleCreateChat, useSocketMessages} from '@/hooks/chat/'; 
+import {
+  useSendMessage,
+  useSendSystemMessage,
+  useHandlePurchase,
+  useHandleCreateChat,
+  useSocketMessages,
+} from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser } from '@/store/slices/user/userSlice';
 import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  avatar: string | null;
+  blocked: boolean;
+}
+
+interface Message {
+  senderId: number;
+  text: string;
+  createdAt: string;
+}
+
+interface Chat {
+  chatType: string;
+  customer: User;
+  id: string;
+  message: Message | null;
+  product: { id: string } | null;
+  unreadCount: number;
+}
+
+interface ChatsGetResponse {
+  ok: boolean;
+  data: Chat[];
+  message?: string;
+}
+
+interface ChatData {
+  id: string;
+}
+
+interface ChatGetResponse {
+  ok: boolean;
+  data: {
+    chat: ChatData;
+    messages: Message[];
+    lastId: number;
+  };
+  message?: string;
+}
 
 interface IProps {
   params: Promise<{ id: string }>;
@@ -30,19 +79,18 @@ interface IProps {
 interface ChatCreatedPayload {
   ok: boolean;
   data: {
-    chat?: {
-      id: string | number;
-    };
+    chat?: { id: string | number };
     chatId?: string | number;
     id?: string | number;
+    customerId?: number;
   };
   message?: string;
 }
 
 export default function Announcement({ params }: IProps) {
   const dispatch = useAppDispatch();
-  const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const user = useAppSelector(authedUser);
+  const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const fullImage = useRef<HTMLImageElement | null>(null);
 
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
@@ -102,6 +150,41 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
+  // Проверка существующего чата 
+  useEffect(() => {
+    const checkExistingChat = async () => {
+      if (!userID || !product || isUserOwner) {
+        return;
+      }
+
+      const socket = getSocket();
+      if (!socket) {
+        toast.error('Соединение не установлено');
+        return;
+      }
+
+      socket.emit(SubscribeEventEnum.GetChats);
+      socket.on(SubscribeEventEnum.GetChats, (payload: ChatsGetResponse) => {
+        if (payload.ok && payload.data) {
+          const existingChat = payload.data.find((chat: Chat) => {
+            const isSellerCustomer = chat.customer && chat.customer.id === Number(product.owner.id);
+            const isBuyerSender = chat.message && chat.message.senderId === Number(userID);
+            return isSellerCustomer && isBuyerSender;
+          });
+
+          if (existingChat) {
+            setCurrentChatId(existingChat.id);
+            socket.emit('chat:get', { chatId: existingChat.id });
+          } 
+        } else {
+          toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
+        }
+      });
+    };
+
+    checkExistingChat();
+  }, [userID, product, isUserOwner, handleCreateChat]);
+
   const getUserCreateDate = (date: string) => {
     const day = getDayOfDate(date);
     const year = getYear(date);
@@ -159,12 +242,20 @@ export default function Announcement({ params }: IProps) {
       }
     };
 
+    const handleChatData = (payload: ChatGetResponse) => {
+      if (payload.ok && payload.data.chat.id) {
+        setCurrentChatId(payload.data.chat.id);
+      }
+    };
+
     socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
+    socket.on('chat:get', handleChatData);
 
     return () => {
       socket.off(EmitEventEnum.NewChatConversation, handleChatCreated);
+      socket.off('chat:get', handleChatData);
     };
-  }, [product?.owner, pendingMessage, userID]);
+  }, [product?.owner, pendingMessage, userID, isUserOwner]);
 
   const renderActionButton = () => {
     if (isUserOwner) {
@@ -271,18 +362,15 @@ export default function Announcement({ params }: IProps) {
             {renderChatButton()}
           </div>
         </div>
-        <div ref={fullImage} className={styles.fullImage}>
-          <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={onCloseFullImage}>
-            <CloseIcon className={styles.closeIcon} />
-          </CustomButton>
-        </div>
-        {!isUserOwner && userID && (
-          <div className={styles.chatContainer}>
+        {userID && currentChatId && (
+          <div
+            className={`${styles.chatContainerFullScreen} ${isChatOpen || isUserOwner ? styles.active : ''}`}
+          >
             <ChatMessagesForAnnouncements
               chat={{
-                id: currentChatId as string,
-                name: product.owner.name,
-                avatar: product.owner.avatar || '',
+                id: currentChatId,
+                name: isUserOwner ? 'Покупатель' : product.owner.name,
+                avatar: isUserOwner ? '' : product.owner.avatar || '',
                 messages: [],
                 customerId: Number(userID),
                 owner: {
@@ -297,8 +385,8 @@ export default function Announcement({ params }: IProps) {
             />
           </div>
         )}
-        {!isUserOwner && userID && isChatOpen && (
-          <div className={`${styles.chatContainerFullScreen} ${isChatOpen ? styles.active : ''}`}>
+        {!isUserOwner && userID  && !isChatOpen && (
+          <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements
               chat={{
                 id: currentChatId as string,

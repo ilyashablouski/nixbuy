@@ -17,7 +17,7 @@ interface UseSendSystemMessageProps {
   dispatch: Dispatch;
 }
 
-export const useSendSystemMessage = ({
+const useSendSystemMessage = ({
   currentChatId,
   setCurrentChatId,
   product,
@@ -148,3 +148,5 @@ export const useSendSystemMessage = ({
 
   return sendSystemMessage;
 };
+
+export default useSendSystemMessage;

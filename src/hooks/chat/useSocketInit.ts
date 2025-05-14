@@ -32,7 +32,7 @@ interface ChangeOnlinePayload {
   message?: string;
 }
 
-export const useSocketInit = () => {
+const useSocketInit = () => {
   const chats = useAppSelector(selectChats);
   const dispatch = useAppDispatch();
 
@@ -117,3 +117,5 @@ export const useSocketInit = () => {
     };
   }, []);
 };
+
+export default useSocketInit;

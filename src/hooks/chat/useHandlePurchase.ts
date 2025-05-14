@@ -14,7 +14,7 @@ interface UseHandlePurchaseProps {
   userID: string | null;
 }
 
-export const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHandlePurchaseProps) => {
+const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHandlePurchaseProps) => {
   const handlePurchase = async () => {
     if (!userID) {
       toast.error('Пользователь не авторизован или ID не получен');
@@ -39,3 +39,5 @@ export const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHan
 
   return handlePurchase;
 };
+
+export default useHandlePurchase;

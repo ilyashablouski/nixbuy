@@ -16,16 +16,10 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
-import { useSocketMessages } from '@/hooks/chat/useChatMessages';
-import { useHandleCreateChat } from '@/hooks/chat/useHandleCreateChat';
-import { useHandlePurchase } from '@/hooks/chat/useHandlePurchase';
-import { useSendSystemMessage } from '@/hooks/chat/useSendSystemMessage'; // Новый импорт
+import { useSendMessage, useSendSystemMessage, useHandlePurchase, useHandleCreateChat, useSocketMessages} from '@/hooks/chat/'; 
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { addMessage } from '@/store/slices/chat/chatSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
-
-import type { Message } from '@/app/chat/types';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
@@ -74,6 +68,15 @@ export default function Announcement({ params }: IProps) {
     product,
     sendSystemMessage,
     userID,
+  });
+
+  const sendMessage = useSendMessage({
+    currentChatId,
+    setPendingMessage,
+    product,
+    userID,
+    dispatch,
+    handleCreateChat,
   });
 
   useEffect(() => {
@@ -125,54 +128,6 @@ export default function Announcement({ params }: IProps) {
       fullImage.current.style.display = 'none';
       fullImage.current.parentElement!.parentElement!.style.overflow = 'visible';
     }
-  };
-
-  const sendMessage = (text: string) => {
-    const socket = getSocket();
-    if (!socket || !socket.connected) {
-      toast.error('Соединение не установлено');
-      return;
-    }
-
-    if (!userID) {
-      toast.error('Пользователь не авторизован или ID не получен');
-      return;
-    }
-
-    const optimisticMessage: Message = {
-      id: `temp_${Date.now()}`,
-      chatId: currentChatId || '',
-      senderId: userID,
-      text,
-      read: false,
-      createdAt: new Date().toISOString(),
-      messageType: MessageTypeEnum.USER,
-    };
-
-    dispatch(
-      addMessage({
-        message: optimisticMessage,
-        userId: userID,
-        customerId: Number(userID),
-      }),
-    );
-
-    if (!currentChatId && product?.owner) {
-      setPendingMessage(text);
-      handleCreateChat({
-        id: product.owner.id,
-        name: product.owner.name,
-        avatar: product.owner.avatar || '',
-      });
-      return;
-    }
-
-    socket.emit(SubscribeEventEnum.CreateMessage, {
-      chatId: currentChatId,
-      senderId: userID,
-      text,
-      messageType: MessageTypeEnum.USER,
-    });
   };
 
   useEffect(() => {

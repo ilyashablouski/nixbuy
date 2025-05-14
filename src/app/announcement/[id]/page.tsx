@@ -8,6 +8,7 @@ import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
 import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
+import { MessageTypeEnum } from '@/app/chat/types';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { IAnnouncementInfo } from '@/app/create-announcement/types';
 import { CustomButton } from '@/components/CustomButton';
@@ -17,6 +18,8 @@ import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useSocketMessages } from '@/hooks/chat/useChatMessages';
 import { useHandleCreateChat } from '@/hooks/chat/useHandleCreateChat';
+import { useHandlePurchase } from '@/hooks/chat/useHandlePurchase';
+import { useSendSystemMessage } from '@/hooks/chat/useSendSystemMessage'; // Новый импорт
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { addMessage } from '@/store/slices/chat/chatSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -51,13 +54,27 @@ export default function Announcement({ params }: IProps) {
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
-  const [isChatOpen, setIsChatOpen] = useState(false); 
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
 
   useSocketMessages();
   const handleCreateChat = useHandleCreateChat(true, userID);
+
+  const sendSystemMessage = useSendSystemMessage({
+    currentChatId,
+    setCurrentChatId,
+    product,
+    userID,
+    dispatch,
+  });
+
+  const handlePurchase = useHandlePurchase({
+    product,
+    sendSystemMessage,
+    userID,
+  });
 
   useEffect(() => {
     const fetchUserID = async () => {
@@ -129,6 +146,7 @@ export default function Announcement({ params }: IProps) {
       text,
       read: false,
       createdAt: new Date().toISOString(),
+      messageType: MessageTypeEnum.USER,
     };
 
     dispatch(
@@ -153,6 +171,7 @@ export default function Announcement({ params }: IProps) {
       chatId: currentChatId,
       senderId: userID,
       text,
+      messageType: MessageTypeEnum.USER,
     });
   };
 
@@ -172,6 +191,7 @@ export default function Announcement({ params }: IProps) {
               chatId: String(chatId),
               senderId: userID,
               text: pendingMessage,
+              messageType: MessageTypeEnum.USER,
             };
             socket.emit(SubscribeEventEnum.CreateMessage, messagePayload);
             setPendingMessage(null);
@@ -201,7 +221,7 @@ export default function Announcement({ params }: IProps) {
     }
 
     return (
-      <CustomButton type="button" theme="tertiary" className={styles.btn}>
+      <CustomButton type="button" theme="tertiary" className={styles.btn} onClick={handlePurchase}>
         Купить
       </CustomButton>
     );
@@ -211,11 +231,7 @@ export default function Announcement({ params }: IProps) {
     if (isUserOwner || !userID || isChatOpen) return null;
 
     return (
-      <CustomButton
-        type="button"
-        className={styles.chatButton}
-        onClick={() => setIsChatOpen(true)}
-      >
+      <CustomButton type="button" className={styles.chatButton} onClick={() => setIsChatOpen(true)}>
         Написать продавцу
       </CustomButton>
     );
@@ -319,6 +335,7 @@ export default function Announcement({ params }: IProps) {
                   name: product.owner.name,
                   avatar: product.owner.avatar || '',
                 },
+                chatType: 'product_chat',
               }}
               onBack={() => {}}
               sendMessage={sendMessage}
@@ -339,6 +356,7 @@ export default function Announcement({ params }: IProps) {
                   name: product.owner.name,
                   avatar: product.owner.avatar || '',
                 },
+                chatType: 'product_chat',
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}

@@ -41,3 +41,11 @@ export const getDate = (date: string) => {
     console.log(date)
     console.log(dayjs(date).year())
 }
+
+export const formatDeadline = (date: dayjs.Dayjs = dayjs().add(24, 'hour')): string => {
+  const day = date.date();
+  const month = getTransformedMonth(date.toISOString());
+  const hours = date.hour();
+  const minutes = date.minute().toString().padStart(2, '0');
+  return `${day} ${month} ${hours}:${minutes}`;
+};

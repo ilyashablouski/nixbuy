@@ -1,0 +1,18 @@
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: $text-tertiary;
+
+  &Title {
+    font-weight: 500;
+    color: $text-primary;
+  }
+}
+
+.linkButton {
+  height: 44px;
+  justify-content: center;
+}

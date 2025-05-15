@@ -18,7 +18,7 @@ export const getUserProfileReq = (accessToken: string): Promise<AxiosResponse<IU
 export const updateUserProfileReq = (data: FormData, accessToken: string): Promise<AxiosResponse> => {
   return request({
     method: 'PUT',
-    url: API_PATHS.user.updateAvatar,
+    url: API_PATHS.user.updateUserProfile,
     data,
     headers: {
       Authorization: `Bearer ${accessToken}`,

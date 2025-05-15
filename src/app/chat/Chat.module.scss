@@ -37,6 +37,10 @@
     border: 1px solid #303655;
     border-top-left-radius: 10px;
     border-bottom-left-radius: 10px;
+    .no_results {
+      color: white;
+      text-align: center;
+    }
   }
 
   .chat_main {

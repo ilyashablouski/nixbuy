@@ -44,7 +44,6 @@
     color: white;
     width: fit-content;
     overflow-wrap: break-word;
-    word-break: break-all;
     white-space: normal;
     border-radius: 0.5rem;
     line-height: 1.4;
@@ -82,14 +81,14 @@
   }
 
   .system_message_main {
-    color: #ffffff; 
+    color: #ffffff;
     font-size: 1rem;
   }
 
   .system_message_secondary {
-    color: rgba(255, 255, 255, 0.54); 
+    color: rgba(255, 255, 255, 0.54);
     font-size: 1rem;
-    margin-top: 0.25rem; 
+    margin-top: 0.25rem;
   }
 
   .time {

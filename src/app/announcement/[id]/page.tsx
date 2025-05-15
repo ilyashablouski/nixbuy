@@ -362,13 +362,13 @@ export default function Announcement({ params }: IProps) {
             {renderChatButton()}
           </div>
         </div>
-        {userID && currentChatId && (
+        {userID && (
           <div
             className={`${styles.chatContainerFullScreen} ${isChatOpen || isUserOwner ? styles.active : ''}`}
           >
             <ChatMessagesForAnnouncements
               chat={{
-                id: currentChatId,
+                id: currentChatId as string,
                 name: isUserOwner ? 'Покупатель' : product.owner.name,
                 avatar: isUserOwner ? '' : product.owner.avatar || '',
                 messages: [],
@@ -385,7 +385,7 @@ export default function Announcement({ params }: IProps) {
             />
           </div>
         )}
-        {!isUserOwner && userID  && !isChatOpen && (
+        {!isUserOwner && userID && !isChatOpen && (
           <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements
               chat={{

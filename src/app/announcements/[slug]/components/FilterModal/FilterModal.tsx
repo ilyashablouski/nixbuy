@@ -10,8 +10,8 @@ import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
 import { FilterChip } from "@/components/FilterChip";
 import useWindowWidth from "@/hooks/useWindowWidth";
-import { useAppDispatch } from "@/store/hooks/hooks";
-import { setFilteredAnnouncements } from "@/store/slices/announcement/announcementSlice";
+import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
+import { selectFilterParams, setFilteredAnnouncements, setFilterParams } from "@/store/slices/announcement/announcementSlice";
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 import LogoIcon from "@/assets/icons/LogoIcon.svg";
@@ -26,6 +26,10 @@ interface IProps {
   onSelectSortFields: (option: ICustomFieldOption | null) => void;
 }
 
+const getPrice = (value?: number) => {
+  return value === 0 ? "" : `${value}`;
+}
+
 export const FilterModal = ({
   onClose,
   filterName,
@@ -35,8 +39,10 @@ export const FilterModal = ({
   selectedSortFields,
   onSelectSortFields,
 }: IProps) => {
-  const [priceMin, setPriceMin] = useState<string>("");
-  const [priceMax, setPriceMax] = useState<string>("");
+  const filterParams = useAppSelector(selectFilterParams);
+
+  const [priceMin, setPriceMin] = useState<string>(() => getPrice(filterParams?.valueFrom));
+  const [priceMax, setPriceMax] = useState<string>(() => getPrice(filterParams?.valueTo));
 
   const [dataCount, setDataCount] = useState<number>(0);
 
@@ -55,18 +61,19 @@ export const FilterModal = ({
   useEffect(() => {
     const handleApply = () => {
       const categoryIds = [String(categoryId)];
-      const optionId = selectedSortFields.map(({ id }) => id);
+      const customFields = selectedSortFields.map(({ id }) => String(id));
       const valueFrom = Number(priceMin);
       const valueTo = Number(priceMax);
 
       const params = {
         filterId,
         categoryIds,
-        optionId,
+        customFields,
         valueFrom,
         valueTo,
       }
 
+      dispatch(setFilterParams(params));
       filterAnnouncements(params);
     }
 

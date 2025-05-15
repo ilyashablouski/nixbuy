@@ -6,14 +6,15 @@ import { useEffect, useState } from "react";
 import styles from './Announcements.module.scss';
 import { FilterModal } from "./components/FilterModal";
 import { getCategoryInfo } from "@/api";
-import { ICategory, ICustomFieldOption, IFilter } from "@/app/create-announcement/types";
+import { getAnnouncements } from "@/api/announcement/announcement";
+import { IAnnouncementsParams, ICategory, ICustomFieldOption, IFilter } from "@/app/create-announcement/types";
 import { AnnouncementCard } from "@/components/AnnouncementCard/AnnouncementCard";
 import { BackgroundSubstrate } from "@/components/BackgroundSubstrate";
 import { CustomTitle } from "@/components/CustomTitle";
 import { FilterChip } from "@/components/FilterChip";
 import { Portal } from "@/components/Portal";
-import { useAppSelector } from "@/store/hooks/hooks";
-import { selectFilteredAnnouncements } from "@/store/slices/announcement/announcementSlice";
+import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
+import { selectFilteredAnnouncements, selectFilterParams, setFilteredAnnouncements, setFilterParams } from "@/store/slices/announcement/announcementSlice";
 
 interface IProps {
   params: Promise<{ slug: string }>;
@@ -28,13 +29,25 @@ export default function Announcements({
   const [selectedSortFields, setSelectedSortFields] = useState<ICustomFieldOption[]>([]);
 
   const filteredAnnouncements = useAppSelector(selectFilteredAnnouncements);
+  const filterParams = useAppSelector(selectFilterParams);
+
   const router = useRouter();
+  const dispatch = useAppDispatch();
 
   const filteredCustomFields = activeChip.customFields?.filter((field) => field.id !== "price");
 
   useEffect(() => {
     getCategoryData();
   }, []);
+
+  useEffect(() => {
+    if (categoryData?.id) {
+      const id = String(categoryData.id);
+      const params = { categoryIds: [id] };
+      dispatch(setFilterParams(params))
+      filterAnnouncements(params)
+    }
+  }, [categoryData]);
 
   const getCategoryData = async () => {
     try {
@@ -43,6 +56,16 @@ export default function Announcements({
       setCategoryData(data?.data);
     } catch (e) {
       console.log(e)
+    }
+  }
+
+  const filterAnnouncements = async (params: IAnnouncementsParams) => {
+    try {
+      const data = await getAnnouncements(params);
+      const filteredData = data.data.data;
+      dispatch(setFilteredAnnouncements(filteredData));
+    } catch (e) {
+      console.log(e);
     }
   }
 
@@ -80,8 +103,18 @@ export default function Announcements({
   }
 
   const onClickFilter = (chip: IFilter) => {
+    const params: IAnnouncementsParams = {
+      categoryIds: [String(categoryData!.id)]
+    };
+
+    if (chip.id !== 0) {
+      params.filterId = chip.id;
+    }
+
     setActiveChip(chip);
     setSelectedSortFields([]);
+    dispatch(setFilterParams(params));
+    filterAnnouncements(params);
   }
 
   const onSelectSortFields = (newChip: ICustomFieldOption | null) => {
@@ -103,7 +136,14 @@ export default function Announcements({
 
   const removeSelectedField = (fieldId: number) => {
     const newFields = selectedSortFields.filter((field) => field.id !== fieldId);
+    console.log(newFields)
+    const newParams = {
+      ...filterParams,
+      customFields: newFields.map(({ id }) => String(id))
+    };
     setSelectedSortFields(() => newFields);
+    dispatch(setFilterParams(newParams));
+    filterAnnouncements(newParams);
   }
 
   return (

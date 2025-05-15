@@ -137,8 +137,9 @@ export interface IAnnouncementInfo {
 
 export interface IAnnouncementsParams {
   filterId?: number;
-  categoryIds: string[];
+  categoryIds?: string[];
   customFieldId?: number;
+  customFields?: string[];
   optionId?: number[];
   valueFrom?: number;
   valueTo?: number;

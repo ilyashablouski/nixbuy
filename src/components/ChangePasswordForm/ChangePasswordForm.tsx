@@ -1,6 +1,5 @@
 import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
-import Link from 'next/link';
 import { FC } from 'react';
 import { toast } from 'react-toastify';
 
@@ -9,8 +8,13 @@ import { CustomInput } from '../CustomInput';
 import styles from './changePasswordForm.module.scss';
 import { getServerToken, updateUserProfileReq } from '@/api';
 import { ForgotPasswordCaptionBtn } from '@/components/Auth/components/ForgotPasswordCaptionBtn';
+import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { CHANGE_PASSWORD_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
+import { CustomLink } from '@/components/CustomLink';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
+import { setChangePasswordFormValues } from '@/store/slices/auth/twoFactorAuthSlice';
 import { ErrorResponse } from '@/types/auth/auth';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
@@ -21,6 +25,8 @@ interface ForgotPasswordFormProps {
 }
 
 export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => {
+  const dispatch = useAppDispatch();
+
   const formik = useFormik({
     initialValues: {
       oldPassword: '',
@@ -38,9 +44,16 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
           data: { accessToken },
         } = await getServerToken();
 
-        await updateUserProfileReq(formData, accessToken);
+        const response = await updateUserProfileReq(formData, accessToken);
 
-        toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
+        if (response.data.twoFactorAuthenticationRequired) {
+          dispatch(setChangePasswordFormValues(data));
+          dispatch(setAuthPath(AUTH_PATHS.confirm2fa));
+          dispatch(setIsAuthPortal(true));
+        } else {
+          toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
+        }
+
         onClose(false);
       } catch (error: unknown) {
         const axiosError = error as AxiosError<ErrorResponse>;
@@ -52,9 +65,9 @@ export const ChangePasswordForm: FC<ForgotPasswordFormProps> = ({ onClose }) => 
 
   return (
     <form className={styles.form} onSubmit={formik.handleSubmit}>
-      <Link href="/" className={styles.logoLink}>
+      <CustomLink href="/" className={styles.logoLink}>
         <LogoIcon className={styles.logo} />
-      </Link>
+      </CustomLink>
       <CustomButton theme={'imageOutline'} onClick={() => onClose(false)} className={styles.close_icon}>
         <CloseIcon />
       </CustomButton>

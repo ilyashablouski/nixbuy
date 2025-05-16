@@ -18,7 +18,6 @@
   display: flex;
   gap: 8px;
   align-items: center;
-
   cursor: pointer;
 
   &:hover {
@@ -35,10 +34,9 @@
 
   &::before {
     content: "";
-
     width: 14px;
     height: 14px;
-
+    flex: 0 0 14px;
     border: 1px solid $border-disable;
     background: $bg-disable;
     border-radius: 4px;

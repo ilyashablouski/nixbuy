@@ -12,6 +12,7 @@ import { CustomParagraph } from '@/components/CustomParagraph';
 import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { resetRecoveryPassword, selectRecoveryData } from '@/store/slices/auth/recoveryPasswordSlice';
 
@@ -40,6 +41,7 @@ export const CreateNewPasswordForm = () => {
 
           dispatch(resetRecoveryPassword());
           dispatch(setIsUserAuth(true));
+          dispatch(setIsAuthPortal(false));
           toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
         } catch (error) {
           toast.error(RESPONSE_MESSAGES.unknownError);
@@ -63,6 +65,7 @@ export const CreateNewPasswordForm = () => {
         <CustomInput
           id="new_password"
           name="password"
+          type="password"
           placeholder="Новый пароль"
           value={formik.values.password}
           errorText={formik.errors.password}
@@ -73,6 +76,7 @@ export const CreateNewPasswordForm = () => {
         <CustomInput
           id="repeat_new_password"
           name="repeatPassword"
+          type="password"
           placeholder="Повторите пароль"
           value={formik.values.repeatPassword}
           errorText={formik.errors.repeatPassword}

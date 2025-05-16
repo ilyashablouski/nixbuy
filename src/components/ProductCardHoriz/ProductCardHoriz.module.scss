@@ -1,0 +1,66 @@
+.cardHoriz {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  column-gap: 12px;
+  border: 1px solid $inputs-default;
+  border-radius: 12px;
+
+  &Img {
+    position: relative;
+    flex: 1 0 80px;
+    max-width: 80px;
+    height: 48px;
+    border-radius: 8px;
+
+    @include media-max($md) {
+      width: 74px;
+      height: 44px;
+    }
+  }
+
+  &Content {
+    display: flex;
+    flex-direction: column;
+    row-gap: 4px;
+  }
+
+  &Description {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &Title {
+    display: inline-block;
+    max-width: 170px;
+    white-space: nowrap;
+    color: $text-primary;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &Price {
+    margin-left: 12px;
+    color: $text-green
+  }
+
+  &Owner {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 143%;
+    color: $text-tertiary;
+  }
+
+  &Dot {
+    display: inline-flex;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: $text-primary;
+  }
+}

@@ -113,7 +113,7 @@
     &:hover {
       border-color: $inputs-hover;
     }
-    
+
     &:focus {
       border-color: $inputs-focused;
       caret-color: $text-primary;
@@ -125,6 +125,13 @@
   position: absolute;
   left: 10px;
   top: 50%;
-
   transform: translateY(-50%);
+}
+
+.showPasswordIcon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
 }

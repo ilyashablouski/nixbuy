@@ -11,6 +11,7 @@ export const validationErrors = {
     matchesLetters: 'Пароль должен содержать буквы',
     matchesNumbers: 'Пароль должен содержать цифры',
     match: 'Пароли должны совпадать',
+    sameAsOld: 'Новый пароль должен отличаться от старого',
   },
   captcha: {
     required: 'Пройдите проверку',

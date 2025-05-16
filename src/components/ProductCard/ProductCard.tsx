@@ -1,7 +1,7 @@
-import Image, { StaticImageData } from "next/image";
-import { FC } from "react";
+import Image, { StaticImageData } from 'next/image';
+import { FC, ReactElement } from 'react';
 
-import styles from "./card.module.scss";
+import styles from './card.module.scss';
 
 type ProductCardProps = {
   title: string;
@@ -10,6 +10,7 @@ type ProductCardProps = {
   price: number;
   imgUrl: StaticImageData;
   statusText: string;
+  buyButton?: ReactElement;
 };
 
 export const ProductCard: FC<ProductCardProps> = ({
@@ -19,6 +20,7 @@ export const ProductCard: FC<ProductCardProps> = ({
   owner,
   price,
   statusText,
+  buyButton,
 }) => {
   return (
     <div className={styles.card}>
@@ -35,7 +37,7 @@ export const ProductCard: FC<ProductCardProps> = ({
       </div>
       <div className={styles.footer}>
         <p className={styles.price}>{price} ₽</p>
-        <div className={styles.status}>{statusText}</div>
+        {!!buyButton ? buyButton : <div className={styles.status}>{statusText}</div>}
       </div>
     </div>
   );

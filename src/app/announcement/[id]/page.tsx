@@ -4,6 +4,7 @@ import { SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './Announcement.module.scss';
+import PurchaseModal from '../components/PurchaseModal';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
@@ -97,6 +98,8 @@ export default function Announcement({ params }: IProps) {
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
+
+  const [isModalOpen, setIsModalOpen] = useState(false); 
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
@@ -213,6 +216,10 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
+  const handleConfirmPurchase = (operatorCheck: boolean, insurance: boolean) => {
+    handlePurchase(operatorCheck, insurance).then(() => setIsModalOpen(false));
+  };
+
   useEffect(() => {
     const socket = getSocket();
     if (!socket) return;
@@ -267,7 +274,12 @@ export default function Announcement({ params }: IProps) {
     }
 
     return (
-      <CustomButton type="button" theme="tertiary" className={styles.btn} onClick={handlePurchase}>
+      <CustomButton
+        type="button"
+        theme="tertiary"
+        className={styles.btn}
+        onClick={() => setIsModalOpen(true)}
+      >
         Купить
       </CustomButton>
     );
@@ -406,6 +418,11 @@ export default function Announcement({ params }: IProps) {
             />
           </div>
         )}
+       <PurchaseModal
+          isOpen={isModalOpen}
+          onConfirm={handleConfirmPurchase}
+          onClose={() => setIsModalOpen(false)}
+        />
       </div>
       <div ref={fullImage} className={styles.fullImage}>
         <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={onCloseFullImage}>

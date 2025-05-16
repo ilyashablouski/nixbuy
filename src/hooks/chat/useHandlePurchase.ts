@@ -6,7 +6,7 @@ import { formatPurchaseMessages } from '@/utils/messages';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
 
-type SendSystemMessage = (buyerMessageText: string, sellerMessageText: string) => Promise<void>;
+type SendSystemMessage = (buyerMessageText: string, sellerMessageText: string, options: { operatorCheck: boolean; insurance: boolean }) => Promise<void>;
 
 interface UseHandlePurchaseProps {
   product: IAnnouncementInfo | null;
@@ -15,7 +15,7 @@ interface UseHandlePurchaseProps {
 }
 
 const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHandlePurchaseProps) => {
-  const handlePurchase = async () => {
+  const handlePurchase = async (operatorCheck: boolean, insurance: boolean) => {
     if (!userID) {
       toast.error('Пользователь не авторизован или ID не получен');
       return;
@@ -31,7 +31,7 @@ const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHandlePurc
     const { buyerMessageText, sellerMessageText } = formatPurchaseMessages(product.title, formattedDeadline);
 
     try {
-      await sendSystemMessage(buyerMessageText, sellerMessageText);
+      await sendSystemMessage(buyerMessageText, sellerMessageText, { operatorCheck, insurance });
     } catch {
       toast.error('Ошибка при отправке сообщений о покупке');
     }

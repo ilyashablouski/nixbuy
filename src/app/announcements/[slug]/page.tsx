@@ -136,10 +136,9 @@ export default function Announcements({
 
   const removeSelectedField = (fieldId: number) => {
     const newFields = selectedSortFields.filter((field) => field.id !== fieldId);
-    console.log(newFields)
     const newParams = {
       ...filterParams,
-      customFields: newFields.map(({ id }) => String(id))
+      optionId: newFields.map(({ id }) => id)
     };
     setSelectedSortFields(() => newFields);
     dispatch(setFilterParams(newParams));

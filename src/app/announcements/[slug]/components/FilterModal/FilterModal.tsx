@@ -61,14 +61,14 @@ export const FilterModal = ({
   useEffect(() => {
     const handleApply = () => {
       const categoryIds = [String(categoryId)];
-      const customFields = selectedSortFields.map(({ id }) => String(id));
+      const optionId = selectedSortFields.map(({ id }) => id);
       const valueFrom = Number(priceMin);
       const valueTo = Number(priceMax);
 
       const params = {
         filterId,
         categoryIds,
-        customFields,
+        optionId,
         valueFrom,
         valueTo,
       }

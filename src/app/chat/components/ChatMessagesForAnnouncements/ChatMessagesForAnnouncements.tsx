@@ -19,18 +19,26 @@ import type { Message, ExtendedChatMessagesProps, CreateMessagePayload } from '.
 
 interface ExtendedChatMessagesPropsWithSend extends ExtendedChatMessagesProps {
   sendMessage: (text: string) => void;
+  timer?: number | null;
+  timerDuration?: number;
 }
 
-const ChatMessagesForAnnouncements = ({ chat, onBack, sendMessage }: ExtendedChatMessagesPropsWithSend) => {
+const ChatMessagesForAnnouncements = ({
+  chat,
+  onBack,
+  sendMessage,
+  timer,
+  timerDuration,
+}: ExtendedChatMessagesPropsWithSend) => {
   const user = useAppSelector(selectUser);
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
 
+  const chats = useAppSelector(selectChats);
+
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
-
-  const chats = useAppSelector(selectChats);
 
   const currentChat = useMemo(() => {
     return isSupport
@@ -112,25 +120,27 @@ const ChatMessagesForAnnouncements = ({ chat, onBack, sendMessage }: ExtendedCha
           online={currentChat?.online ?? false}
           onBack={onBack}
           className={styles.chatHeaderWithRadius}
+          timer={timer}
+          timerDuration={timerDuration}
         />
       </div>
       <div className={styles.messages_list}>
         {messages.length === 0 ? (
           <div className={styles.no_messages}>Напишите продавцу, чтобы начать диалог</div>
         ) : (
-            <MessagesList
-              chatId={chat.id}
-              messages={messages.map((msg: Message) => ({
-                id: msg.id,
-                text: msg.text,
-                createdAt: msg.createdAt ?? new Date().toISOString(),
-                senderId: msg.senderId,
-                read: msg.read,
-                chatId: msg.chatId,
-                messageType: msg.messageType,
-              }))}
-              ownerId={chat.owner ? String(chat.owner.id) : ''}
-            />
+          <MessagesList
+            chatId={chat.id}
+            messages={messages.map((msg: Message) => ({
+              id: msg.id,
+              text: msg.text,
+              createdAt: msg.createdAt ?? new Date().toISOString(),
+              senderId: msg.senderId,
+              read: msg.read,
+              chatId: msg.chatId,
+              messageType: msg.messageType,
+            }))}
+            ownerId={chat.owner ? String(chat.owner.id) : ''}
+          />
         )}
       </div>
       <div className={styles.input_area}>

@@ -1,39 +1,40 @@
-import dayjs from 'dayjs';
 import { toast } from 'react-toastify';
 
-import { formatDeadline } from '@/utils/dates';
 import { formatPurchaseMessages } from '@/utils/messages';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
 
-type SendSystemMessage = (buyerMessageText: string, sellerMessageText: string, options: { operatorCheck: boolean; insurance: boolean }) => Promise<void>;
-
 interface UseHandlePurchaseProps {
   product: IAnnouncementInfo | null;
-  sendSystemMessage: SendSystemMessage;
+  sendSystemMessage: (
+    buyerMessage: string,
+    sellerMessage: string,
+    options: { operatorCheck: boolean; insurance: boolean },
+    chatId: string | null,
+  ) => void;
   userID: string | null;
 }
 
-const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHandlePurchaseProps) => {
+export const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHandlePurchaseProps) => {
   const handlePurchase = async (operatorCheck: boolean, insurance: boolean) => {
-    if (!userID) {
-      toast.error('Пользователь не авторизован или ID не получен');
+    if (!product || !userID) {
+      toast.error('Ошибка: данные продукта или пользователя отсутствуют');
       return;
     }
 
-    if (!product) {
-      toast.error('Товар не найден');
-      return;
-    }
+    if (!operatorCheck) {
+      // Если проверка оператором не выбрана, отправляем сообщения сразу
+      const formattedDeadline = new Date(Date.now() + 24 * 60 * 60 * 1000).toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
 
-    const deadline = dayjs().add(24, 'hour');
-    const formattedDeadline = formatDeadline(deadline);
-    const { buyerMessageText, sellerMessageText } = formatPurchaseMessages(product.title, formattedDeadline);
+      const { buyerMessageText, sellerMessageText } = formatPurchaseMessages(product.title, formattedDeadline);
 
-    try {
-      await sendSystemMessage(buyerMessageText, sellerMessageText, { operatorCheck, insurance });
-    } catch {
-      toast.error('Ошибка при отправке сообщений о покупке');
+      await sendSystemMessage(buyerMessageText, sellerMessageText, { operatorCheck, insurance }, null);
     }
   };
 

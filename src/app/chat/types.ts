@@ -17,6 +17,8 @@ export interface ChatType {
     name: string;
     avatar: string;
   };
+  timer?: number | null;
+  timerDuration?: number;
 }
 
 export type ChatMessagesProps = {

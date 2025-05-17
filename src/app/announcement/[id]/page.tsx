@@ -23,6 +23,7 @@ import {
   useHandlePurchase,
   useHandleCreateChat,
   useSocketMessages,
+  useTimer, 
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -98,8 +99,9 @@ export default function Announcement({ params }: IProps) {
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
-
-  const [isModalOpen, setIsModalOpen] = useState(false); 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [operatorCheck, setOperatorCheck] = useState(false);
+  const [insurance, setInsurance] = useState(false);
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
@@ -128,6 +130,17 @@ export default function Announcement({ params }: IProps) {
     userID,
     dispatch,
     handleCreateChat,
+  });
+
+  const { timer, timerDuration } = useTimer({
+    initialDuration: operatorCheck ? 5 : 0, // поменять на 15 мин
+    onTimerEnd: () => {},
+    operatorCheck,
+    currentChatId,
+    sendSystemMessage,
+    insurance,
+    productTitle: product?.title || 'Продукт', 
+    price: product?.price || 0, 
   });
 
   useEffect(() => {
@@ -183,6 +196,10 @@ export default function Announcement({ params }: IProps) {
           toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
         }
       });
+
+      return () => {
+        socket.off(SubscribeEventEnum.GetChats);
+      };
     };
 
     checkExistingChat();
@@ -217,7 +234,11 @@ export default function Announcement({ params }: IProps) {
   };
 
   const handleConfirmPurchase = (operatorCheck: boolean, insurance: boolean) => {
-    handlePurchase(operatorCheck, insurance).then(() => setIsModalOpen(false));
+    setOperatorCheck(operatorCheck);
+    setInsurance(insurance);
+    handlePurchase(operatorCheck, insurance).then(() => {
+      setIsModalOpen(false);
+    });
   };
 
   useEffect(() => {
@@ -392,8 +413,10 @@ export default function Announcement({ params }: IProps) {
                 },
                 chatType: 'product_chat',
               }}
-              onBack={() => {}}
+              onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
+              timer={timer}
+              timerDuration={timerDuration}
             />
           </div>
         )}
@@ -415,10 +438,12 @@ export default function Announcement({ params }: IProps) {
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
+              timer={timer}
+              timerDuration={timerDuration}
             />
           </div>
         )}
-       <PurchaseModal
+        <PurchaseModal
           isOpen={isModalOpen}
           onConfirm={handleConfirmPurchase}
           onClose={() => setIsModalOpen(false)}

@@ -272,7 +272,7 @@ export default function Announcement({ params }: IProps) {
                       <Rating rating={product.owner.rating} />
                     </div>
                     <div className={styles.sellerInfoItem}>
-                      на Nixbuy с {getUserCreateDate(product.owner.createdAt)}
+                      на Nixbuy с {getUserCreateDate(product.owner.createdAt!)}
                     </div>
                   </div>
                 </div>

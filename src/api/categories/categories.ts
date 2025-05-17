@@ -12,7 +12,7 @@ export const getMainSearchCategories = (searchString?: string | null, isMain = t
     })
 }
 
-export const getCategoryInfo = (url: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+export const getCategoryInfo = (url: string, signal?: AbortSignal): Promise<AxiosResponse> => {
     return request({
         method: 'GET',
         url: API_PATHS.getCategoryInfo(url),

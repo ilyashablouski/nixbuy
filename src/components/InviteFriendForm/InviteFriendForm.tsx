@@ -24,8 +24,8 @@ type InviteFriendFormProps = {
 
 export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
   const [referralStats, setReferralStats] = useState<IReferralStatsResp['data'] | null>(null);
-  const [isBaloonVisible, setIsBaloonVisible] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isBaloonVisible, setIsBaloonVisible] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const referralLink = `${baseURL}register?ref=${referralStats?.code}`;
 

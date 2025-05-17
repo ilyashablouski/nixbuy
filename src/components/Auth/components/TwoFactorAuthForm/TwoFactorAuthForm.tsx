@@ -1,14 +1,13 @@
 'use client';
 
-import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import { ChangeEvent, FC, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './TwoFactorAuthForm.module.scss';
-import { generate2faQrCode, getServerToken, logInUser, send2faQrCode, setServerToken } from '@/api';
+import { generate2faQrCode, getServerToken, send2faQrCode } from '@/api';
+import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { TWO_FACTOR_AUTHENTICATION_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
@@ -16,25 +15,28 @@ import { CustomParagraph } from '@/components/CustomParagraph';
 import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { SPINNER_DATA_URL } from '@/constants/urls';
-import { useAppDispatch } from '@/store/hooks/hooks';
-import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { setTwoFactorAuthenticationEnabled, setUser } from '@/store/slices/user/userSlice';
-import { ErrorResponse, ICredentials } from '@/types/auth/auth';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { currentAuthPath, resetAuthPath } from '@/store/slices/auth/authSlice';
+import { setTwoFactorAuthenticationEnabled } from '@/store/slices/user/userSlice';
+import { ICredentials } from '@/types/auth/auth';
 
 interface ITwoFactorAuthFormProps {
   type: 'confirm' | 'enable';
   onClose: () => void;
+  sendReqWithCode?: (code: string, formData?: any) => Promise<void>;
   credentials?: ICredentials;
 }
 
 export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
   type,
   onClose,
+  sendReqWithCode,
+  //Todo: refactor this logic & move to 2fa slice
   credentials = { login: '', password: '' },
 }) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
-  const router = useRouter();
+  const currentPath = useAppSelector(currentAuthPath);
 
   const formik = useFormik({
     initialValues: {
@@ -58,39 +60,25 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
           const { ok, message } = response.data;
           dispatch(setTwoFactorAuthenticationEnabled(ok));
           toast.success(type === 'enable' ? `${message}` : 'Код успешно подтвержден');
-          onClose();
         } catch (error) {
           toast.error(RESPONSE_MESSAGES.unknownError);
           console.error(error);
         }
       } else {
-        try {
-          const logInUserResp = await logInUser({ ...credentials, code: data.twoFactorAuthenticationCode });
-
-          if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
-            throw new Error(
-              `Failed to log in user. Status: ${logInUserResp.status}. Access token or refresh token is missing`,
-            );
+        switch (currentPath) {
+          case AUTH_PATHS.logInSteps.logInConfirm2fa: {
+            await sendReqWithCode!(data.twoFactorAuthenticationCode, credentials);
+            break;
           }
-
-          const setTokenResp = await setServerToken({
-            accessToken: logInUserResp.data.accessToken,
-            refreshToken: logInUserResp.data.refreshToken,
-          });
-
-          if (setTokenResp.status !== 200) {
-            throw new Error(`Failed to set server tokens. Status: ${setTokenResp.status}`);
+          case AUTH_PATHS.confirm2fa: {
+            await sendReqWithCode!(data.twoFactorAuthenticationCode);
+            break;
           }
-          dispatch(setUser(logInUserResp.data.user));
-          dispatch(setIsUserAuth(true));
-          router.push('/');
-        } catch (error: unknown) {
-          const axiosError = error as AxiosError<ErrorResponse>;
-          toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
-          console.error(RESPONSE_MESSAGES.unknownError, error);
         }
-        onClose();
       }
+
+      onClose();
+      dispatch(resetAuthPath());
     },
   });
 

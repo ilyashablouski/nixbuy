@@ -155,6 +155,9 @@ export default function Announcements({
             height={280}
             alt="Баннер"
             className={styles.banner}
+            quality={100}
+            unoptimized={true} 
+            priority
           />
         )}
         <div>

@@ -4,6 +4,7 @@ import classNames from "classnames";
 
 import { userMenuData, userNotificationData } from "./constants";
 import styles from "./UserMenu.module.scss";
+import CustomChatForHeader from "@/components/CustomChatForHeader/CustomChatForHeader";
 import { CustomDropdownForNotification } from "@/components/CustomDropdownForNotification";
 import CustomDropdownForUserMenu from "@/components/CustomDropdownForUserMenu/CustomDropdownForUserMenu";
 import { useAppSelector } from "@/store/hooks/hooks";
@@ -23,6 +24,7 @@ export const UserMenu = () => {
         userNotificationData={userNotificationData}
         hasImage
       />
+      <CustomChatForHeader/>
     </div>
   );
 };

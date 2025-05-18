@@ -14,8 +14,8 @@ interface UseTimerProps {
     chatId: string | null,
   ) => void;
   insurance: boolean;
-  productTitle: string; 
-  price: number; // цену добавить
+  productTitle: string;
+  price: number;
 }
 
 const useTimer = ({
@@ -31,6 +31,7 @@ const useTimer = ({
   const [timer, setTimer] = useState<number | null>(null);
   const [timerDuration, setTimerDuration] = useState<number>(0);
   const [isConfirmationSent, setIsConfirmationSent] = useState(false);
+  const [isOperatorMessageSent, setIsOperatorMessageSent] = useState(false);
 
   const getDeadline = () => {
     const now = new Date();
@@ -45,7 +46,7 @@ const useTimer = ({
   };
 
   useEffect(() => {
-    if (initialDuration > 0 && operatorCheck && !timer) {
+    if (initialDuration > 0 && operatorCheck && !timer && !isOperatorMessageSent) {
       setTimerDuration(initialDuration);
       setTimer(initialDuration);
 
@@ -56,9 +57,10 @@ const useTimer = ({
           { operatorCheck: false, insurance },
           currentChatId,
         );
+        setIsOperatorMessageSent(true);
       }
     }
-  }, [initialDuration, operatorCheck, timer, currentChatId, sendSystemMessage, insurance]);
+  }, [initialDuration, operatorCheck, timer, currentChatId, sendSystemMessage, insurance, isOperatorMessageSent]);
 
   useEffect(() => {
     let timerInterval: NodeJS.Timeout;
@@ -90,13 +92,13 @@ const useTimer = ({
       const buyerMessageText = `✅ Всё супер с этим объявлением!\nОператор проверил — заказ подтверждён.\n${originalBuyerMessage}`;
 
       sendSystemMessage(
-        buyerMessageText, 
+        buyerMessageText,
         sellerMessageText,
         { operatorCheck: false, insurance },
         currentChatId,
       );
-      setTimerDuration(24 * 60 * 60); // 24 заменить на неделю 
-      setTimer(24 * 60 * 60);
+      setTimerDuration(7 * 24 * 60 * 60);
+      setTimer(7 * 24 * 60 * 60);
       setIsConfirmationSent(true);
       if (onTimerEnd) onTimerEnd(currentChatId);
     }

@@ -11,15 +11,32 @@ interface UseHandlePurchaseProps {
     sellerMessage: string,
     options: { operatorCheck: boolean; insurance: boolean },
     chatId: string | null,
-  ) => void;
+  ) => Promise<any>;
   userID: string | null;
 }
 
+interface ChatData {
+  id: string;
+  name: string;
+  avatar: string;
+  customerId: number;
+  owner: {
+    id: number;
+    name: string;
+    avatar: string;
+  };
+  chatType: string;
+}
+
+interface HandlePurchaseResult {
+  chatData: ChatData | null;
+}
+
 export const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHandlePurchaseProps) => {
-  const handlePurchase = async (operatorCheck: boolean, insurance: boolean) => {
+  const handlePurchase = async (operatorCheck: boolean, insurance: boolean): Promise<HandlePurchaseResult> => {
     if (!product || !userID) {
       toast.error('Ошибка: данные продукта или пользователя отсутствуют');
-      return;
+      return { chatData: null };
     }
 
     if (!operatorCheck) {
@@ -34,8 +51,12 @@ export const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHan
 
       const { buyerMessageText, sellerMessageText } = formatPurchaseMessages(product.title, formattedDeadline);
 
-      await sendSystemMessage(buyerMessageText, sellerMessageText, { operatorCheck, insurance }, null);
+      const chatData = await sendSystemMessage(buyerMessageText, sellerMessageText, { operatorCheck, insurance }, null);
+      return { chatData };
     }
+
+    const chatData = await sendSystemMessage('', '', { operatorCheck, insurance }, null);
+    return { chatData };
   };
 
   return handlePurchase;

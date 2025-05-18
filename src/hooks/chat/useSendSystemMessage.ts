@@ -19,7 +19,6 @@ interface UseSendSystemMessageProps {
 
 const useSendSystemMessage = ({
   currentChatId,
-  setCurrentChatId,
   product,
   userID,
   dispatch,
@@ -41,33 +40,6 @@ const useSendSystemMessage = ({
       return;
     }
 
-    const effectiveChatId = chatId || currentChatId;
-
-    // Создание чата, если он ещё не существует
-    if (!effectiveChatId) {
-      const createChatPayload = {
-        customerId: Number(userID),
-        ownerId: product.owner.id,
-        productId: product.id,
-        type: 'product_chat',
-      };
-
-      // Исправляем событие на CreateChat
-      socket.emit(SubscribeEventEnum.CreateMessage, createChatPayload);
-
-      await new Promise<void>((resolve, reject) => {
-        socket.once(SubscribeEventEnum.CreateMessage, (payload) => {
-          if (payload.ok && payload.data?.chat?.id) {
-            setCurrentChatId(payload.data.chat.id);
-            resolve();
-          } else {
-            toast.error('Не удалось создать чат: ' + (payload.message || 'Неизвестная ошибка'));
-            reject(new Error(payload.message || 'Ошибка создания чата'));
-          }
-        });
-      });
-    }
-
     const finalChatId = currentChatId || (await new Promise<string>((resolve) => {
       const checkChatId = setInterval(() => {
         if (currentChatId) {
@@ -86,77 +58,52 @@ const useSendSystemMessage = ({
       return;
     }
 
-    // Отправка системного сообщения покупателю
-    const buyerMessagePayload = {
-      chatId: finalChatId,
-      text: buyerMessageText,
-      senderId: 'system',
-      messageType: MessageTypeEnum.SYSTEM,
-    };
-    socket.emit(SubscribeEventEnum.CreateMessage, buyerMessagePayload);
-
-    const buyerSystemMessage: Message = {
-      id: `system_buyer_${Date.now()}`,
-      chatId: finalChatId,
-      senderId: 'system',
-      text: buyerMessageText,
-      createdAt: new Date().toISOString(),
-      messageType: MessageTypeEnum.SYSTEM,
-    };
-    dispatch(
-      addMessage({
-        message: buyerSystemMessage,
-        userId: String(userID),
-        customerId: Number(userID),
-      }),
-    );
-
-    // Отправка системного сообщения продавцу
-    const sellerMessagePayload = {
-      chatId: finalChatId,
-      text: sellerMessageText,
-      senderId: 'system',
-      messageType: MessageTypeEnum.SYSTEM,
-    };
-    socket.emit(SubscribeEventEnum.CreateMessage, sellerMessagePayload);
-
-    const sellerSystemMessage: Message = {
-      id: `system_seller_${Date.now()}`,
-      chatId: finalChatId,
-      senderId: 'system',
-      text: sellerMessageText,
-      createdAt: new Date().toISOString(),
-      messageType: MessageTypeEnum.SYSTEM,
-    };
-    dispatch(
-      addMessage({
-        message: sellerSystemMessage,
-        userId: String(userID),
-        customerId: Number(userID),
-      }),
-    );
-
-    if (options.operatorCheck && finalChatId) {
-      const operatorMessage = 'Ваш заказ проверяет оператор. Ожидайте 15 минут.';
-      const operatorPayload = {
+    if (buyerMessageText) {
+      const buyerMessagePayload = {
         chatId: finalChatId,
-        text: operatorMessage,
+        text: buyerMessageText,
         senderId: 'system',
         messageType: MessageTypeEnum.SYSTEM,
       };
-      socket.emit(SubscribeEventEnum.CreateMessage, operatorPayload);
+      socket.emit(SubscribeEventEnum.CreateMessage, buyerMessagePayload);
 
-      const operatorSystemMessage: Message = {
-        id: `system_operator_${Date.now()}`,
+      const buyerSystemMessage: Message = {
+        id: `system_buyer_${Date.now()}`,
         chatId: finalChatId,
         senderId: 'system',
-        text: operatorMessage,
+        text: buyerMessageText,
         createdAt: new Date().toISOString(),
         messageType: MessageTypeEnum.SYSTEM,
       };
       dispatch(
         addMessage({
-          message: operatorSystemMessage,
+          message: buyerSystemMessage,
+          userId: String(userID),
+          customerId: Number(userID),
+        }),
+      );
+    }
+
+    if (sellerMessageText) {
+      const sellerMessagePayload = {
+        chatId: finalChatId,
+        text: sellerMessageText,
+        senderId: 'system',
+        messageType: MessageTypeEnum.SYSTEM,
+      };
+      socket.emit(SubscribeEventEnum.CreateMessage, sellerMessagePayload);
+
+      const sellerSystemMessage: Message = {
+        id: `system_seller_${Date.now()}`,
+        chatId: finalChatId,
+        senderId: 'system',
+        text: sellerMessageText,
+        createdAt: new Date().toISOString(),
+        messageType: MessageTypeEnum.SYSTEM,
+      };
+      dispatch(
+        addMessage({
+          message: sellerSystemMessage,
           userId: String(userID),
           customerId: Number(userID),
         }),

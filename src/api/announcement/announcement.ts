@@ -5,9 +5,9 @@ import { request } from "../utils"
 import { IAnnouncementsParams, ICreateAnnouncement } from "@/app/create-announcement/types"
 
 export const createAnnouncement = (
-  data: ICreateAnnouncement, 
-  isFree: boolean, 
-  accessToken: string, 
+  data: ICreateAnnouncement,
+  isFree: boolean,
+  accessToken: string,
   signal?: AbortSignal
 ): Promise<AxiosResponse> => {
 
@@ -56,7 +56,19 @@ export const createPaidAnnouncement = (data: ICreateAnnouncement, signal?: Abort
   })
 }
 
-export const getAnnouncementInfo = (id: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+export const editAnnouncement = (data: any, accessToken: string, signal?: AbortSignal): Promise<AxiosResponse> => {
+  return request({
+    method: 'PUT',
+    url: API_PATHS.announcement.edit,
+    data,
+    signal,
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  })
+}
+
+export const getAnnouncementInfo = (id: string, signal?: AbortSignal): Promise<AxiosResponse> => {
   return request({
     method: 'GET',
     url: API_PATHS.announcement.getById(id),

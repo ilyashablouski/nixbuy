@@ -50,7 +50,7 @@ export const Uploader = ({ onChangeValue, loadedImages }: IProps) => {
     if (loadedImages?.length) {
       setAndReadFiles(loadedImages)
     }
-  }, []);
+  }, [loadedImages]);
 
   const checkMimeType = (event: ChangeEvent<HTMLInputElement>) => {
     const target = (event.target as HTMLInputElement);

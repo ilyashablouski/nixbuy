@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -44,6 +45,7 @@ interface ChatCreatedPayload {
 
 export default function Announcement({ params }: IProps) {
   const dispatch = useAppDispatch();
+  const router = useRouter();
   const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const user = useAppSelector(authedUser);
   const fullImage = useRef<HTMLImageElement | null>(null);
@@ -193,7 +195,14 @@ export default function Announcement({ params }: IProps) {
   const renderActionButton = () => {
     if (isUserOwner) {
       return (
-        <CustomButton type="button" theme="outline2" className={styles.btn}>
+        <CustomButton
+          type="button"
+          theme="outline2"
+          className={styles.btn}
+          onClick={() => {
+            router.push(`${product?.id}/edit`)
+          }}
+        >
           Редактировать
         </CustomButton>
       );
@@ -304,7 +313,7 @@ export default function Announcement({ params }: IProps) {
                   avatar: product.owner.avatar || '',
                 },
               }}
-              onBack={() => {}}
+              onBack={() => { }}
               sendMessage={sendMessage}
             />
           </div>

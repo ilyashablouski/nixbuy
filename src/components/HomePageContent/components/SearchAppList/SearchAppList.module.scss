@@ -48,6 +48,8 @@
   }
 
   .img {
+    border-radius: 16px;
+    
     @include media-max($md) {
       width: 66px;
       height: 66px;

@@ -1,0 +1,140 @@
+.main {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .title {
+    color: white;
+    margin: 2rem 17rem;
+    font-size: 2.5rem;
+    text-align: left;
+    width: 1176px;
+    margin: 2rem auto;
+  }
+
+  .chat_container {
+    display: flex;
+    width: 100%;
+    max-width: 1176px;
+    margin: 0 auto 10rem;
+    border: 1px solid rgba(#fff, 22%);
+    border-radius: 12px;
+    background-color: $bg-background;
+    height: 700px;
+  }
+
+  .chat_sidebar {
+    width: 30%;
+    max-width: 400px;
+    min-width: 250px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    border: 1px solid #303655;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    .no_results {
+      color: white;
+      text-align: center;
+    }
+  }
+
+  .chat_main {
+    flex: 1;
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: visible;
+  }
+
+ 
+   @media (max-width:  1176px) {
+    .title {
+      display: none;
+    }
+  }
+  @media (max-width: 1024px) {
+    .chat_sidebar {
+      width: 35%;
+      min-width: 200px;
+    }
+
+    .title {
+      margin: 2rem;
+      font-size: 2rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .chat_container {
+      flex-direction: column;
+      border-radius: 0;
+      width: 100%;
+      margin: 0;
+      margin-top: 80px;
+      max-width: none;
+
+      border: 0;
+    }
+
+    .chat_sidebar {
+      display: flex;
+      width: 100%;
+      max-width: none;
+      min-width: none;
+      border: 0;
+      border-radius: 0;
+      max-height: none;
+      display: block;
+    }
+
+    .chat_main {
+      width: 100%;
+      border-radius: 0;
+      overflow: visible;
+      min-height: calc(100vh - 5rem);
+      display: none;
+    }
+
+    .chat_main__active {
+      display: flex;
+    }
+
+    .chat_sidebar__hidden {
+      display: none;
+    }
+
+    .title {
+      display: none;
+    }
+  }
+
+  @media (width: 768px) {
+    .chat_container {
+      margin: 0px;
+    }
+    height: 556px;
+  }
+
+  @media (max-width: 480px) {
+    .title {
+      display: none;
+    }
+
+    .chat_container {
+      margin-top: 60px;
+      max-height: 100%;
+    }
+
+    .chat_main {
+      min-height: 100vh;
+    }
+  }
+}

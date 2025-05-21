@@ -15,13 +15,19 @@
 
     padding: 12px 0;
 
-    background: $bg-background; 
+    background: $bg-background;
   }
 
   & .wrapper {
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+}
+
+.modal {
+  @include media-max($md) {
+    height: calc(100% - 70px) !important;
   }
 }
 
@@ -55,25 +61,16 @@
   }
 }
 
-.rightWrapper {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-
-  width: 100%;
-  height: 44px;
-
-  @include media-max($md) {
-    width: unset;
-    height: 40px;
-  }
+.logInBtn {
+  height: 100%;
 }
 
-.createAnnouncementLink {
-  display: flex;
-  align-items: center;
 
-  @include media-max($md) {
-    display: none;
+.closeIcon {
+  width: 24px;
+  height: 24px;
+
+  & path {
+    fill: $icons-primary-2;
   }
 }

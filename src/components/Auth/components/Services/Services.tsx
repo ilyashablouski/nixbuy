@@ -1,12 +1,11 @@
-'use client'
+"use client";
 
-import * as VKID from '@vkid/sdk';
+import * as VKID from "@vkid/sdk";
 import { FC } from "react";
 import { toast } from "react-toastify";
 
 import styles from "./Services.module.scss";
 import { API_PATHS } from "@/api/API_PATHS";
-import { googleLogin } from "@/api/auth/auth";
 import useTelegramAuth from "@/components/Auth/components/TelegramAuth/useTelegramAuth";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomParagraph } from "@/components/CustomParagraph";
@@ -20,13 +19,11 @@ interface IProps {
   title: string;
 }
 
-export const Services: FC<IProps> = ({title}) => {
-
+export const Services: FC<IProps> = ({ title }) => {
   const onGoogleClick = async () => {
     try {
-      const resp = await googleLogin();
-      window.location.href = resp.data.redirectUrl
-
+      window.location.href =
+        process.env.NEXT_PUBLIC_BASE_URL + API_PATHS.auth.googleLogin;
     } catch (error) {
       toast.error(RESPONSE_MESSAGES.unknownError);
       console.error(error);
@@ -40,7 +37,7 @@ export const Services: FC<IProps> = ({title}) => {
       app: Number(process.env.NEXT_PUBLIC_VK_CLIENT_ID),
       redirectUrl: `${baseURL}${API_PATHS.auth.VKCallback}`,
       scope: "email profile",
-      mode: VKID.ConfigAuthMode.InNewTab
+      mode: VKID.ConfigAuthMode.InNewTab,
     });
     try {
       VKID.Auth.login().catch((error) => {
@@ -65,20 +62,20 @@ export const Services: FC<IProps> = ({title}) => {
   //   }
   // };
 
-  const {startTelegramAuth} = useTelegramAuth()
+  const { startTelegramAuth } = useTelegramAuth();
 
   return (
     <div className={styles.root}>
       <CustomParagraph as="b3">{title}</CustomParagraph>
       <div className={styles.btnsWrapper}>
         <CustomButton theme="imageOutline" onClick={onGoogleClick}>
-          <GoogleIcon/>
+          <GoogleIcon />
         </CustomButton>
         <CustomButton theme="imageOutline" onClick={onVKClick}>
-          <VKIcon/>
+          <VKIcon />
         </CustomButton>
         <CustomButton theme="imageOutline" onClick={startTelegramAuth}>
-          <TelegramIcon/>
+          <TelegramIcon />
         </CustomButton>
       </div>
     </div>

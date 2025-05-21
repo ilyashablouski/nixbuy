@@ -1,4 +1,5 @@
-import { IRespSkilet } from "../common";
+import { IRespSkillet } from '@/types/common';
+import { IUserReviewDTO } from '@/types/user/user';
 
 export interface ICreateUserReqData {
   name: string;
@@ -30,7 +31,7 @@ export interface ISetRecoveryPasswordData {
   newPassword: string;
 }
 
-export interface ICreateUserResp extends IRespSkilet {
+export interface IUserRespDTO extends IRespSkillet {
   data: IUserRespData;
 }
 
@@ -40,13 +41,17 @@ export interface ILogInUserResp {
   user: IUserRespData;
 }
 
+export interface IRespIf2faEnabled {
+  twoFactorAuthenticationRequired?: boolean;
+}
+
 export interface IRecoveryPasswordTokens {
   refreshToken: string;
   accessToken: string;
 }
 
 export interface IRecoveryPasswordResp {
-  data: IRecoveryPasswordTokens
+  data: IRecoveryPasswordTokens;
   message: string;
   ok: boolean;
 }
@@ -55,12 +60,36 @@ export interface IUserRespData {
   id: number;
   name: string;
   email: string;
-  avatar: string;
+  avatar: string | null;
   shortName: string;
   balance: number;
+  createdAt: string;
+  rating: string;
+  reviews: Array<IUserReviewDTO> | [];
+  isTelegramNotificationsEnabled: boolean;
+  isTwoFactorAuthenticationEnabled: boolean;
 }
 
-export interface ErrorResponse  {
+export interface ITwoFactorAuthCodeData {
+  twoFactorAuthenticationCode: string;
+}
+
+export interface ITwoFactorAuthCodeResp {
+  ok: boolean;
+  message: string;
+}
+
+export interface ICredentials {
+  login: string;
+  password: string;
+}
+
+export interface IChangePasswords {
+  oldPassword: string;
+  newPassword: string;
+}
+
+export interface ErrorResponse {
   statusCode: number;
   error: string;
   message: string;

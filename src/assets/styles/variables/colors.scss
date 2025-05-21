@@ -2,9 +2,12 @@
 $bg-background: #01072b;
 $bg-blur: blur(24px); //for backdrop-filter
 $bg-overlay-color: #01072b80;
+$bg-overlay-1: #ffffff08;
+$bg-overlay-hovered-color: #01072bb3;
 $bg-overlay-blur: blur(40px); //for backdrop-filter
 $bg-note: #0C1036;
 $bg-disable: #FFFFFF1F;
+$bg-overflow-gradient: linear-gradient(#01072B00 0%, #01072B 100%);
 
 // text
 $text-primary-inv: #01072b;
@@ -67,3 +70,4 @@ $extra-bunner2: #ec704b;
 //border
 $border-divider: #374151;
 $border-disable: #FFFFFF38;
+$border-hovered: #fffffff5;

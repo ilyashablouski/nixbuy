@@ -26,16 +26,18 @@
   }
 
   & .btn {
-    display: none;
+    position: absolute;
+    right: 36px;
+    bottom: 28px;
+    margin-top: 22px;
+    width: fit-content;
+    height: 44px;
+    flex: 0 0 44px;
 
     @include media-max($md) {
-      display: flex;
+      position: static;
       justify-content: center;
-      align-items: center;
-
-      height: 44px;
-
-      margin-top: 20px;
+      width: 100%;
     }
   }
 }

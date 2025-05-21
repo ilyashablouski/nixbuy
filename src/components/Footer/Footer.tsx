@@ -1,3 +1,6 @@
+"use client"
+import { usePathname } from 'next/navigation';
+
 import { CustomLink } from '../CustomLink'
 import { WidthWrapper } from '../WidthWrapper'
 import { Copyright } from './components/Copyright'
@@ -7,7 +10,11 @@ import { Socials } from './components/Socials'
 import styles from './Footer.module.scss'
 
 export const Footer = () => {
-    return <footer className={styles.root}>
+    const pathname = usePathname(); 
+    const isChatPage = pathname?.startsWith('/chat');
+    const footerClassName = `${styles.root} ${isChatPage ? styles.hideOnMobileChat : ''}`;
+
+    return <footer className={footerClassName}>
         <WidthWrapper className={styles.wrapper}>
             <div className={styles.topWrapper}>
                 <Socials />
@@ -24,4 +31,4 @@ export const Footer = () => {
             </div>
         </WidthWrapper>
     </footer>
-}
+};

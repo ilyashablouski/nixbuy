@@ -1,0 +1,35 @@
+.card {
+	padding: 12px 24px;
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	color: $text-primary;
+	font-size: 14px;
+	font-weight: 500;
+	background-color: $bg-note;
+	border: 1px solid $extra-border;
+	border-radius: 12px;
+	cursor: pointer;
+
+	& .cardLeft {
+		display: flex;
+		align-items: baseline;
+		column-gap: 12px;
+	}
+
+	& .cardRightGreen {
+		color: $text-green;
+	}
+
+	& .cardRightYellow {
+		color: $buttons-primary-default;
+	}
+}
+
+.cardSelectedGreen {
+	border: 1px solid $extra-success;
+}
+
+.cardSelectedYellow {
+	border: 1px solid $buttons-primary-default;
+}

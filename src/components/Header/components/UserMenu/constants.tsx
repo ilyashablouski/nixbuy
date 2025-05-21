@@ -5,13 +5,11 @@ import Image1 from "@/assets/icons/temporaryPng/image1.png";
 import AccountIcon from "@/assets/icons/userMenu/Account.svg";
 import BagIcon from "@/assets/icons/userMenu/Bag.svg";
 import CardIcon from "@/assets/icons/userMenu/Card.svg";
-import SettingsIcon from "@/assets/icons/userMenu/Settings.svg";
 
 export const userMenuData: IUserMenuData[] = [
-  { id: "Профиль", text: "Профиль", icon: AccountIcon },
-  { id: "Мои товары", text: "Мои товары", icon: BagIcon },
-  { id: "Финансы", text: "Финансы", icon: CardIcon },
-  { id: "Настройки", text: "Настройки", icon: SettingsIcon },
+  { id: "Профиль", text: "Профиль", icon: AccountIcon, link: "/account" },
+  { id: "Мои товары", text: "Мои товары", icon: BagIcon, link: "/" },
+  { id: "Финансы", text: "Финансы", icon: CardIcon, link: "/finances" },
 ];
 
 export const userNotificationData: INotificationData[] = [

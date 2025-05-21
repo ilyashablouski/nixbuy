@@ -27,17 +27,12 @@
 
   & .btn {
     align-self: flex-end;
-
     height: 44px;
-
     margin-top: 22px;
 
     @include media-max($md) {
       align-self: unset;
-
       justify-content: center;
-
-      margin-top: 20px;
     }
   }
 }

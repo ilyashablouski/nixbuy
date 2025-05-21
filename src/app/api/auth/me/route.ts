@@ -1,22 +1,24 @@
-import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
 
-import { checkLogin } from "@/api/auth/auth";
-import { refreshAccessToken } from "@/api/token/token";
+import { checkLogin } from '@/api/auth/auth';
+import { refreshAccessToken } from '@/api/token/token';
 
 export async function GET() {
   const cookiesStore = await cookies();
-  const accessToken = cookiesStore.get("accessToken")?.value;
-  const refreshToken = cookiesStore.get("refreshToken")?.value;
+  const accessToken = cookiesStore.get('accessToken')?.value;
+  const refreshToken = cookiesStore.get('refreshToken')?.value;
 
   if (!accessToken && !refreshToken) {
     return NextResponse.json({ isAuth: false }, { status: 401 });
   }
 
   try {
-    const userResponse = await checkLogin(accessToken!);
-    if (userResponse?.data) {
-      return NextResponse.json({ isAuth: true, user: userResponse.data }, { status: 200 });
+    if (accessToken) {
+      const userResponse = await checkLogin(accessToken);
+      if (userResponse?.data) {
+        return NextResponse.json({ isAuth: true, user: userResponse.data }, { status: 200 });
+      }
     }
 
     if (!refreshToken) {
@@ -29,14 +31,18 @@ export async function GET() {
     }
 
     const newAccessToken = refreshResponse.data.accessToken;
+    const userResponse = await checkLogin(newAccessToken);
 
-    const responseWithCookies = NextResponse.json({ isAuth: true, user: userResponse?.data }, { status: 200 });
+    const responseWithCookies = NextResponse.json(
+      { isAuth: true, user: userResponse?.data },
+      { status: 200 },
+    );
 
-    responseWithCookies.cookies.set("accessToken", newAccessToken, { httpOnly: true });
+    responseWithCookies.cookies.set('accessToken', newAccessToken, { httpOnly: true });
 
     return responseWithCookies;
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ isAuth: false, error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ isAuth: false, error: 'Internal server error' }, { status: 500 });
   }
 }

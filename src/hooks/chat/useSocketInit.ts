@@ -53,7 +53,7 @@ const useSocketInit = () => {
       socketInitialized.current = true;
 
       socket.on('connect', () => {
-        socket.emit(SubscribeEventEnum.JoinRooms);
+        // socket.emit(SubscribeEventEnum.JoinRooms);
         socket.emit(SubscribeEventEnum.GetChats);
 
         socket.on(SubscribeEventEnum.GetChats, (payload: GetChatsPayload) => {

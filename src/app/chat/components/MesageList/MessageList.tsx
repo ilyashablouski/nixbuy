@@ -54,12 +54,12 @@ const MessagesList = memo(
 
             // Фильтрация системных сообщений
             if (isSystemMessage) {
-              // Сообщение о заморозке денег видит только продавец
-              if (msg.text.includes('Покупатель перевел оплату') || msg.text.includes('Деньги заморожены')) {
-                if (!isSeller) return null; // Покупатель не видит это сообщение
-              }
-              // Остальные системные сообщения: покупатель — нечетные, продавец — четные
-              else if (isSeller && index % 2 === 0) {
+              if (
+                msg.text.includes('Покупатель перевел оплату') ||
+                msg.text.includes('Деньги заморожены')
+              ) {
+                if (!isSeller) return null;
+              } else if (isSeller && index % 2 === 0) {
                 // Продавец видит четные сообщения
               } else if (!isSeller && index % 2 === 1) {
                 // Покупатель видит нечетные сообщения
@@ -70,13 +70,13 @@ const MessagesList = memo(
 
             return (
               <div
-                key={msg.id}
+                key={`${msg.id}-${msg.createdAt}-${index}`} // Уникальный ключ
                 className={`${styles.message_wrapper} ${
                   isSystemMessage
                     ? styles.system_message_wrapper
                     : isOwnMessage
-                    ? styles.my_message_wrapper
-                    : styles.other_message_wrapper
+                      ? styles.my_message_wrapper
+                      : styles.other_message_wrapper
                 }`}
               >
                 <div
@@ -84,8 +84,8 @@ const MessagesList = memo(
                     isSystemMessage
                       ? styles.system_message
                       : isOwnMessage
-                      ? styles.my_message
-                      : styles.other_message
+                        ? styles.my_message
+                        : styles.other_message
                   }`}
                 >
                   {isSystemMessage && (

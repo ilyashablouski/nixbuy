@@ -11,11 +11,16 @@ import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
-import { addMessage, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
+import { addMessage, setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
 import { addMessageToSupportChat, selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
-import type { Message, ExtendedChatMessagesProps, CreateMessagePayload } from '../../types';
+import type {
+  Message,
+  ExtendedChatMessagesProps,
+  CreateMessagePayload,
+  GetMessagesPayload,
+} from '../../types';
 
 interface ExtendedChatMessagesPropsWithSend extends ExtendedChatMessagesProps {
   sendMessage: (text: string) => void;
@@ -99,11 +104,33 @@ const ChatMessagesForAnnouncements = ({
       }
     };
 
+    const handleGetMessages = (payload: GetMessagesPayload) => {
+      if (!payload?.ok || !Array.isArray(payload.data?.messages)) {
+        toast.error(payload?.message || 'Ошибка загрузки сообщений');
+        return;
+      }
+
+      if (typeof chat.customerId !== 'number') {
+        toast.error('Отсутствует customerId для чата');
+        return;
+      }
+      dispatch(
+        setMessages({
+          chatId: chat.id,
+          messages: payload.data.messages,
+          userId: String(user.id),
+          customerId: chat.customerId,
+        }),
+      );
+    };
+
     socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+    socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
     socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
       socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id]);
 

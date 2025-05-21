@@ -395,7 +395,7 @@ export default function Announcement({ params }: IProps) {
             {renderChatButton()}
           </div>
         </div>
-        {userID && (
+        {/* {userID && (
           <div
             className={`${styles.chatContainerFullScreen} ${isChatOpen || isUserOwner ? styles.active : ''}`}
           >
@@ -419,7 +419,7 @@ export default function Announcement({ params }: IProps) {
               timerDuration={timerDuration}
             />
           </div>
-        )}
+        )} */}
         {!isUserOwner && userID && !isChatOpen && (
           <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements

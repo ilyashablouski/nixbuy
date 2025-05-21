@@ -1,7 +1,7 @@
 import { Dispatch } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+// import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
 import { MessageTypeEnum } from '@/app/chat/types';
 import { addMessage } from '@/store/slices/chat/chatSlice';
@@ -26,7 +26,7 @@ const useSendSystemMessage = ({
   const sendSystemMessage = async (
     buyerMessageText: string,
     sellerMessageText: string,
-    options: { operatorCheck: boolean; insurance: boolean },
+    // options: { operatorCheck: boolean; insurance: boolean },
     chatId: string | null = null,
   ) => {
     const socket = getSocket();
@@ -59,13 +59,13 @@ const useSendSystemMessage = ({
     }
 
     if (buyerMessageText) {
-      const buyerMessagePayload = {
-        chatId: finalChatId,
-        text: buyerMessageText,
-        senderId: 'system',
-        messageType: MessageTypeEnum.SYSTEM,
-      };
-      socket.emit(SubscribeEventEnum.CreateMessage, buyerMessagePayload);
+      // const buyerMessagePayload = {
+      //   chatId: finalChatId,
+      //   text: buyerMessageText,
+      //   senderId: 'system',
+      //   messageType: MessageTypeEnum.SYSTEM,
+      // };
+      // socket.emit(SubscribeEventEnum.CreateMessage, buyerMessagePayload);
 
       const buyerSystemMessage: Message = {
         id: `system_buyer_${Date.now()}`,
@@ -85,13 +85,13 @@ const useSendSystemMessage = ({
     }
 
     if (sellerMessageText) {
-      const sellerMessagePayload = {
-        chatId: finalChatId,
-        text: sellerMessageText,
-        senderId: 'system',
-        messageType: MessageTypeEnum.SYSTEM,
-      };
-      socket.emit(SubscribeEventEnum.CreateMessage, sellerMessagePayload);
+      // const sellerMessagePayload = {
+      //   chatId: finalChatId,
+      //   text: sellerMessageText,
+      //   senderId: 'system',
+      //   messageType: MessageTypeEnum.SYSTEM,
+      // };
+      // socket.emit(SubscribeEventEnum.CreateMessage, sellerMessagePayload);
 
       const sellerSystemMessage: Message = {
         id: `system_seller_${Date.now()}`,

@@ -26,7 +26,7 @@ const useSendSystemMessage = ({
   const sendSystemMessage = async (
     buyerMessageText: string,
     sellerMessageText: string,
-    // options: { operatorCheck: boolean; insurance: boolean },
+    options: { operatorCheck: boolean; insurance: boolean },
     chatId: string | null = null,
   ) => {
     const socket = getSocket();

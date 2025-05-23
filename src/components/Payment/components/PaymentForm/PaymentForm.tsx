@@ -111,7 +111,7 @@ const PaymentForm = () => {
 
         <p className={commonStyles.footerAgreement}>
           Продолжая, вы соглашаетесь с
-          <CustomLink href="#" className={commonStyles.footerContractLink}>
+          <CustomLink href="/documents/contract.pdf" className={commonStyles.footerContractLink}>
             &nbsp;Договором между продавцом и покупателем
           </CustomLink>
         </p>

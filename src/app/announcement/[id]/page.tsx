@@ -133,7 +133,7 @@ export default function Announcement({ params }: IProps) {
   });
 
   const { timer, timerDuration } = useTimer({
-    initialDuration: operatorCheck ? 5 : 0, // поменять на 15 мин
+    initialDuration: operatorCheck ? 900 : 0, 
     onTimerEnd: () => {},
     operatorCheck,
     currentChatId,

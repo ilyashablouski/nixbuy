@@ -16,7 +16,7 @@ interface GetMessagesPayload {
   message?: string;
 }
 
-export const useSocketMessages = () => {
+const useSocketMessages = () => {
   const dispatch = useAppDispatch();
   const socketInitialized = useRef(false);
   const chatIdRef = useRef<string | null>(null);
@@ -93,3 +93,5 @@ export const useSocketMessages = () => {
     };
   }, []);
 };
+
+export default useSocketMessages;

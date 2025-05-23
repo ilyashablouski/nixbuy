@@ -11,26 +11,39 @@ import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
-import { addMessage, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
+import { addMessage, setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
 import { addMessageToSupportChat, selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
-import type { Message, ExtendedChatMessagesProps, CreateMessagePayload } from '../../types';
+import type {
+  Message,
+  ExtendedChatMessagesProps,
+  CreateMessagePayload,
+  GetMessagesPayload,
+} from '../../types';
 
 interface ExtendedChatMessagesPropsWithSend extends ExtendedChatMessagesProps {
   sendMessage: (text: string) => void;
+  timer?: number | null;
+  timerDuration?: number;
 }
 
-const ChatMessagesForAnnouncements = ({ chat, onBack, sendMessage }: ExtendedChatMessagesPropsWithSend) => {
+const ChatMessagesForAnnouncements = ({
+  chat,
+  onBack,
+  sendMessage,
+  timer,
+  timerDuration,
+}: ExtendedChatMessagesPropsWithSend) => {
   const user = useAppSelector(selectUser);
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
 
+  const chats = useAppSelector(selectChats);
+
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
-
-  const chats = useAppSelector(selectChats);
 
   const currentChat = useMemo(() => {
     return isSupport
@@ -91,11 +104,33 @@ const ChatMessagesForAnnouncements = ({ chat, onBack, sendMessage }: ExtendedCha
       }
     };
 
+    const handleGetMessages = (payload: GetMessagesPayload) => {
+      if (!payload?.ok || !Array.isArray(payload.data?.messages)) {
+        toast.error(payload?.message || 'Ошибка загрузки сообщений');
+        return;
+      }
+
+      if (typeof chat.customerId !== 'number') {
+        toast.error('Отсутствует customerId для чата');
+        return;
+      }
+      dispatch(
+        setMessages({
+          chatId: chat.id,
+          messages: payload.data.messages,
+          userId: String(user.id),
+          customerId: chat.customerId,
+        }),
+      );
+    };
+
     socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+    socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
     socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
       socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id]);
 
@@ -112,20 +147,28 @@ const ChatMessagesForAnnouncements = ({ chat, onBack, sendMessage }: ExtendedCha
           online={currentChat?.online ?? false}
           onBack={onBack}
           className={styles.chatHeaderWithRadius}
+          timer={timer}
+          timerDuration={timerDuration}
         />
       </div>
       <div className={styles.messages_list}>
-        <MessagesList
-          chatId={chat.id}
-          messages={messages.map((msg: Message) => ({
-            id: msg.id,
-            text: msg.text,
-            createdAt: msg.createdAt ?? new Date().toISOString(),
-            senderId: msg.senderId,
-            read: msg.read,
-            chatId: msg.chatId,
-          }))}
-        />
+        {messages.length === 0 ? (
+          <div className={styles.no_messages}>Напишите продавцу, чтобы начать диалог</div>
+        ) : (
+          <MessagesList
+            chatId={chat.id}
+            messages={messages.map((msg: Message) => ({
+              id: msg.id,
+              text: msg.text,
+              createdAt: msg.createdAt ?? new Date().toISOString(),
+              senderId: msg.senderId,
+              read: msg.read,
+              chatId: msg.chatId,
+              messageType: msg.messageType,
+            }))}
+            ownerId={chat.owner ? String(chat.owner.id) : ''}
+          />
+        )}
       </div>
       <div className={styles.input_area}>
         <ChatInput

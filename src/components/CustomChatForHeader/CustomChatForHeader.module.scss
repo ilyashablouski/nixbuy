@@ -1,0 +1,25 @@
+.chatButtonWrapper {
+  position: relative;
+  border-radius: 40px;
+  border: 1px solid $extra-border;
+  text-decoration: none;
+
+  .chatButton {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-radius: 40px;
+    background: transparent;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 767px) {
+  .chatButtonWrapper {
+    display: none;
+  }
+}

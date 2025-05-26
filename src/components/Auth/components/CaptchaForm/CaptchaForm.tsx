@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-// import Turnstile from "react-turnstile";
-import classNames from "classnames";
-import { ChangeEvent, FC } from "react";
+import classNames from 'classnames';
+import { ChangeEvent, FC } from 'react';
+import Turnstile from 'react-turnstile';
 
-import styles from "./CaptchaForm.module.scss";
-import { CustomCheckbox } from "@/components/CustomCheckbox";
-import { CustomParagraph } from "@/components/CustomParagraph";
+import styles from './CaptchaForm.module.scss';
+import { CustomCheckbox } from '@/components/CustomCheckbox';
+import { CustomParagraph } from '@/components/CustomParagraph';
 
-import CloudflareLogoIcon from "@/assets/icons/CloudflareLogo.svg";
+import CloudflareLogoIcon from '@/assets/icons/CloudflareLogo.svg';
 
 interface IProps {
   value: boolean;
@@ -34,21 +34,15 @@ export const CaptchaForm: FC<IProps> = ({
   return (
     <div className={classNames(styles.root, className)}>
       <div className={classNames(styles.wrapper, { [styles.error]: isError })}>
-        <CustomCheckbox
-          id={id}
-          name={name}
-          checked={value}
-          onChange={onChange}
-          isDisabled={isDisabled}
-        >
+        <CustomCheckbox id={id} name={name} checked={value} onChange={onChange} isDisabled={isDisabled}>
           Verify you are human
         </CustomCheckbox>
-        {/* <Turnstile
-            sitekey=""
-            onVerify={(token) => {
-              console.log("TOKEN", token);
-            }}
-          /> */}
+        <Turnstile
+          sitekey=""
+          onVerify={(token) => {
+            console.log('TOKEN', token);
+          }}
+        />
         <div className={styles.wrapperIcon}>
           <CloudflareLogoIcon />
           <CustomParagraph as="b7" className={styles.colorWhite}>

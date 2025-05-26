@@ -30,6 +30,7 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
       email: '',
       password: '',
       captcha: false,
+      captchaToken: '',
     },
     validationSchema: REGISTRATION_FORM_SCHEMES,
     onSubmit: async (data: IRegistrationForm) => {

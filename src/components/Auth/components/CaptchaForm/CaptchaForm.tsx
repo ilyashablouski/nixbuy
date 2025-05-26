@@ -21,6 +21,8 @@ interface IProps {
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
+const cloudflareKey = process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT ?? '';
+
 export const CaptchaForm: FC<IProps> = ({
   value,
   id,
@@ -31,18 +33,34 @@ export const CaptchaForm: FC<IProps> = ({
   errorText,
   className,
 }: IProps) => {
+  const handleTurnstileVerify = (token: string) => {
+    // Captcha event to formik
+    const captchaEvent = {
+      target: {
+        name,
+        type: 'checkbox',
+        checked: true,
+      },
+    } as ChangeEvent<HTMLInputElement>;
+    onChange(captchaEvent);
+
+    // Устанавливаем токен в отдельное поле
+    const tokenEvent = {
+      target: {
+        name: 'captchaToken',
+        value: token,
+      },
+    } as ChangeEvent<HTMLInputElement>;
+    onChange(tokenEvent);
+  };
+
   return (
     <div className={classNames(styles.root, className)}>
       <div className={classNames(styles.wrapper, { [styles.error]: isError })}>
         <CustomCheckbox id={id} name={name} checked={value} onChange={onChange} isDisabled={isDisabled}>
           Verify you are human
         </CustomCheckbox>
-        <Turnstile
-          sitekey=""
-          onVerify={(token) => {
-            console.log('TOKEN', token);
-          }}
-        />
+        <Turnstile sitekey={cloudflareKey} onVerify={handleTurnstileVerify} />
         <div className={styles.wrapperIcon}>
           <CloudflareLogoIcon />
           <CustomParagraph as="b7" className={styles.colorWhite}>

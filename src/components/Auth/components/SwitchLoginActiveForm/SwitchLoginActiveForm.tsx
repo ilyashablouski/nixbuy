@@ -20,6 +20,7 @@ export const SwitchLoginActiveForm: FC<IProps> = ({ activeForm, setActiveFormHan
   const [credentials, setCredentials] = useState<ICredentials>({
     login: '',
     password: '',
+    captchaToken: '',
   });
 
   const saveCredentials = (savedCredentials: ICredentials) => {

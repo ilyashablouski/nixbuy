@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
-import { useDebouncedValue } from './useDebounceValue';
+import useDebouncedValue from './useDebounceValue';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { selectChats } from '@/store/slices/chat/chatListSlice';
 import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 
-export const useChatLogic = () => {
+const useChatLogic = () => {
   const [inputValue, setInputValue] = useState('');
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
 
@@ -38,3 +38,5 @@ export const useChatLogic = () => {
     allChats,
   };
 };
+
+export default useChatLogic;

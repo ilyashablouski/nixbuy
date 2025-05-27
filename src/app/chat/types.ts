@@ -1,3 +1,8 @@
+export enum MessageTypeEnum {
+  USER = 'user',
+  SYSTEM = 'system',
+}
+
 export interface ChatType {
   id: string;
   name: string;
@@ -12,6 +17,8 @@ export interface ChatType {
     name: string;
     avatar: string;
   };
+  timer?: number | null;
+  timerDuration?: number;
 }
 
 export type ChatMessagesProps = {
@@ -36,13 +43,15 @@ export interface Message {
   senderId: string;
   text: string;
   createdAt: string;
-  read: boolean;
+  read?: boolean;
   customerId?: number | undefined;
+  messageType?: MessageTypeEnum;
 }
 
 export interface MessagesListProps {
   chatId: string;
   messages: Message[];
+  ownerId?: string;
 }
 
 export interface ChatListProps {

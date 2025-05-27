@@ -78,6 +78,7 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
         <CustomInput
           id="registration_form_password"
           name="password"
+          type="password"
           placeholder="Пароль"
           value={formik.values.password}
           errorText={formik.errors.password}

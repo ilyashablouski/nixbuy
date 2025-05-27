@@ -32,7 +32,7 @@ interface ChangeOnlinePayload {
   message?: string;
 }
 
-export const useSocketInit = () => {
+const useSocketInit = () => {
   const chats = useAppSelector(selectChats);
   const dispatch = useAppDispatch();
 
@@ -53,7 +53,7 @@ export const useSocketInit = () => {
       socketInitialized.current = true;
 
       socket.on('connect', () => {
-        socket.emit(SubscribeEventEnum.JoinRooms);
+        // socket.emit(SubscribeEventEnum.JoinRooms);
         socket.emit(SubscribeEventEnum.GetChats);
 
         socket.on(SubscribeEventEnum.GetChats, (payload: GetChatsPayload) => {
@@ -117,3 +117,5 @@ export const useSocketInit = () => {
     };
   }, []);
 };
+
+export default useSocketInit;

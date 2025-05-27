@@ -114,6 +114,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
         <CustomInput
           id="login_password"
           name="password"
+          type="password"
           placeholder="Пароль"
           value={formik.values.password}
           errorText={formik.errors.password}

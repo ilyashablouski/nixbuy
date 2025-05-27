@@ -2,7 +2,7 @@ import { AxiosResponse } from "axios"
 
 import { API_PATHS } from "../API_PATHS"
 import { request } from "../utils"
-import { ICreateAnnouncement } from "@/app/create-announcement/types"
+import { IAnnouncementsParams, ICreateAnnouncement } from "@/app/create-announcement/types"
 
 export const createAnnouncement = (
   data: ICreateAnnouncement, 
@@ -60,6 +60,14 @@ export const getAnnouncementInfo = (id: string, signal?: AbortSignal): Promise<A
   return request({
     method: 'GET',
     url: API_PATHS.announcement.getById(id),
+    signal
+  })
+}
+
+export const getAnnouncements = (params: IAnnouncementsParams, signal?: AbortSignal) => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.announcement.getAll(params),
     signal
   })
 }

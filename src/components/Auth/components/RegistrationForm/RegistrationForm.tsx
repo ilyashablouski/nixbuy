@@ -29,8 +29,8 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
       userName: '',
       email: '',
       password: '',
-      captcha: false,
       captchaToken: '',
+      captcha: false,
     },
     validationSchema: REGISTRATION_FORM_SCHEMES,
     onSubmit: async (data: IRegistrationForm) => {
@@ -39,6 +39,7 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
           name: data.userName,
           email: data.email,
           password: data.password,
+          captchaToken: data.captchaToken,
         });
         if (resp.data.ok) {
           setActiveFormHandler(AUTH_PATHS.registrationSteps.registrationCode);

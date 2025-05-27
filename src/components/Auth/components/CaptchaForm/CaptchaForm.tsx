@@ -8,6 +8,7 @@ import Turnstile, { useTurnstile } from 'react-turnstile';
 import styles from './CaptchaForm.module.scss';
 import CircularSpinner from '@/components/CircularSpinner';
 import { CustomCheckbox } from '@/components/CustomCheckbox';
+import { CustomLink } from '@/components/CustomLink';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 
@@ -101,6 +102,14 @@ export const CaptchaForm: FC<IProps> = ({
     console.log('Token: ', token);
     setIsVerifying(false);
 
+    const tokenEvent = {
+      target: {
+        name: 'captchaToken',
+        value: token,
+      },
+    } as ChangeEvent<HTMLInputElement>;
+    onChange(tokenEvent);
+
     const captchaEvent = {
       target: {
         name,
@@ -112,16 +121,7 @@ export const CaptchaForm: FC<IProps> = ({
 
     setTimeout(() => {
       setShowTurnstile(false);
-    }, 1500);
-
-    // Если нужно сохранить токен для отправки на сервер
-    // const tokenEvent = {
-    //   target: {
-    //     name: 'captchaToken',
-    //     value: token,
-    //   },
-    // } as ChangeEvent<HTMLInputElement>;
-    // onChange(tokenEvent);
+    }, 1700);
   };
 
   const handleTurnstileError = () => {
@@ -178,7 +178,21 @@ export const CaptchaForm: FC<IProps> = ({
         <div className={styles.wrapperIcon}>
           <CloudflareLogoIcon />
           <CustomParagraph as="b7" className={styles.colorWhite}>
-            Privacy • Terms
+            <CustomLink
+              href="https://www.cloudflare.com/ru-ru/privacypolicy"
+              target="_blank"
+              className={styles.legalLink}
+            >
+              Privacy
+            </CustomLink>
+            &nbsp;•&nbsp;
+            <CustomLink
+              href="https://www.cloudflare.com/ru-ru/website-terms"
+              target="_blank"
+              className={styles.legalLink}
+            >
+              Terms
+            </CustomLink>
           </CustomParagraph>
         </div>
       </div>

@@ -35,8 +35,8 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
     initialValues: {
       email: '',
       password: '',
-      captcha: false,
       captchaToken: '',
+      captcha: false,
     },
     validationSchema: LOGIN_FORM_SCHEMES,
     onSubmit: async (data: ILogInForm) => {

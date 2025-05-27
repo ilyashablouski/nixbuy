@@ -42,6 +42,7 @@
     "eslint-plugin-unused-imports": "^4.1.4",
     "prettier": "^3.5.3",
     "sass": "^1.84.0",
+    "turnstile-types": "^1.2.3",
     "typescript": "^5"
   }
 }

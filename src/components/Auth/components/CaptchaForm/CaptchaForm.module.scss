@@ -19,6 +19,11 @@
   }
 }
 
+.Turnstile {
+  position: absolute;
+  left: 0;
+}
+
 .wrapperIcon {
   display: flex;
   gap: 8px;
@@ -42,4 +47,10 @@
   color: $extra-error;
   font-size: 11px;
   line-height: 11px;
+}
+
+.legalLink {
+  &:hover {
+    opacity: 0.8;
+  }
 }

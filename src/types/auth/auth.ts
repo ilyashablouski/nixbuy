@@ -5,6 +5,7 @@ export interface ICreateUserReqData {
   name: string;
   email: string;
   password: string;
+  captchaToken: string;
 }
 
 export interface ICheckActivationAccountReqData {
@@ -15,6 +16,7 @@ export interface ICheckActivationAccountReqData {
 export interface ILogInUserReqData {
   login: string;
   password: string;
+  captchaToken: string;
   code?: string;
 }
 
@@ -82,6 +84,7 @@ export interface ITwoFactorAuthCodeResp {
 export interface ICredentials {
   login: string;
   password: string;
+  captchaToken: string;
 }
 
 export interface IChangePasswords {

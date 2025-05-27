@@ -3,4 +3,5 @@ export interface IRegistrationForm {
   email: string;
   password: string;
   captcha: boolean;
+  captchaToken: string;
 }

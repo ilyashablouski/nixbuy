@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import styles from './products.module.scss';
+import styles from './catalog.module.scss';
 import img from './testPhoto.png';
 import { ProductCard } from '@/components/ProductCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
@@ -59,7 +59,7 @@ const testProductItem = [
   },
 ];
 
-export function Products() {
+export function Catalog() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<'selling' | 'purchases'>(

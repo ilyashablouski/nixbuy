@@ -1,11 +1,11 @@
 import { Suspense } from 'react';
 
-import { Products } from '@/app/products/component/Products';
+import { Catalog } from '@/app/products/component/Catalog';
 
 export default function CatalogPage() {
   return (
     <Suspense fallback={<div>Загрузка...</div>}>
-      <Products />
+      <Catalog />
     </Suspense>
   );
 }

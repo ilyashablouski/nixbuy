@@ -16,7 +16,8 @@ export interface ICheckActivationAccountReqData {
 export interface ILogInUserReqData {
   login: string;
   password: string;
-  captchaToken: string;
+  //Not required if 2fa is enabled
+  captchaToken?: string;
   code?: string;
 }
 

@@ -35,6 +35,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
     initialValues: {
       email: '',
       password: '',
+      captchaToken: '',
       captcha: false,
     },
     validationSchema: LOGIN_FORM_SCHEMES,
@@ -43,12 +44,14 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
         const logInUserResp = await logInUser({
           login: data.email,
           password: data.password,
+          captchaToken: data.captchaToken,
         });
 
         if (logInUserResp.data.twoFactorAuthenticationRequired) {
           saveCredentials({
             login: data.email,
             password: data.password,
+            captchaToken: data.captchaToken,
           });
 
           dispatch(setAuthPath(AUTH_PATHS.logInSteps.logInConfirm2fa));

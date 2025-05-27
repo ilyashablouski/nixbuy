@@ -12,7 +12,7 @@ interface UseTimerProps {
     sellerMessage: string,
     options: { operatorCheck: boolean; insurance: boolean },
     chatId: string | null,
-  ) => void;
+  ) => Promise<void>;
   insurance: boolean;
   productTitle: string;
   price: number;

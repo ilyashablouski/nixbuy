@@ -24,9 +24,9 @@ export const Footer = () => {
             <div className={styles.bottomWrapper}>
                 <Copyright />
                 <div className={styles.linksWrapper}>
-                    <CustomLink href='/privacy-policy' className={styles.link}>Политика конфиденциальности</CustomLink>
-                    <CustomLink href='/user-agreement' className={styles.link}>Пользовательское соглашение</CustomLink>
-                    <CustomLink href='/offerta' theme='underlineLink' className={styles.link}>Офферта</CustomLink>
+                    <CustomLink href='/documents/privacy-policy.pdf' className={styles.link}>Политика конфиденциальности</CustomLink>
+                    <CustomLink href='/documents/user-agreement.pdf' className={styles.link}>Пользовательское соглашение</CustomLink>
+                    <CustomLink href='/documents/refund.pdf' theme='underlineLink' className={styles.link}>Возврат средств</CustomLink>
                 </div>
             </div>
         </WidthWrapper>

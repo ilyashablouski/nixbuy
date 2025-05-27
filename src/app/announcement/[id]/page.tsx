@@ -133,7 +133,7 @@ export default function Announcement({ params }: IProps) {
   });
 
   const { timer, timerDuration } = useTimer({
-    initialDuration: operatorCheck ? 5 : 0, // поменять на 15 мин
+    initialDuration: operatorCheck ? 900 : 0, 
     onTimerEnd: () => {},
     operatorCheck,
     currentChatId,
@@ -382,7 +382,7 @@ export default function Announcement({ params }: IProps) {
                       <Rating rating={product.owner.rating} />
                     </div>
                     <div className={styles.sellerInfoItem}>
-                      на Nixbuy с {getUserCreateDate(product.owner.createdAt)}
+                      на Nixbuy с {getUserCreateDate(product.owner.createdAt!)}
                     </div>
                   </div>
                 </div>

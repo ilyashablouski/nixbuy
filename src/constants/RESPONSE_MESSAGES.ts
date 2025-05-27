@@ -15,5 +15,6 @@ export const RESPONSE_MESSAGES = {
   telegramNotificationsStatusSuccess: 'Статус уведомлений успешно изменен',
   telegramNotLinkedOrUserNotFound: 'Telegram не привязан или пользователь не найден',
   notAuhorized: 'Не авторизован',
-  announcementCreated: 'Объявление подано'
+  announcementCreated: 'Объявление подано',
+  cloudflareVerificationError: 'Не удалось пройти проверку',
 };

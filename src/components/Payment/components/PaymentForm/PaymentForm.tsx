@@ -15,7 +15,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { currentTotalPrice, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 
-import img from '@/app/catalog/component/testPhoto.png';
+import img from '@/app/products/component/testPhoto.png';
 
 import commonStyles from '@/components/Payment/payments-modals.module.scss';
 
@@ -111,7 +111,7 @@ const PaymentForm = () => {
 
         <p className={commonStyles.footerAgreement}>
           Продолжая, вы соглашаетесь с
-          <CustomLink href="#" className={commonStyles.footerContractLink}>
+          <CustomLink href="/documents/contract.pdf" className={commonStyles.footerContractLink}>
             &nbsp;Договором между продавцом и покупателем
           </CustomLink>
         </p>

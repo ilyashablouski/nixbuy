@@ -1,19 +1,17 @@
-"use client";
+'use client';
 
-import * as VKID from "@vkid/sdk";
-import { FC } from "react";
-import { toast } from "react-toastify";
+import * as VKID from '@vkid/sdk';
+import { FC } from 'react';
+import { toast } from 'react-toastify';
 
-import styles from "./Services.module.scss";
-import { API_PATHS } from "@/api/API_PATHS";
-import useTelegramAuth from "@/components/Auth/components/TelegramAuth/useTelegramAuth";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomParagraph } from "@/components/CustomParagraph";
-import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
+import styles from './Services.module.scss';
+import { API_PATHS } from '@/api/API_PATHS';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 
-import GoogleIcon from "@/assets/icons/socials/GoogleIcon.svg";
-import TelegramIcon from "@/assets/icons/socials/TelegramIcon.svg";
-import VKIcon from "@/assets/icons/socials/VKIcon.svg";
+import GoogleIcon from '@/assets/icons/socials/GoogleIcon.svg';
+import VKIcon from '@/assets/icons/socials/VKIcon.svg';
 
 interface IProps {
   title: string;
@@ -22,8 +20,7 @@ interface IProps {
 export const Services: FC<IProps> = ({ title }) => {
   const onGoogleClick = async () => {
     try {
-      window.location.href =
-        process.env.NEXT_PUBLIC_BASE_URL + API_PATHS.auth.googleLogin;
+      window.location.href = process.env.NEXT_PUBLIC_BASE_URL + API_PATHS.auth.googleLogin;
     } catch (error) {
       toast.error(RESPONSE_MESSAGES.unknownError);
       console.error(error);
@@ -36,16 +33,16 @@ export const Services: FC<IProps> = ({ title }) => {
     VKID.Config.init({
       app: Number(process.env.NEXT_PUBLIC_VK_CLIENT_ID),
       redirectUrl: `${baseURL}${API_PATHS.auth.VKCallback}`,
-      scope: "email profile",
+      scope: 'email profile',
       mode: VKID.ConfigAuthMode.InNewTab,
     });
     try {
       VKID.Auth.login().catch((error) => {
-        console.error("VK Auth Error:", error);
+        console.error('VK Auth Error:', error);
         toast.error(RESPONSE_MESSAGES.unknownError);
       });
     } catch (error) {
-      console.error("VK Init/Login Error:", error);
+      console.error('VK Init/Login Error:', error);
       toast.error(RESPONSE_MESSAGES.unknownError);
     }
   };
@@ -62,8 +59,6 @@ export const Services: FC<IProps> = ({ title }) => {
   //   }
   // };
 
-  const { startTelegramAuth } = useTelegramAuth();
-
   return (
     <div className={styles.root}>
       <CustomParagraph as="b3">{title}</CustomParagraph>
@@ -73,9 +68,6 @@ export const Services: FC<IProps> = ({ title }) => {
         </CustomButton>
         <CustomButton theme="imageOutline" onClick={onVKClick}>
           <VKIcon />
-        </CustomButton>
-        <CustomButton theme="imageOutline" onClick={startTelegramAuth}>
-          <TelegramIcon />
         </CustomButton>
       </div>
     </div>

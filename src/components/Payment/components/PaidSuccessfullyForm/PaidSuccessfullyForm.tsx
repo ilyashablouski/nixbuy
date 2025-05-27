@@ -5,7 +5,7 @@ import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 
-import img from '@/app/catalog/component/testPhoto.png';
+import img from '@/app/products/component/testPhoto.png';
 
 import commonStyles from '@/components/Payment/payments-modals.module.scss';
 

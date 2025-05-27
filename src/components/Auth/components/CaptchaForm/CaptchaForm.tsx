@@ -99,7 +99,6 @@ export const CaptchaForm: FC<IProps> = ({
   };
 
   const handleTurnstileVerify = (token: string) => {
-    console.log('Token: ', token);
     setIsVerifying(false);
 
     const tokenEvent = {

@@ -1,13 +1,15 @@
 'use client';
 
 import classNames from 'classnames';
-import { ChangeEvent, FC, useEffect, useState } from 'react';
+import { ChangeEvent, FC, useEffect, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 import Turnstile, { useTurnstile } from 'react-turnstile';
 
 import styles from './CaptchaForm.module.scss';
 import CircularSpinner from '@/components/CircularSpinner';
 import { CustomCheckbox } from '@/components/CustomCheckbox';
 import { CustomParagraph } from '@/components/CustomParagraph';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 
 import CloudflareLogoIcon from '@/assets/icons/CloudflareLogo.svg';
 
@@ -22,7 +24,10 @@ interface IProps {
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
-// const cloudflareKey = process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT_TEST ?? '';
+const cloudflareKey =
+  process.env.NODE_ENV === 'development'
+    ? (process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT_TEST ?? '')
+    : (process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT ?? '');
 
 export const CaptchaForm: FC<IProps> = ({
   value,
@@ -37,35 +42,57 @@ export const CaptchaForm: FC<IProps> = ({
   const [isVerifying, setIsVerifying] = useState(false);
   const [isTurnstileReady, setIsTurnstileReady] = useState(false);
   const [widgetId, setWidgetId] = useState<string | null>(null);
+  const [showTurnstile, setShowTurnstile] = useState(true);
   const turnstile = useTurnstile();
+  const turnstileRef = useRef<any>(null);
 
-  // Проверяем, инициализирован ли Turnstile
   useEffect(() => {
     if (turnstile) {
       setIsTurnstileReady(true);
     }
   }, [turnstile]);
 
+  useEffect(() => {
+    if (!value && !isVerifying) {
+      setShowTurnstile(true);
+    }
+  }, [value, isVerifying]);
+
   const handleCheckboxClick = () => {
     if (!value && !isVerifying && isTurnstileReady) {
       setIsVerifying(true);
 
-      // Программно запускаем проверку Turnstile
-      if (widgetId) {
-        try {
-          turnstile.execute(widgetId);
-        } catch (error) {
-          console.error('Failed to execute Turnstile:', error);
-          setIsVerifying(false);
-        }
+      if (!showTurnstile) {
+        setShowTurnstile(true);
+
+        setTimeout(() => {
+          executeVerification();
+        }, 100);
       } else {
-        // Если widgetId еще не получен, просто запускаем execute без параметров
-        try {
-          turnstile.execute();
-        } catch (error) {
-          console.error('Failed to execute Turnstile:', error);
-          setIsVerifying(false);
+        executeVerification();
+      }
+    }
+  };
+
+  const executeVerification = () => {
+    if (widgetId) {
+      try {
+        turnstile.execute(widgetId);
+      } catch (error) {
+        console.error('Failed to execute Turnstile:', error);
+        setIsVerifying(false);
+
+        // If error try reset Turnstile
+        if (turnstile.reset && widgetId) {
+          turnstile.reset(widgetId);
         }
+      }
+    } else {
+      try {
+        turnstile.execute();
+      } catch (error) {
+        console.error('Failed to execute Turnstile:', error);
+        setIsVerifying(false);
       }
     }
   };
@@ -74,7 +101,6 @@ export const CaptchaForm: FC<IProps> = ({
     console.log('Token: ', token);
     setIsVerifying(false);
 
-    // Отправляем событие в formik для обновления значения чекбокса
     const captchaEvent = {
       target: {
         name,
@@ -83,6 +109,10 @@ export const CaptchaForm: FC<IProps> = ({
       },
     } as ChangeEvent<HTMLInputElement>;
     onChange(captchaEvent);
+
+    setTimeout(() => {
+      setShowTurnstile(false);
+    }, 1500);
 
     // Если нужно сохранить токен для отправки на сервер
     // const tokenEvent = {
@@ -96,6 +126,7 @@ export const CaptchaForm: FC<IProps> = ({
 
   const handleTurnstileError = () => {
     setIsVerifying(false);
+    toast.error(RESPONSE_MESSAGES.cloudflareVerificationError);
     console.error('Turnstile verification failed');
   };
 
@@ -129,17 +160,20 @@ export const CaptchaForm: FC<IProps> = ({
           )}
         </div>
 
-        {/*Hidden turnstile for manual init*/}
-        <Turnstile
-          sitekey="1x00000000000000000000AA"
-          onVerify={handleTurnstileVerify}
-          onError={handleTurnstileError}
-          onLoad={handleTurnstileLoad}
-          refreshExpired="auto"
-          execution="execute"
-          size="invisible"
-          style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none' }}
-        />
+        {showTurnstile && (
+          <Turnstile
+            userRef={turnstileRef}
+            sitekey={cloudflareKey}
+            onVerify={handleTurnstileVerify}
+            onError={handleTurnstileError}
+            onLoad={handleTurnstileLoad}
+            refreshExpired="auto"
+            execution="execute"
+            appearance="interaction-only"
+            size="flexible"
+            className={styles.Turnstile}
+          />
+        )}
 
         <div className={styles.wrapperIcon}>
           <CloudflareLogoIcon />

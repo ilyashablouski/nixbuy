@@ -3,7 +3,6 @@ import { toast } from 'react-toastify';
 
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
-import { MessageTypeEnum } from '@/app/chat/types';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
 
@@ -49,7 +48,7 @@ const useSendMessage = ({
       chatId: currentChatId,
       senderId: userID,
       text,
-      messageType: MessageTypeEnum.USER,
+      messageType: 'user',
     });
   };
 

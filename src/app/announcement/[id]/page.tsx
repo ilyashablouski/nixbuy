@@ -106,7 +106,7 @@ export default function Announcement({ params }: IProps) {
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
 
-  useSocketMessages();
+  useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(true, userID);
 
   const sendSystemMessage = useSendSystemMessage({
@@ -133,7 +133,7 @@ export default function Announcement({ params }: IProps) {
   });
 
   const { timer, timerDuration } = useTimer({
-    initialDuration: operatorCheck ? 900 : 0, 
+    initialDuration: operatorCheck ? 5 : 0, 
     onTimerEnd: () => {},
     operatorCheck,
     currentChatId,

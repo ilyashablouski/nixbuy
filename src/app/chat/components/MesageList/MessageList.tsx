@@ -52,19 +52,20 @@ const MessagesList = memo(
             const isOwnMessage = String(msg.senderId) === String(userID);
             const isSystemMessage = msg.messageType === MessageTypeEnum.SYSTEM;
 
-            // Фильтрация системных сообщений
+            // Фильтрация системных сообщений по recipientRole
             if (isSystemMessage) {
+              if (msg.recipientRole === 'seller' && !isSeller) {
+                return null; // Продавец видит только свои сообщения
+              }
+              if (msg.recipientRole === 'buyer' && isSeller) {
+                return null; // Покупатель видит только свои сообщения
+              }
+              // Специальные случаи для покупателя и продавца
               if (
-                msg.text.includes('Покупатель перевел оплату') ||
-                msg.text.includes('Деньги заморожены')
+                (msg.text.includes('Покупатель перевел оплату') || msg.text.includes('Деньги заморожены')) &&
+                !isSeller
               ) {
-                if (!isSeller) return null;
-              } else if (isSeller && index % 2 === 0) {
-                // Продавец видит четные сообщения
-              } else if (!isSeller && index % 2 === 1) {
-                // Покупатель видит нечетные сообщения
-              } else {
-                return null;
+                return null; // Только продавец видит это сообщение
               }
             }
 

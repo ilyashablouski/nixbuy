@@ -56,8 +56,7 @@ const useTimer = ({
           '🛡 Ваш заказ проверяется оператором. Это займет до 15 минут.',
           { operatorCheck: false, insurance },
           currentChatId,
-        );
-        setIsOperatorMessageSent(true);
+        ).then(() => setIsOperatorMessageSent(true));
       }
     }
   }, [initialDuration, operatorCheck, timer, currentChatId, sendSystemMessage, insurance, isOperatorMessageSent]);
@@ -96,11 +95,12 @@ const useTimer = ({
         sellerMessageText,
         { operatorCheck: false, insurance },
         currentChatId,
-      );
-      setTimerDuration(7 * 24 * 60 * 60);
-      setTimer(7 * 24 * 60 * 60);
-      setIsConfirmationSent(true);
-      if (onTimerEnd) onTimerEnd(currentChatId);
+      ).then(() => {
+        setTimerDuration(7 * 24 * 60 * 60);
+        setTimer(7 * 24 * 60 * 60);
+        setIsConfirmationSent(true);
+        if (onTimerEnd) onTimerEnd(currentChatId);
+      });
     }
   }, [timer, currentChatId, operatorCheck, insurance, sendSystemMessage, onTimerEnd, isConfirmationSent, productTitle, price]);
 

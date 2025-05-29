@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormik } from 'formik';
-import { FC, useEffect } from 'react';
+import { FC } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './RegistrationForm.module.scss';
@@ -39,7 +39,7 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
       try {
         // Get referral code from localStorage if it exists
         const referralCode = typeof window !== 'undefined' ? localStorage.getItem(REFERRAL_CODE_KEY) : null;
-        
+
         const resp = await createUser({
           name: data.userName,
           email: data.email,
@@ -47,7 +47,7 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
           captchaToken: data.captchaToken,
           ...(referralCode && { referralCode }),
         });
-        
+
         if (resp.data.ok) {
           // Clear referral code from localStorage after successful registration
           if (typeof window !== 'undefined' && referralCode) {

@@ -2,12 +2,15 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from './register.module.scss';
 import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import { CustomTitle } from '@/components/CustomTitle';
-import { useAppDispatch } from '@/store/hooks/hooks';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
+import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 
 const REFERRAL_CODE_KEY = 'referralCode';
 
@@ -15,8 +18,14 @@ export default function RegisterPage() {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const isAuth = useAppSelector(selectIsUserAuth);
 
   useEffect(() => {
+    if (isAuth) {
+      router.push('/');
+      toast.error(RESPONSE_MESSAGES.alreadyRegistered);
+    }
+
     // Open the registration form
     dispatch(setAuthPath(AUTH_PATHS.registration));
     dispatch(setIsAuthPortal(true));
@@ -27,7 +36,6 @@ export default function RegisterPage() {
       localStorage.setItem(REFERRAL_CODE_KEY, refCode);
     }
 
-    // Redirect to home page, the auth portal will be shown there
     router.push('/');
   }, [dispatch, router, searchParams]);
 

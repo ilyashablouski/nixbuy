@@ -23,7 +23,7 @@ import {
   useHandlePurchase,
   useHandleCreateChat,
   useSocketMessages,
-  useTimer, 
+  useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -106,6 +106,7 @@ export default function Announcement({ params }: IProps) {
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
+  const productId = product?.id ?? null; // Приводим к number | null
 
   useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(true, userID);
@@ -141,6 +142,7 @@ export default function Announcement({ params }: IProps) {
     currentChatId,
     sendSystemMessage,
     insurance,
+    productId, 
     productTitle: product?.title || 'Продукт',
     price: product?.price || 0,
   });
@@ -168,7 +170,6 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
-  // Проверка существующего чата 
   useEffect(() => {
     if (!userID || !product || isUserOwner) {
       return;
@@ -184,24 +185,23 @@ export default function Announcement({ params }: IProps) {
       socket.emit(SubscribeEventEnum.GetChats);
     };
 
-   const handleChatsResponse = (payload: ChatsGetResponse) => {
+    const handleChatsResponse = (payload: ChatsGetResponse) => {
       if (payload.ok && payload.data) {
         const existingChat = payload.data.find((chat: Chat) => {
-          const isCustomer = chat.customer && chat.customer.id === Number(product.owner.id); 
-          const isOwner = Number(userID) === chat.customer.id; 
-          return isCustomer || isOwner; 
+          const isCustomer = chat.customer && chat.customer.id === Number(product.owner.id);
+          const isOwner = Number(userID) === chat.customer.id;
+          return isCustomer || isOwner;
         });
 
         if (existingChat && !currentChatId) {
           setCurrentChatId(existingChat.id);
-          socket.emit('chat:get', { chatId: existingChat.id }); // Запрашиваем данные чата
+          socket.emit('chat:get', { chatId: existingChat.id });
         }
       } else {
         toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
       }
     };
 
-    // Обработчик создания нового чата
     const handleChatCreated = (payload: ChatCreatedPayload) => {
       if (payload.ok) {
         const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
@@ -227,7 +227,6 @@ export default function Announcement({ params }: IProps) {
       }
     };
 
-    // Обработчик получения данных чата
     const handleChatData = (payload: ChatGetResponse) => {
       if (payload.ok && payload.data.chat.id) {
         setCurrentChatId(payload.data.chat.id);
@@ -239,10 +238,8 @@ export default function Announcement({ params }: IProps) {
     socket.on('chat:get', handleChatData);
     socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
 
-    // Вызываем проверку существующего чата
     checkExistingChat();
 
-    // Очистка подписок
     return () => {
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
       socket.off('chat:get', handleChatData);
@@ -414,8 +411,8 @@ export default function Announcement({ params }: IProps) {
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
-              timer={timer}
-              timerDuration={timerDuration}
+              timer={productId === product.id ? timer : undefined}
+              timerDuration={productId === product.id ? timerDuration : undefined}
             />
           </div>
         )}

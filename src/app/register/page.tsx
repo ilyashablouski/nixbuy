@@ -26,17 +26,14 @@ export default function RegisterPage() {
     isAuthRef.current = isAuth;
   }, [isAuth]);
 
-  // Используем useLayoutEffect для запуска кода при монтировании
+  // Use useLayoutEffect to run code when component mounts
   useLayoutEffect(() => {
-    console.log('Component mounted, initial auth state:', isAuth);
-
-    // Используем setTimeout для ожидания загрузки состояния аутентификации
+    // Use setTimeout to wait for authentication state to load
     const timer = setTimeout(() => {
-      // Используем актуальное значение из ref
+      // Use the current value from ref
       const currentIsAuth = isAuthRef.current;
 
       if (currentIsAuth) {
-        // Пользователь аутентифицирован, показываем сообщение и перенаправляем
         router.push('/');
         toast.error(RESPONSE_MESSAGES.alreadyRegistered);
         return;

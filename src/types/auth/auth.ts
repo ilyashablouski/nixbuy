@@ -6,6 +6,7 @@ export interface ICreateUserReqData {
   email: string;
   password: string;
   captchaToken: string;
+  referralCode?: string;
 }
 
 export interface ICheckActivationAccountReqData {

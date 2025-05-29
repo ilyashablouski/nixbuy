@@ -1,9 +1,10 @@
 'use client';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessages.module.scss';
 import ChatHeader from '../ChatHeader/ChatHeader';
+import { ChatManager } from '../ChatManager';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
@@ -12,25 +13,17 @@ import { getSocket } from '@/app/api/chat/socket';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { addMessage, setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
-import {
-  addMessageToSupportChat,
-  setSupportChatMessages,
-  selectSupportChat,
-} from '@/store/slices/chat/supportChatSlice';
+import { addMessageToSupportChat, setSupportChatMessages, selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
-import type {
-  Message,
-  ExtendedChatMessagesProps,
-  GetMessagesPayload,
-  CreateMessagePayload,
-} from '../../types';
+import type { Message, ExtendedChatMessagesProps, GetMessagesPayload, CreateMessagePayload } from '../../types';
 
 const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
   const user = useAppSelector(selectUser);
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
+  const chatManagerRef = useRef<ChatManager | null>(null); 
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
@@ -48,9 +41,15 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
   }, [isSupport, supportChat, chats, chat.id]);
 
   useEffect(() => {
+    const socket = getSocket();
+    if (socket) {
+      chatManagerRef.current = new ChatManager(socket);
+    }
+
     dispatch(setActiveChat(chat.id));
 
     return () => {
+      chatManagerRef.current?.cleanup();
       dispatch(setActiveChat(null));
     };
   }, [chat.id, dispatch]);
@@ -62,6 +61,11 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
     }
 
     const socket = getSocket();
+    if (!socket) return;
+
+    if (chat.id && chatManagerRef.current) {
+      chatManagerRef.current.openChat(chat.id);
+    }
 
     const handleNewMessage = (payload: CreateMessagePayload) => {
       if (!payload?.ok || !payload.data?.message) {
@@ -113,13 +117,14 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
       }
     };
 
-    socket?.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
-    socket?.on(SubscribeEventEnum.GetMessages, handleGetMessages);
-    socket?.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
+    socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+    socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
+    socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
-      socket?.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
-      socket?.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      chatManagerRef.current?.closeCurrentChat(); // Закрываем чат при размонтировании
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id]);
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './register.module.scss';
@@ -13,31 +13,48 @@ import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 
 const REFERRAL_CODE_KEY = 'referralCode';
+const AUTH_STABILIZATION_DELAY = 1000;
 
 export default function RegisterPage() {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const searchParams = useSearchParams();
   const isAuth = useAppSelector(selectIsUserAuth);
+  const isAuthRef = useRef(isAuth);
 
   useEffect(() => {
-    if (isAuth) {
+    isAuthRef.current = isAuth;
+  }, [isAuth]);
+
+  // Используем useLayoutEffect для запуска кода при монтировании
+  useLayoutEffect(() => {
+    console.log('Component mounted, initial auth state:', isAuth);
+
+    // Используем setTimeout для ожидания загрузки состояния аутентификации
+    const timer = setTimeout(() => {
+      // Используем актуальное значение из ref
+      const currentIsAuth = isAuthRef.current;
+
+      if (currentIsAuth) {
+        // Пользователь аутентифицирован, показываем сообщение и перенаправляем
+        router.push('/');
+        toast.error(RESPONSE_MESSAGES.alreadyRegistered);
+        return;
+      }
+
+      dispatch(setAuthPath(AUTH_PATHS.registration));
+      dispatch(setIsAuthPortal(true));
+
+      const refCode = searchParams.get('ref');
+      if (refCode) {
+        localStorage.setItem(REFERRAL_CODE_KEY, refCode);
+      }
+
       router.push('/');
-      toast.error(RESPONSE_MESSAGES.alreadyRegistered);
-    }
+    }, AUTH_STABILIZATION_DELAY);
 
-    // Open the registration form
-    dispatch(setAuthPath(AUTH_PATHS.registration));
-    dispatch(setIsAuthPortal(true));
-
-    // Save referral code to localStorage if present in URL
-    const refCode = searchParams.get('ref');
-    if (refCode) {
-      localStorage.setItem(REFERRAL_CODE_KEY, refCode);
-    }
-
-    router.push('/');
-  }, [dispatch, router, searchParams]);
+    return () => clearTimeout(timer);
+  }, []);
 
   return <CustomTitle className={styles.title}>Переход на страницу регистрации...</CustomTitle>;
 }

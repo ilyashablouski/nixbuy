@@ -1,109 +1,96 @@
 'use client';
 
 import classNames from 'classnames';
-import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import styles from './CustomDropdownForNotification.module.scss';
 import { CustomCaption } from '../CustomCaption';
 import { CustomParagraph } from '../CustomParagraph';
-import { INotificationData } from '../Header/components/UserMenu/types';
 import { UserAvatar } from '../UserAvatar';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useAppSelector } from '@/store/hooks/hooks';
-import { authedUser } from '@/store/slices/user/userSlice';
+import { selectNotifications } from '@/store/slices/notifications/notificationsSlice';
+import { getMinutes } from '@/utils/dates';
 import { getTimeAgo } from '@/utils/getTimeAgo';
 
 import NotificationIcon from '@/assets/icons/Notification.svg';
 import NotificationDotIcon from '@/assets/icons/NotificationDot.svg';
 import SeparatorIcon from '@/assets/icons/SeparatorNotification.svg';
 
-interface DropdownProps {
-  userNotificationData: INotificationData[];
-  hasImage?: boolean;
+interface IProps {
+  onRead: (id: number) => void;
 }
 
-export const CustomDropdownForNotification = ({ userNotificationData }: DropdownProps) => {
+export const CustomDropdownForNotification = ({ onRead }: IProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const user = useAppSelector(authedUser);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownMenuRef = useRef<HTMLDivElement>(null);
 
+  const notifications = useAppSelector(selectNotifications);
+
   useClickOutside([dropdownRef, dropdownMenuRef], () => setIsOpen(false));
 
-  const renderDropdownList = () => {
+  const renderDropdownList = useMemo(() => {
     return (
       <div ref={dropdownMenuRef} className={classNames(styles.wrapperDropdownListNotification)}>
         <div className={classNames(styles.dropdownListNotification)}>
           <div className={classNames(styles.notifications)}>
-            <CustomCaption as="c1">Уведомления {`(${userNotificationData.length})`}</CustomCaption>
+            <CustomCaption as="c1">Уведомления {`(${notifications?.length || 0})`}</CustomCaption>
           </div>
           <SeparatorIcon />
-          {userNotificationData.length === 0 && (
+          {!notifications || notifications?.length === 0 && (
             <CustomParagraph as="b3" className={classNames(styles.textWithoutItems)}>
               Нет новых уведомлений
             </CustomParagraph>
           )}
-          {userNotificationData.map((item) => (
-            <div key={item.id} className={classNames(styles.wrapperItemNotification)}>
-              {!item.user && !item.otherUser && (
-                <>
-                  <div className={classNames(styles.greenCircle)}></div>
-                  <div className={classNames(styles.wrapperItemContent)}>
-                    <div className={classNames(styles.itemContent)}>
-                      <CustomCaption as="c2">{item.text}</CustomCaption>
-                      <CustomParagraph as="b4">{getTimeAgo(+item.timeAgo)}</CustomParagraph>
+          {notifications && notifications?.length && notifications.map((item) => {
+            return (
+              <div key={item.id} onClick={() => onRead(item.id)} className={classNames(styles.wrapperItemNotification)}>
+                {item.meta?.senderId ? (
+                  <>
+                    {!item.read && <div className={classNames(styles.greenCircleForUser)}></div>}
+                    <div className={classNames(styles.wrapperItemUserContent)}>
+                      <UserAvatar userName={item.meta?.senderName || "Nix Com"} userImg={item.meta?.senderAvatar} radius={36} />
+                      <div className={classNames(styles.itemContent)}>
+                        <CustomCaption as="c2">{`Новое сообщение от: ${item.meta?.senderName || item.meta?.senderNameShort || item.meta?.senderId}`}</CustomCaption>
+                        <CustomParagraph as="b4">{getTimeAgo(getMinutes(item.createdAt))}</CustomParagraph>
+                        <span></span>
+                      </div>
                     </div>
-                    {item.image && <Image src={item.image} alt={item.id} width={40} height={26} />}
-                  </div>
-                </>
-              )}
-              {item.user && (
-                <>
-                  <div className={classNames(styles.greenCircleForUser)}></div>
-                  <div className={classNames(styles.wrapperItemUserContent)}>
-                    <UserAvatar userName="Nix Com" userImg={user?.avatar} radius={36} />
-                    <div className={classNames(styles.itemContent)}>
-                      <CustomCaption as="c2">{`${item.text} ${item.user.name}`}</CustomCaption>
-                      <CustomParagraph as="b4">{getTimeAgo(+item.timeAgo)}</CustomParagraph>
-                      <span></span>
+                  </>
+                ) : (
+                  <>
+                    {!item.read && <div className={classNames(styles.greenCircle)}></div>}
+                    <div className={classNames(styles.wrapperItemContent)}>
+                      <div className={classNames(styles.itemContent)}>
+                        <CustomCaption as="c2">{item.text}</CustomCaption>
+                        <CustomParagraph as="b4">{getTimeAgo(60)}</CustomParagraph>
+                      </div>
                     </div>
-                    {item.image && <Image src={item.image} alt={item.id} width={40} height={26} />}
-                  </div>
-                </>
-              )}
-              {item.otherUser && (
-                <>
-                  <div className={classNames(styles.greenCircleForUser)}></div>
-                  <div className={classNames(styles.wrapperItemUserContent)}>
-                    <UserAvatar userName="Nix Com" radius={36} />
-                    <div className={classNames(styles.itemContent)}>
-                      <CustomCaption as="c2">{`${item.otherUser.name} ${item.text}`}</CustomCaption>
-                      <CustomParagraph as="b4">{getTimeAgo(+item.timeAgo)}</CustomParagraph>
-                      <span></span>
-                    </div>
-                    {item.image && <Image src={item.image} alt={item.id} width={40} height={26} />}
-                  </div>
-                </>
-              )}
-            </div>
-          ))}
+                  </>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
     );
-  };
+  }, [notifications]);
 
   return (
     <div
-      ref={dropdownRef}
       className={classNames(styles.wrapperDropdown)}
-      onClick={() => setIsOpen(!isOpen)}
+      ref={dropdownRef}
     >
-      <button className={classNames(styles.button)} type="button">
-        <NotificationDotIcon className={classNames(styles.greenCircleMain)} />
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className={classNames(styles.button)}
+        type="button"
+      >
+        {notifications && notifications.length !== 0 && <NotificationDotIcon className={classNames(styles.greenCircleMain)} />}
         <NotificationIcon />
       </button>
-      {isOpen && <>{renderDropdownList()}</>}
+      {isOpen && <>{renderDropdownList}</>}
     </div>
   );
 };

@@ -107,6 +107,7 @@ export default function Announcement({ params }: IProps) {
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
   const productId = product?.id ?? null; // Приводим к number | null
+  const [startTimer, setStartTimer] = useState(false);
 
   useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(true, userID);
@@ -142,9 +143,10 @@ export default function Announcement({ params }: IProps) {
     currentChatId,
     sendSystemMessage,
     insurance,
-    productId, 
+    productId,
     productTitle: product?.title || 'Продукт',
     price: product?.price || 0,
+    startTimer, 
   });
 
   useEffect(() => {
@@ -169,6 +171,13 @@ export default function Announcement({ params }: IProps) {
       console.log(e);
     }
   };
+
+  useEffect(() => {
+    if (currentChatId && productId) {
+      const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
+      setStartTimer(purchaseMade);
+    }
+  }, [currentChatId, productId]);
 
   useEffect(() => {
     if (!userID || !product || isUserOwner) {
@@ -280,6 +289,7 @@ export default function Announcement({ params }: IProps) {
     setInsurance(insurance);
     handlePurchase(operatorCheck, insurance).then(() => {
       setIsModalOpen(false);
+      setStartTimer(true);
     });
   };
 

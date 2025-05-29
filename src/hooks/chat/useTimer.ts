@@ -17,6 +17,7 @@ interface UseTimerProps {
   productId: number | null;
   productTitle: string;
   price: number;
+  startTimer: boolean; // Пропс для активации таймера
 }
 
 const getDeadline = () => {
@@ -46,6 +47,7 @@ const useTimer = ({
   insurance,
   productId,
   productTitle,
+  startTimer,
 }: UseTimerProps) => {
   const [timer, setTimer] = useState<number | undefined>(undefined);
   const [timerDuration, setTimerDuration] = useState<number | undefined>(undefined);
@@ -54,9 +56,6 @@ const useTimer = ({
   });
   const [isOperatorMessageSent, setIsOperatorMessageSent] = useState<boolean>(() => {
     return localStorage.getItem(`operatorMessageSent_${currentChatId}_${productId}`) === 'true';
-  });
-  const [hasSet24HourTimer, setHasSet24HourTimer] = useState<boolean>(() => {
-    return localStorage.getItem(`hasSet24HourTimer_${currentChatId}_${productId}`) === 'true';
   });
 
   const handleTimerEnd = useCallback(() => {
@@ -95,43 +94,28 @@ const useTimer = ({
     const endTimeKey = `timerEnd_${currentChatId}_${productId}`;
     const savedEndTime = localStorage.getItem(endTimeKey);
 
-    // Установка 24-часового таймера только один раз, если ничего не выбрано
-    if (!operatorCheck && !insurance && !isConfirmationSent && !savedEndTime && !hasSet24HourTimer) {
+    if (startTimer && !savedEndTime) {
       const now = new Date();
-      const endTime = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      const endTime = operatorCheck
+        ? new Date(now.getTime() + initialDuration * 1000)
+        : new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 часа по умолчанию
       const newSavedEndTime = endTime.toISOString();
       localStorage.setItem(endTimeKey, newSavedEndTime);
       const remainingTime = calculateRemainingTime(newSavedEndTime);
       setTimer(remainingTime);
       setTimerDuration(remainingTime);
-      setHasSet24HourTimer(true);
-      localStorage.setItem(`hasSet24HourTimer_${currentChatId}_${productId}`, 'true');
-    }
-  }, [currentChatId, productId, operatorCheck, insurance, isConfirmationSent, hasSet24HourTimer]);
 
-  useEffect(() => {
-    if (!currentChatId || !productId) return;
-
-    const endTimeKey = `timerEnd_${currentChatId}_${productId}`;
-    const savedEndTime = localStorage.getItem(endTimeKey);
-
-    if (!savedEndTime && initialDuration > 0 && operatorCheck && !isOperatorMessageSent && !isConfirmationSent) {
-      const now = new Date();
-      const endTime = new Date(now.getTime() + initialDuration * 1000);
-      localStorage.setItem(endTimeKey, endTime.toISOString());
-      const remainingTime = calculateRemainingTime(endTime.toISOString());
-      setTimer(remainingTime);
-      setTimerDuration(remainingTime);
-
-      sendSystemMessage(
-        '🛡 Ваш заказ проверяется оператором. Это займёт до 15 минут.',
-        '🛡 Ваш заказ проверяется оператором. Это займёт до 15 минут.',
-        { operatorCheck: false, insurance },
-        currentChatId,
-      ).then(() => {
-        setIsOperatorMessageSent(true);
-        localStorage.setItem(`operatorMessageSent_${currentChatId}_${productId}`, 'true');
-      });
+      if (operatorCheck && !isOperatorMessageSent && !isConfirmationSent) {
+        sendSystemMessage(
+          '🛡 Ваш заказ проверяется оператором. Это займёт до 15 минут.',
+          '🛡 Ваш заказ проверяется оператором. Это займёт до 15 минут.',
+          { operatorCheck: false, insurance },
+          currentChatId,
+        ).then(() => {
+          setIsOperatorMessageSent(true);
+          localStorage.setItem(`operatorMessageSent_${currentChatId}_${productId}`, 'true');
+        });
+      }
     }
 
     if (savedEndTime && timer === undefined) {
@@ -156,7 +140,19 @@ const useTimer = ({
 
       return () => clearInterval(interval);
     }
-  }, [initialDuration, operatorCheck, currentChatId, sendSystemMessage, insurance, isOperatorMessageSent, isConfirmationSent, handleTimerEnd, productId, timer]);
+  }, [
+    startTimer,
+    initialDuration,
+    operatorCheck,
+    currentChatId,
+    sendSystemMessage,
+    insurance,
+    productId,
+    timer,
+    isOperatorMessageSent,
+    isConfirmationSent,
+    handleTimerEnd,
+  ]);
 
   // Очистка localStorage после завершения второго таймера
   useEffect(() => {
@@ -164,8 +160,7 @@ const useTimer = ({
       localStorage.removeItem(`timerEnd_${currentChatId}_${productId}`);
       localStorage.removeItem(`confirmationSent_${currentChatId}_${productId}`);
       localStorage.removeItem(`operatorMessageSent_${currentChatId}_${productId}`);
-      localStorage.removeItem(`hasSet24HourTimer_${currentChatId}_${productId}`);
-      setHasSet24HourTimer(false);
+      setIsOperatorMessageSent(false);
     }
   }, [timer, isConfirmationSent, currentChatId, productId]);
 

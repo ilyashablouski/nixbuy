@@ -11,14 +11,13 @@ import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
-import { addMessage, setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
-import { addMessageToSupportChat, selectSupportChat } from '@/store/slices/chat/supportChatSlice';
+import { setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
+import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
 import type {
   Message,
   ExtendedChatMessagesProps,
-  CreateMessagePayload,
   GetMessagesPayload,
 } from '../../types';
 
@@ -78,32 +77,6 @@ const ChatMessagesForAnnouncements = ({
       return;
     }
 
-    const handleNewMessage = (payload: CreateMessagePayload) => {
-      if (!payload?.ok || !payload.data?.message) {
-        toast.error(payload?.message || 'Ошибка получения сообщения');
-        return;
-      }
-
-      const message = payload.data.message;
-      if (message.chatId === chat.id) {
-        if (isSupport) {
-          dispatch(addMessageToSupportChat(message));
-        } else {
-          if (typeof chat.customerId !== 'number') {
-            toast.error('Отсутствует customerId для чата');
-            return;
-          }
-          dispatch(
-            addMessage({
-              message,
-              userId: String(user.id),
-              customerId: chat.customerId,
-            }),
-          );
-        }
-      }
-    };
-
     const handleGetMessages = (payload: GetMessagesPayload) => {
       if (!payload?.ok || !Array.isArray(payload.data?.messages)) {
         toast.error(payload?.message || 'Ошибка загрузки сообщений');
@@ -124,12 +97,10 @@ const ChatMessagesForAnnouncements = ({
       );
     };
 
-    socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
     socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
-      socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
       socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id]);

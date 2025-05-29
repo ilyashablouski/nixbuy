@@ -8,6 +8,7 @@
   padding: 0.5rem;
   box-sizing: border-box;
   background-color: $bg-background;
+  position: relative;
 
   .left_section {
     display: flex;
@@ -94,6 +95,35 @@
     cursor: pointer;
     flex-shrink: 0;
     margin-left: auto;
+    position: relative;
+
+    svg {
+      &.menuIcon {
+        width: 16px;
+        height: 12px;
+      }
+
+      &.complaintIcon {
+        width: 24px; /* Примерный размер, настройте под вашу иконку */
+        height: 24px;
+      }
+    }
+  }
+
+  .complaint_modal {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1000;
+    background: none;
+    pointer-events: auto;
+
+    svg {
+      &.complaintModalIcon {
+        width: 200px;
+        height: 104px;
+      }
+    }
   }
 
   @media (max-width: 1024px) {
@@ -135,8 +165,23 @@
     }
 
     .complaint_button {
-      margin-right: 0.5rem;
       background-color: $bg-background;
+
+      svg {
+        &.complaintIcon {
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
+
+    .complaint_modal {
+      svg {
+        &.complaintModalIcon {
+          width: 180px;
+          height: 94px;
+        }
+      }
     }
   }
 
@@ -173,11 +218,25 @@
     }
 
     .complaint_button {
-      margin-right: 0.3rem;
+      svg {
+        &.complaintIcon {
+          width: 22px;
+          height: 22px;
+        }
+      }
     }
 
     .timer_container .timer_text {
       font-size: 14px;
+    }
+
+    .complaint_modal {
+      svg {
+        &.complaintModalIcon {
+          width: 160px;
+          height: 84px;
+        }
+      }
     }
   }
 
@@ -214,10 +273,28 @@
 
     .complaint_button {
       margin-right: 0.2rem;
+
+      svg {
+        &.complaintIcon {
+          width: 18px;
+          height: 18px;
+        }
+      }
     }
 
     .timer_container .timer_text {
       font-size: 12px;
+    }
+
+    .complaint_modal {
+      transform: translateY(5px);
+
+      svg {
+        &.complaintModalIcon {
+          width: 140px;
+          height: 74px;
+        }
+      }
     }
   }
 }

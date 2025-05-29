@@ -46,6 +46,7 @@ export interface Message {
   read?: boolean;
   customerId?: number | undefined;
   messageType?: MessageTypeEnum;
+  recipientRole?: string;
 }
 
 export interface MessagesListProps {

@@ -26,7 +26,6 @@ const useSocketInit = () => {
 
       socket.on('connect', () => {
         if (socket) {
-          console.log("инициализация комнат")
           socket.emit(SubscribeEventEnum.JoinRooms);
         }
       });

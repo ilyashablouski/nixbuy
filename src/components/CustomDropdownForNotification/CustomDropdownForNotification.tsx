@@ -43,33 +43,35 @@ export const CustomDropdownForNotification = ({ onRead }: IProps) => {
               Нет новых уведомлений
             </CustomParagraph>
           )}
-          {notifications?.length && notifications.map((item) => (
-            <div key={item.id} onClick={() => onRead(item.id)} className={classNames(styles.wrapperItemNotification)}>
-              {item.meta.senderId ? (
-                <>
-                  {!item.read && <div className={classNames(styles.greenCircleForUser)}></div>}
-                  <div className={classNames(styles.wrapperItemUserContent)}>
-                    <UserAvatar userName={item.meta?.name || "Nix Com"} userImg={item.meta?.avatar} radius={36} />
-                    <div className={classNames(styles.itemContent)}>
-                      <CustomCaption as="c2">{`Новое сообщение от: ${item.meta?.name || item.meta.senderId}`}</CustomCaption>
-                      <CustomParagraph as="b4">{getTimeAgo(getMinutes(item.createdAt))}</CustomParagraph>
-                      <span></span>
+          {notifications && notifications?.length && notifications.map((item) => {
+            return (
+              <div key={item.id} onClick={() => onRead(item.id)} className={classNames(styles.wrapperItemNotification)}>
+                {item.meta?.senderId ? (
+                  <>
+                    {!item.read && <div className={classNames(styles.greenCircleForUser)}></div>}
+                    <div className={classNames(styles.wrapperItemUserContent)}>
+                      <UserAvatar userName={item.meta?.senderName || "Nix Com"} userImg={item.meta?.senderAvatar} radius={36} />
+                      <div className={classNames(styles.itemContent)}>
+                        <CustomCaption as="c2">{`Новое сообщение от: ${item.meta?.senderName || item.meta?.senderNameShort || item.meta?.senderId}`}</CustomCaption>
+                        <CustomParagraph as="b4">{getTimeAgo(getMinutes(item.createdAt))}</CustomParagraph>
+                        <span></span>
+                      </div>
                     </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  {!item.read && <div className={classNames(styles.greenCircle)}></div>}
-                  <div className={classNames(styles.wrapperItemContent)}>
-                    <div className={classNames(styles.itemContent)}>
-                      <CustomCaption as="c2">{item.text}</CustomCaption>
-                      <CustomParagraph as="b4">{getTimeAgo(60)}</CustomParagraph>
+                  </>
+                ) : (
+                  <>
+                    {!item.read && <div className={classNames(styles.greenCircle)}></div>}
+                    <div className={classNames(styles.wrapperItemContent)}>
+                      <div className={classNames(styles.itemContent)}>
+                        <CustomCaption as="c2">{item.text}</CustomCaption>
+                        <CustomParagraph as="b4">{getTimeAgo(60)}</CustomParagraph>
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
-            </div>
-          ))}
+                  </>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
     );

@@ -85,7 +85,7 @@ export const CustomDropdownForNotification = ({ onRead }: IProps) => {
         className={classNames(styles.button)}
         type="button"
       >
-        <NotificationDotIcon className={classNames(styles.greenCircleMain)} />
+        {notifications && notifications.length !== 0 && <NotificationDotIcon className={classNames(styles.greenCircleMain)} />}
         <NotificationIcon />
       </button>
       {isOpen && <>{renderDropdownList}</>}

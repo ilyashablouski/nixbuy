@@ -23,6 +23,16 @@ interface GetChatsPayload {
   message?: string;
 }
 
+interface JoinRoomsResponse {
+  ok: boolean;
+  data: {
+    id: string;
+    online: boolean;
+    chatIds: string[];
+  };
+  message?: string;
+}
+
 interface ChangeOnlinePayload {
   ok: boolean;
   data: {
@@ -35,7 +45,6 @@ interface ChangeOnlinePayload {
 const useSocketInit = () => {
   const chats = useAppSelector(selectChats);
   const dispatch = useAppDispatch();
-
   const socketInitialized = useRef(false);
 
   useEffect(() => {
@@ -53,8 +62,16 @@ const useSocketInit = () => {
       socketInitialized.current = true;
 
       socket.on('connect', () => {
-        // socket.emit(SubscribeEventEnum.JoinRooms);
+        socket.emit(SubscribeEventEnum.JoinRooms);
         socket.emit(SubscribeEventEnum.GetChats);
+
+        socket.on(SubscribeEventEnum.JoinRooms, (response: JoinRoomsResponse) => {
+          if (response.ok) {
+            console.log('Подключен к комнатам:', response.data);
+          } else {
+            console.error('[ERROR] Ошибка подключения к комнатам:', response.message);
+          }
+        });
 
         socket.on(SubscribeEventEnum.GetChats, (payload: GetChatsPayload) => {
           if (!payload?.ok || !payload.data) {
@@ -98,6 +115,7 @@ const useSocketInit = () => {
 
       return () => {
         socket.off('connect');
+        socket.off(SubscribeEventEnum.JoinRooms);
         socket.off(SubscribeEventEnum.GetChats);
         socket.off(EmitEventEnum.ChangeOnline);
       };
@@ -111,6 +129,7 @@ const useSocketInit = () => {
       const socket = getSocket();
       if (socket) {
         socket.off('connect');
+        socket.off(SubscribeEventEnum.JoinRooms);
         socket.off(SubscribeEventEnum.GetChats);
         socket.off(EmitEventEnum.ChangeOnline);
       }

@@ -28,6 +28,10 @@ export const getYear = (date: string) => {
     return dayjs(date).year();
 }
 
+export const getMinutes = (date: string) => {
+    return dayjs(date).minute();
+}
+
 export const getTransformedMonth = (date: string) => {
     const month = getNameOfMonth(date);
     if (month === "март" || month === "август") {
@@ -35,11 +39,6 @@ export const getTransformedMonth = (date: string) => {
     }
 
     return `${month.slice(0, month.length - 1)}я`
-}
-
-export const getDate = (date: string) => {
-    console.log(date)
-    console.log(dayjs(date).year())
 }
 
 export const formatDeadline = (date: dayjs.Dayjs = dayjs().add(24, 'hour')): string => {

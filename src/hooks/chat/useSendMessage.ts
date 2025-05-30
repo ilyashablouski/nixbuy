@@ -3,15 +3,8 @@ import { toast } from 'react-toastify';
 
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
-import { MessageTypeEnum } from '@/app/chat/types';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
-
-interface User {
-  id: number;
-  name: string;
-  avatar: string | null;
-}
 
 interface UseSendMessageProps {
   currentChatId: string | null;
@@ -19,7 +12,7 @@ interface UseSendMessageProps {
   product: IAnnouncementInfo | null;
   userID: string | null;
   dispatch: Dispatch;
-  handleCreateChat: (user: User, initialMessage: string) => Promise<string | null>;
+  handleCreateChat: (user: { id: number; name: string; avatar: string }) => void;
 }
 
 const useSendMessage = ({
@@ -29,7 +22,7 @@ const useSendMessage = ({
   userID,
   handleCreateChat,
 }: UseSendMessageProps) => {
-  const sendMessage = async (text: string) => {
+  const sendMessage = (text: string) => {
     const socket = getSocket();
     if (!socket || !socket.connected) {
       toast.error('Соединение не установлено');
@@ -42,18 +35,12 @@ const useSendMessage = ({
     }
 
     if (!currentChatId && product?.owner) {
-      const newChatId = await handleCreateChat(
-        {
-          id: product.owner.id,
-          name: product.owner.name,
-          avatar: product.owner.avatar || '',
-        },
-        text,
-      );
-
-      if (newChatId) {
-        setPendingMessage(null);
-      }
+      setPendingMessage(text);
+      handleCreateChat({
+        id: product.owner.id,
+        name: product.owner.name,
+        avatar: product.owner.avatar || '',
+      });
       return;
     }
 
@@ -61,9 +48,7 @@ const useSendMessage = ({
       chatId: currentChatId,
       senderId: userID,
       text,
-      messageType: MessageTypeEnum.USER,
-      productId: product?.id,
-      type: 'product_chat',
+      messageType: 'user',
     });
   };
 

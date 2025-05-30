@@ -6,7 +6,7 @@ export enum MessageTypeEnum {
 export interface ChatType {
   id: string;
   name: string;
-  avatar: string | null;
+  avatar: string;
   online?: boolean;
   messages: Message[];
   chatType?: string;
@@ -83,9 +83,8 @@ export interface SearchInputProps {
 export interface User {
   id: number;
   name: string;
-  avatar: string | null;
+  avatar: string;
   email?: string;
-  blocked?: boolean;
 }
 
 // ChatHeader

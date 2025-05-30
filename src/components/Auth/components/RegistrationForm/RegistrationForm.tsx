@@ -17,6 +17,8 @@ import { CustomParagraph } from '@/components/CustomParagraph';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import useWindowWidth from '@/hooks/useWindowWidth';
 
+const REFERRAL_CODE_KEY = 'referralCode';
+
 interface IProps {
   setActiveFormHandler: (value: string) => void;
 }
@@ -35,13 +37,22 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
     validationSchema: REGISTRATION_FORM_SCHEMES,
     onSubmit: async (data: IRegistrationForm) => {
       try {
+        // Get referral code from localStorage if it exists
+        const referralCode = typeof window !== 'undefined' ? localStorage.getItem(REFERRAL_CODE_KEY) : null;
+
         const resp = await createUser({
           name: data.userName,
           email: data.email,
           password: data.password,
           captchaToken: data.captchaToken,
+          ...(referralCode && { referralCode }),
         });
+
         if (resp.data.ok) {
+          // Clear referral code from localStorage after successful registration
+          if (typeof window !== 'undefined' && referralCode) {
+            localStorage.removeItem(REFERRAL_CODE_KEY);
+          }
           setActiveFormHandler(AUTH_PATHS.registrationSteps.registrationCode);
         } else {
           toast.error(RESPONSE_MESSAGES.occupiedEmail);

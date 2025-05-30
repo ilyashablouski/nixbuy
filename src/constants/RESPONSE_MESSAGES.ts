@@ -17,4 +17,5 @@ export const RESPONSE_MESSAGES = {
   notAuhorized: 'Не авторизован',
   announcementCreated: 'Объявление подано',
   cloudflareVerificationError: 'Не удалось пройти проверку',
+  alreadyRegistered: 'Вы уже зарегистрированы',
 };

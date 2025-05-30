@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 
 import styles from './InputChat.module.scss';
 import { ClipIcon, MicIcon } from '../../icons';
-import { ChatInputProps, MessageTypeEnum } from '../../types';
+import { ChatInputProps } from '../../types';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
 
@@ -11,11 +11,9 @@ interface ExtendedChatInputProps extends ChatInputProps {
   chatId: string;
   sendMessage?: (text: string, file?: { name: string; type: string; data: string }) => void;
   className?: string;
-  productId?: string; 
-  chatType?: string; 
 }
 
-const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatType }: ExtendedChatInputProps) => {
+const ChatInput = ({ chatId, senderId, sendMessage, className }: ExtendedChatInputProps) => {
   const [text, setText] = useState('');
   // to do
   const [isRecording, setIsRecording] = useState(false);
@@ -37,9 +35,6 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
           chatId,
           senderId,
           text: text.trim(),
-          messageType: MessageTypeEnum.USER,
-          productId,
-          type: chatType || 'product_chat',
         };
         socket.emit(SubscribeEventEnum.CreateMessage, message);
         setText('');

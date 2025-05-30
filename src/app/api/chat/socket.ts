@@ -1,5 +1,6 @@
 import { io, Socket } from 'socket.io-client';
 
+import { SubscribeEventEnum } from './events';
 import { getServerToken, refreshAccessToken } from '@/api/token/token';
 
 let socket: Socket | null = null;
@@ -26,6 +27,11 @@ export const initializeSocket = async () => {
       auth: {
         token: `Bearer ${token}`,
       },
+    });
+    socket.on('connect', () => {
+      if (socket) {
+        socket.emit(SubscribeEventEnum.JoinRooms);
+      }
     });
   } catch (error) {
     console.error('Ошибка при инициализации сокета', error);

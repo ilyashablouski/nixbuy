@@ -4,7 +4,6 @@ import { Slide, ToastContainer } from "react-toastify";
 
 import "@/assets/styles/index.scss";
 
-import { Wrapper } from "./wrapper";
 import { exo2, roboto } from "@/assets/fonts/fonts";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -20,16 +19,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-
   return (
     <html lang="en" className={`${roboto.variable} ${exo2.variable}`}>
       <body>
         <StoreProvider>
-          <Wrapper>
+          <>
             <Header />
             {children}
             <Footer />
-          </Wrapper>
+          </>
         </StoreProvider>
         <ToastContainer
           position="top-center"

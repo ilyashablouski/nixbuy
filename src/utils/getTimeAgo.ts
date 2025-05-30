@@ -41,9 +41,7 @@ export const getTimeAgo = (minutes: number) => {
     } else {
       return `${hours} ${hoursDeclension} назад`;
     }
-  } else if (mins > 0) {
-    return `${mins} ${minutesDeclension} назад`;
   } else {
-    return 'только что'
+    return `${mins} ${minutesDeclension} назад`;
   }
 };

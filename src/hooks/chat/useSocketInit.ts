@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { SubscribeEventEnum, EmitEventEnum } from '@/app/api/chat/events';
+import { initializeSocket, getSocket } from '@/app/api/chat/socket';
 import { ChatType, Message } from '@/app/chat/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setChats, updateChatOnline } from '@/store/slices/chat/chatListSlice';
-import { selectSocket } from '@/store/slices/socketSlice';
 
 interface GetChatsPayload {
   ok: boolean;
@@ -23,6 +23,16 @@ interface GetChatsPayload {
   message?: string;
 }
 
+interface JoinRoomsResponse {
+  ok: boolean;
+  data: {
+    id: string;
+    online: boolean;
+    chatIds: string[];
+  };
+  message?: string;
+}
+
 interface ChangeOnlinePayload {
   ok: boolean;
   data: {
@@ -32,28 +42,43 @@ interface ChangeOnlinePayload {
   message?: string;
 }
 
-const useChatsInit = () => {
+const useSocketInit = () => {
   const chats = useAppSelector(selectChats);
-  const socket = useAppSelector(selectSocket);
-
   const dispatch = useAppDispatch();
+  const socketInitialized = useRef(false);
 
   useEffect(() => {
-    const initialize = () => {
+    if (socketInitialized.current) return;
+
+    const initialize = async () => {
+      await initializeSocket();
+      const socket = getSocket();
+
       if (!socket) {
         console.error('[ERROR] Socket не инициализирован');
         return;
       }
 
+      socketInitialized.current = true;
+
       socket.on('connect', () => {
+        socket.emit(SubscribeEventEnum.JoinRooms);
         socket.emit(SubscribeEventEnum.GetChats);
+
+        socket.on(SubscribeEventEnum.JoinRooms, (response: JoinRoomsResponse) => {
+          if (response.ok) {
+            console.log('Подключен к комнатам:', response.data);
+          } else {
+            console.error('[ERROR] Ошибка подключения к комнатам:', response.message);
+          }
+        });
 
         socket.on(SubscribeEventEnum.GetChats, (payload: GetChatsPayload) => {
           if (!payload?.ok || !payload.data) {
             console.error('[ERROR] Ошибка получения чатов:', payload?.message);
             return;
           }
-          console.log(payload)
+
           const chats: ChatType[] = payload.data.map((chat) => ({
             id: chat.id,
             chatType: chat.chatType,
@@ -87,19 +112,29 @@ const useChatsInit = () => {
           }
         });
       });
+
+      return () => {
+        socket.off('connect');
+        socket.off(SubscribeEventEnum.JoinRooms);
+        socket.off(SubscribeEventEnum.GetChats);
+        socket.off(EmitEventEnum.ChangeOnline);
+      };
     };
 
-    initialize();
+    initialize().catch((error) => console.error('Ошибка инициализации:', error));
+  }, [dispatch, chats]);
 
+  useEffect(() => {
     return () => {
+      const socket = getSocket();
       if (socket) {
         socket.off('connect');
+        socket.off(SubscribeEventEnum.JoinRooms);
         socket.off(SubscribeEventEnum.GetChats);
         socket.off(EmitEventEnum.ChangeOnline);
       }
     };
-
-  }, [socket, chats]);
+  }, []);
 };
 
-export default useChatsInit;
+export default useSocketInit;

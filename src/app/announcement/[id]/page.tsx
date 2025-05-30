@@ -23,7 +23,7 @@ import {
   useHandlePurchase,
   useHandleCreateChat,
   useSocketMessages,
-  useTimer, 
+  useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -34,15 +34,15 @@ import CloseIcon from '@/assets/icons/CloseIcon.svg';
 interface User {
   id: number;
   name: string;
-  email: string;
   avatar: string | null;
-  blocked: boolean;
 }
 
 interface Message {
-  senderId: number;
+  id: string;
+  senderId: string;
   text: string;
   createdAt: string;
+  chatId: string;
 }
 
 interface Chat {
@@ -102,9 +102,12 @@ export default function Announcement({ params }: IProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [operatorCheck, setOperatorCheck] = useState(false);
   const [insurance, setInsurance] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
+  const productId = product?.id ?? null; // Приводим к number | null
+  const [startTimer, setStartTimer] = useState(false);
 
   useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(true, userID);
@@ -115,6 +118,7 @@ export default function Announcement({ params }: IProps) {
     product,
     userID,
     dispatch,
+    handleCreateChat,
   });
 
   const handlePurchase = useHandlePurchase({
@@ -133,14 +137,16 @@ export default function Announcement({ params }: IProps) {
   });
 
   const { timer, timerDuration } = useTimer({
-    initialDuration: operatorCheck ? 5 : 0, 
+    initialDuration: operatorCheck ? 5 : 0,
     onTimerEnd: () => {},
     operatorCheck,
     currentChatId,
     sendSystemMessage,
     insurance,
-    productTitle: product?.title || 'Продукт', 
-    price: product?.price || 0, 
+    productId,
+    productTitle: product?.title || 'Продукт',
+    price: product?.price || 0,
+    startTimer, 
   });
 
   useEffect(() => {
@@ -166,44 +172,89 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
-  // Проверка существующего чата 
   useEffect(() => {
-    const checkExistingChat = async () => {
-      if (!userID || !product || isUserOwner) {
-        return;
-      }
+    if (currentChatId && productId) {
+      const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
+      setStartTimer(purchaseMade);
+    }
+  }, [currentChatId, productId]);
 
-      const socket = getSocket();
-      if (!socket) {
-        toast.error('Соединение не установлено');
-        return;
-      }
+  useEffect(() => {
+    if (!userID || !product || isUserOwner) {
+      return;
+    }
 
+    const socket = getSocket();
+    if (!socket) {
+      toast.error('Соединение не установлено');
+      return;
+    }
+
+    const checkExistingChat = () => {
       socket.emit(SubscribeEventEnum.GetChats);
-      socket.on(SubscribeEventEnum.GetChats, (payload: ChatsGetResponse) => {
-        if (payload.ok && payload.data) {
-          const existingChat = payload.data.find((chat: Chat) => {
-            const isSellerCustomer = chat.customer && chat.customer.id === Number(product.owner.id);
-            const isBuyerSender = chat.message && chat.message.senderId === Number(userID);
-            return isSellerCustomer && isBuyerSender;
-          });
-
-          if (existingChat) {
-            setCurrentChatId(existingChat.id);
-            socket.emit('chat:get', { chatId: existingChat.id });
-          } 
-        } else {
-          toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
-        }
-      });
-
-      return () => {
-        socket.off(SubscribeEventEnum.GetChats);
-      };
     };
 
+    const handleChatsResponse = (payload: ChatsGetResponse) => {
+      if (payload.ok && payload.data) {
+        const existingChat = payload.data.find((chat: Chat) => {
+          const isCustomer = chat.customer && chat.customer.id === Number(product.owner.id);
+          const isOwner = Number(userID) === chat.customer.id;
+          return isCustomer || isOwner;
+        });
+
+        if (existingChat && !currentChatId) {
+          setCurrentChatId(existingChat.id);
+          socket.emit('chat:get', { chatId: existingChat.id });
+        }
+      } else {
+        toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
+      }
+    };
+
+    const handleChatCreated = (payload: ChatCreatedPayload) => {
+      if (payload.ok) {
+        const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
+        if (chatId) {
+          setCurrentChatId(String(chatId));
+          socket.emit(SubscribeEventEnum.GetMessages, { chatId: String(chatId) });
+
+          if (pendingMessage) {
+            const messagePayload = {
+              chatId: String(chatId),
+              senderId: userID,
+              text: pendingMessage,
+              messageType: MessageTypeEnum.USER,
+            };
+            socket.emit(SubscribeEventEnum.CreateMessage, messagePayload);
+            setPendingMessage(null);
+          }
+        } else {
+          toast.error('Не удалось получить ID чата от сервера');
+        }
+      } else {
+        toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));
+      }
+    };
+
+    const handleChatData = (payload: ChatGetResponse) => {
+      if (payload.ok && payload.data.chat.id) {
+        setCurrentChatId(payload.data.chat.id);
+        setMessages(payload.data.messages);
+      }
+    };
+
+    socket.on(SubscribeEventEnum.GetChats, handleChatsResponse);
+    socket.on('chat:get', handleChatData);
+    socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
+
     checkExistingChat();
-  }, [userID, product, isUserOwner, handleCreateChat]);
+
+    return () => {
+      socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
+      socket.off('chat:get', handleChatData);
+      socket.off(EmitEventEnum.NewChatConversation, handleChatCreated);
+    };
+  }, [userID, product, isUserOwner, currentChatId, pendingMessage]);
 
   const getUserCreateDate = (date: string) => {
     const day = getDayOfDate(date);
@@ -238,52 +289,9 @@ export default function Announcement({ params }: IProps) {
     setInsurance(insurance);
     handlePurchase(operatorCheck, insurance).then(() => {
       setIsModalOpen(false);
+      setStartTimer(true);
     });
   };
-
-  useEffect(() => {
-    const socket = getSocket();
-    if (!socket) return;
-
-    const handleChatCreated = (payload: ChatCreatedPayload) => {
-      if (payload.ok) {
-        const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
-        if (chatId) {
-          setCurrentChatId(String(chatId));
-          socket.emit(SubscribeEventEnum.GetMessages, { chatId: String(chatId) });
-
-          if (pendingMessage) {
-            const messagePayload = {
-              chatId: String(chatId),
-              senderId: userID,
-              text: pendingMessage,
-              messageType: MessageTypeEnum.USER,
-            };
-            socket.emit(SubscribeEventEnum.CreateMessage, messagePayload);
-            setPendingMessage(null);
-          }
-        } else {
-          toast.error('Не удалось получить ID чата от сервера');
-        }
-      } else {
-        toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));
-      }
-    };
-
-    const handleChatData = (payload: ChatGetResponse) => {
-      if (payload.ok && payload.data.chat.id) {
-        setCurrentChatId(payload.data.chat.id);
-      }
-    };
-
-    socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
-    socket.on('chat:get', handleChatData);
-
-    return () => {
-      socket.off(EmitEventEnum.NewChatConversation, handleChatCreated);
-      socket.off('chat:get', handleChatData);
-    };
-  }, [product?.owner, pendingMessage, userID, isUserOwner]);
 
   const renderActionButton = () => {
     if (isUserOwner) {
@@ -395,31 +403,6 @@ export default function Announcement({ params }: IProps) {
             {renderChatButton()}
           </div>
         </div>
-        {/* {userID && (
-          <div
-            className={`${styles.chatContainerFullScreen} ${isChatOpen || isUserOwner ? styles.active : ''}`}
-          >
-            <ChatMessagesForAnnouncements
-              chat={{
-                id: currentChatId as string,
-                name: isUserOwner ? 'Покупатель' : product.owner.name,
-                avatar: isUserOwner ? '' : product.owner.avatar || '',
-                messages: [],
-                customerId: Number(userID),
-                owner: {
-                  id: product.owner.id,
-                  name: product.owner.name,
-                  avatar: product.owner.avatar || '',
-                },
-                chatType: 'product_chat',
-              }}
-              onBack={() => setIsChatOpen(false)}
-              sendMessage={sendMessage}
-              timer={timer}
-              timerDuration={timerDuration}
-            />
-          </div>
-        )} */}
         {!isUserOwner && userID && !isChatOpen && (
           <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements
@@ -427,7 +410,7 @@ export default function Announcement({ params }: IProps) {
                 id: currentChatId as string,
                 name: product.owner.name,
                 avatar: product.owner.avatar || '',
-                messages: [],
+                messages,
                 customerId: Number(userID),
                 owner: {
                   id: product.owner.id,
@@ -438,8 +421,8 @@ export default function Announcement({ params }: IProps) {
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
-              timer={timer}
-              timerDuration={timerDuration}
+              timer={productId === product.id ? timer : undefined}
+              timerDuration={productId === product.id ? timerDuration : undefined}
             />
           </div>
         )}

@@ -51,6 +51,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
           saveCredentials({
             login: data.email,
             password: data.password,
+            captchaToken: data.captchaToken,
           });
 
           dispatch(setAuthPath(AUTH_PATHS.logInSteps.logInConfirm2fa));

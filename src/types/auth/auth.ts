@@ -86,6 +86,7 @@ export interface ITwoFactorAuthCodeResp {
 export interface ICredentials {
   login: string;
   password: string;
+  captchaToken: string;
 }
 
 export interface IChangePasswords {

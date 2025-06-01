@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 
 import { getServerToken, updateTelegramNotificationsReq } from '@/api';
+import { API_PATHS } from '@/api/API_PATHS';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import { updateTelegramSettings } from '@/store/slices/user/userSlice';
 
@@ -67,7 +68,7 @@ export const TelegramLoginWidget: React.FC<ITelegramLoginWidgetProps> = ({
           data: { accessToken },
         } = await getServerToken();
 
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/v1/api/telegram/verify`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}${API_PATHS.telegram.verify}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

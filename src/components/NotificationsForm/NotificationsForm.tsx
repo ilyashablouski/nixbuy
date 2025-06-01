@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 
 import styles from './NotificationsForm.module.scss';
 import { getServerToken } from '@/api';
+import { API_PATHS } from '@/api/API_PATHS';
 import { CustomButton } from '@/components/CustomButton';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
@@ -84,7 +85,7 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
 
         console.log('Got access token, sending to backend...');
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/v1/api/telegram/verify`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}${API_PATHS.telegram.verify}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -174,7 +175,7 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
         data: { accessToken },
       } = await getServerToken();
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/v1/api/telegram/disconnect`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}${API_PATHS.telegram.disconnect}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -215,14 +216,17 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
         data: { accessToken },
       } = await getServerToken();
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/v1/api/telegram/notifications/toggle`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BASE_URL}${API_PATHS.telegram.toggleNotifications}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+          credentials: 'include',
         },
-        credentials: 'include',
-      });
+      );
 
       const data = await res.json();
 

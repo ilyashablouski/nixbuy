@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { getServerToken } from '@/api';
+import { API_PATHS } from '@/api/API_PATHS';
 import { CustomButton } from '@/components/CustomButton';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
@@ -47,7 +48,7 @@ export const TelegramConnect = ({ onConnect, onClose }: TelegramConnectProps) =>
             data: { accessToken },
           } = await getServerToken();
 
-          const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/v1/api/telegram/verify`, {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}${API_PATHS.telegram.verify}`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -123,7 +124,7 @@ export const TelegramConnect = ({ onConnect, onClose }: TelegramConnectProps) =>
         data: { accessToken },
       } = await getServerToken();
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/v1/api/telegram/disconnect`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}${API_PATHS.telegram.disconnect}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

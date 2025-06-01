@@ -72,6 +72,11 @@ export interface IUserRespData {
   reviews: Array<IUserReviewDTO> | [];
   isTelegramNotificationsEnabled: boolean;
   isTwoFactorAuthenticationEnabled: boolean;
+  telegramId?: number;
+  telegramUsername?: string;
+  telegramFirstName?: string;
+  telegramLastName?: string;
+  telegramPhotoUrl?: string;
 }
 
 export interface ITwoFactorAuthCodeData {

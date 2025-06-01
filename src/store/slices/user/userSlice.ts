@@ -20,8 +20,21 @@ const initialState: IInitialState = {
     isTelegramNotificationsEnabled: false,
     isTwoFactorAuthenticationEnabled: false,
     createdAt: '',
+    telegramId: undefined,
+    telegramUsername: undefined,
+    telegramFirstName: undefined,
+    telegramLastName: undefined,
+    telegramPhotoUrl: undefined,
   },
 };
+
+interface ITelegramUserData {
+  telegramId?: number;
+  telegramUsername?: string;
+  telegramFirstName?: string;
+  telegramLastName?: string;
+  telegramPhotoUrl?: string;
+}
 
 export const userSlice = createSlice({
   name: 'user',
@@ -50,6 +63,16 @@ export const userSlice = createSlice({
         state.user.isTelegramNotificationsEnabled = action.payload;
       }
     },
+
+    updateTelegramUserData(state, action: PayloadAction<ITelegramUserData>) {
+      if (state.user) {
+        state.user.telegramId = action.payload.telegramId;
+        state.user.telegramUsername = action.payload.telegramUsername;
+        state.user.telegramFirstName = action.payload.telegramFirstName;
+        state.user.telegramLastName = action.payload.telegramLastName;
+        state.user.telegramPhotoUrl = action.payload.telegramPhotoUrl;
+      }
+    },
   },
 });
 
@@ -62,6 +85,7 @@ export const {
   updateUserAvatar,
   setTwoFactorAuthenticationEnabled,
   updateTelegramSettings,
+  updateTelegramUserData,
 } = userSlice.actions;
 
 export default userSlice.reducer;

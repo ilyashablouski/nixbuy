@@ -1,4 +1,4 @@
-import { IAnnouncementsParams } from "@/app/create-announcement/types";
+import { IAnnouncementsParams } from '@/app/create-announcement/types';
 
 export const API_PATHS = {
   categories: (searchString?: string | null, isMain?: boolean) =>
@@ -30,7 +30,11 @@ export const API_PATHS = {
     updateUserProfile: 'v1/api/user/profile',
     toggleTelegramNotifications: '/v1/api/telegram/notifications/toggle',
     getReferralStats: '/v1/api/referral/stats',
-    transferReferralPayment: '/v1/api/referral/transfer'
+    transferReferralPayment: '/v1/api/referral/transfer',
+  },
+  telegram: {
+    verify: '/v1/api/telegram/verify',
+    disconnect: '/v1/api/telegram/disconnect',
   },
   apiRouts: {
     setServerToken: 'api/auth/set-token',
@@ -43,20 +47,12 @@ export const API_PATHS = {
     createPaid: '/v1/api/product/paid',
     getById: (id: string) => `v1/api/product/${id}`,
     getAll: (params: IAnnouncementsParams) => {
-      const {
-        categoryIds,
-        filterId,
-        customFields,
-        optionId,
-        valueFrom,
-        valueTo,
-        count
-      } = params;
+      const { categoryIds, filterId, customFields, optionId, valueFrom, valueTo, count } = params;
 
-      return `/v1/api/products?${categoryIds?.map((id) => `categoryIds[]=${id}&`)}${filterId ? `filterId=${filterId}&` : ''}${!!customFields?.length ? customFields?.map((id) => `customFields[]=${id}&`).join("") : ''}${!!optionId?.length ? optionId?.map((id) => `optionId[]=${id}&`).join("") : ''}${valueFrom ? `valueFrom=${valueFrom}&` : ''}${valueTo ? `valueTo=${valueTo}&` : ''}${count ? `count=${count}` : ''}`
-    }
+      return `/v1/api/products?${categoryIds?.map((id) => `categoryIds[]=${id}&`)}${filterId ? `filterId=${filterId}&` : ''}${!!customFields?.length ? customFields?.map((id) => `customFields[]=${id}&`).join('') : ''}${!!optionId?.length ? optionId?.map((id) => `optionId[]=${id}&`).join('') : ''}${valueFrom ? `valueFrom=${valueFrom}&` : ''}${valueTo ? `valueTo=${valueTo}&` : ''}${count ? `count=${count}` : ''}`;
+    },
   },
   pricing: {
-    get: "/v1/api/pricing"
+    get: '/v1/api/pricing',
   },
 };

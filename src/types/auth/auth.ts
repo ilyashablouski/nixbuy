@@ -72,6 +72,7 @@ export interface IUserRespData {
   reviews: Array<IUserReviewDTO> | [];
   isTelegramNotificationsEnabled: boolean;
   isTwoFactorAuthenticationEnabled: boolean;
+  telegramId?: string | null;
 }
 
 export interface ITwoFactorAuthCodeData {
@@ -86,6 +87,7 @@ export interface ITwoFactorAuthCodeResp {
 export interface ICredentials {
   login: string;
   password: string;
+  captchaToken?: string;
 }
 
 export interface IChangePasswords {

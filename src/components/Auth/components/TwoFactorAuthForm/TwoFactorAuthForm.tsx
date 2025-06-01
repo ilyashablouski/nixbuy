@@ -32,7 +32,7 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
   onClose,
   sendReqWithCode,
   //Todo: refactor this logic & move to 2fa slice
-  credentials = { login: '', password: '' },
+  credentials = { login: '', password: '', captchaToken: '' },
 }) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
@@ -121,7 +121,7 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
             {type === 'confirm'
               ? 'Пожалуйста, введите код из приложения Google Authenticator, чтобы подтвердить, что вы — владелец\n' +
                 'аккаунта'
-              : 'Отсканируйте QR-код, в Google Authenticator появится 6-значный код. Введите код подтверждения для включения аутентификации'}
+              : 'Отсканируйте QR-код, в Google Authenticator появится 6-значный код. Введите код подтверждения для включения аутентификации'}
           </CustomParagraph>
         </div>
 

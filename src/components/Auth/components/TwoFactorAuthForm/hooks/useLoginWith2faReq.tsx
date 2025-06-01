@@ -15,7 +15,12 @@ const useLoginWith2faReq = () => {
 
   return async (code: string, credentials: ICredentials) => {
     try {
-      const logInUserResp = await logInUser({ ...credentials, code });
+      const logInUserResp = await logInUser({
+        login: credentials.login,
+        password: credentials.password,
+        captchaToken: credentials.captchaToken,
+        code,
+      });
 
       if (!logInUserResp.data.accessToken || !logInUserResp.data.refreshToken) {
         throw new Error(

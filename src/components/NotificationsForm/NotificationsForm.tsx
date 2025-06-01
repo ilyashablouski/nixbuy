@@ -33,23 +33,41 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
   const user = useAppSelector(authedUser);
 
   useEffect(() => {
-    // Очищаем старые скрипты при монтировании
     const existingScripts = document.querySelectorAll('script[data-telegram-login]');
     existingScripts.forEach((script) => script.remove());
-  }, []);
 
-  const connectTelegram = () => {
+    if (!user?.telegramId) {
+      const timeoutId = setTimeout(() => {
+        loadTelegramWidget();
+      }, 100);
+
+      return () => {
+        clearTimeout(timeoutId);
+      };
+    }
+
+    return () => {
+      const scripts = document.querySelectorAll('script[data-telegram-login]');
+      scripts.forEach((script) => script.remove());
+
+      Object.keys(window).forEach((key) => {
+        if (key.startsWith('telegramCallback_')) {
+          delete (window as any)[key];
+        }
+      });
+    };
+  }, [user?.telegramId]);
+
+  const loadTelegramWidget = () => {
     if (typeof window === 'undefined') return;
 
     setIsConnecting(true);
 
-    // Очищаем старые скрипты
     const oldScript = document.querySelector('script[data-telegram-login]');
     if (oldScript) {
       oldScript.remove();
     }
 
-    // Создаем уникальный колбэк
     const callbackName = `telegramCallback_${Date.now()}`;
 
     (window as any)[callbackName] = async (userData: ITelegramUserData) => {
@@ -93,7 +111,6 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
         console.error(error);
       } finally {
         setIsConnecting(false);
-        // Очищаем колбэк
         delete (window as any)[callbackName];
         const script = document.querySelector('script[data-telegram-login]');
         if (script) {
@@ -102,7 +119,6 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
       }
     };
 
-    // Создаем новый скрипт
     const script = document.createElement('script');
     script.src = 'https://telegram.org/js/telegram-widget.js?22';
     script.async = true;
@@ -114,15 +130,23 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
     script.setAttribute('data-onauth', callbackName);
     script.setAttribute('data-request-access', 'write');
 
-    // Добавляем скрипт к виджету, а не к body
+    script.onload = () => {
+      setIsConnecting(false);
+    };
+
+    script.onerror = () => {
+      setIsConnecting(false);
+      toast.error('Ошибка загрузки виджета Telegram');
+    };
+
     const widgetContainer = document.getElementById('telegram-login-widget');
     if (widgetContainer) {
+      widgetContainer.innerHTML = '';
       widgetContainer.appendChild(script);
     } else {
       document.body.appendChild(script);
     }
 
-    // Таймаут для очистки
     setTimeout(() => {
       if (isConnecting) {
         setIsConnecting(false);
@@ -249,7 +273,7 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
               ) : (
                 <>
                   Не подключен{' '}
-                  <span onClick={connectTelegram} style={{ cursor: 'pointer' }}>
+                  <span onClick={loadTelegramWidget} style={{ cursor: 'pointer' }}>
                     Подключить
                   </span>
                 </>
@@ -294,13 +318,11 @@ export const NotificationsForm: FC<NotificationsFormProps> = ({ onClose }) => {
       </div>
 
       {!user?.telegramId && (
-        <div>
-          <div style={{ textAlign: 'center', marginTop: '24px', marginBottom: '16px' }}>
-            Нажмите кнопку ниже для подключения Telegram:
-          </div>
-          <div id="telegram-login-widget" style={{ textAlign: 'center' }}>
-            {/* Здесь будет загружен виджет Telegram */}
-          </div>
+        <div
+          id="telegram-login-widget"
+          style={{ textAlign: 'center', marginTop: '24px', minHeight: '50px' }}
+        >
+          {isConnecting && <div>Загрузка виджета Telegram...</div>}
         </div>
       )}
 

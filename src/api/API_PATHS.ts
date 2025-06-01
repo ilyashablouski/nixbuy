@@ -17,7 +17,6 @@ export const API_PATHS = {
     googleCallback: 'v1/api/auth/google/callback',
     VKLogin: '/v1/api/auth/vk/login',
     VKCallback: 'v1/api/auth/vk/callback',
-    telegramLogin: '/v1/api/auth/telegram/login',
     recoveryPasswordEmail: '/v1/api/auth/reset-password/initiate',
     recoveryPasswordCheckCode: '/v1/api/auth/reset-password/check-code',
     recoveryPassword: '/v1/api/auth/reset-password/change-password',
@@ -35,6 +34,7 @@ export const API_PATHS = {
   telegram: {
     verify: '/v1/api/telegram/verify',
     disconnect: '/v1/api/telegram/disconnect',
+    toggleNotifications: '/v1/api/telegram/notifications/toggle',
   },
   apiRouts: {
     setServerToken: 'api/auth/set-token',

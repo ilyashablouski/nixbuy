@@ -1,8 +1,8 @@
 import { FC } from 'react';
 
 import styles from './forms.module.scss';
-import { NotificationForm } from '@/components/NotificationsForm';
 import { Portal } from '@/components/Portal';
+import { TelegramConnect } from '@/components/TelegramConnect';
 
 type Props = {
   onClose: () => void;
@@ -12,7 +12,7 @@ export const Notification: FC<Props> = ({ onClose }) => {
     <Portal>
       <div className={styles.form}>
         <div className={styles.form__container}>
-          <NotificationForm onClose={onClose} />
+          <TelegramConnect onClose={onClose} />
         </div>
       </div>
     </Portal>

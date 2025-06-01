@@ -32,9 +32,9 @@ export const API_PATHS = {
     transferReferralPayment: '/v1/api/referral/transfer',
   },
   telegram: {
-    verify: '/v1/api/telegram/verify',
-    disconnect: '/v1/api/telegram/disconnect',
-    toggleNotifications: '/v1/api/telegram/notifications/toggle',
+    verify: 'v1/api/telegram/verify',
+    disconnect: '/1/api/telegram/disconnect',
+    toggleNotifications: 'v1/api/telegram/notifications/toggle',
   },
   apiRouts: {
     setServerToken: 'api/auth/set-token',

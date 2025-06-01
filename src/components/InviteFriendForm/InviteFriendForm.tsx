@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 
 import { CustomButton } from '../CustomButton';
 import styles from './inviteFriendForm.module.scss';
-import { baseURL, getReferralStatsReq, getServerToken } from '@/api';
+import { domainURL, getReferralStatsReq, getServerToken } from '@/api';
 import CircularSpinner from '@/components/CircularSpinner';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { ErrorResponse } from '@/types/auth/auth';
@@ -27,7 +27,7 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
   const [isBaloonVisible, setIsBaloonVisible] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const referralLink = `${baseURL}register?ref=${referralStats?.code}`;
+  const referralLink = `${domainURL}register?ref=${referralStats?.code}`;
 
   useEffect(() => {
     (async () => {

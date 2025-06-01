@@ -21,9 +21,10 @@ interface ITelegramUserData {
 
 interface TelegramConnectProps {
   onConnect?: () => void;
+  onClose?: () => void;
 }
 
-export const TelegramConnect = ({ onConnect }: TelegramConnectProps) => {
+export const TelegramConnect = ({ onConnect, onClose }: TelegramConnectProps) => {
   const [isConnecting, setIsConnecting] = useState(false);
   const dispatch = useAppDispatch();
   const user = useAppSelector(authedUser);
@@ -74,6 +75,10 @@ export const TelegramConnect = ({ onConnect }: TelegramConnectProps) => {
 
             if (onConnect) {
               onConnect();
+            }
+
+            if (onClose) {
+              onClose();
             }
           } else {
             toast.error(data.message || 'Ошибка подключения Telegram');
@@ -143,6 +148,10 @@ export const TelegramConnect = ({ onConnect }: TelegramConnectProps) => {
 
         dispatch(setUser(updatedUser));
         toast.success('Telegram отключен');
+
+        if (onClose) {
+          onClose();
+        }
       } else {
         toast.error(data.message || 'Ошибка отключения Telegram');
       }

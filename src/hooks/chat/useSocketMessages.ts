@@ -1,8 +1,8 @@
-import { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef, useMemo, useContext } from 'react';
 
 import { SubscribeEventEnum } from '@/app/api/chat/events';
-import { initializeSocket, getSocket } from '@/app/api/chat/socket';
 import { Message } from '@/app/chat/types';
+import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setMessages, addMessage, selectMessagesByChatId } from '@/store/slices/chat/chatSlice'; // Добавляем addMessage
 import { selectUser } from '@/store/slices/user/userSlice';
@@ -19,7 +19,7 @@ interface GetMessagesPayload {
 
 const useSocketMessages = (userId?: string | null) => {
   const dispatch = useAppDispatch();
-  const socketInitialized = useRef(false);
+  const socket = useContext(SocketContext);
   const chatIdRef = useRef<string | null>(null);
   const currentMessagesRef = useRef<Message[]>([]);
   const currentMessages = useAppSelector((state) =>
@@ -34,17 +34,14 @@ const useSocketMessages = (userId?: string | null) => {
   }, [currentMessages]);
 
   useEffect(() => {
-    if (socketInitialized.current || !effectiveUserId) return;
+    if (!effectiveUserId) return;
 
-    const initialize = async () => {
-      await initializeSocket();
-      const socket = getSocket();
+    const initialize = () => {
 
       if (!socket) {
+        console.error('[ERROR] Socket не инициализирован');
         return;
       }
-
-      socketInitialized.current = true;
 
       const originalEmit = socket.emit.bind(socket);
       socket.emit = (event: string, data) => {
@@ -117,20 +114,8 @@ const useSocketMessages = (userId?: string | null) => {
       };
     };
 
-    initialize().catch((error) => console.error('Ошибка инициализации сообщений:', error));
+    initialize();
   }, [dispatch, effectiveUserId]);
-
-  useEffect(() => {
-    return () => {
-      const socket = getSocket();
-      if (socket) {
-        socket.off('connect');
-        socket.off('disconnect');
-        socket.off(SubscribeEventEnum.GetMessages);
-        socket.off(SubscribeEventEnum.CreateMessage);
-      }
-    };
-  }, []);
 };
 
 export default useSocketMessages;

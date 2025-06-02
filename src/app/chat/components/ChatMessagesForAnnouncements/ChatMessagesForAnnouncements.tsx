@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessagesForAnnouncements.module.scss';
@@ -8,7 +8,7 @@ import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
+import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
@@ -35,6 +35,8 @@ const ChatMessagesForAnnouncements = ({
   timerDuration,
 }: ExtendedChatMessagesPropsWithSend) => {
   const user = useAppSelector(selectUser);
+  const socket = useContext(SocketContext);
+
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
@@ -48,10 +50,10 @@ const ChatMessagesForAnnouncements = ({
     return isSupport
       ? { ...supportChat, online: true, avatar: '' }
       : chats.find((c) => c.id === chat.id) || {
-          name: chat.name || '',
-          avatar: chat.avatar || '',
-          online: false,
-        };
+        name: chat.name || '',
+        avatar: chat.avatar || '',
+        online: false,
+      };
   }, [isSupport, supportChat, chats, chat.id, chat.name, chat.avatar]);
 
   useEffect(() => {
@@ -67,7 +69,6 @@ const ChatMessagesForAnnouncements = ({
       return;
     }
 
-    const socket = getSocket();
     if (!socket) {
       toast.error('Соединение не установлено');
       return;

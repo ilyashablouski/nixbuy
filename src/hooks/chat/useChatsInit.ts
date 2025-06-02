@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 
 import { SubscribeEventEnum, EmitEventEnum } from '@/app/api/chat/events';
 import { ChatType, Message } from '@/app/chat/types';
+import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setChats, updateChatOnline } from '@/store/slices/chat/chatListSlice';
-import { selectSocket } from '@/store/slices/socketSlice';
 
 interface GetChatsPayload {
   ok: boolean;
@@ -34,7 +34,7 @@ interface ChangeOnlinePayload {
 
 const useChatsInit = () => {
   const chats = useAppSelector(selectChats);
-  const socket = useAppSelector(selectSocket);
+  const socket = useContext(SocketContext);
 
   const dispatch = useAppDispatch();
 
@@ -93,7 +93,7 @@ const useChatsInit = () => {
 
     return () => {
       if (socket) {
-        socket.off('connect');
+        // socket.off('connect');
         socket.off(SubscribeEventEnum.GetChats);
         socket.off(EmitEventEnum.ChangeOnline);
       }

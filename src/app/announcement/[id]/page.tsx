@@ -1,17 +1,17 @@
 'use client';
 import Image from 'next/image';
-import { SyntheticEvent, useEffect, useRef, useState } from 'react';
+import { SyntheticEvent, useContext, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './Announcement.module.scss';
 import PurchaseModal from '../components/PurchaseModal';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
 import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
 import { MessageTypeEnum } from '@/app/chat/types';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { IAnnouncementInfo } from '@/app/create-announcement/types';
+import { SocketContext } from '@/app/wrapper';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
@@ -23,7 +23,7 @@ import {
   useHandlePurchase,
   useHandleCreateChat,
   useSocketMessages,
-  useTimer, 
+  useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -91,6 +91,8 @@ interface ChatCreatedPayload {
 
 export default function Announcement({ params }: IProps) {
   const dispatch = useAppDispatch();
+  const socket = useContext(SocketContext);
+
   const user = useAppSelector(authedUser);
   const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const fullImage = useRef<HTMLImageElement | null>(null);
@@ -133,14 +135,14 @@ export default function Announcement({ params }: IProps) {
   });
 
   const { timer, timerDuration } = useTimer({
-    initialDuration: operatorCheck ? 5 : 0, 
-    onTimerEnd: () => {},
+    initialDuration: operatorCheck ? 5 : 0,
+    onTimerEnd: () => { },
     operatorCheck,
     currentChatId,
     sendSystemMessage,
     insurance,
-    productTitle: product?.title || 'Продукт', 
-    price: product?.price || 0, 
+    productTitle: product?.title || 'Продукт',
+    price: product?.price || 0,
   });
 
   useEffect(() => {
@@ -154,7 +156,7 @@ export default function Announcement({ params }: IProps) {
     };
     fetchUserID();
     getInfo();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   const getInfo = async () => {
     try {
@@ -173,7 +175,6 @@ export default function Announcement({ params }: IProps) {
         return;
       }
 
-      const socket = getSocket();
       if (!socket) {
         toast.error('Соединение не установлено');
         return;
@@ -191,7 +192,7 @@ export default function Announcement({ params }: IProps) {
           if (existingChat) {
             setCurrentChatId(existingChat.id);
             socket.emit('chat:get', { chatId: existingChat.id });
-          } 
+          }
         } else {
           toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
         }
@@ -242,7 +243,6 @@ export default function Announcement({ params }: IProps) {
   };
 
   useEffect(() => {
-    const socket = getSocket();
     if (!socket) return;
 
     const handleChatCreated = (payload: ChatCreatedPayload) => {

@@ -1,9 +1,10 @@
 import { Dispatch } from '@reduxjs/toolkit';
+import { useContext } from 'react';
 import { toast } from 'react-toastify';
 
 import { SubscribeEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
 import { MessageTypeEnum } from '@/app/chat/types';
+import { SocketContext } from '@/app/wrapper';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
 
@@ -20,13 +21,14 @@ const useSendSystemMessage = ({
   product,
   userID,
 }: UseSendSystemMessageProps) => {
+  const socket = useContext(SocketContext);
+
   const sendSystemMessage = async (
     buyerMessageText: string,
     sellerMessageText: string,
     options: { operatorCheck: boolean; insurance: boolean },
     chatId: string | null = null,
   ) => {
-    const socket = getSocket();
     if (!socket || !socket.connected) {
       toast.error('Соединение не установлено');
       return;
@@ -62,7 +64,7 @@ const useSendSystemMessage = ({
         messageType: MessageTypeEnum.SYSTEM,
       };
       socket.emit(SubscribeEventEnum.CreateMessage, buyerMessagePayload);
-      socket.on(SubscribeEventEnum.CreateMessage, (p)=>{
+      socket.on(SubscribeEventEnum.CreateMessage, (p) => {
         console.log(p)
       })
     }

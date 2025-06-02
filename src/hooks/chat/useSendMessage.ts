@@ -1,8 +1,9 @@
 import { Dispatch } from '@reduxjs/toolkit';
+import { useContext } from 'react';
 import { toast } from 'react-toastify';
 
 import { SubscribeEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
+import { SocketContext } from '@/app/wrapper';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
 
@@ -22,8 +23,9 @@ const useSendMessage = ({
   userID,
   handleCreateChat,
 }: UseSendMessageProps) => {
+  const socket = useContext(SocketContext);
+
   const sendMessage = (text: string) => {
-    const socket = getSocket();
     if (!socket || !socket.connected) {
       toast.error('Соединение не установлено');
       return;

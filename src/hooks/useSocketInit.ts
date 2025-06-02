@@ -1,17 +1,15 @@
 "use client"
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Socket } from 'socket.io-client';
 
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { initializeSocket, getSocket } from '@/app/api/chat/socket';
-import { useAppDispatch } from '@/store/hooks/hooks';
-import { setSocket } from '@/store/slices/socketSlice';
 
 const useSocketInit = () => {
-  const dispatch = useAppDispatch();
+  const [socketObj, setSocketObj] = useState<Socket | null>(null);
 
   useEffect(() => {
-    let socket: Socket | null;
+    let socket: Socket | null = null;
 
     const initialize = async () => {
       await initializeSocket();
@@ -22,7 +20,7 @@ const useSocketInit = () => {
         return;
       }
 
-      dispatch(setSocket(socket));
+      setSocketObj(socket);
 
       socket.on('connect', () => {
         if (socket) {
@@ -34,12 +32,16 @@ const useSocketInit = () => {
     initialize().catch((error) => console.error('Ошибка инициализации:', error));
 
     return () => {
+      console.log('exit init')
       if (socket) {
-        socket.off('connect');
+        // socket.off('connect');
         socket.off(SubscribeEventEnum.JoinRooms);
       }
     };
   }, []);
+
+  return { socketObj }
+
 };
 
 export default useSocketInit;

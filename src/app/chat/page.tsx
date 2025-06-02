@@ -4,6 +4,8 @@ import { ChatList, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput
 import { useChatLogic, useChatsInit } from '@/hooks/chat';
 
 export default function Chat() {
+  useChatsInit();
+
   const {
     inputValue,
     setInputValue,
@@ -15,8 +17,6 @@ export default function Chat() {
     noSearchResults,
     calculateUnreadCount,
   } = useChatLogic();
-
-  useChatsInit();
 
   const handleBackToChats = () => {
     setActiveChatId(null);

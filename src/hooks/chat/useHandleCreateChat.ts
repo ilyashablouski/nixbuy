@@ -1,14 +1,15 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { toast } from 'react-toastify';
 
 import { EmitEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
 import { User } from '@/app/chat/types';
+import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { addChat, selectChats } from '@/store/slices/chat/chatListSlice';
 
 const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) => {
-  const socket = getSocket();
+  const socket = useContext(SocketContext);
+
   const dispatch = useAppDispatch();
   const chats = useAppSelector(selectChats);
 

@@ -3,21 +3,12 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { getServerToken, updateTelegramNotificationsReq } from '@/api';
-import { API_PATHS } from '@/api/API_PATHS';
+import { disconnectTelegramReq, telegramVerifyReq } from '@/api/telegram/telegram';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { authedUser, setUser, updateTelegramSettings } from '@/store/slices/user/userSlice';
 import { ErrorResponse } from '@/types/auth/auth';
-
-interface ITelegramUserData {
-  id: number;
-  first_name: string;
-  last_name?: string;
-  username?: string;
-  photo_url?: string;
-  auth_date: number;
-  hash: string;
-}
+import { ITelegramUserData } from '@/types/telegram/telegram';
 
 export const useTelegramNotifications = (onClose: () => void) => {
   const [isConnecting, setIsConnecting] = useState(false);
@@ -38,7 +29,6 @@ export const useTelegramNotifications = (onClose: () => void) => {
     }
 
     return () => {
-      console.log('NotificationsForm_Egor unmounting, cleaning up...');
       try {
         const scripts = document.querySelectorAll('script[data-telegram-login]');
         scripts.forEach((script) => {
@@ -76,20 +66,12 @@ export const useTelegramNotifications = (onClose: () => void) => {
 
         console.log('Got access token, sending to backend...');
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}${API_PATHS.telegram.verify}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify(userData),
-          credentials: 'include',
-        });
+        const response = await telegramVerifyReq(userData, accessToken);
 
-        const data = await res.json();
+        const data = response.data;
         console.log('Backend response:', data);
 
-        if (data.ok) {
+        if (data) {
           if (!user) {
             toast.error('Ошибка: данные пользователя не найдены');
             return;
@@ -104,11 +86,12 @@ export const useTelegramNotifications = (onClose: () => void) => {
           toast.success('Telegram успешно подключен!');
           onClose();
         } else {
-          toast.error(data.message || 'Ошибка подключения Telegram');
+          toast.error('Ошибка подключения Telegram');
         }
-      } catch (error) {
-        console.error('Error in Telegram auth:', error);
-        toast.error('Ошибка подключения к серверу');
+      } catch (error: unknown) {
+        const axiosError = error as AxiosError<ErrorResponse>;
+        toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
+        console.error(RESPONSE_MESSAGES.unknownError, error);
       } finally {
         setIsConnecting(false);
       }
@@ -166,18 +149,11 @@ export const useTelegramNotifications = (onClose: () => void) => {
         data: { accessToken },
       } = await getServerToken();
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}${API_PATHS.telegram.disconnect}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
-        credentials: 'include',
-      });
+      const response = await disconnectTelegramReq(accessToken);
 
-      const data = await res.json();
+      const data = response.data;
 
-      if (data.ok) {
+      if (data) {
         if (!user) {
           toast.error('Ошибка: данные пользователя не найдены');
           return;
@@ -193,11 +169,12 @@ export const useTelegramNotifications = (onClose: () => void) => {
         toast.success('Telegram отключен');
         onClose();
       } else {
-        toast.error(data.message || 'Ошибка отключения Telegram');
+        toast.error('Ошибка отключения Telegram');
       }
-    } catch (error) {
-      toast.error(RESPONSE_MESSAGES.unknownError);
-      console.error(error);
+    } catch (error: unknown) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
+      console.error(RESPONSE_MESSAGES.unknownError, error);
     }
   };
 

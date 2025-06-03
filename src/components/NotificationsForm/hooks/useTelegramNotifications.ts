@@ -189,6 +189,7 @@ export const useTelegramNotifications = (onClose: () => void) => {
 
   return {
     user,
+    isTGWidgetConnecting: isConnecting,
     loadTelegramWidget,
     disconnectTelegram,
     toggleNotifications,

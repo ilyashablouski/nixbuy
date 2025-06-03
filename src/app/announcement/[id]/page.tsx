@@ -5,7 +5,6 @@ import { SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './Announcement.module.scss';
-import PurchaseModal from '../components/PurchaseModal';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { getSocket } from '@/app/api/chat/socket';
@@ -24,9 +23,10 @@ import {
   useHandlePurchase,
   useHandleCreateChat,
   useSocketMessages,
-  useTimer, 
+  useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { setIsPaymentPortal, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
@@ -101,6 +101,7 @@ export default function Announcement({ params }: IProps) {
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [operatorCheck, setOperatorCheck] = useState(false);
   const [insurance, setInsurance] = useState(false);
@@ -135,14 +136,14 @@ export default function Announcement({ params }: IProps) {
   });
 
   const { timer, timerDuration } = useTimer({
-    initialDuration: operatorCheck ? 5 : 0, 
-    onTimerEnd: () => {},
+    initialDuration: operatorCheck ? 5 : 0,
+    onTimerEnd: () => { },
     operatorCheck,
     currentChatId,
     sendSystemMessage,
     insurance,
-    productTitle: product?.title || 'Продукт', 
-    price: product?.price || 0, 
+    productTitle: product?.title || 'Продукт',
+    price: product?.price || 0,
   });
 
   useEffect(() => {
@@ -193,7 +194,7 @@ export default function Announcement({ params }: IProps) {
           if (existingChat) {
             setCurrentChatId(existingChat.id);
             socket.emit('chat:get', { chatId: existingChat.id });
-          } 
+          }
         } else {
           toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
         }
@@ -235,6 +236,7 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleConfirmPurchase = (operatorCheck: boolean, insurance: boolean) => {
     setOperatorCheck(operatorCheck);
     setInsurance(insurance);
@@ -242,6 +244,11 @@ export default function Announcement({ params }: IProps) {
       setIsModalOpen(false);
     });
   };
+
+  const handleBuyProduct = () => {
+    dispatch(setTotalPrice(product!.price));
+    dispatch(setIsPaymentPortal(true));
+  }
 
   useEffect(() => {
     const socket = getSocket();
@@ -308,7 +315,7 @@ export default function Announcement({ params }: IProps) {
         type="button"
         theme="tertiary"
         className={styles.btn}
-        onClick={() => setIsModalOpen(true)}
+        onClick={handleBuyProduct}
       >
         Купить
       </CustomButton>
@@ -452,11 +459,6 @@ export default function Announcement({ params }: IProps) {
             />
           </div>
         )}
-        <PurchaseModal
-          isOpen={isModalOpen}
-          onConfirm={handleConfirmPurchase}
-          onClose={() => setIsModalOpen(false)}
-        />
       </div>
       <div ref={fullImage} className={styles.fullImage}>
         <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={onCloseFullImage}>

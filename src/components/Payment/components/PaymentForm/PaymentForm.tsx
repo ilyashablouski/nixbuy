@@ -35,12 +35,14 @@ const PaymentForm = () => {
   const totalPrice = useAppSelector(currentTotalPrice);
   const isEnoughMoney = user!.balance >= totalPrice;
 
-  const handleOperatorCheckChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const checked = e.target.checked;
-    dispatch(
-      setTotalPrice(totalPrice + (checked ? ExtraPriceEnum.operatorCheck : -ExtraPriceEnum.operatorCheck)),
-    );
-  };
+  //TODO: раскомментировать, как будет проверка оператором
+
+  // const handleOperatorCheckChange = (e: ChangeEvent<HTMLInputElement>) => {
+  //   const checked = e.target.checked;
+  //   dispatch(
+  //     setTotalPrice(totalPrice + (checked ? ExtraPriceEnum.operatorCheck : -ExtraPriceEnum.operatorCheck)),
+  //   );
+  // };
 
   const handleInsuranceChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
@@ -69,7 +71,8 @@ const PaymentForm = () => {
           <ProductCardHoriz {...testSellingProductItem} />
 
           <div className={styles.checkboxes}>
-            <CustomCheckbox
+            {/* TODO: раскомментировать, как будет проверка оператором */}
+            {/* <CustomCheckbox
               id="operator-check"
               name="operator"
               onChange={handleOperatorCheckChange}
@@ -79,7 +82,7 @@ const PaymentForm = () => {
               <span className={styles.price}>+{ExtraPriceEnum.operatorCheck}&nbsp;₽</span>
               <br />
               <span className={styles.checkboxSubLabel}>Оператор проверяет товар в течение 15 минут</span>
-            </CustomCheckbox>
+            </CustomCheckbox> */}
             <CustomCheckbox
               id="insurance-check"
               name="insurance"

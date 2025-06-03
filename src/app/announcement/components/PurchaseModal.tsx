@@ -32,14 +32,15 @@ export default function PurchaseModal({ isOpen, onConfirm, onClose }: PurchaseMo
     <div className={styles.modalOverlay}>
       <div className={styles.modalContent}>
         <h2>Выберите опции покупки</h2>
-        <label>
+        {/* TODO: раскомментировать, как будет проверка оператором */}
+        {/* <label>
           <input
             type="checkbox"
             checked={operatorCheck}
             onChange={(e) => setOperatorCheck(e.target.checked)}
           />
           Проверка оператором
-        </label>
+        </label> */}
         <label>
           <input
             type="checkbox"

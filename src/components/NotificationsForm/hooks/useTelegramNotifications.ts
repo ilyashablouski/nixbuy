@@ -16,8 +16,6 @@ export const useTelegramNotifications = (onClose: () => void) => {
   const user = useAppSelector(authedUser);
 
   useEffect(() => {
-    console.log('NotificationsForm mounted, user telegram ID:', user?.telegramId);
-
     if (!user?.telegramId) {
       const timeoutId = setTimeout(() => {
         loadTelegramWidget();
@@ -56,18 +54,14 @@ export const useTelegramNotifications = (onClose: () => void) => {
     }
 
     (window as any).onTelegramAuth = async (userData: ITelegramUserData) => {
-      console.log('Telegram auth callback triggered!', userData);
       try {
         const {
           data: { accessToken },
         } = await getServerToken();
 
-        console.log('Got access token, sending to backend...');
-
         const response = await telegramVerifyReq(userData, accessToken);
 
         const data = response.data;
-        console.log('Backend response:', data);
 
         if (data) {
           if (!user) {

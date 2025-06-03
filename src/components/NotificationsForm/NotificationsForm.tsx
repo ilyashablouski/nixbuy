@@ -40,7 +40,7 @@ export const NotificationsForm: FC<NotificationFormProps> = ({ onClose }) => {
       <div className={styles.block}>🔔 Будем уведомлять о новых сообщениях</div>
 
       <div className={styles.form__footer}>
-        <CustomButton theme={'imageOutline'} onClick={() => {}}>
+        <CustomButton theme={'imageOutline'} className={styles.telegramIcon}>
           <TelegramIcon />
         </CustomButton>
         <div className={styles.form__wrapper}>
@@ -68,15 +68,21 @@ export const NotificationsForm: FC<NotificationFormProps> = ({ onClose }) => {
           <p className={styles.form__inf}>Уведомления присылает телеграм-бот Nixbuy</p>
         </div>
 
-        {!user?.telegramId && <CircularSpinner width={24} height={24} />}
-
-        <div className={styles.switch}>
-          <CustomSwitch
-            initialChecked={user?.isTelegramNotificationsEnabled || false}
-            onChange={toggleNotifications}
-          />
-        </div>
+        {user?.telegramId && (
+          <div className={styles.switch}>
+            <CustomSwitch
+              initialChecked={user?.isTelegramNotificationsEnabled || false}
+              onChange={toggleNotifications}
+            />
+          </div>
+        )}
       </div>
+
+      {!user?.telegramId && (
+        <div style={{ textAlign: 'center', marginTop: '24px' }}>
+          <CircularSpinner width={25} height={25} />
+        </div>
+      )}
     </form>
   );
 };

@@ -82,10 +82,10 @@ export const useTelegramNotifications = (onClose: () => void) => {
           };
 
           dispatch(setUser(updatedUser));
-          toast.success('Telegram успешно подключен!');
+          toast.success(RESPONSE_MESSAGES.telegramEnabled);
           onClose();
         } else {
-          toast.error('Ошибка подключения Telegram');
+          toast.error(RESPONSE_MESSAGES.telegramEnabledError);
         }
       } catch (error: unknown) {
         const axiosError = error as AxiosError<ErrorResponse>;

@@ -5,6 +5,8 @@ export interface ICreateUserReqData {
   name: string;
   email: string;
   password: string;
+  captchaToken: string;
+  referralCode?: string;
 }
 
 export interface ICheckActivationAccountReqData {
@@ -15,6 +17,8 @@ export interface ICheckActivationAccountReqData {
 export interface ILogInUserReqData {
   login: string;
   password: string;
+  //Not required if 2fa is enabled
+  captchaToken?: string;
   code?: string;
 }
 
@@ -68,6 +72,7 @@ export interface IUserRespData {
   reviews: Array<IUserReviewDTO> | [];
   isTelegramNotificationsEnabled: boolean;
   isTwoFactorAuthenticationEnabled: boolean;
+  telegramId?: string | null;
 }
 
 export interface ITwoFactorAuthCodeData {
@@ -82,6 +87,7 @@ export interface ITwoFactorAuthCodeResp {
 export interface ICredentials {
   login: string;
   password: string;
+  captchaToken?: string;
 }
 
 export interface IChangePasswords {

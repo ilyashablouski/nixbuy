@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import { SubscribeEventEnum, EmitEventEnum } from '@/app/api/chat/events';
-import { initializeSocket, getSocket } from '@/app/api/chat/socket';
 import { ChatType, Message } from '@/app/chat/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setChats, updateChatOnline } from '@/store/slices/chat/chatListSlice';
+import { selectSocket } from '@/store/slices/socketSlice';
 
 interface GetChatsPayload {
   ok: boolean;
@@ -32,28 +32,20 @@ interface ChangeOnlinePayload {
   message?: string;
 }
 
-export const useSocketInit = () => {
+const useChatsInit = () => {
   const chats = useAppSelector(selectChats);
+  const socket = useAppSelector(selectSocket);
+
   const dispatch = useAppDispatch();
 
-  const socketInitialized = useRef(false);
-
   useEffect(() => {
-    if (socketInitialized.current) return;
-
-    const initialize = async () => {
-      await initializeSocket();
-      const socket = getSocket();
-
+    const initialize = () => {
       if (!socket) {
         console.error('[ERROR] Socket не инициализирован');
         return;
       }
 
-      socketInitialized.current = true;
-
       socket.on('connect', () => {
-        socket.emit(SubscribeEventEnum.JoinRooms);
         socket.emit(SubscribeEventEnum.GetChats);
 
         socket.on(SubscribeEventEnum.GetChats, (payload: GetChatsPayload) => {
@@ -61,7 +53,7 @@ export const useSocketInit = () => {
             console.error('[ERROR] Ошибка получения чатов:', payload?.message);
             return;
           }
-
+          console.log(payload)
           const chats: ChatType[] = payload.data.map((chat) => ({
             id: chat.id,
             chatType: chat.chatType,
@@ -95,25 +87,19 @@ export const useSocketInit = () => {
           }
         });
       });
-
-      return () => {
-        socket.off('connect');
-        socket.off(SubscribeEventEnum.GetChats);
-        socket.off(EmitEventEnum.ChangeOnline);
-      };
     };
 
-    initialize().catch((error) => console.error('Ошибка инициализации:', error));
-  }, [dispatch, chats]);
+    initialize();
 
-  useEffect(() => {
     return () => {
-      const socket = getSocket();
       if (socket) {
         socket.off('connect');
         socket.off(SubscribeEventEnum.GetChats);
         socket.off(EmitEventEnum.ChangeOnline);
       }
     };
-  }, []);
+
+  }, [socket, chats]);
 };
+
+export default useChatsInit;

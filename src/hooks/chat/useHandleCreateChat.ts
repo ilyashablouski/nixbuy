@@ -7,7 +7,7 @@ import { User } from '@/app/chat/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { addChat, selectChats } from '@/store/slices/chat/chatListSlice';
 
-export const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) => {
+const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) => {
   const socket = getSocket();
   const dispatch = useAppDispatch();
   const chats = useAppSelector(selectChats);
@@ -63,3 +63,5 @@ export const useHandleCreateChat = (socketInitialized: boolean, userID: string |
 
   return handleCreateChat;
 };
+
+export default useHandleCreateChat;

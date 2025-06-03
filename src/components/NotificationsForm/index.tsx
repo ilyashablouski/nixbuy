@@ -1,1 +1,1 @@
-export * from "./NotificationsForm";
+export * from './NotificationsForm';

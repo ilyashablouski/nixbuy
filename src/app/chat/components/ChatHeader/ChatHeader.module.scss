@@ -8,6 +8,7 @@
   padding: 0.5rem;
   box-sizing: border-box;
   background-color: $bg-background;
+  position: relative;
 
   .left_section {
     display: flex;
@@ -63,9 +64,66 @@
     border: 0;
     background: none;
   }
+
+  .right_section {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .timer_container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 5px;
+    background-color: rgba(#fff, 12%);
+    border-radius: 12px;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    .timer_text {
+      font-size: 14px;
+      color: white;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+  }
+
   .complaint_button {
+    cursor: pointer;
     flex-shrink: 0;
     margin-left: auto;
+    position: relative;
+
+    svg {
+      &.menuIcon {
+        width: 16px;
+        height: 12px;
+      }
+
+      &.complaintIcon {
+        width: 24px; /* Примерный размер, настройте под вашу иконку */
+        height: 24px;
+      }
+    }
+  }
+
+  .complaint_modal {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1000;
+    background: none;
+    pointer-events: auto;
+
+    svg {
+      &.complaintModalIcon {
+        width: 200px;
+        height: 104px;
+      }
+    }
   }
 
   @media (max-width: 1024px) {
@@ -73,29 +131,57 @@
     padding: 0.4rem;
 
     .avatar {
-      margin: 0.5rem 1rem;
+      margin: 0rem 0.5rem;
+    }
 
-      .avatarImg {
-        width: 2.5rem;
-        height: 2.5rem;
+    .timer_container {
+      align-items: center;
+      gap: 5px;
+      padding: 3px;
+      background-color: rgba(#fff, 12%);
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      .timer_text {
+        font-size: 9px;
+        color: white;
+        font-weight: bold;
+        white-space: nowrap;
       }
     }
 
     .chatInfo {
       max-width: 150px;
       h3 {
-        font-size: 0.8125rem;
+        font-size: 0.7125rem;
       }
 
       .status {
-        font-size: 0.6875rem;
+        font-size: 0.55rem;
         margin-top: 0.2rem;
       }
     }
 
     .complaint_button {
-      margin-right: 0.5rem;
       background-color: $bg-background;
+
+      svg {
+        &.complaintIcon {
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
+
+    .complaint_modal {
+      svg {
+        &.complaintModalIcon {
+          width: 180px;
+          height: 94px;
+        }
+      }
     }
   }
 
@@ -132,7 +218,25 @@
     }
 
     .complaint_button {
-      margin-right: 0.3rem;
+      svg {
+        &.complaintIcon {
+          width: 22px;
+          height: 22px;
+        }
+      }
+    }
+
+    .timer_container .timer_text {
+      font-size: 14px;
+    }
+
+    .complaint_modal {
+      svg {
+        &.complaintModalIcon {
+          width: 160px;
+          height: 84px;
+        }
+      }
     }
   }
 
@@ -169,6 +273,28 @@
 
     .complaint_button {
       margin-right: 0.2rem;
+
+      svg {
+        &.complaintIcon {
+          width: 18px;
+          height: 18px;
+        }
+      }
+    }
+
+    .timer_container .timer_text {
+      font-size: 12px;
+    }
+
+    .complaint_modal {
+      transform: translateY(5px);
+
+      svg {
+        &.complaintModalIcon {
+          width: 140px;
+          height: 74px;
+        }
+      }
     }
   }
 }

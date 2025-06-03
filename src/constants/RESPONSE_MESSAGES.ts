@@ -16,5 +16,7 @@ export const RESPONSE_MESSAGES = {
   telegramNotLinkedOrUserNotFound: 'Telegram не привязан или пользователь не найден',
   notAuhorized: 'Не авторизован',
   announcementCreated: 'Объявление подано',
-  announcementEdited: 'Объявление изменено'
+  announcementEdited: 'Объявление изменено',
+  cloudflareVerificationError: 'Не удалось пройти проверку',
+  alreadyRegistered: 'Вы уже зарегистрированы',
 };

@@ -44,7 +44,6 @@
     color: white;
     width: fit-content;
     overflow-wrap: break-word;
-    word-break: break-all;
     white-space: normal;
     border-radius: 0.5rem;
     line-height: 1.4;
@@ -58,6 +57,38 @@
 
   .other_message {
     border-radius: 0 0.5rem 0.5rem 0.5rem;
+  }
+
+  .system_message {
+    border-radius: 0.5rem;
+    width: 100%;
+    padding: 0.625rem 1rem;
+  }
+
+  .system_message_wrapper {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: 8px 0px 12px;
+    .system_label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: black;
+      padding: 4px 8px;
+      background-color: #ddc1ff;
+      border-radius: 8px;
+    }
+  }
+
+  .system_message_main {
+    color: #ffffff;
+    font-size: 1rem;
+  }
+
+  .system_message_secondary {
+    color: rgba(255, 255, 255, 0.54);
+    font-size: 1rem;
+    margin-top: 0.25rem;
   }
 
   .time {
@@ -88,6 +119,11 @@
       padding: 0.8rem 0.9rem;
     }
 
+    .system_message_main,
+    .system_message_secondary {
+      font-size: 0.9375rem;
+    }
+
     .time {
       font-size: 0.8rem;
     }
@@ -116,6 +152,11 @@
       border-radius: 0 1rem 1rem 1rem;
     }
 
+    .system_message_main,
+    .system_message_secondary {
+      font-size: 0.875rem;
+    }
+
     .time {
       font-size: 0.75rem;
     }
@@ -138,6 +179,11 @@
 
     .message {
       padding: 0.6rem 0.8rem;
+      font-size: 0.8rem;
+    }
+
+    .system_message_main,
+    .system_message_secondary {
       font-size: 0.8rem;
     }
 

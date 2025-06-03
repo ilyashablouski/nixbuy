@@ -19,6 +19,7 @@ const initialState: IInitialState = {
     reviews: [],
     isTelegramNotificationsEnabled: false,
     isTwoFactorAuthenticationEnabled: false,
+    telegramId: null,
     createdAt: '',
   },
 };

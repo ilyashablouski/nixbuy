@@ -9,3 +9,6 @@ export { default as UnReadIcon } from './UnReadIcon';
 export { default as StatusIcon } from './StatusIcon';
 export { default as BackIcon } from './BackIcon';
 export { default as ComplaintIcon } from './СomplaintIcon';
+export { default as TimerIcon } from './TimerIcon';
+export { default as ComplaintModalIcon } from './ComplaintModalIcon';
+export { default as MenuIcon } from './MenuIcon';

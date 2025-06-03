@@ -1,8 +1,7 @@
 'use client';
 import styles from './Chat.module.scss';
 import { ChatList, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from './components';
-import { useChatLogic } from '@/hooks/chat/useChatLogic';
-import { useSocketInit } from '@/hooks/chat/useSocketInit';
+import { useChatLogic, useChatsInit } from '@/hooks/chat';
 
 export default function Chat() {
   const {
@@ -17,7 +16,7 @@ export default function Chat() {
     calculateUnreadCount,
   } = useChatLogic();
 
-  useSocketInit();
+  useChatsInit();
 
   const handleBackToChats = () => {
     setActiveChatId(null);

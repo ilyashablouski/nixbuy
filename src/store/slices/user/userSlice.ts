@@ -15,12 +15,13 @@ const initialState: IInitialState = {
     shortName: '',
     avatar: null,
     balance: 0,
+    createdAt: '',
     rating: '0',
     reviews: [],
     isTelegramNotificationsEnabled: false,
     isTwoFactorAuthenticationEnabled: false,
     telegramId: null,
-    createdAt: '',
+    telegramUsername: null,
   },
 };
 

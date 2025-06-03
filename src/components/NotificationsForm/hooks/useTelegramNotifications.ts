@@ -77,6 +77,7 @@ export const useTelegramNotifications = (onClose: () => void) => {
           const updatedUser = {
             ...user,
             telegramId: userData.id.toString(),
+            telegramUsername: userData.username,
             isTelegramNotificationsEnabled: true,
           };
 
@@ -158,6 +159,7 @@ export const useTelegramNotifications = (onClose: () => void) => {
         const updatedUser = {
           ...user,
           telegramId: null,
+          telegramUsername: null,
           isTelegramNotificationsEnabled: false,
         };
 

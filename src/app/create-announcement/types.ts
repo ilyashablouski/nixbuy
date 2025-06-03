@@ -48,7 +48,7 @@ export interface IAnnouncementForm {
   description: string;
 }
 
-export interface IEditAnnouncement {
+export interface IEditAnnouncementForm {
   images: File[];
   name: string;
   category: string;
@@ -56,6 +56,17 @@ export interface IEditAnnouncement {
   customFields: ICustomField[];
   price: string;
   description: string;
+}
+
+export interface IEditAnnouncement {
+  id: number;
+  files: File[];
+  title: string;
+  description: string;
+  price: number;
+  filterId?: number;
+  categoryId?: number;
+  customFields: ICustomField[];
 }
 
 export interface ICreateAnnouncement {

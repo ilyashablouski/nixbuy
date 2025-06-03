@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -92,6 +93,7 @@ interface ChatCreatedPayload {
 export default function Announcement({ params }: IProps) {
   const dispatch = useAppDispatch();
   const user = useAppSelector(authedUser);
+  const router = useRouter();
   const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const fullImage = useRef<HTMLImageElement | null>(null);
 

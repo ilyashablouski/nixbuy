@@ -45,6 +45,7 @@ export const API_PATHS = {
   announcement: {
     createFree: '/v1/api/product',
     createPaid: '/v1/api/product/paid',
+    edit: '/v1/api/product',
     getById: (id: string) => `v1/api/product/${id}`,
     getAll: (params: IAnnouncementsParams) => {
       const { categoryIds, filterId, customFields, optionId, valueFrom, valueTo, count } = params;

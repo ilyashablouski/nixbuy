@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 
 import { getCategoryInfo, getMainSearchCategories, getServerToken } from "@/api";
 import { editAnnouncement, getAnnouncementInfo } from '@/api/announcement/announcement';
-import { IAnnouncementInfo, ICategory, ICustomField, IEditAnnouncement, IFilter } from '@/app/create-announcement/types';
+import { IAnnouncementInfo, IEditAnnouncementForm, ICategory, ICustomField, IFilter, IEditAnnouncement } from '@/app/create-announcement/types';
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
@@ -31,7 +31,7 @@ export default function EditAnnouncement({ params }: IProps) {
   const [filters, setFilters] = useState<IFilter[]>([]);
   const [customFields, setCustomFields] = useState<ICustomField[]>([]);
 
-  const [editAnnouncementData, setEditAnnouncementData] = useState<IEditAnnouncement | null>(null);
+  const [editAnnouncementData, setEditAnnouncementData] = useState<IEditAnnouncementForm | null>(null);
 
   const formik = useFormik({
     initialValues: {
@@ -44,16 +44,16 @@ export default function EditAnnouncement({ params }: IProps) {
       description: ""
     },
     validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
-    onSubmit: async (data: IEditAnnouncement) => {
+    onSubmit: async (data: IEditAnnouncementForm) => {
       const { id } = await params;
       const categoryItem = categories.find((cat) => cat.title === data.category);
       const filterItem = filters.find((filter) => filter.title === data.filter);
 
-      const formData = {
+      const formData: IEditAnnouncement = {
         id: Number(id),
         title: data.name,
         description: data.description,
-        image: [...data.images],
+        files: data.images,
         price: Number(data.price),
         filterId: filterItem?.id,
         categoryId: categoryItem?.id,
@@ -92,7 +92,7 @@ export default function EditAnnouncement({ params }: IProps) {
     }
   }, [filters, editAnnouncementData]);
 
-  const submitForm = async (formData: any) => {
+  const submitForm = async (formData: IEditAnnouncement) => {
     try {
       const {
         data: { accessToken },

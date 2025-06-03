@@ -12,6 +12,7 @@
 
 .cardImage {
   width: 100%;
+  max-width: 276px;
   max-height: 134px;
   object-fit: cover;
   border-radius: 12px;
@@ -93,6 +94,8 @@
 
   .cardImage {
     max-height: 154px;
+    max-width: unset;
+    height: 100%;
   }
 
   .cardTitle {

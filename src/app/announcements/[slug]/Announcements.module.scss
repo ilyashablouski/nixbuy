@@ -25,7 +25,10 @@
   display: flex;
   flex-direction: column;
   row-gap: 12px;
-  overflow-x: auto;
+
+  @include media-max($sm) {
+    overflow-x: auto;
+  }
 
   &::-webkit-scrollbar {
     height: 0;
@@ -33,7 +36,12 @@
 
   & .mainChips {
     display: flex;
-    column-gap: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    @include media-max($sm) {
+      flex-wrap: nowrap;
+    }
   }
 
   & .filters {

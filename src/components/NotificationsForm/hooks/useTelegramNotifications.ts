@@ -16,7 +16,7 @@ export const useTelegramNotifications = (onClose: () => void) => {
   const user = useAppSelector(authedUser);
 
   useEffect(() => {
-    console.log('NotificationsForm_Egor mounted, user telegram ID:', user?.telegramId);
+    console.log('NotificationsForm mounted, user telegram ID:', user?.telegramId);
 
     if (!user?.telegramId) {
       const timeoutId = setTimeout(() => {
@@ -48,8 +48,6 @@ export const useTelegramNotifications = (onClose: () => void) => {
 
   const loadTelegramWidget = () => {
     if (typeof window === 'undefined') return;
-
-    console.log('Loading Telegram widget...');
     setIsConnecting(true);
 
     const oldScript = document.querySelector('script[data-telegram-login]');
@@ -73,7 +71,7 @@ export const useTelegramNotifications = (onClose: () => void) => {
 
         if (data) {
           if (!user) {
-            toast.error('Ошибка: данные пользователя не найдены');
+            toast.error(RESPONSE_MESSAGES.telegramUserDataError);
             return;
           }
           const updatedUser = {
@@ -118,16 +116,14 @@ export const useTelegramNotifications = (onClose: () => void) => {
     script.onerror = () => {
       console.error('Failed to load Telegram widget script');
       setIsConnecting(false);
-      toast.error('Ошибка загрузки виджета Telegram');
+      toast.error(RESPONSE_MESSAGES.telegramWidgetLoadError);
     };
 
     const widgetContainer = document.getElementById('telegram-login-widget');
     if (widgetContainer) {
       widgetContainer.innerHTML = '';
       widgetContainer.appendChild(script);
-      console.log('Script appended to widget container');
     } else {
-      console.warn('Widget container not found, appending to body');
       document.body.appendChild(script);
     }
 
@@ -155,7 +151,7 @@ export const useTelegramNotifications = (onClose: () => void) => {
 
       if (data) {
         if (!user) {
-          toast.error('Ошибка: данные пользователя не найдены');
+          toast.error(RESPONSE_MESSAGES.telegramUserDataError);
           return;
         }
 
@@ -166,10 +162,10 @@ export const useTelegramNotifications = (onClose: () => void) => {
         };
 
         dispatch(setUser(updatedUser));
-        toast.success('Telegram отключен');
+        toast.success(RESPONSE_MESSAGES.telegramDisabled);
         onClose();
       } else {
-        toast.error('Ошибка отключения Telegram');
+        toast.error(RESPONSE_MESSAGES.telegramDisabledError);
       }
     } catch (error: unknown) {
       const axiosError = error as AxiosError<ErrorResponse>;

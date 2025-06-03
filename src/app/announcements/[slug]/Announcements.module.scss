@@ -56,14 +56,27 @@
   color: rgba(#fff, 0.8);
 
   @include media-max($md) {
-		font-size: 14px;
+    font-size: 14px;
     line-height: 20px;
     text-align: center;
-	}
+  }
+}
+
+.description {
+  margin: 24px 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  color: rgba(#fff, 0.8);
+
+  @include media-max($md) {
+    font-size: 14px;
+    line-height: 20px;
+  }
 }
 
 .modalBg {
-	@include media-max($md) {
-		height: 100% !important;
-	}
+  @include media-max($md) {
+    height: 100% !important;
+  }
 }

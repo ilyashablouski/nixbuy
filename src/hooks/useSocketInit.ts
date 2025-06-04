@@ -4,9 +4,12 @@ import { Socket } from 'socket.io-client';
 
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { initializeSocket, getSocket } from '@/app/api/chat/socket';
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 
 const useSocketInit = () => {
   const [socketObj, setSocketObj] = useState<Socket | null>(null);
+  const isAuth = useAppSelector(selectIsUserAuth);
 
   useEffect(() => {
     let socket: Socket | null = null;
@@ -15,8 +18,7 @@ const useSocketInit = () => {
       await initializeSocket();
       socket = getSocket();
 
-      if (!socket) {
-        console.error('[ERROR] Socket не инициализирован');
+      if (!socket || !isAuth) {
         return;
       }
 
@@ -34,10 +36,10 @@ const useSocketInit = () => {
     return () => {
       if (socket) {
         // socket.off('connect');
-        socket.off(SubscribeEventEnum.JoinRooms);
+        // socket.off(SubscribeEventEnum.JoinRooms);
       }
     };
-  }, []);
+  }, [isAuth]);
 
   return { socketObj }
 

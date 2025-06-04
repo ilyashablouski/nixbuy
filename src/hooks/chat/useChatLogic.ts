@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import useDebouncedValue from './useDebounceValue';
 import { useAppSelector } from '@/store/hooks/hooks';
@@ -13,17 +13,16 @@ const useChatLogic = () => {
   const supportChat = useAppSelector(selectSupportChat);
   const debouncedSearch = useDebouncedValue(inputValue, 500);
 
-  const filteredChats = chats.filter((chat) =>
-    (chat.name || '').toLowerCase().includes(debouncedSearch.toLowerCase()),
-  );
+  const filteredChats = useMemo(() => {
+    return chats.filter((chat) =>
+      (chat.name || '').toLowerCase().includes(debouncedSearch.toLowerCase()),
+    )
+  }, [chats, debouncedSearch])
 
   const allChats = [supportChat, ...filteredChats];
   const activeChat = allChats.find((chat) => chat.id === activeChatId);
   const noChatsAtAll = chats.length === 0;
   const noSearchResults = filteredChats.length === 0 && inputValue !== '';
-
-  const calculateUnreadCount = (messages?: { id: string; text: string; createdAt: string }[]) =>
-    messages?.length ?? 0;
 
   return {
     inputValue,
@@ -34,7 +33,6 @@ const useChatLogic = () => {
     activeChat,
     noChatsAtAll,
     noSearchResults,
-    calculateUnreadCount,
     allChats,
   };
 };

@@ -92,12 +92,12 @@ const useChatsInit = () => {
     return () => {
       if (socket) {
         // socket.off('connect');
-        socket.off(SubscribeEventEnum.GetChats);
-        socket.off(EmitEventEnum.ChangeOnline);
+        // socket.off(SubscribeEventEnum.GetChats);
+        // socket.off(EmitEventEnum.ChangeOnline);
       }
     };
 
-  }, [socket, chats]);
+  }, [chats, dispatch, socket]);
 };
 
 export default useChatsInit;

@@ -15,7 +15,6 @@ export const useNotificationsInit = () => {
   useEffect(() => {
     const initialize = () => {
       if (!socket) {
-        console.error('[ERROR] Socket не инициализирован');
         return;
       }
 
@@ -58,7 +57,7 @@ export const useNotificationsInit = () => {
         socket.off(SubscribeEventEnum.ReadNotification);
       }
     };
-  }, [socket]);
+  }, [dispatch, notifications, socket]);
 
   const readNotification = (notificationId: number) => {
     if (socket) {

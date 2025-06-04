@@ -4,7 +4,7 @@ import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { Message } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { setMessages, addMessage, selectMessagesByChatId } from '@/store/slices/chat/chatSlice'; // Добавляем addMessage
+import { setMessages, addMessage } from '@/store/slices/chat/chatSlice'; // Добавляем addMessage
 import { selectUser } from '@/store/slices/user/userSlice';
 
 interface GetMessagesPayload {
@@ -21,17 +21,9 @@ const useSocketMessages = (userId?: string | null) => {
   const dispatch = useAppDispatch();
   const socket = useContext(SocketContext);
   const chatIdRef = useRef<string | null>(null);
-  const currentMessagesRef = useRef<Message[]>([]);
-  const currentMessages = useAppSelector((state) =>
-    chatIdRef.current ? selectMessagesByChatId(chatIdRef.current)(state) : [],
-  );
 
   const userFromStore = useAppSelector(selectUser);
   const effectiveUserId = useMemo(() => userId || userFromStore?.id, [userId, userFromStore?.id]);
-
-  useEffect(() => {
-    currentMessagesRef.current = currentMessages;
-  }, [currentMessages]);
 
   useEffect(() => {
     if (!effectiveUserId) return;
@@ -39,7 +31,6 @@ const useSocketMessages = (userId?: string | null) => {
     const initialize = () => {
 
       if (!socket) {
-        console.error('[ERROR] Socket не инициализирован');
         return;
       }
 
@@ -115,7 +106,7 @@ const useSocketMessages = (userId?: string | null) => {
     };
 
     initialize();
-  }, [dispatch, effectiveUserId]);
+  }, [dispatch, effectiveUserId, socket]);
 };
 
 export default useSocketMessages;

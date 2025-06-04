@@ -6,7 +6,7 @@ import { SUPPORT_CHAT_TYPE } from '../constants';
 
 import type { ChatListProps, ChatType } from '../../types';
 
-const ChatList = ({ chats, activeChatId, onSelectChat, calculateUnreadCount }: ChatListProps) => {
+const ChatList = ({ chats, activeChatId, onSelectChat }: ChatListProps) => {
   const sortedChats = [...chats].sort((a, b) => {
     if (a.chatType === SUPPORT_CHAT_TYPE) return -1;
     if (b.chatType === SUPPORT_CHAT_TYPE) return 1;
@@ -22,8 +22,8 @@ const ChatList = ({ chats, activeChatId, onSelectChat, calculateUnreadCount }: C
           key={chat.id}
           chatId={chat.id}
           chatName={chat.name}
-          messages={chat.messages}
-          unreadCount={calculateUnreadCount(chat.messages)}
+          message={chat.messages[0]}
+          unreadCount={chat.unreadCount}
           isActive={chat.id === activeChatId}
           onClick={() => onSelectChat(chat.id)}
           avatar={chat.avatar || ''}

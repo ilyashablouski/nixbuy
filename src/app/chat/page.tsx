@@ -1,21 +1,18 @@
 'use client';
 import styles from './Chat.module.scss';
 import { ChatList, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from './components';
-import { useChatLogic, useChatsInit } from '@/hooks/chat';
+import { useChatLogic } from '@/hooks/chat';
 
 export default function Chat() {
-  useChatsInit();
-
   const {
     inputValue,
     setInputValue,
     activeChatId,
     setActiveChatId,
-    filteredChats,
+    allChats,
     activeChat,
     noChatsAtAll,
     noSearchResults,
-    calculateUnreadCount,
   } = useChatLogic();
 
   const handleBackToChats = () => {
@@ -39,10 +36,9 @@ export default function Chat() {
               <div className={styles.no_results}>Чаты не найдены</div>
             ) : (
               <ChatList
-                chats={filteredChats}
+                chats={allChats}
                 activeChatId={activeChatId}
                 onSelectChat={setActiveChatId}
-                calculateUnreadCount={calculateUnreadCount}
               />
             )}
           </div>

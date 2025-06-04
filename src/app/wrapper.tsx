@@ -2,6 +2,7 @@
 import { createContext } from "react";
 import { Socket } from "socket.io-client";
 
+import { SocketInitWrap } from "./SocketInitWrap";
 import useSocketInit from "@/hooks/useSocketInit";
 
 interface IProps {
@@ -15,7 +16,9 @@ export const Wrapper = ({ children }: IProps) => {
 
   return (
     <SocketContext.Provider value={socketObj}>
-      {children}
+      <SocketInitWrap>
+        {children}
+      </SocketInitWrap>
     </SocketContext.Provider>
   )
 }

@@ -100,6 +100,9 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
           );
         }
       }
+
+      socket.emit(SubscribeEventEnum.GetChats);
+
     };
 
     const handleGetMessages = (payload: GetMessagesPayload) => {

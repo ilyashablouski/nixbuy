@@ -32,7 +32,6 @@ const useSocketInit = () => {
     initialize().catch((error) => console.error('Ошибка инициализации:', error));
 
     return () => {
-      console.log('exit init')
       if (socket) {
         // socket.off('connect');
         socket.off(SubscribeEventEnum.JoinRooms);

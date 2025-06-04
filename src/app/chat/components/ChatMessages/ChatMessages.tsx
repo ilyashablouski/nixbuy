@@ -1,9 +1,10 @@
 'use client';
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessages.module.scss';
 import ChatHeader from '../ChatHeader/ChatHeader';
+import { ChatManager } from '../ChatManager';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
@@ -33,6 +34,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
+  const chatManagerRef = useRef<ChatManager | null>(null);
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
@@ -50,17 +52,28 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
   }, [isSupport, supportChat, chats, chat.id]);
 
   useEffect(() => {
+    if (socket) {
+      chatManagerRef.current = new ChatManager(socket);
+    }
+
     dispatch(setActiveChat(chat.id));
 
     return () => {
+      chatManagerRef.current?.cleanup();
       dispatch(setActiveChat(null));
     };
-  }, [chat.id, dispatch]);
+  }, [chat.id, dispatch, socket]);
 
   useEffect(() => {
     if (!user?.id) {
       toast.error('Пользователь не авторизован');
       return;
+    }
+
+    if (!socket) return;
+
+    if (chat.id && chatManagerRef.current) {
+      chatManagerRef.current.openChat(chat.id);
     }
 
     const handleNewMessage = (payload: CreateMessagePayload) => {
@@ -113,15 +126,16 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
       }
     };
 
-    socket?.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
-    socket?.on(SubscribeEventEnum.GetMessages, handleGetMessages);
-    socket?.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
+    socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+    socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
+    socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
-      socket?.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
-      socket?.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      chatManagerRef.current?.closeCurrentChat(); // Закрываем чат при размонтировании
     };
-  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id]);
+  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 
   if (!user?.id) {
     return null;

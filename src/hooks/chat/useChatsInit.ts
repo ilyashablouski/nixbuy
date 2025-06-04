@@ -41,7 +41,6 @@ const useChatsInit = () => {
   useEffect(() => {
     const initialize = () => {
       if (!socket) {
-        console.error('[ERROR] Socket не инициализирован');
         return;
       }
 
@@ -53,7 +52,6 @@ const useChatsInit = () => {
             console.error('[ERROR] Ошибка получения чатов:', payload?.message);
             return;
           }
-          console.log(payload)
           const chats: ChatType[] = payload.data.map((chat) => ({
             id: chat.id,
             chatType: chat.chatType,

@@ -26,7 +26,7 @@ const ChatList = ({ chats, activeChatId, onSelectChat, calculateUnreadCount }: C
           unreadCount={calculateUnreadCount(chat.messages)}
           isActive={chat.id === activeChatId}
           onClick={() => onSelectChat(chat.id)}
-          avatar={chat.avatar}
+          avatar={chat.avatar || ''}
           online={chat.online}
           isSupport={chat.chatType === SUPPORT_CHAT_TYPE}
         />

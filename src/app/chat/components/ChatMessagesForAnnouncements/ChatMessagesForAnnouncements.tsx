@@ -1,9 +1,10 @@
 'use client';
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessagesForAnnouncements.module.scss';
 import ChatHeader from '../ChatHeader/ChatHeader';
+import { ChatManager } from '../ChatManager';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
@@ -40,6 +41,7 @@ const ChatMessagesForAnnouncements = ({
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
+  const chatManagerRef = useRef<ChatManager | null>(null);
 
   const chats = useAppSelector(selectChats);
 
@@ -57,12 +59,17 @@ const ChatMessagesForAnnouncements = ({
   }, [isSupport, supportChat, chats, chat.id, chat.name, chat.avatar]);
 
   useEffect(() => {
+    if (socket) {
+      chatManagerRef.current = new ChatManager(socket);
+    }
+
     dispatch(setActiveChat(chat.id));
 
     return () => {
+      chatManagerRef.current?.cleanup();
       dispatch(setActiveChat(null));
     };
-  }, [chat.id, dispatch]);
+  }, [chat.id, dispatch, socket]);
 
   useEffect(() => {
     if (!user?.id) {
@@ -76,6 +83,11 @@ const ChatMessagesForAnnouncements = ({
 
     if (!chat.id) {
       return;
+    }
+
+    // Открываем чат через ChatManager
+    if (chat.id && chatManagerRef.current) {
+      chatManagerRef.current.openChat(chat.id);
     }
 
     const handleGetMessages = (payload: GetMessagesPayload) => {
@@ -103,8 +115,9 @@ const ChatMessagesForAnnouncements = ({
 
     return () => {
       socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      chatManagerRef.current?.closeCurrentChat();
     };
-  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id]);
+  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 
   if (!user?.id) {
     return null;

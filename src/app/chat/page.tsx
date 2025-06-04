@@ -36,7 +36,7 @@ export default function Chat() {
               onChange={(e) => setInputValue(e.target.value)}
             />
             {noSearchResults ? (
-              <div className={styles.no_results}>Чатов не найдено</div>
+              <div className={styles.no_results}>Чаты не найдены</div>
             ) : (
               <ChatList
                 chats={filteredChats}

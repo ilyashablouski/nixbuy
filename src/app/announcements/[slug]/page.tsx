@@ -156,7 +156,7 @@ export default function Announcements({
             alt="Баннер"
             className={styles.banner}
             quality={100}
-            unoptimized={true} 
+            unoptimized={true}
             priority
           />
         )}
@@ -164,6 +164,11 @@ export default function Announcements({
           <CustomTitle as="h1" className={styles.pageTitle}>
             {categoryData?.title}
           </CustomTitle>
+          {categoryData?.description && (
+            <p className={styles.description}>
+              {categoryData.description}
+            </p>
+          )}
           <div className={styles.filterBar}>
             <div className={styles.mainChips}>
               <FilterChip
@@ -199,6 +204,11 @@ export default function Announcements({
             <div className={styles.empty}>
               Объявления не найдены
             </div>
+          )}
+          {categoryData?.metaDescription && (
+            <p className={styles.description}>
+              {categoryData.metaDescription}
+            </p>
           )}
         </div>
       </div>

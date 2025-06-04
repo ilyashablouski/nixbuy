@@ -1,0 +1,197 @@
+import { AxiosError } from 'axios';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+
+import { getServerToken, updateTelegramNotificationsReq } from '@/api';
+import { disconnectTelegramReq, telegramVerifyReq } from '@/api/telegram/telegram';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { authedUser, setUser, updateTelegramSettings } from '@/store/slices/user/userSlice';
+import { ErrorResponse } from '@/types/auth/auth';
+import { ITelegramUserData } from '@/types/telegram/telegram';
+
+export const useTelegramNotifications = (onClose: () => void) => {
+  const [isConnecting, setIsConnecting] = useState(false);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector(authedUser);
+
+  useEffect(() => {
+    if (!user?.telegramId) {
+      const timeoutId = setTimeout(() => {
+        loadTelegramWidget();
+      }, 300);
+
+      return () => {
+        clearTimeout(timeoutId);
+      };
+    }
+
+    return () => {
+      try {
+        const scripts = document.querySelectorAll('script[data-telegram-login]');
+        scripts.forEach((script) => {
+          if (script.parentNode) {
+            script.parentNode.removeChild(script);
+          }
+        });
+      } catch (error) {
+        console.warn('Error removing scripts:', error);
+      }
+
+      if ((window as any).onTelegramAuth) {
+        delete (window as any).onTelegramAuth;
+      }
+    };
+  }, [user?.telegramId]);
+
+  const loadTelegramWidget = () => {
+    if (typeof window === 'undefined') return;
+    setIsConnecting(true);
+
+    const oldScript = document.querySelector('script[data-telegram-login]');
+    if (oldScript) {
+      oldScript.remove();
+    }
+
+    (window as any).onTelegramAuth = async (userData: ITelegramUserData) => {
+      try {
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        const response = await telegramVerifyReq(userData, accessToken);
+
+        const data = response.data;
+
+        if (data) {
+          if (!user) {
+            toast.error(RESPONSE_MESSAGES.telegramUserDataError);
+            return;
+          }
+          const updatedUser = {
+            ...user,
+            telegramId: userData.id.toString(),
+            telegramUsername: userData.username,
+            isTelegramNotificationsEnabled: true,
+          };
+
+          dispatch(setUser(updatedUser));
+          toast.success(RESPONSE_MESSAGES.telegramEnabled);
+          onClose();
+        } else {
+          toast.error(RESPONSE_MESSAGES.telegramEnabledError);
+        }
+      } catch (error: unknown) {
+        const axiosError = error as AxiosError<ErrorResponse>;
+        toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
+        console.error(RESPONSE_MESSAGES.unknownError, error);
+      } finally {
+        setIsConnecting(false);
+      }
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://telegram.org/js/telegram-widget.js?22';
+    script.async = true;
+    script.setAttribute(
+      'data-telegram-login',
+      process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME || 'auth_nixbuy_bot',
+    );
+    script.setAttribute('data-size', 'large');
+    script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+    script.setAttribute('data-request-access', 'write');
+
+    console.log('Bot name:', process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME || 'auth_nixbuy_bot');
+
+    script.onload = () => {
+      console.log('Telegram widget script loaded successfully');
+      setIsConnecting(false);
+    };
+
+    script.onerror = () => {
+      console.error('Failed to load Telegram widget script');
+      setIsConnecting(false);
+      toast.error(RESPONSE_MESSAGES.telegramWidgetLoadError);
+    };
+
+    const widgetContainer = document.getElementById('telegram-login-widget');
+    if (widgetContainer) {
+      widgetContainer.innerHTML = '';
+      widgetContainer.appendChild(script);
+    } else {
+      document.body.appendChild(script);
+    }
+
+    setTimeout(() => {
+      if (isConnecting) {
+        console.log('Timeout reached, cleaning up...');
+        setIsConnecting(false);
+        const script = document.querySelector('script[data-telegram-login]');
+        if (script) {
+          script.remove();
+        }
+      }
+    }, 60000); // 1 минута
+  };
+
+  const disconnectTelegram = async () => {
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+
+      const response = await disconnectTelegramReq(accessToken);
+
+      const data = response.data;
+
+      if (data) {
+        if (!user) {
+          toast.error(RESPONSE_MESSAGES.telegramUserDataError);
+          return;
+        }
+
+        const updatedUser = {
+          ...user,
+          telegramId: null,
+          telegramUsername: null,
+          isTelegramNotificationsEnabled: false,
+        };
+
+        dispatch(setUser(updatedUser));
+        toast.success(RESPONSE_MESSAGES.telegramDisabled);
+        onClose();
+      } else {
+        toast.error(RESPONSE_MESSAGES.telegramDisabledError);
+      }
+    } catch (error: unknown) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
+      console.error(RESPONSE_MESSAGES.unknownError, error);
+    }
+  };
+
+  const toggleNotifications = async () => {
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+
+      const response = await updateTelegramNotificationsReq(accessToken);
+
+      dispatch(updateTelegramSettings(response.data.isTelegramNotificationsEnabled));
+      toast.success(RESPONSE_MESSAGES.telegramNotificationsStatusSuccess);
+    } catch (error: unknown) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
+      console.error(RESPONSE_MESSAGES.unknownError, error);
+    }
+  };
+
+  return {
+    user,
+    isTGWidgetConnecting: isConnecting,
+    loadTelegramWidget,
+    disconnectTelegram,
+    toggleNotifications,
+  };
+};

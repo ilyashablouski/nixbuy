@@ -73,6 +73,7 @@ export interface IUserRespData {
   isTelegramNotificationsEnabled: boolean;
   isTwoFactorAuthenticationEnabled: boolean;
   telegramId?: string | null;
+  telegramUsername?: string | null;
 }
 
 export interface ITwoFactorAuthCodeData {

@@ -33,7 +33,7 @@ export const API_PATHS = {
   },
   telegram: {
     verify: 'v1/api/telegram/verify',
-    disconnect: '/1/api/telegram/disconnect',
+    disconnect: 'v1/api/telegram/disconnect',
     toggleNotifications: 'v1/api/telegram/notifications/toggle',
   },
   apiRouts: {

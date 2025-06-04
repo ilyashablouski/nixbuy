@@ -4,7 +4,6 @@ import { SyntheticEvent, useContext, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './Announcement.module.scss';
-import PurchaseModal from '../components/PurchaseModal';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
@@ -26,6 +25,7 @@ import {
   useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { setIsPaymentPortal, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
@@ -101,6 +101,7 @@ export default function Announcement({ params }: IProps) {
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [operatorCheck, setOperatorCheck] = useState(false);
   const [insurance, setInsurance] = useState(false);
@@ -234,6 +235,7 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleConfirmPurchase = (operatorCheck: boolean, insurance: boolean) => {
     setOperatorCheck(operatorCheck);
     setInsurance(insurance);
@@ -241,6 +243,11 @@ export default function Announcement({ params }: IProps) {
       setIsModalOpen(false);
     });
   };
+
+  const handleBuyProduct = () => {
+    dispatch(setTotalPrice(product!.price));
+    dispatch(setIsPaymentPortal(true));
+  }
 
   useEffect(() => {
     if (!socket) return;
@@ -299,7 +306,7 @@ export default function Announcement({ params }: IProps) {
         type="button"
         theme="tertiary"
         className={styles.btn}
-        onClick={() => setIsModalOpen(true)}
+        onClick={handleBuyProduct}
       >
         Купить
       </CustomButton>
@@ -443,11 +450,6 @@ export default function Announcement({ params }: IProps) {
             />
           </div>
         )}
-        <PurchaseModal
-          isOpen={isModalOpen}
-          onConfirm={handleConfirmPurchase}
-          onClose={() => setIsModalOpen(false)}
-        />
       </div>
       <div ref={fullImage} className={styles.fullImage}>
         <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={onCloseFullImage}>

@@ -16,9 +16,8 @@ type NotificationFormProps = {
 };
 
 export const NotificationsForm: FC<NotificationFormProps> = ({ onClose }) => {
-  const { user, loadTelegramWidget, toggleNotifications, disconnectTelegram } = useTelegramNotifications(
-    () => onClose(false),
-  );
+  const { user, isTGWidgetConnecting, loadTelegramWidget, toggleNotifications, disconnectTelegram } =
+    useTelegramNotifications(() => onClose(false));
 
   return (
     <form className={styles.form}>
@@ -79,8 +78,11 @@ export const NotificationsForm: FC<NotificationFormProps> = ({ onClose }) => {
       </div>
 
       {!user?.telegramId && (
-        <div style={{ textAlign: 'center', marginTop: '24px' }}>
-          <CircularSpinner width={25} height={25} />
+        <div
+          id="telegram-login-widget"
+          style={{ textAlign: 'center', marginTop: '24px', minHeight: '50px' }}
+        >
+          {isTGWidgetConnecting && <CircularSpinner width={25} height={25} />}
         </div>
       )}
     </form>

@@ -1,17 +1,16 @@
 'use client';
-import React, { useContext, useEffect, useMemo, useRef } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessagesForAnnouncements.module.scss';
 import ChatHeader from '../ChatHeader/ChatHeader';
-import { ChatManager } from '../ChatManager';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
+import { setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
 import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
@@ -41,53 +40,23 @@ const ChatMessagesForAnnouncements = ({
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
-  const chatManagerRef = useRef<ChatManager | null>(null);
-
-  const chats = useAppSelector(selectChats);
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
 
-  const currentChat = useMemo(() => {
-    return isSupport
-      ? { ...supportChat, online: true, avatar: '' }
-      : chats.find((c) => c.id === chat.id) || {
-        name: chat.name || '',
-        avatar: chat.avatar || '',
-        online: false,
-      };
-  }, [isSupport, supportChat, chats, chat.id, chat.name, chat.avatar]);
+  const currentChat = isSupport ? { ...supportChat, online: true, avatar: '' } : chat;
 
   useEffect(() => {
-    if (socket) {
-      chatManagerRef.current = new ChatManager(socket);
-    }
-
     dispatch(setActiveChat(chat.id));
 
     return () => {
-      chatManagerRef.current?.cleanup();
       dispatch(setActiveChat(null));
     };
   }, [chat.id, dispatch, socket]);
 
   useEffect(() => {
-    if (!user?.id) {
+    if (!socket || !user?.id || !chat.id) {
       return;
-    }
-
-    if (!socket) {
-      toast.error('Соединение не установлено');
-      return;
-    }
-
-    if (!chat.id) {
-      return;
-    }
-
-    // Открываем чат через ChatManager
-    if (chat.id && chatManagerRef.current) {
-      chatManagerRef.current.openChat(chat.id);
     }
 
     const handleGetMessages = (payload: GetMessagesPayload) => {
@@ -97,7 +66,6 @@ const ChatMessagesForAnnouncements = ({
       }
 
       if (typeof chat.customerId !== 'number') {
-        toast.error('Отсутствует customerId для чата');
         return;
       }
       dispatch(
@@ -115,7 +83,6 @@ const ChatMessagesForAnnouncements = ({
 
     return () => {
       socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
-      chatManagerRef.current?.closeCurrentChat();
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 

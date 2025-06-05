@@ -188,7 +188,6 @@ export default function Announcement({ params }: IProps) {
     }
 
     if (!socket) {
-      toast.error('Соединение не установлено');
       return;
     }
 
@@ -198,11 +197,7 @@ export default function Announcement({ params }: IProps) {
 
     const handleChatsResponse = (payload: ChatsGetResponse) => {
       if (payload.ok && payload.data) {
-        const existingChat = payload.data.find((chat: Chat) => {
-          const isCustomer = chat.customer && chat.customer.id === Number(product.owner.id);
-          const isOwner = Number(userID) === chat.customer.id;
-          return isCustomer || isOwner;
-        });
+        const existingChat = payload.data.find((chat: Chat) => chat.customer.id === Number(product.owner.id));
 
         if (existingChat && !currentChatId) {
           setCurrentChatId(existingChat.id);

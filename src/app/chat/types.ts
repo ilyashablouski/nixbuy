@@ -6,7 +6,7 @@ export enum MessageTypeEnum {
 export interface ChatType {
   id: string;
   name: string;
-  avatar: string;
+  avatar: string | null;
   online?: boolean;
   messages: Message[];
   chatType?: string;
@@ -28,7 +28,7 @@ export type ChatMessagesProps = {
 export type ChatCardProps = {
   chatId: string;
   chatName: string;
-  messages: Message[];
+  message: Message;
   unreadCount?: number;
   isActive: boolean;
   onClick: () => void;
@@ -59,7 +59,6 @@ export interface ChatListProps {
   chats: ChatType[];
   activeChatId: string | null;
   onSelectChat: (id: string) => void;
-  calculateUnreadCount: (messages: ChatType['messages']) => number;
 }
 
 export interface ChatInputProps {
@@ -83,8 +82,9 @@ export interface SearchInputProps {
 export interface User {
   id: number;
   name: string;
-  avatar: string;
+  avatar: string | null;
   email?: string;
+  blocked?: boolean;
 }
 
 // ChatHeader

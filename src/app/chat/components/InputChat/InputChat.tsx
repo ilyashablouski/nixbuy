@@ -1,24 +1,26 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './InputChat.module.scss';
 import { ClipIcon, MicIcon } from '../../icons';
-import { ChatInputProps } from '../../types';
+import { ChatInputProps, MessageTypeEnum } from '../../types';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
+import { SocketContext } from '@/app/wrapper';
 
 interface ExtendedChatInputProps extends ChatInputProps {
   chatId: string;
   sendMessage?: (text: string, file?: { name: string; type: string; data: string }) => void;
   className?: string;
+  productId?: string; 
+  chatType?: string; 
 }
 
-const ChatInput = ({ chatId, senderId, sendMessage, className }: ExtendedChatInputProps) => {
+const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatType }: ExtendedChatInputProps) => {
+  const socket = useContext(SocketContext);
+
   const [text, setText] = useState('');
   // to do
   const [isRecording, setIsRecording] = useState(false);
-
-  const socket = getSocket();
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && text.trim()) {
@@ -35,6 +37,9 @@ const ChatInput = ({ chatId, senderId, sendMessage, className }: ExtendedChatInp
           chatId,
           senderId,
           text: text.trim(),
+          messageType: MessageTypeEnum.USER,
+          productId,
+          type: chatType || 'product_chat',
         };
         socket.emit(SubscribeEventEnum.CreateMessage, message);
         setText('');

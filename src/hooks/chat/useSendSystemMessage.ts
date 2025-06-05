@@ -1,11 +1,16 @@
 import { Dispatch } from '@reduxjs/toolkit';
+import { useContext } from 'react';
 import { toast } from 'react-toastify';
 
-import { SubscribeEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
-import { MessageTypeEnum } from '@/app/chat/types';
+import { SocketContext } from '@/app/wrapper';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
+
+interface User {
+  id: number;
+  name: string;
+  avatar: string | null;
+}
 
 interface UseSendSystemMessageProps {
   currentChatId: string | null;
@@ -13,20 +18,33 @@ interface UseSendSystemMessageProps {
   product: IAnnouncementInfo | null;
   userID: string | null;
   dispatch: Dispatch;
+  handleCreateChat: (user: User, initialMessage: string) => Promise<string | null>;
+}
+
+interface SystemMessage {
+  id: string;
+  chatId: string;
+  text: string;
+  messageType: 'system';
+  createdAt: string;
 }
 
 const useSendSystemMessage = ({
   currentChatId,
+  setCurrentChatId,
   product,
   userID,
+  dispatch,
+  handleCreateChat,
 }: UseSendSystemMessageProps) => {
+  const socket = useContext(SocketContext);
+
   const sendSystemMessage = async (
     buyerMessageText: string,
     sellerMessageText: string,
     options: { operatorCheck: boolean; insurance: boolean },
     chatId: string | null = null,
   ) => {
-    const socket = getSocket();
     if (!socket || !socket.connected) {
       toast.error('Соединение не установлено');
       return;
@@ -37,44 +55,45 @@ const useSendSystemMessage = ({
       return;
     }
 
-    const finalChatId = currentChatId || (await new Promise<string>((resolve) => {
-      const checkChatId = setInterval(() => {
-        if (currentChatId) {
-          clearInterval(checkChatId);
-          resolve(currentChatId);
-        }
-      }, 100);
-      setTimeout(() => {
-        clearInterval(checkChatId);
-        resolve(null!);
-      }, 5000);
-    })) || chatId;
+    let finalChatId = chatId || currentChatId;
+
+    if (!finalChatId) {
+      finalChatId = await handleCreateChat(
+        {
+          id: product.owner.id,
+          name: product.owner.name,
+          avatar: product.owner.avatar || '',
+        },
+        'Начало сделки',
+      );
+
+      if (finalChatId) {
+        setCurrentChatId(finalChatId);
+      }
+    }
 
     if (!finalChatId) {
       toast.error('Не удалось определить ID чата');
       return;
     }
 
-    if (buyerMessageText) {
-      const buyerMessagePayload = {
-        chatId: finalChatId,
-        text: buyerMessageText,
-        messageType: MessageTypeEnum.SYSTEM,
-      };
-      socket.emit(SubscribeEventEnum.CreateMessage, buyerMessagePayload);
-      socket.on(SubscribeEventEnum.CreateMessage, (p)=>{
-        console.log(p)
-      })
-    }
+    socket.emit('system:message', {
+      chatId: finalChatId,
+      defaultText: null,
+      roleSpecificTexts: {
+        buyer: buyerMessageText,
+        seller: sellerMessageText,
+      },
+    });
 
-    if (sellerMessageText) {
-      const sellerMessagePayload = {
-        chatId: finalChatId,
-        text: sellerMessageText,
-        messageType: MessageTypeEnum.SYSTEM,
-      };
-      socket.emit(SubscribeEventEnum.CreateMessage, sellerMessagePayload);
-    }
+    const systemMessage: SystemMessage = {
+      id: Date.now().toString(),
+      chatId: finalChatId,
+      text: buyerMessageText || sellerMessageText,
+      messageType: 'system',
+      createdAt: new Date().toISOString(),
+    };
+    dispatch({ type: 'chat/addSystemMessage', payload: systemMessage });
   };
 
   return sendSystemMessage;

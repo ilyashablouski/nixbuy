@@ -1,11 +1,13 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
+import { SUPPORT_CHAT_TYPE } from '@/app/chat/components/constants';
 import { Message } from '@/app/chat/types';
 
 interface SupportChatState {
   id: string;
   name: string;
   avatar: string;
+  chatType: string;
   messages: Message[];
 }
 
@@ -17,6 +19,7 @@ const initialState: SupportChatState = {
   id: 'support',
   name: 'Поддержка',
   avatar: '',
+  chatType: SUPPORT_CHAT_TYPE,
   messages: [],
 };
 

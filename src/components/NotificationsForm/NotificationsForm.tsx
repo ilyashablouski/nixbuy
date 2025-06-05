@@ -48,7 +48,7 @@ export const NotificationsForm: FC<NotificationFormProps> = ({ onClose }) => {
           <p className={styles.name}>
             {user?.telegramId ? (
               <>
-                <span>@{styles.name__username} Подключен</span>
+                <span>@{user?.telegramUsername} Подключен</span>
                 <span className={styles.name__text} onClick={disconnectTelegram}>
                   Отключить
                 </span>

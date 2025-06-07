@@ -61,6 +61,21 @@
     }
   }
 
+  .recordingContainer {
+    display: flex;
+    align-items: center;
+  }
+
+  .recordingTime {
+    font-size: 14px;
+    line-height: 20px;
+    color: $text-primary;
+  }
+
+  .audio {
+    width: 100%;
+  }
+
   @media (max-width: 1024px) {
     padding: 0.5rem;
     height: 56px;

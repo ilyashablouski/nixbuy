@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useContext, useEffect } from 'react';
 
 import styles from './ChatList.module.scss';
 import ChatCard from '../ChatCard';
 import { SUPPORT_CHAT_TYPE } from '../constants';
+import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
+import { SocketContext } from '@/app/wrapper';
 
 import type { ChatListProps, ChatType } from '../../types';
 
-const ChatList = ({ chats, activeChatId, onSelectChat }: ChatListProps) => {
+const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
+  const socket = useContext(SocketContext);
+
   const sortedChats = [...chats].sort((a, b) => {
     if (a.chatType === SUPPORT_CHAT_TYPE) return -1;
     if (b.chatType === SUPPORT_CHAT_TYPE) return 1;
@@ -14,6 +18,21 @@ const ChatList = ({ chats, activeChatId, onSelectChat }: ChatListProps) => {
     const lastB = b.messages?.length ? new Date(b.messages[b.messages.length - 1].createdAt).getTime() : 0;
     return lastB - lastA;
   });
+
+  useEffect(() => {
+    if (socket) {
+      socket.on(SubscribeEventEnum.GetChat, () => {
+        socket.emit(SubscribeEventEnum.GetChats);
+      });
+    }
+  }, [socket]);
+
+  const onSelectChat = (id: string) => {
+    onSelect(id);
+    if (socket) {
+      socket.emit(EmitEventEnum.GetChat, { chatId: id });
+    }
+  }
 
   return (
     <div className={styles.chat_list}>

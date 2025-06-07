@@ -16,6 +16,7 @@ export interface ChatType {
     id: number;
     name: string;
     avatar: string;
+    online: boolean;
   };
   timer?: number | null;
   timerDuration?: number;
@@ -58,7 +59,7 @@ export interface MessagesListProps {
 export interface ChatListProps {
   chats: ChatType[];
   activeChatId: string | null;
-  onSelectChat: (id: string) => void;
+  onSelect: (id: string) => void;
 }
 
 export interface ChatInputProps {

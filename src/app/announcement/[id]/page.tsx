@@ -419,6 +419,7 @@ export default function Announcement({ params }: IProps) {
                   id: product.owner.id,
                   name: product.owner.name,
                   avatar: product.owner.avatar || '',
+                  online: product.owner.online || false,
                 },
                 chatType: 'product_chat',
               }}

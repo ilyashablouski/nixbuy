@@ -96,7 +96,7 @@ const ChatMessagesForAnnouncements = ({
         <ChatHeader
           chatName={currentChat?.name || ''}
           avatar={currentChat?.avatar || ''}
-          online={currentChat?.online ?? false}
+          online={currentChat.owner?.online ?? false}
           onBack={onBack}
           className={styles.chatHeaderWithRadius}
           timer={timer}

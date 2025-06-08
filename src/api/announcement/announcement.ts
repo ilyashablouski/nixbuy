@@ -57,7 +57,7 @@ export const createPaidAnnouncement = (data: ICreateAnnouncement, signal?: Abort
 }
 
 export const editAnnouncement = (data: IEditAnnouncement, accessToken: string, signal?: AbortSignal): Promise<AxiosResponse> => {
-  const customFields = JSON.stringify(data.customFields);
+  const customFieldsString = JSON.stringify(data.customFields);
   const formData = new FormData();
 
   formData.append("id", `${data.id}`);
@@ -70,7 +70,7 @@ export const editAnnouncement = (data: IEditAnnouncement, accessToken: string, s
   if (data.categoryId) {
     formData.append("categoryId", `${data.categoryId}`);
   }
-  formData.append("customFields", customFields);
+  formData.append("customFieldsString", customFieldsString);
 
   data.files.forEach((file) => {
     formData.append("files", file);

@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessages.module.scss';
@@ -8,7 +8,7 @@ import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
+import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { addMessage, setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
@@ -28,6 +28,8 @@ import type {
 
 const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
   const user = useAppSelector(selectUser);
+  const socket = useContext(SocketContext);
+
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
@@ -41,10 +43,10 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
     return isSupport
       ? { ...supportChat, online: true, avatar: '' }
       : chats.find((c) => c.id === chat.id) || {
-          name: '',
-          avatar: '',
-          online: false,
-        };
+        name: '',
+        avatar: '',
+        online: false,
+      };
   }, [isSupport, supportChat, chats, chat.id]);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
     return () => {
       dispatch(setActiveChat(null));
     };
-  }, [chat.id, dispatch]);
+  }, [chat.id, dispatch, socket]);
 
   useEffect(() => {
     if (!user?.id) {
@@ -61,7 +63,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
       return;
     }
 
-    const socket = getSocket();
+    if (!socket) return;
 
     const handleNewMessage = (payload: CreateMessagePayload) => {
       if (!payload?.ok || !payload.data?.message) {
@@ -87,6 +89,9 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
           );
         }
       }
+
+      socket.emit(SubscribeEventEnum.GetChats);
+
     };
 
     const handleGetMessages = (payload: GetMessagesPayload) => {
@@ -113,15 +118,15 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
       }
     };
 
-    socket?.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
-    socket?.on(SubscribeEventEnum.GetMessages, handleGetMessages);
-    socket?.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
+    socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+    socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
+    socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
-      socket?.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
-      socket?.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
     };
-  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id]);
+  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 
   if (!user?.id) {
     return null;

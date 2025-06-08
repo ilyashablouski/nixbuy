@@ -11,7 +11,7 @@ import type { ChatCardProps } from '../../types';
 
 const ChatCard = ({
   chatName,
-  messages,
+  message,
   unreadCount = 0,
   isActive,
   onClick,
@@ -19,10 +19,8 @@ const ChatCard = ({
   avatar,
   online,
 }: ChatCardProps) => {
-  const lastMsg = Array.isArray(messages) && messages.length > 0 ? messages[messages.length - 1] : null;
-
-  const latestMessage = lastMsg?.text || '';
-  const lastMessageTime = formatTime(lastMsg?.createdAt);
+  const latestMessage = message?.text || '';
+  const lastMessageTime = formatTime(message?.createdAt);
 
   const truncatedMessage = isSupport ? 'Задать вопрос' : truncateMessage(latestMessage);
 

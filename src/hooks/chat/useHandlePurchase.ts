@@ -11,7 +11,7 @@ interface UseHandlePurchaseProps {
     sellerMessage: string,
     options: { operatorCheck: boolean; insurance: boolean },
     chatId: string | null,
-  ) => Promise<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  ) => Promise<any>;
   userID: string | null;
 }
 

@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessagesForAnnouncements.module.scss';
@@ -8,9 +8,9 @@ import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
-import { getSocket } from '@/app/api/chat/socket';
+import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
+import { setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
 import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
@@ -35,24 +35,16 @@ const ChatMessagesForAnnouncements = ({
   timerDuration,
 }: ExtendedChatMessagesPropsWithSend) => {
   const user = useAppSelector(selectUser);
+  const socket = useContext(SocketContext);
+
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
 
-  const chats = useAppSelector(selectChats);
-
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
 
-  const currentChat = useMemo(() => {
-    return isSupport
-      ? { ...supportChat, online: true, avatar: '' }
-      : chats.find((c) => c.id === chat.id) || {
-          name: chat.name || '',
-          avatar: chat.avatar || '',
-          online: false,
-        };
-  }, [isSupport, supportChat, chats, chat.id, chat.name, chat.avatar]);
+  const currentChat = isSupport ? { ...supportChat, online: true, avatar: '' } : chat;
 
   useEffect(() => {
     dispatch(setActiveChat(chat.id));
@@ -60,20 +52,10 @@ const ChatMessagesForAnnouncements = ({
     return () => {
       dispatch(setActiveChat(null));
     };
-  }, [chat.id, dispatch]);
+  }, [chat.id, dispatch, socket]);
 
   useEffect(() => {
-    if (!user?.id) {
-      return;
-    }
-
-    const socket = getSocket();
-    if (!socket) {
-      toast.error('Соединение не установлено');
-      return;
-    }
-
-    if (!chat.id) {
+    if (!socket || !user?.id || !chat.id) {
       return;
     }
 
@@ -84,7 +66,6 @@ const ChatMessagesForAnnouncements = ({
       }
 
       if (typeof chat.customerId !== 'number') {
-        toast.error('Отсутствует customerId для чата');
         return;
       }
       dispatch(
@@ -103,7 +84,7 @@ const ChatMessagesForAnnouncements = ({
     return () => {
       socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
     };
-  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id]);
+  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 
   if (!user?.id) {
     return null;

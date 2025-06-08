@@ -7,7 +7,6 @@ import { chatSlice } from "./slices/chat/chatSlice";
 import { supportChatSlice } from './slices/chat/supportChatSlice'
 import { notificationsSlice } from "./slices/notifications/notificationsSlice";
 import { paymentsSlice } from "./slices/payments/paymentsSlice";
-import { socketSlice } from "./slices/socketSlice";
 import { twoFactorAuthSlice } from '@/store/slices/auth/twoFactorAuthSlice';
 import { userSlice } from "@/store/slices/user/userSlice";
 
@@ -22,6 +21,5 @@ export const rootReducer = {
   [chatSlice.name]: chatSlice.reducer,
   [chatListSlice.name]: chatListSlice.reducer,
   [supportChatSlice.name]: supportChatSlice.reducer,
-  [socketSlice.name]: socketSlice.reducer,
   [notificationsSlice.name]: notificationsSlice.reducer,
 };

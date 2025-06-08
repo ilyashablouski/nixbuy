@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: 'standalone', // Добавлено для сборки standalone
+  reactStrictMode: false,
 
   sassOptions: {
     includePaths: [path.join(__dirname, 'src/assets/styles')],

@@ -1,21 +1,20 @@
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 
 import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectNotifications, setNotifications } from '@/store/slices/notifications/notificationsSlice';
-import { selectSocket } from '@/store/slices/socketSlice';
 import { INotification } from '@/types/notifications';
 
 export const useNotificationsInit = () => {
-  const socket = useAppSelector(selectSocket);
   const notifications = useAppSelector(selectNotifications);
+  const socket = useContext(SocketContext);
 
   const dispatch = useAppDispatch();
 
   useEffect(() => {
     const initialize = () => {
       if (!socket) {
-        console.error('[ERROR] Socket не инициализирован');
         return;
       }
 
@@ -53,12 +52,12 @@ export const useNotificationsInit = () => {
 
     return () => {
       if (socket) {
-        socket.off('connect');
+        // socket.off('connect');
         socket.off(SubscribeEventEnum.GetNotifications);
         socket.off(SubscribeEventEnum.ReadNotification);
       }
     };
-  }, [socket]);
+  }, [dispatch, notifications, socket]);
 
   const readNotification = (notificationId: number) => {
     if (socket) {

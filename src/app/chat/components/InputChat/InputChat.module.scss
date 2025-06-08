@@ -7,21 +7,62 @@
   box-sizing: border-box;
 
   .fileButton {
+    position: relative;
     background-color: $bg-background;
     border: none;
     cursor: pointer;
     padding: 0.5rem;
-    margin-left: 15px;
+    margin-left: 0;
+    margin-right: 4px;
     font-size: 1rem;
 
     img,
     svg {
       width: 1.5rem;
       height: 1.5rem;
+      cursor: pointer;
     }
 
     &.roundedButtons {
       border-radius: 50%;
+    }
+  }
+
+  .fileInput {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .loadedFile {
+    padding: 8px 16px;
+    margin-right: auto;
+    max-width: 350px;
+    display: flex;
+    align-items: center;
+    column-gap: 8px;
+    border-radius: 12px;
+    border: 1px solid $inputs-hover;
+
+    & p {
+      font-size: 16px;
+      color: $text-primary;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & svg {
+      width: 24px;
+      height: 24px;
+
+      & path {
+        fill: $text-primary;
+      }
     }
   }
 
@@ -51,7 +92,7 @@
     background-color: $bg-background;
     border: none;
     padding: 0.5rem;
-    margin-right: 15px;
+    margin-right: 0;
 
     img,
     svg {

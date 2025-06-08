@@ -1,6 +1,11 @@
 export enum MessageTypeEnum {
-  USER = 'user',
-  SYSTEM = 'system',
+  USER = 'user',        // Обычное сообщение пользователя
+  SYSTEM = 'system',    // Системное сообщение
+  FILE = 'file',        // Файл
+  VOICE = 'voice',      // Голосовое сообщение
+  IMAGE = 'image',      // Изображение
+  VIDEO = 'video',      // Видео
+  DOCUMENT = 'document' // Документ
 }
 
 export interface ChatType {

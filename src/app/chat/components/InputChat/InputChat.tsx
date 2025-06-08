@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { ChangeEvent, useContext, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useAudioRecorder } from "react-use-audio-recorder";
 
@@ -10,6 +10,7 @@ import { SocketContext } from '@/app/wrapper';
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
 import { getTimeFromSeconds } from '@/utils/dates';
 
+import FileIcon from '@/assets/icons/FileIcon.svg';
 import SendIcon from '@/assets/icons/SendIcon.svg';
 import StopRecordIcon from '@/assets/icons/StopRecordIcon.svg';
 import TrashIcon from '@/assets/icons/TrashIcon.svg';
@@ -28,6 +29,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
   const [text, setText] = useState('');
   const [voiceUrl, setVoiceUrl] = useState<string | null>(null);
   const [voiceTime, setVoiceTime] = useState<number | null>(null);
+  const [file, setFile] = useState<File | null>(null);
 
   const {
     recordingStatus,
@@ -68,8 +70,13 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
     }
   }
 
-  const handleFileChange = () => {
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     // Логика обработки файла
+    const target = (event.target as HTMLInputElement);
+    const { files } = target;
+    const filesArray = Array.from(files as FileList);
+
+    setFile(filesArray[0]);
   };
 
   const handleStartRecording = () => {
@@ -143,7 +150,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
     if (isRecording) {
       return renderRecordBtn();
     } else {
-      if (!voiceUrl && !text.length) {
+      if (!voiceUrl && !text.length && !file) {
         return renderMicro();
       } else {
         return renderSendBtn();
@@ -155,29 +162,47 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
     <div className={`${styles.chatInput} ${className || ''}`}>
       {!voiceUrl ? (
         <>
-          <button
-            className={`${styles.fileButton} ${className ? styles.roundedButtons : ''}`} // Добавляем roundedButtons, если className передан
-            title="Отправить файл"
-            disabled={isRecording}
-          >
-            <ClipIcon />
-          </button>
-          <input
-            type="file"
-            onChange={handleFileChange}
-            style={{ display: 'none' }}
-            accept="image/*, .pdf, .doc, .docx, .txt"
-          />
-          <div className={styles.chatInput__textWrapper}>
-            <input
-              type="text"
-              placeholder="Напишите сообщение"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={handleKeyDown}
+          {!file ? (
+            <button
+              className={`${styles.fileButton} ${className ? styles.roundedButtons : ''}`}
+              title="Отправить файл"
               disabled={isRecording}
-            />
-          </div>
+            >
+              <ClipIcon />
+              <input
+                type="file"
+                className={styles.fileInput}
+                onChange={handleFileChange}
+                disabled={isRecording}
+                accept="image/*, .pdf, .doc, .docx, .txt"
+              />
+            </button>
+          ) : (
+            <button
+              onClick={() => setFile(null)}
+              className={`${styles.voiceButton} ${styles.redButton} ${className ? styles.roundedButtons : ''}`}
+              title="Удалить файл"
+            >
+              <TrashIcon />
+            </button>
+          )}
+          {!file ? (
+            <div className={styles.chatInput__textWrapper}>
+              <input
+                type="text"
+                placeholder="Напишите сообщение"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                disabled={isRecording}
+              />
+            </div>
+          ) : (
+            <div className={styles.loadedFile}>
+              <FileIcon />
+              <p>{file.name}</p>
+            </div>
+          )}
         </>
       ) : (
         <>

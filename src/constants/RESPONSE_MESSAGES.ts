@@ -22,6 +22,7 @@ export const RESPONSE_MESSAGES = {
   telegramWidgetLoadError: 'Ошибка загрузки виджета Telegram',
   notAuhorized: 'Не авторизован',
   announcementCreated: 'Объявление подано',
+  announcementEdited: 'Объявление изменено',
   cloudflareVerificationError: 'Не удалось пройти проверку',
   alreadyRegistered: 'Вы уже зарегистрированы',
 };

@@ -37,6 +37,8 @@ const calculateRemainingTime = (endTime: string): number => {
   return Math.max(0, Math.floor((end - now) / 1000));
 };
 
+//TODO: убрать комментарии, как будет готова проверка оператором
+
 const useTimer = ({
   initialDuration,
   onTimerEnd,

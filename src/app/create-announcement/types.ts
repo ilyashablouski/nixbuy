@@ -33,7 +33,8 @@ export interface ICustomField {
   instructions?: string;
   label: string;
   required: boolean | null;
-  type: "input" | "radioButton" | "select";
+  type?: "input" | "radioButton" | "select";
+  value?: string;
   options?: ICustomFieldOption[];
 }
 
@@ -45,6 +46,27 @@ export interface IAnnouncementForm {
   customFields: IAnnouncementCustom[];
   price: string;
   description: string;
+}
+
+export interface IEditAnnouncementForm {
+  images: File[];
+  name: string;
+  category: string;
+  filter: string;
+  customFields: ICustomField[];
+  price: string;
+  description: string;
+}
+
+export interface IEditAnnouncement {
+  id: number;
+  files: File[];
+  title: string;
+  description: string;
+  price: number;
+  filterId?: number;
+  categoryId?: number;
+  customFields: ICustomField[];
 }
 
 export interface ICreateAnnouncement {

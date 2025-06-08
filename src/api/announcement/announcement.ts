@@ -2,12 +2,12 @@ import { AxiosResponse } from "axios"
 
 import { API_PATHS } from "../API_PATHS"
 import { request } from "../utils"
-import { IAnnouncementsParams, ICreateAnnouncement } from "@/app/create-announcement/types"
+import { IAnnouncementsParams, ICreateAnnouncement, IEditAnnouncement } from "@/app/create-announcement/types"
 
 export const createAnnouncement = (
-  data: ICreateAnnouncement, 
-  isFree: boolean, 
-  accessToken: string, 
+  data: ICreateAnnouncement,
+  isFree: boolean,
+  accessToken: string,
   signal?: AbortSignal
 ): Promise<AxiosResponse> => {
 
@@ -56,7 +56,40 @@ export const createPaidAnnouncement = (data: ICreateAnnouncement, signal?: Abort
   })
 }
 
-export const getAnnouncementInfo = (id: string, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+export const editAnnouncement = (data: IEditAnnouncement, accessToken: string, signal?: AbortSignal): Promise<AxiosResponse> => {
+  const customFieldsString = JSON.stringify(data.customFields);
+  const formData = new FormData();
+
+  formData.append("id", `${data.id}`);
+  formData.append("title", data.title);
+  formData.append("description", data.description);
+  formData.append("price", `${data.price}`);
+  if (data.filterId) {
+    formData.append("filterId", `${data.filterId}`);
+  }
+  if (data.categoryId) {
+    formData.append("categoryId", `${data.categoryId}`);
+  }
+  formData.append("customFieldsString", customFieldsString);
+
+  data.files.forEach((file) => {
+    formData.append("files", file);
+  })
+
+  formData.append("replaceAllImages", "true");
+
+  return request({
+    method: 'PUT',
+    url: API_PATHS.announcement.edit,
+    data: formData,
+    signal,
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  })
+}
+
+export const getAnnouncementInfo = (id: string, signal?: AbortSignal): Promise<AxiosResponse> => {
   return request({
     method: 'GET',
     url: API_PATHS.announcement.getById(id),

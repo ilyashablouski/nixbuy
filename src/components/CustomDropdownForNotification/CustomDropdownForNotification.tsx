@@ -10,8 +10,7 @@ import { UserAvatar } from '../UserAvatar';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { selectNotifications } from '@/store/slices/notifications/notificationsSlice';
-import { getMinutes } from '@/utils/dates';
-import { getTimeAgo } from '@/utils/getTimeAgo';
+import { getTimeAgo } from '@/utils/dates';
 
 import NotificationIcon from '@/assets/icons/Notification.svg';
 import NotificationDotIcon from '@/assets/icons/NotificationDot.svg';
@@ -53,7 +52,7 @@ export const CustomDropdownForNotification = ({ onRead }: IProps) => {
                       <UserAvatar userName={item.meta?.senderName || "Nix Com"} userImg={item.meta?.senderAvatar} radius={36} />
                       <div className={classNames(styles.itemContent)}>
                         <CustomCaption as="c2">{`Новое сообщение от: ${item.meta?.senderName || item.meta?.senderNameShort || item.meta?.senderId}`}</CustomCaption>
-                        <CustomParagraph as="b4">{getTimeAgo(getMinutes(item.createdAt))}</CustomParagraph>
+                        <CustomParagraph as="b4">{getTimeAgo(item.createdAt)}</CustomParagraph>
                         <span></span>
                       </div>
                     </div>
@@ -64,7 +63,7 @@ export const CustomDropdownForNotification = ({ onRead }: IProps) => {
                     <div className={classNames(styles.wrapperItemContent)}>
                       <div className={classNames(styles.itemContent)}>
                         <CustomCaption as="c2">{item.text}</CustomCaption>
-                        <CustomParagraph as="b4">{getTimeAgo(60)}</CustomParagraph>
+                        <CustomParagraph as="b4">{getTimeAgo(item.createdAt)}</CustomParagraph>
                       </div>
                     </div>
                   </>

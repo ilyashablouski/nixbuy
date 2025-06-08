@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { SyntheticEvent, useContext, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -18,11 +19,8 @@ import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
 import {
   useSendMessage,
-  useSendSystemMessage,
-  useHandlePurchase,
   useHandleCreateChat,
   useSocketMessages,
-  useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsPaymentPortal, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
@@ -94,6 +92,7 @@ export default function Announcement({ params }: IProps) {
   const socket = useContext(SocketContext);
 
   const user = useAppSelector(authedUser);
+  const router = useRouter();
   const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const fullImage = useRef<HTMLImageElement | null>(null);
 
@@ -101,34 +100,35 @@ export default function Announcement({ params }: IProps) {
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [operatorCheck, setOperatorCheck] = useState(false);
-  const [insurance, setInsurance] = useState(false);
+
+  //TODO: убрать все комменты, когда будет Проверка оператором 
+
+  // const [operatorCheck, setOperatorCheck] = useState(false);
+  // const [insurance, setInsurance] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
-  const productId = product?.id ?? null; // Приводим к number | null
-  const [startTimer, setStartTimer] = useState(false);
+  // const productId = product?.id ?? null; // Приводим к number | null
+  // const [startTimer, setStartTimer] = useState(false);
 
   useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(true, userID);
 
-  const sendSystemMessage = useSendSystemMessage({
-    currentChatId,
-    setCurrentChatId,
-    product,
-    userID,
-    dispatch,
-    handleCreateChat,
-  });
+  // const sendSystemMessage = useSendSystemMessage({
+  //   currentChatId,
+  //   setCurrentChatId,
+  //   product,
+  //   userID,
+  //   dispatch,
+  //   handleCreateChat,
+  // });
 
-  const handlePurchase = useHandlePurchase({
-    product,
-    sendSystemMessage,
-    userID,
-  });
+  // const handlePurchase = useHandlePurchase({
+  //   product,
+  //   sendSystemMessage,
+  //   userID,
+  // });
 
   const sendMessage = useSendMessage({
     currentChatId,
@@ -139,18 +139,18 @@ export default function Announcement({ params }: IProps) {
     handleCreateChat,
   });
 
-  const { timer, timerDuration } = useTimer({
-    initialDuration: operatorCheck ? 5 : 0,
-    onTimerEnd: () => { },
-    operatorCheck,
-    currentChatId,
-    sendSystemMessage,
-    insurance,
-    productId,
-    productTitle: product?.title || 'Продукт',
-    // price: product?.price || 0,
-    startTimer,
-  });
+  // const { timer, timerDuration } = useTimer({
+  //   initialDuration: operatorCheck ? 5 : 0,
+  //   onTimerEnd: () => { },
+  //   operatorCheck,
+  //   currentChatId,
+  //   sendSystemMessage,
+  //   insurance,
+  //   productId,
+  //   productTitle: product?.title || 'Продукт',
+  //   // price: product?.price || 0,
+  //   startTimer,
+  // });
 
   useEffect(() => {
     const fetchUserID = async () => {
@@ -175,12 +175,12 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
-  useEffect(() => {
-    if (currentChatId && productId) {
-      const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
-      setStartTimer(purchaseMade);
-    }
-  }, [currentChatId, productId]);
+  // useEffect(() => {
+  //   if (currentChatId && productId) {
+  //     const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
+  //     setStartTimer(purchaseMade);
+  //   }
+  // }, [currentChatId, productId]);
 
   useEffect(() => {
     if (!userID || !product || isUserOwner) {
@@ -281,15 +281,14 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleConfirmPurchase = (operatorCheck: boolean, insurance: boolean) => {
-    setOperatorCheck(operatorCheck);
-    setInsurance(insurance);
-    handlePurchase(operatorCheck, insurance).then(() => {
-      setIsModalOpen(false);
-      setStartTimer(true);
-    });
-  };
+  // const handleConfirmPurchase = (operatorCheck: boolean, insurance: boolean) => {
+  //   setOperatorCheck(operatorCheck);
+  //   setInsurance(insurance);
+  //   handlePurchase(operatorCheck, insurance).then(() => {
+  //     setIsModalOpen(false);
+  //     setStartTimer(true);
+  //   });
+  // };
 
   const handleBuyProduct = () => {
     dispatch(setTotalPrice(product!.price));
@@ -299,7 +298,14 @@ export default function Announcement({ params }: IProps) {
   const renderActionButton = () => {
     if (isUserOwner) {
       return (
-        <CustomButton type="button" theme="outline2" className={styles.btn}>
+        <CustomButton
+          type="button"
+          theme="outline2"
+          className={styles.btn}
+          onClick={() => {
+            router.push(`${product?.id}/edit`)
+          }}
+        >
           Редактировать
         </CustomButton>
       );
@@ -425,8 +431,8 @@ export default function Announcement({ params }: IProps) {
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
-              timer={productId === product.id ? timer : undefined}
-              timerDuration={productId === product.id ? timerDuration : undefined}
+              // timer={productId === product.id ? timer : undefined}
+              // timerDuration={productId === product.id ? timerDuration : undefined}
             />
           </div>
         )}

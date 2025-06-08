@@ -41,7 +41,9 @@ export const getYear = (date: string) => {
 }
 
 export const getMinutes = (date: string) => {
-  return dayjs(date).minute();
+  const timestampMs = dayjs(date).valueOf();
+  const minutes = timestampMs / (1000 * 60);
+  return minutes;
 }
 
 export const getTransformedMonth = (date: string) => {
@@ -59,4 +61,45 @@ export const formatDeadline = (date: dayjs.Dayjs = dayjs().add(24, 'hour')): str
   const hours = date.hour();
   const minutes = date.minute().toString().padStart(2, '0');
   return `${day} ${month} ${hours}:${minutes}`;
+};
+
+export const getTimeAgo = (date: string) => {
+  const today = dayjs();
+  const incomingDate = dayjs(date);
+
+  const days = today.diff(incomingDate, 'day');
+  const hours = today.diff(incomingDate, 'hour');
+  const mins = today.diff(incomingDate, 'minute');
+
+  const getDeclension = (
+    number: number,
+    nominative: string,
+    genitiveSingular: string,
+    genitivePlural: string
+  ) => {
+    if (number % 10 === 1 && number % 100 !== 11) {
+      return nominative;
+    } else if (
+      [2, 3, 4].includes(number % 10) &&
+      ![12, 13, 14].includes(number % 100)
+    ) {
+      return genitiveSingular;
+    } else {
+      return genitivePlural;
+    }
+  };
+
+  const minutesDeclension = getDeclension(mins, "минуту", "минуты", "минут");
+  const hoursDeclension = getDeclension(hours, "час", "часа", "часов");
+  const daysDeclension = getDeclension(days, "день", "дня", "дней");
+
+  if (mins > 0 && mins < 60) {
+    return `${mins} ${minutesDeclension} назад`;
+  } else if (hours > 0 && hours < 24) {
+    return `${hours} ${hoursDeclension} назад`;
+  } else if (days > 0) {
+    return `${days} ${daysDeclension} назад`;
+  } else {
+    return 'только что';
+  }
 };

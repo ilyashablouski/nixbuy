@@ -19,17 +19,17 @@ interface UseTimerProps {
   startTimer: boolean; // Пропс для активации таймера
 }
 
-// const getDeadline = () => {
-//   const now = new Date();
-//   now.setHours(now.getHours() + 24);
-//   return now.toLocaleString('ru-RU', {
-//     day: '2-digit',
-//     month: '2-digit',
-//     year: 'numeric',
-//     hour: '2-digit',
-//     minute: '2-digit',
-//   });
-// };
+const getDeadline = () => {
+  const now = new Date();
+  now.setHours(now.getHours() + 24);
+  return now.toLocaleString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
 
 const calculateRemainingTime = (endTime: string): number => {
   const end = new Date(endTime).getTime();
@@ -39,27 +39,26 @@ const calculateRemainingTime = (endTime: string): number => {
 
 //TODO: убрать комментарии, как будет готова проверка оператором
 
-
 const useTimer = ({
   initialDuration,
-  // onTimerEnd,
+  onTimerEnd,
   operatorCheck,
   currentChatId,
-  // sendSystemMessage,
+  sendSystemMessage,
   insurance,
   productId,
-  // productTitle,
+  productTitle,
   startTimer
 }: UseTimerProps) => {
 
   const [timer, setTimer] = useState<number | undefined>(undefined);
   const [timerDuration, setTimerDuration] = useState<number | undefined>(undefined);
-  // const [isConfirmationSent, setIsConfirmationSent] = useState<boolean>(() => {
-  //   return localStorage.getItem(`confirmationSent_${currentChatId}_${productId}`) === 'true';
-  // });
-  // const [isOperatorMessageSent, setIsOperatorMessageSent] = useState<boolean>(() => {
-  //   return localStorage.getItem(`operatorMessageSent_${currentChatId}_${productId}`) === 'true';
-  // });
+  const [isConfirmationSent, setIsConfirmationSent] = useState<boolean>(() => {
+    return localStorage.getItem(`confirmationSent_${currentChatId}_${productId}`) === 'true';
+  });
+  const [isOperatorMessageSent, setIsOperatorMessageSent] = useState<boolean>(() => {
+    return localStorage.getItem(`operatorMessageSent_${currentChatId}_${productId}`) === 'true';
+  });
 
   const handleTimerEnd = useCallback(() => {
     if (!currentChatId || !productId) return;

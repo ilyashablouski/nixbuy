@@ -76,6 +76,8 @@ export const editAnnouncement = (data: IEditAnnouncement, accessToken: string, s
     formData.append("files", file);
   })
 
+  formData.append("replaceAllImages", "true");
+
   return request({
     method: 'PUT',
     url: API_PATHS.announcement.edit,

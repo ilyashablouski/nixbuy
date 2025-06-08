@@ -100,8 +100,9 @@ export default function Announcement({ params }: IProps) {
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  //TODO: убрать все комменты, когда будет Проверка оператором 
+
   // const [operatorCheck, setOperatorCheck] = useState(false);
   // const [insurance, setInsurance] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);

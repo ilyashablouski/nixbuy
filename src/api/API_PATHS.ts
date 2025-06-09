@@ -56,4 +56,9 @@ export const API_PATHS = {
   pricing: {
     get: '/v1/api/pricing',
   },
+  product: {
+    getAllProducts: '/v1/api/products.ts/my-products.ts/all',
+    getMyProducts: '/v1/api/products.ts/my-products.ts/my_products',
+    getMyPurchasedProducts: '/v1/api/products.ts/my-products.ts/my_purchases',
+  },
 };

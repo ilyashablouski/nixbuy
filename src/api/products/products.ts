@@ -2,21 +2,15 @@ import { AxiosResponse } from 'axios';
 
 import { request } from '@/api';
 import { API_PATHS } from '@/api/API_PATHS';
+import { ProductsEnums } from '@/types/products/products';
 
-export const getMyProductsReq = (accessToken: string): Promise<AxiosResponse<any>> => {
+export const getProductsReq = (type: ProductsEnums, accessToken: string): Promise<AxiosResponse<any>> => {
   return request({
     method: 'GET',
-    url: API_PATHS.product.getMyProducts,
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
+    params: {
+      type: 'my_products',
     },
-  });
-};
-
-export const getMyPurchasedProductsReq = (accessToken: string): Promise<AxiosResponse<any>> => {
-  return request({
-    method: 'GET',
-    url: API_PATHS.product.getMyPurchasedProducts,
+    url: API_PATHS.products.get(type),
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },

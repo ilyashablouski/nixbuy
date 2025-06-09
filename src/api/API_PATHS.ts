@@ -1,4 +1,5 @@
 import { IAnnouncementsParams } from '@/app/create-announcement/types';
+import { ProductsEnums } from '@/types/products/products';
 
 export const API_PATHS = {
   categories: (searchString?: string | null, isMain?: boolean) =>
@@ -56,9 +57,7 @@ export const API_PATHS = {
   pricing: {
     get: '/v1/api/pricing',
   },
-  product: {
-    getAllProducts: '/v1/api/products.ts/my-products.ts/all',
-    getMyProducts: '/v1/api/products.ts/my-products.ts/my_products',
-    getMyPurchasedProducts: '/v1/api/products.ts/my-products.ts/my_purchases',
+  products: {
+    get: (type: ProductsEnums) => `/v1/api/products/my-products/${type}`,
   },
 };

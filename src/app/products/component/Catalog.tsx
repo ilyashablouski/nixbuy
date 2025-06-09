@@ -10,8 +10,10 @@ import { getServerToken } from '@/api';
 import { getProductsReq } from '@/api/products/products';
 import CircularSpinner from '@/components/CircularSpinner';
 import { CustomParagraph } from '@/components/CustomParagraph';
+import { ProductCard } from '@/components/ProductCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { SPINNER_DATA_URL } from '@/constants/urls';
 import { ErrorResponse } from '@/types/auth/auth';
 import { ProductsEnums } from '@/types/products/products';
 
@@ -96,40 +98,36 @@ export function Catalog() {
   const [sellingProducts, setSellingProducts] = useState<any[]>([]);
   const [purchasedProducts, setPurchasedProducts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const fetchProducts = async (tab: 'selling' | 'purchases') => {
-    const {
-      data: { accessToken },
-    } = await getServerToken();
-
-    if (!accessToken) {
-      setError('Access token is missing.');
-      return;
-    }
     setIsLoading(true);
-    setError(null);
     try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+
       if (tab === 'selling') {
-        const response = await getProductsReq(ProductsEnums.MY_PRODUCTS, accessToken);
+        const { data: response } = await getProductsReq(ProductsEnums.MY_PRODUCTS, accessToken);
         setSellingProducts(response.data);
       } else if (tab === 'purchases') {
-        const response = await getProductsReq(ProductsEnums.MY_PURCHASE, accessToken);
+        const { data: response } = await getProductsReq(ProductsEnums.MY_PURCHASE, accessToken);
         setPurchasedProducts(response.data);
       }
     } catch (error: unknown) {
       const axiosError = error as AxiosError<ErrorResponse>;
       toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
       console.error(RESPONSE_MESSAGES.unknownError, error);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   useEffect(() => {
     const currentTab = (searchParams.get('tab') as 'selling' | 'purchases') || 'selling';
     setActiveTab(currentTab);
     fetchProducts(currentTab);
-  }, [searchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleTabClick = (tab: 'selling' | 'purchases') => {
     setActiveTab(tab);
@@ -170,25 +168,24 @@ export function Catalog() {
           <CircularSpinner width={100} height={100} />
         </div>
       )}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-
       <div className={styles.wrapper}>
-        {!isLoading && !error && productsToDisplay.length === 0 && (
-          <CustomParagraph as="b3">Нет товаров для отображения.</CustomParagraph>
+        {!isLoading &&
+          productsToDisplay.length > 0 &&
+          productsToDisplay.map((item) => (
+            <ProductCard
+              key={item.id}
+              title={item.title}
+              imgUrl={item.images?.[0]?.imageUrl || SPINNER_DATA_URL}
+              date={new Date(item.createdAt).toLocaleDateString()}
+              owner={item.user?.username || 'N/A'}
+              price={item.price}
+              statusText={'Статус'}
+            />
+          ))}
+
+        {!isLoading && productsToDisplay.length === 0 && (
+          <CustomParagraph>Нет товаров для отображения.</CustomParagraph>
         )}
-        {/*{!isLoading &&*/}
-        {/*  !error &&*/}
-        {/*  productsToDisplay.map((item) => (*/}
-        {/*    <ProductCard*/}
-        {/*      key={item.id}*/}
-        {/*      title={item.title}*/}
-        {/*      imgUrl={item.images?.[0]?.imageUrl || img}*/}
-        {/*      date={new Date(item.createdAt).toLocaleDateString()}*/}
-        {/*      owner={item.user?.username || 'N/A'}*/}
-        {/*      price={item.price}*/}
-        {/*      statusText={'Статус'}*/}
-        {/*    />*/}
-        {/*  ))}*/}
       </div>
     </WidthWrapper>
   );

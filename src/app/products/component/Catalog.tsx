@@ -13,7 +13,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { ErrorResponse } from '@/types/auth/auth';
-import { IProduct, ProductsEnums, productStatuses } from '@/types/products/products';
+import { GetMyProductEnum, IProduct, productStatuses } from '@/types/products/products';
 import { get2DigitNumericDate } from '@/utils/getFormattedDate';
 
 //Todo: remove after ready a real data
@@ -108,10 +108,10 @@ export function Catalog() {
       } = await getServerToken();
 
       if (tab === 'selling') {
-        const { data: response } = await getProductsReq(ProductsEnums.MY_PRODUCTS, accessToken);
+        const { data: response } = await getProductsReq(GetMyProductEnum.MySales, accessToken);
         setSellingProducts(response.data);
       } else if (tab === 'purchases') {
-        const { data: response } = await getProductsReq(ProductsEnums.MY_PURCHASE, accessToken);
+        const { data: response } = await getProductsReq(GetMyProductEnum.MyPurchases, accessToken);
         setPurchasedProducts(response.data);
       }
     } catch (error: unknown) {

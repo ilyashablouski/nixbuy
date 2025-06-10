@@ -1,6 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { ChangeEvent, useContext, useState } from 'react';
 import { toast } from 'react-toastify';
-import { useAudioRecorder } from "react-use-audio-recorder";
 
 import styles from './InputChat.module.scss';
 import { ClipIcon, MicIcon } from '../../icons';
@@ -10,7 +10,6 @@ import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
 import { FileMessage } from '@/components/FileMessage/FileMessage';
-import { getTimeFromSeconds } from '@/utils/dates';
 
 import SendIcon from '@/assets/icons/SendIcon.svg';
 import StopRecordIcon from '@/assets/icons/StopRecordIcon.svg';
@@ -24,6 +23,9 @@ interface ExtendedChatInputProps extends ChatInputProps {
   chatType?: string;
 }
 
+// TODO: найти решение для записи голосовых. Текущее не работает при next build
+// Текущее решение закомментировано
+
 const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatType }: ExtendedChatInputProps) => {
   const socket = useContext(SocketContext);
 
@@ -33,15 +35,15 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
   const [voiceBlob, setVoiceBlob] = useState<Blob | null>(null);
   const [file, setFile] = useState<File | null>(null);
 
-  const {
-    recordingStatus,
-    recordingTime,
-    startRecording,
-    stopRecording,
-  } = useAudioRecorder();
+  // const {
+  //   recordingStatus,
+  //   recordingTime,
+  //   startRecording,
+  //   stopRecording,
+  // } = useAudioRecorder();
 
-  const isRecording = recordingStatus === "recording";
-  const recTime = getTimeFromSeconds(recordingTime);
+  // const isRecording = recordingStatus === "recording";
+  // const recTime = getTimeFromSeconds(recordingTime);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && text.trim()) {
@@ -60,10 +62,10 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       return;
     }
 
-    if (voiceUrl) {
-      handleSendVoiceMessage();
-      return;
-    }
+    // if (voiceUrl) {
+    //   handleSendVoiceMessage();
+    //   return;
+    // }
 
     if (sendMessage) {
       sendMessage(text.trim());
@@ -167,19 +169,19 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
 
   const handleStartRecording = () => {
     // Логика начала записи
-    startRecording();
+    // startRecording();
   };
 
   const handleStopRecording = () => {
     // Логика остановки записи
-    stopRecording((blob?: Blob) => {
-      if (blob) {
-        const url = URL.createObjectURL(blob);
-        setVoiceUrl(url);
-        setVoiceTime(recordingTime);
-        setVoiceBlob(blob);
-      }
-    })
+    // stopRecording((blob?: Blob) => {
+    //   if (blob) {
+    //     const url = URL.createObjectURL(blob);
+    //     setVoiceUrl(url);
+    //     setVoiceTime(recordingTime);
+    //     setVoiceBlob(blob);
+    //   }
+    // })
   };
 
   const renderSendBtn = () => {
@@ -188,6 +190,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
         className={`${styles.voiceButton} ${styles.sendButton} ${className ? styles.roundedButtons : ''}`}
         title="Отправить"
         onClick={handleSendMessage}
+        disabled={!text.length && !file}
       >
         <SendIcon />
       </button>
@@ -209,7 +212,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
   const renderRecordBtn = () => {
     return (
       <div className={styles.recordingContainer}>
-        {recTime && <div className={styles.recordingTime}>{recTime}</div>}
+        {/* {recTime && <div className={styles.recordingTime}>{recTime}</div>} */}
         <button
           onClick={handleStopRecording}
           className={`${styles.voiceButton} ${styles.redButton} ${className ? styles.roundedButtons : ''}`}
@@ -234,15 +237,15 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
   }
 
   const renderButtons = () => {
-    if (isRecording) {
-      return renderRecordBtn();
-    } else {
-      if (!voiceUrl && !text.length && !file) {
-        return renderMicro();
-      } else {
-        return renderSendBtn();
-      }
-    }
+    // if (isRecording) {
+    //   return renderRecordBtn();
+    // } else {
+    //   if (!voiceUrl && !text.length && !file) {
+    //     return renderMicro();
+    //   } else {
+    //     return renderSendBtn();
+    //   }
+    // }
   }
 
   return (
@@ -253,14 +256,14 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
             <button
               className={`${styles.fileButton} ${className ? styles.roundedButtons : ''}`}
               title="Отправить файл"
-              disabled={isRecording}
+              // disabled={isRecording}
             >
               <ClipIcon />
               <input
                 type="file"
                 className={styles.fileInput}
                 onChange={handleFileChange}
-                disabled={isRecording}
+                // disabled={isRecording}
                 accept={allowedMimeTypes.join(', ')}
               />
             </button>
@@ -288,7 +291,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={handleKeyDown}
-                disabled={isRecording}
+                // disabled={isRecording}
               />
             </div>
           </div>
@@ -299,7 +302,8 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
           <AudioPlayer audioSrc={voiceUrl!} recordingTime={voiceTime!} />
         </>
       )}
-      {renderButtons()}
+      {renderSendBtn()}
+      {/* {renderButtons()} */}
     </div>
   );
 };

@@ -53,7 +53,7 @@ export const getUserProductsReq = (id: number): Promise<AxiosResponse<any>> => {
   });
 };
 
-export const getUserByIdReq = (id: number): Promise<AxiosResponse<any>> => {
+export const getUserByIdReq = (id: number): Promise<AxiosResponse<IUserRespDTO>> => {
   return request({
     method: 'GET',
     url: API_PATHS.user.getUserById(id),

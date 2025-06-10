@@ -36,6 +36,7 @@ export interface ISetRecoveryPasswordData {
 }
 
 export interface IUserRespDTO extends IRespSkillet {
+  ok: boolean;
   data: IUserRespData;
 }
 

@@ -1,6 +1,11 @@
 export enum MessageTypeEnum {
-  USER = 'user',
-  SYSTEM = 'system',
+  USER = 'user',        // Обычное сообщение пользователя
+  SYSTEM = 'system',    // Системное сообщение
+  FILE = 'file',        // Файл
+  VOICE = 'voice',      // Голосовое сообщение
+  IMAGE = 'image',      // Изображение
+  VIDEO = 'video',      // Видео
+  DOCUMENT = 'document' // Документ
 }
 
 export interface ChatType {
@@ -16,6 +21,7 @@ export interface ChatType {
     id: number;
     name: string;
     avatar: string;
+    online: boolean;
   };
   timer?: number | null;
   timerDuration?: number;
@@ -47,6 +53,18 @@ export interface Message {
   customerId?: number | undefined;
   messageType?: MessageTypeEnum;
   recipientRole?: string;
+  fileName?: string;     // Оригинальное имя файла
+  fileUrl?: string;      // URL для скачивания/просмотра
+  fileType?: string;     // MIME тип
+  fileSize?: number;     // Размер в байтах
+  duration?: number;     // Длительность для аудио/видео
+  metadata?: {           // Дополнительные метаданные
+    key: string;         // Ключ в S3
+    originalName: string;
+  };
+
+  nameShort?: string;    // Короткое имя отправителя
+  isSystem?: boolean;    // Системное сообщение
 }
 
 export interface MessagesListProps {
@@ -58,7 +76,7 @@ export interface MessagesListProps {
 export interface ChatListProps {
   chats: ChatType[];
   activeChatId: string | null;
-  onSelectChat: (id: string) => void;
+  onSelect: (id: string) => void;
 }
 
 export interface ChatInputProps {
@@ -69,7 +87,7 @@ export interface ChatInputProps {
     name: string;
     avatar: string;
   };
-  sendMessage?: (text: string, file?: { name: string; type: string; data: string }) => void;
+  sendMessage?: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
 }
 
 export interface SearchInputProps {

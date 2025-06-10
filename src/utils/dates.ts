@@ -15,6 +15,18 @@ const months: { [key: number]: string } = {
   12: "декабрь"
 }
 
+export const getTimeFromSeconds = (seconds: number) => {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
+
+  const formattedHours = String(hours).padStart(2, '0');
+  const formattedMinutes = String(minutes).padStart(2, '0');
+  const formattedSeconds = String(Math.round(remainingSeconds)).padStart(2, '0');
+
+  return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
+}
+
 export const getNameOfMonth = (date: string) => {
   const monthNumber = dayjs(date).month() + 1;
   return months[monthNumber];

@@ -38,7 +38,7 @@ export default function Chat() {
               <ChatList
                 chats={allChats}
                 activeChatId={activeChatId}
-                onSelectChat={setActiveChatId}
+                onSelect={setActiveChatId}
               />
             )}
           </div>

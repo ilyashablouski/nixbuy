@@ -1,6 +1,6 @@
 import { useEffect, useRef, useMemo, useContext } from 'react';
 
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { Message } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
@@ -74,6 +74,7 @@ const useSocketMessages = (userId?: string | null) => {
       };
 
       socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.on(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
 
       socket.on(SubscribeEventEnum.GetMessages, (payload: GetMessagesPayload) => {
         if (!payload?.ok || !payload.data) {
@@ -101,6 +102,7 @@ const useSocketMessages = (userId?: string | null) => {
 
       return () => {
         socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+        socket.off(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
         socket.off(SubscribeEventEnum.GetMessages);
       };
     };

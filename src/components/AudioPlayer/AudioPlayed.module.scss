@@ -1,0 +1,48 @@
+.audioPlayer {
+  max-width: 350px;
+  width: 100%;
+  margin-right: auto;
+  border-radius: 20px;
+  box-shadow: 0 28px 28px rgba(0, 0, 0, 0.2);
+  color: #fff;
+
+  & .progress {
+    height: 5px;
+    appearance: none;
+    width: 100%;
+    border-radius: 8px;
+    background: #3b7677;
+    transition: background 0.2s ease;
+    cursor: pointer;
+  }
+}
+
+.trackInfo {
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  column-gap: 8px;
+  border-radius: 12px;
+  border: 1px solid $inputs-hover;
+}
+
+.playerButton {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  cursor: pointer;
+
+  & svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  & svg path {
+    fill: $inputs-hover;
+  }
+}

@@ -1,8 +1,8 @@
 import { Dispatch } from '@reduxjs/toolkit';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { toast } from 'react-toastify';
 
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { MessageTypeEnum } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
 
@@ -20,7 +20,7 @@ interface UseSendMessageProps {
   product: IAnnouncementInfo | null;
   userID: string | null;
   dispatch: Dispatch;
-  handleCreateChat: (user: User, initialMessage: string) => Promise<string | null>;
+  handleCreateChat: (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }) => Promise<string | null>;
 }
 
 const useSendMessage = ({
@@ -31,8 +31,9 @@ const useSendMessage = ({
   handleCreateChat,
 }: UseSendMessageProps) => {
   const socket = useContext(SocketContext);
+  const [newCreatedChatId, setNewCreatedChatId] = useState<string | null>(null);
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (text: string | null, file?: { file: any, type: MessageTypeEnum }) => {
     if (!socket || !socket.connected) {
       toast.error('Соединение не установлено');
       return;
@@ -52,25 +53,39 @@ const useSendMessage = ({
           avatar: product.owner.avatar || '',
         },
         text,
+        file
       );
 
       if (newChatId) {
         setPendingMessage(null);
+        setNewCreatedChatId(newChatId);
       }
       return;
     }
 
-    socket.emit(SubscribeEventEnum.CreateMessage, {
-      chatId: currentChatId,
-      senderId: userID,
-      text,
-      messageType: MessageTypeEnum.USER,
-      productId: product?.id,
-      type: 'product_chat',
-    });
+    if (file) {
+      socket.emit(EmitEventEnum.CreateMessageWithFile, {
+        chatId: currentChatId,
+        senderId: userID,
+        text,
+        messageType: file.type,
+        file: file.file,
+        productId: product?.id,
+        type: 'product_chat',
+      });
+    } else {
+      socket.emit(SubscribeEventEnum.CreateMessage, {
+        chatId: currentChatId,
+        senderId: userID,
+        text,
+        messageType: MessageTypeEnum.USER,
+        productId: product?.id,
+        type: 'product_chat',
+      });
+    }
   };
 
-  return sendMessage;
+  return { sendMessage, newCreatedChatId };
 };
 
 export default useSendMessage;

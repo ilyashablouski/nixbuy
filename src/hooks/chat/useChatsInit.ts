@@ -56,13 +56,12 @@ const useChatsInit = () => {
             id: chat.id,
             chatType: chat.chatType,
             unreadCount: chat.unreadCount,
-            customerId: chat.customer.id,
-            name: chat.customer.name,
-            avatar: chat.customer.avatar,
-            online: chat.customer.online,
+            customerId: chat?.customer.id,
+            name: chat?.customer?.name,
+            avatar: chat?.customer.avatar,
+            online: chat?.customer.online,
             messages: chat.message ? [chat.message] : [],
           }));
-
           dispatch(setChats(chats));
         });
 

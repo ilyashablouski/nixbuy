@@ -1,11 +1,12 @@
 import { useContext } from 'react';
 import { toast } from 'react-toastify';
 
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { Message, MessageTypeEnum, User } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { addChat, selectChats } from '@/store/slices/chat/chatListSlice';
+import { addMessage } from '@/store/slices/chat/chatSlice';
 
 interface ChatCreatedPayload {
   ok: boolean;
@@ -25,7 +26,7 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
   const dispatch = useAppDispatch();
   const chats = useAppSelector(selectChats);
 
-  const handleCreateChat = async (user: User, initialMessage: string) => {
+  const handleCreateChat = async (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }) => {
     if (!socketInitialized || !socket?.connected) {
       toast.error('Соединение не установлено');
       return null;
@@ -55,13 +56,14 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
     }
 
     return new Promise<string | null>((resolve) => {
-      socket.emit(SubscribeEventEnum.CreateMessage, {
+      socket.emit(!!file ? EmitEventEnum.CreateMessageWithFile : SubscribeEventEnum.CreateMessage, {
         chatId: null,
         senderId: userIdNumber,
         to: ownerIdNumber,
-        message: initialMessage,
-        type: 'product_chat',
-        messageType: MessageTypeEnum.USER,
+        text: !!initialMessage?.length ? initialMessage : ' ',
+        file: file?.file || null,
+        chatType: 'product_chat',
+        messageType: file?.type || MessageTypeEnum.USER,
       });
 
       const handleChatCreated = (payload: ChatCreatedPayload) => {
@@ -70,7 +72,7 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
           const message: Message = {
             id: payload.data.message.chatId,
             senderId: String(userIdNumber),
-            text: initialMessage,
+            text: initialMessage || '',
             createdAt: new Date().toISOString(),
             chatId: payload.data.chat.id,
           };
@@ -84,6 +86,13 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
             chatType: 'product_chat',
           };
           dispatch(addChat(newChat));
+          dispatch(
+            addMessage({
+              message,
+              userId: String(userIdNumber),
+              customerId: user.id,
+            }),
+          );
           resolve(chatId);
         } else {
           toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));

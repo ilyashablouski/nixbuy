@@ -31,6 +31,7 @@ export const API_PATHS = {
     toggleTelegramNotifications: '/v1/api/telegram/notifications/toggle',
     getReferralStats: '/v1/api/referral/stats',
     transferReferralPayment: '/v1/api/referral/transfer',
+    getUserById: (id: number) => `/v1/api/user/${id}`,
     getUserProducts: (id: number) => `/v1/api/user/${id}/products`,
   },
   telegram: {

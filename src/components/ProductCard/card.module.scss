@@ -10,6 +10,7 @@
   gap: 12px;
 
   animation: show 0.2s;
+
   &__img {
     border-radius: 12px;
     width: 100%;
@@ -17,11 +18,13 @@
     background: #000;
     position: relative;
   }
+
   &__content {
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
+
   &__name {
     font-weight: 500;
     font-size: 16px;
@@ -34,6 +37,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
   &__owner {
     display: flex;
     align-items: center;
@@ -45,22 +49,26 @@
     color: $text-tertiary;
 
     .dote {
-      width: 1px;
-      height: 1px;
-      border-radius: 5px;
-      background: #fff;
+      display: inline-flex;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: $text-primary;
     }
   }
+
   .footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     .price {
       font-weight: 700;
       font-size: 20px;
       line-height: 120%;
       color: $icons-active;
     }
+
     .status {
       font-weight: 500;
       font-size: 14px;

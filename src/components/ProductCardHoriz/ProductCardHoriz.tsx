@@ -24,7 +24,7 @@ const ProductCardHoriz: FC<ProductCardHorizProps> = ({
   return (
     <div className={styles.cardHoriz}>
       <div className={styles.cardHorizImg}>
-        <Image src={imgUrl} alt={title} layout="fill" />
+        <Image src={imgUrl} alt={title} fill />
       </div>
 
       <div className={styles.cardHorizContent}>

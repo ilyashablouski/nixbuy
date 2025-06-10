@@ -56,8 +56,6 @@ const useSendMessage = ({
         file
       );
 
-      console.log(newChatId)
-
       if (newChatId) {
         setPendingMessage(null);
         setNewCreatedChatId(newChatId);

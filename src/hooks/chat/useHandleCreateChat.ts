@@ -66,10 +66,7 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
         messageType: file?.type || MessageTypeEnum.USER,
       });
 
-      console.log('aaa')
-
       const handleChatCreated = (payload: ChatCreatedPayload) => {
-        console.log(payload)
         if (payload.ok && payload.data.newChat) {
           const chatId = payload.data.chat.id;
           const message: Message = {
@@ -98,9 +95,8 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
           );
           resolve(chatId);
         } else {
-          console.log('err')
           toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));
-          resolve('err');
+          resolve(null);
         }
         socket.off(SubscribeEventEnum.CreateMessage, handleChatCreated);
       };

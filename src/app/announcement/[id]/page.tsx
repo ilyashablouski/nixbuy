@@ -209,7 +209,6 @@ export default function Announcement({ params }: IProps) {
     };
 
     const handleChatCreated = (payload: ChatCreatedPayload) => {
-      console.log(payload)
       if (payload.ok) {
         const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
         if (chatId) {
@@ -235,7 +234,6 @@ export default function Announcement({ params }: IProps) {
     };
 
     const handleChatData = (payload: ChatGetResponse) => {
-      console.log(payload)
       if (payload.ok && payload.data.chat.id) {
         setCurrentChatId(payload.data.chat.id);
         setMessages(payload.data.messages);

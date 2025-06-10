@@ -8,17 +8,15 @@ import { toast } from 'react-toastify';
 import styles from './catalog.module.scss';
 import { getServerToken } from '@/api';
 import { getProductsReq } from '@/api/products/products';
-import CircularSpinner from '@/components/CircularSpinner';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { ProductCard } from '@/components/ProductCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
-import { SPINNER_DATA_URL } from '@/constants/urls';
 import { ErrorResponse } from '@/types/auth/auth';
-import { ProductsEnums } from '@/types/products/products';
+import { IProduct, ProductsEnums, productStatuses } from '@/types/products/products';
+import { get2DigitNumericDate } from '@/utils/getFormattedDate';
 
-// import { IProduct } from '@/types/product';
-
+//Todo: remove after ready a real data
 // const testSellingProductItem = {
 //   title: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
 //   imgUrl: img,
@@ -95,12 +93,11 @@ export function Catalog() {
   );
 
   //Todo: change any to IProduct type
-  const [sellingProducts, setSellingProducts] = useState<any[]>([]);
-  const [purchasedProducts, setPurchasedProducts] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [sellingProducts, setSellingProducts] = useState<IProduct[]>([]);
+  const [purchasedProducts, setPurchasedProducts] = useState<IProduct[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const fetchProducts = async (tab: 'selling' | 'purchases') => {
-    setIsLoading(true);
     try {
       const {
         data: { accessToken },
@@ -132,6 +129,7 @@ export function Catalog() {
   const handleTabClick = (tab: 'selling' | 'purchases') => {
     setActiveTab(tab);
     router.push(`?tab=${tab}`);
+    setIsLoading(true);
     fetchProducts(tab);
   };
 
@@ -165,21 +163,24 @@ export function Catalog() {
 
       {isLoading && (
         <div style={{ marginTop: '24px', textAlign: 'center' }}>
-          <CircularSpinner width={100} height={100} />
+          <CustomParagraph>Загрузка...</CustomParagraph>
         </div>
       )}
       <div className={styles.wrapper}>
         {!isLoading &&
           productsToDisplay.length > 0 &&
-          productsToDisplay.map((item) => (
+          productsToDisplay.map((product) => (
             <ProductCard
-              key={item.id}
-              title={item.title}
-              imgUrl={item.images?.[0]?.imageUrl || SPINNER_DATA_URL}
-              date={new Date(item.createdAt).toLocaleDateString()}
-              owner={item.user?.username || 'N/A'}
-              price={item.price}
-              statusText={'Статус'}
+              key={product.id}
+              title={product.title}
+              imgUrl={product.image}
+              //Todo: change to Date from api
+              date={get2DigitNumericDate('2025-05-03T15:42:26.469Z')}
+              //Todo: change to name from api product.ownerName
+              //@ts-expect-error prop owner should be from backend'.
+              owner={'i_shablouski3' || 'N/A'}
+              price={product.price}
+              statusText={productStatuses[product.status]}
             />
           ))}
 

@@ -8,7 +8,7 @@ type ProductCardProps = {
   date: string;
   owner: string;
   price: number;
-  imgUrl: StaticImageData;
+  imgUrl: StaticImageData | string;
   statusText: string;
   buyButton?: ReactElement;
 };
@@ -25,7 +25,7 @@ export const ProductCard: FC<ProductCardProps> = ({
   return (
     <div className={styles.card}>
       <div className={styles.card__img}>
-        <Image src={imgUrl} alt={title} layout="fill" />
+        <Image src={imgUrl} alt={title} fill style={{ objectFit: 'cover', borderRadius: '12px' }} />
       </div>
 
       <div className={styles.card__content}>

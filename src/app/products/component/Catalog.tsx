@@ -97,6 +97,10 @@ export function Catalog() {
   const [purchasedProducts, setPurchasedProducts] = useState<IProduct[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  const handleGoAnnouncement = (id: number) => {
+    router.push(`/announcement/${id}`);
+  };
+
   const fetchProducts = async (tab: 'selling' | 'purchases') => {
     try {
       const {
@@ -181,6 +185,7 @@ export function Catalog() {
               owner={'i_shablouski3' || 'N/A'}
               price={product.price}
               statusText={productStatuses[product.status]}
+              onClickCard={() => handleGoAnnouncement(product.id)}
             />
           ))}
 

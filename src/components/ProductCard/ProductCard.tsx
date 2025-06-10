@@ -1,5 +1,5 @@
 import Image, { StaticImageData } from 'next/image';
-import { FC, ReactElement } from 'react';
+import { FC, MouseEventHandler, ReactElement } from 'react';
 
 import styles from './card.module.scss';
 
@@ -11,6 +11,7 @@ type ProductCardProps = {
   imgUrl: StaticImageData | string;
   statusText: string;
   buyButton?: ReactElement;
+  onClickCard?: MouseEventHandler<HTMLDivElement>;
 };
 
 export const ProductCard: FC<ProductCardProps> = ({
@@ -21,9 +22,10 @@ export const ProductCard: FC<ProductCardProps> = ({
   price,
   statusText,
   buyButton,
+  onClickCard,
 }) => {
   return (
-    <div className={styles.card}>
+    <div className={styles.card} onClick={onClickCard} style={onClickCard ? { cursor: 'pointer' } : {}}>
       <div className={styles.card__img}>
         <Image src={imgUrl} alt={title} fill style={{ objectFit: 'cover', borderRadius: '12px' }} />
       </div>

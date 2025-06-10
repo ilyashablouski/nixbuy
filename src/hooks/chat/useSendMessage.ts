@@ -1,5 +1,5 @@
 import { Dispatch } from '@reduxjs/toolkit';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
@@ -31,6 +31,7 @@ const useSendMessage = ({
   handleCreateChat,
 }: UseSendMessageProps) => {
   const socket = useContext(SocketContext);
+  const [newCreatedChatId, setNewCreatedChatId] = useState<string | null>(null);
 
   const sendMessage = async (text: string | null, file?: { file: any, type: MessageTypeEnum }) => {
     if (!socket || !socket.connected) {
@@ -59,6 +60,7 @@ const useSendMessage = ({
 
       if (newChatId) {
         setPendingMessage(null);
+        setNewCreatedChatId(newChatId);
       }
       return;
     }
@@ -85,7 +87,7 @@ const useSendMessage = ({
     }
   };
 
-  return sendMessage;
+  return { sendMessage, newCreatedChatId };
 };
 
 export default useSendMessage;

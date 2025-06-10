@@ -130,7 +130,7 @@ export default function Announcement({ params }: IProps) {
   //   userID,
   // });
 
-  const sendMessage = useSendMessage({
+  const { sendMessage, newCreatedChatId } = useSendMessage({
     currentChatId,
     setPendingMessage,
     product,
@@ -209,7 +209,7 @@ export default function Announcement({ params }: IProps) {
     };
 
     const handleChatCreated = (payload: ChatCreatedPayload) => {
-        console.log(payload)
+      console.log(payload)
       if (payload.ok) {
         const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
         if (chatId) {
@@ -418,23 +418,23 @@ export default function Announcement({ params }: IProps) {
           <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements
               chat={{
-                id: currentChatId as string,
-                name: product.owner.name,
-                avatar: product.owner.avatar || '',
+                id: currentChatId as string || newCreatedChatId as string,
+                name: product?.owner.name,
+                avatar: product?.owner.avatar || '',
                 messages,
                 customerId: Number(userID),
                 owner: {
-                  id: product.owner.id,
-                  name: product.owner.name,
-                  avatar: product.owner.avatar || '',
-                  online: product.owner.online || false,
+                  id: product?.owner.id,
+                  name: product?.owner.name,
+                  avatar: product?.owner.avatar || '',
+                  online: product?.owner.online || false,
                 },
                 chatType: 'product_chat',
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
-              // timer={productId === product.id ? timer : undefined}
-              // timerDuration={productId === product.id ? timerDuration : undefined}
+            // timer={productId === product.id ? timer : undefined}
+            // timerDuration={productId === product.id ? timerDuration : undefined}
             />
           </div>
         )}

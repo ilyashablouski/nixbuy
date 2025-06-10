@@ -45,8 +45,6 @@ const ChatMessagesForAnnouncements = ({
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
 
-  console.log(messages, chat.id)
-
   const currentChat = isSupport ? { ...supportChat, online: true, avatar: '' } : chat;
 
   useEffect(() => {

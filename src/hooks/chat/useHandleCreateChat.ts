@@ -1,11 +1,12 @@
 import { useContext } from 'react';
 import { toast } from 'react-toastify';
 
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { Message, MessageTypeEnum, User } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { addChat, selectChats } from '@/store/slices/chat/chatListSlice';
+import { addMessage } from '@/store/slices/chat/chatSlice';
 
 interface ChatCreatedPayload {
   ok: boolean;
@@ -55,14 +56,14 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
     }
 
     return new Promise<string | null>((resolve) => {
-      console.log(initialMessage)
-      socket.emit(SubscribeEventEnum.CreateMessage, {
+      socket.emit(!!file ? EmitEventEnum.CreateMessageWithFile : SubscribeEventEnum.CreateMessage, {
         chatId: null,
         senderId: userIdNumber,
         to: ownerIdNumber,
-        message: !!initialMessage?.length ? initialMessage : ' ',
-        type: 'product_chat',
-        messageType: MessageTypeEnum.USER,
+        text: !!initialMessage?.length ? initialMessage : ' ',
+        file: file?.file || null,
+        chatType: 'product_chat',
+        messageType: file?.type || MessageTypeEnum.USER,
       });
 
       console.log('aaa')
@@ -88,6 +89,13 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
             chatType: 'product_chat',
           };
           dispatch(addChat(newChat));
+          dispatch(
+            addMessage({
+              message,
+              userId: String(userIdNumber),
+              customerId: user.id,
+            }),
+          );
           resolve(chatId);
         } else {
           console.log('err')

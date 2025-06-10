@@ -7,7 +7,7 @@ import ChatHeader from '../ChatHeader/ChatHeader';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
@@ -119,11 +119,13 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
     };
 
     socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+    socket.on(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
     socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
       socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.off(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
       socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);

@@ -32,7 +32,7 @@ export const chatSlice = createSlice({
       const { chatId } = message;
       //TODO: костыль. addMessage в useSocketMessages и ChatMessages срабатывают два раза 
       // при отправке сообще. и переключении между chats page и announc. page
-      const isStoreMessageExist = state.chats[chatId].messages.some((m) => m.id === message.id);
+      const isStoreMessageExist = state.chats[chatId]?.messages.some((m) => m.id === message.id);
 
       if (!state.chats[chatId]) {
         state.chats[chatId] = {

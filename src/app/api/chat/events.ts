@@ -10,6 +10,7 @@ export enum SubscribeEventEnum {
 }
 
 export enum EmitEventEnum {
+  CreateMessageWithFile = 'message:file:create',
   ChangeOnline = 'user:changeOnline',
   JoinedRooms = 'joinedRooms',
   NewMessage = 'message:new',

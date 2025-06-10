@@ -25,7 +25,7 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
   const dispatch = useAppDispatch();
   const chats = useAppSelector(selectChats);
 
-  const handleCreateChat = async (user: User, initialMessage: string) => {
+  const handleCreateChat = async (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }) => {
     if (!socketInitialized || !socket?.connected) {
       toast.error('Соединение не установлено');
       return null;
@@ -55,22 +55,26 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
     }
 
     return new Promise<string | null>((resolve) => {
+      console.log(initialMessage)
       socket.emit(SubscribeEventEnum.CreateMessage, {
         chatId: null,
         senderId: userIdNumber,
         to: ownerIdNumber,
-        message: initialMessage,
+        message: !!initialMessage?.length ? initialMessage : ' ',
         type: 'product_chat',
         messageType: MessageTypeEnum.USER,
       });
 
+      console.log('aaa')
+
       const handleChatCreated = (payload: ChatCreatedPayload) => {
+        console.log(payload)
         if (payload.ok && payload.data.newChat) {
           const chatId = payload.data.chat.id;
           const message: Message = {
             id: payload.data.message.chatId,
             senderId: String(userIdNumber),
-            text: initialMessage,
+            text: initialMessage || '',
             createdAt: new Date().toISOString(),
             chatId: payload.data.chat.id,
           };
@@ -86,8 +90,9 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
           dispatch(addChat(newChat));
           resolve(chatId);
         } else {
+          console.log('err')
           toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));
-          resolve(null);
+          resolve('err');
         }
         socket.off(SubscribeEventEnum.CreateMessage, handleChatCreated);
       };

@@ -1,13 +1,17 @@
 'use client';
+import Image from 'next/image';
 import { memo, useEffect, useRef, useState } from 'react';
 
 import styles from './MesageList.module.scss';
 import { ReadIcon, UnReadIcon } from '../../icons';
 import { MessageTypeEnum } from '../../types';
+import { downloadFile } from '../../utils/prepareFiles';
 import { TWO_DIGIT } from '../constants';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
+import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
+import { FileMessage } from '@/components/FileMessage/FileMessage';
 
-import type { MessagesListProps } from '../../types';
+import type { Message, MessagesListProps } from '../../types';
 
 const MessagesList = memo(
   ({ messages, ownerId }: MessagesListProps) => {
@@ -43,6 +47,44 @@ const MessagesList = memo(
 
     const isSeller = ownerId ? userID === ownerId : false;
 
+    const renderFileTextMessages = (message: Message) => {
+      const { messageType } = message;
+      const fileUrl = message.fileUrl;
+      const fileName = message.fileName;
+
+      if (messageType === MessageTypeEnum.IMAGE) {
+        return (
+          <Image
+            width={200}
+            height={134}
+            src={fileUrl || ""}
+            alt={fileName || ""}
+            className={styles.imageFile}
+            onClick={() => downloadFile(fileUrl!, fileName!)}
+          />
+        )
+      } else if (messageType === MessageTypeEnum.DOCUMENT || messageType === MessageTypeEnum.VIDEO) {
+        return (
+          <FileMessage
+            messageType={messageType}
+            fileName={fileName!}
+            onClick={() => downloadFile(fileUrl!, fileName!)}
+            className={styles.fileMessage}
+          />
+        )
+      } else if (messageType === MessageTypeEnum.VOICE) {
+        return <AudioPlayer audioSrc={message.fileUrl!} recordingTime={message.duration!} />
+      } else {
+        return (
+          <FileMessage
+            messageType={messageType as any}
+            fileName={fileName!}
+            onClick={() => downloadFile(fileUrl!, fileName!)}
+          />
+        )
+      }
+    }
+
     return (
       <div className={styles.messages} ref={messagesContainerRef}>
         {messages
@@ -72,22 +114,20 @@ const MessagesList = memo(
             return (
               <div
                 key={`${msg.id}-${msg.createdAt}-${index}`} // Уникальный ключ
-                className={`${styles.message_wrapper} ${
-                  isSystemMessage
-                    ? styles.system_message_wrapper
-                    : isOwnMessage
-                      ? styles.my_message_wrapper
-                      : styles.other_message_wrapper
-                }`}
+                className={`${styles.message_wrapper} ${isSystemMessage
+                  ? styles.system_message_wrapper
+                  : isOwnMessage
+                    ? styles.my_message_wrapper
+                    : styles.other_message_wrapper
+                  }`}
               >
                 <div
-                  className={`${styles.message} ${
-                    isSystemMessage
-                      ? styles.system_message
-                      : isOwnMessage
-                        ? styles.my_message
-                        : styles.other_message
-                  }`}
+                  className={`${styles.message} ${isSystemMessage
+                    ? styles.system_message
+                    : isOwnMessage
+                      ? styles.my_message
+                      : styles.other_message
+                    }`}
                 >
                   {isSystemMessage && (
                     <div className={styles.system_message_wrapper}>
@@ -107,7 +147,10 @@ const MessagesList = memo(
                       </div>
                     ))
                   ) : (
-                    <div>{msg.text}</div>
+                    <div>
+                      {msg.fileName && renderFileTextMessages(msg)}
+                      {!!msg.text.length && <div>{msg.text}</div>}
+                    </div>
                   )}
                 </div>
                 <div className={styles.time}>

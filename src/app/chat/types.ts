@@ -53,6 +53,18 @@ export interface Message {
   customerId?: number | undefined;
   messageType?: MessageTypeEnum;
   recipientRole?: string;
+  fileName?: string;     // Оригинальное имя файла
+  fileUrl?: string;      // URL для скачивания/просмотра
+  fileType?: string;     // MIME тип
+  fileSize?: number;     // Размер в байтах
+  duration?: number;     // Длительность для аудио/видео
+  metadata?: {           // Дополнительные метаданные
+    key: string;         // Ключ в S3
+    originalName: string;
+  };
+
+  nameShort?: string;    // Короткое имя отправителя
+  isSystem?: boolean;    // Системное сообщение
 }
 
 export interface MessagesListProps {
@@ -75,7 +87,7 @@ export interface ChatInputProps {
     name: string;
     avatar: string;
   };
-  sendMessage?: (text: string, file?: { name: string; type: string; data: string }) => void;
+  sendMessage?: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
 }
 
 export interface SearchInputProps {

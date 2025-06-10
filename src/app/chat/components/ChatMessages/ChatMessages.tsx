@@ -152,6 +152,10 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
             senderId: msg.senderId,
             read: msg.read,
             chatId: msg.chatId,
+            duration: msg?.duration,
+            fileName: msg?.fileName,
+            fileUrl: msg?.fileUrl,
+            messageType: msg?.messageType,
           }))}
         />
       </div>

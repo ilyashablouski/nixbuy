@@ -1,0 +1,30 @@
+.loadedFile {
+  padding: 8px 16px;
+  margin-right: auto;
+  max-width: 350px;
+  display: flex;
+  align-items: center;
+  column-gap: 8px;
+  background: #01072b;
+  border-radius: 12px;
+  box-sizing: border-box;
+  border: 1px solid $inputs-hover;
+
+  & p {
+    font-size: 16px;
+    color: $text-primary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+
+    & path {
+      fill: $text-primary;
+    }
+  }
+}

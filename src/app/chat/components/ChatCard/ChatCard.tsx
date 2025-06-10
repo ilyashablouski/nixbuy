@@ -19,7 +19,7 @@ const ChatCard = ({
   avatar,
   online,
 }: ChatCardProps) => {
-  const latestMessage = message?.text || '';
+  const latestMessage = message?.fileName || message?.text || '';
   const lastMessageTime = formatTime(message?.createdAt);
 
   const truncatedMessage = isSupport ? 'Задать вопрос' : truncateMessage(latestMessage);

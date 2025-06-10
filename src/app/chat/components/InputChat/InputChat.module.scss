@@ -1,4 +1,5 @@
 .chatInput {
+  position: relative;
   display: flex;
   align-items: center;
 
@@ -38,32 +39,14 @@
     cursor: pointer;
   }
 
-  .loadedFile {
-    padding: 8px 16px;
-    margin-right: auto;
-    max-width: 350px;
-    display: flex;
-    align-items: center;
-    column-gap: 8px;
-    border-radius: 12px;
-    border: 1px solid $inputs-hover;
+  .fileWithInput {
+    width: 100%;
+  }
 
-    & p {
-      font-size: 16px;
-      color: $text-primary;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    & svg {
-      width: 24px;
-      height: 24px;
-
-      & path {
-        fill: $text-primary;
-      }
-    }
+  .inputLoadedFile {
+    position: absolute;
+    top: -45px;
+    left: 12px;
   }
 
   &__textWrapper {
@@ -235,6 +218,10 @@
         padding: 0.25rem 0.5rem;
         font-size: 0.8125rem;
       }
+    }
+
+    .inputLoadedFile {
+      width: calc(100% - 12px);
     }
 
     .voiceButton {

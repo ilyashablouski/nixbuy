@@ -1,21 +1,13 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import { SUPPORT_CHAT_TYPE } from '@/app/chat/components/constants';
-import { Message } from '@/app/chat/types';
-
-interface SupportChatState {
-  id: string;
-  name: string;
-  avatar: string;
-  chatType: string;
-  messages: Message[];
-}
+import { ChatType, Message } from '@/app/chat/types';
 
 interface RootState {
-  supportChat: SupportChatState;
+  supportChat: ChatType;
 }
 
-const initialState: SupportChatState = {
+const initialState: ChatType = {
   id: 'support',
   name: 'Поддержка',
   avatar: '',
@@ -27,7 +19,7 @@ export const supportChatSlice = createSlice({
   name: 'supportChat',
   initialState,
   reducers: {
-    setSupportChat: (state, action: PayloadAction<SupportChatState>) => {
+    setSupportChat: (state, action: PayloadAction<any>) => {
       state.id = action.payload.id;
       state.name = action.payload.name;
       state.avatar = action.payload.avatar;

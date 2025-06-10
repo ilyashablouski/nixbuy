@@ -19,10 +19,11 @@ import type {
   Message,
   ExtendedChatMessagesProps,
   GetMessagesPayload,
+  MessageTypeEnum,
 } from '../../types';
 
 interface ExtendedChatMessagesPropsWithSend extends ExtendedChatMessagesProps {
-  sendMessage: (text: string) => void;
+  sendMessage: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
   timer?: number | null;
   timerDuration?: number;
 }
@@ -43,6 +44,8 @@ const ChatMessagesForAnnouncements = ({
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
+
+  console.log(messages, chat.id)
 
   const currentChat = isSupport ? { ...supportChat, online: true, avatar: '' } : chat;
 
@@ -116,7 +119,10 @@ const ChatMessagesForAnnouncements = ({
               senderId: msg.senderId,
               read: msg.read,
               chatId: msg.chatId,
-              messageType: msg.messageType,
+              duration: msg?.duration,
+              fileName: msg?.fileName,
+              fileUrl: msg?.fileUrl,
+              messageType: msg?.messageType,
             }))}
             ownerId={chat.owner ? String(chat.owner.id) : ''}
           />

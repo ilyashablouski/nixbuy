@@ -5,19 +5,20 @@ import { useAudioRecorder } from "react-use-audio-recorder";
 import styles from './InputChat.module.scss';
 import { ClipIcon, MicIcon } from '../../icons';
 import { ChatInputProps, MessageTypeEnum } from '../../types';
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { allowedMimeTypes, checkFileSize, getFileMessageType, prepareAudioForUpload, prepareFileForUpload } from '../../utils/prepareFiles';
+import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
+import { FileMessage } from '@/components/FileMessage/FileMessage';
 import { getTimeFromSeconds } from '@/utils/dates';
 
-import FileIcon from '@/assets/icons/FileIcon.svg';
 import SendIcon from '@/assets/icons/SendIcon.svg';
 import StopRecordIcon from '@/assets/icons/StopRecordIcon.svg';
 import TrashIcon from '@/assets/icons/TrashIcon.svg';
 
 interface ExtendedChatInputProps extends ChatInputProps {
   chatId: string;
-  sendMessage?: (text: string, file?: { name: string; type: string; data: string }) => void;
+  sendMessage?: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
   className?: string;
   productId?: string;
   chatType?: string;
@@ -29,6 +30,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
   const [text, setText] = useState('');
   const [voiceUrl, setVoiceUrl] = useState<string | null>(null);
   const [voiceTime, setVoiceTime] = useState<number | null>(null);
+  const [voiceBlob, setVoiceBlob] = useState<Blob | null>(null);
   const [file, setFile] = useState<File | null>(null);
 
   const {
@@ -53,6 +55,16 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       return;
     }
 
+    if (file) {
+      handleSendFile();
+      return;
+    }
+
+    if (voiceUrl) {
+      handleSendVoiceMessage();
+      return;
+    }
+
     if (sendMessage) {
       sendMessage(text.trim());
       setText('');
@@ -70,13 +82,87 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
     }
   }
 
+  const handleSendFile = async () => {
+    try {
+      if (!socket || !socket.connected) {
+        toast.error('Соединение не установлено');
+        return;
+      }
+
+      const fileData = await prepareFileForUpload(file!);
+
+      const messageType = getFileMessageType(file!.type);
+
+      if (sendMessage) {
+        sendMessage(text.trim(), { file: fileData, type: messageType });
+        setText('');
+        setFile(null);
+      } else {
+        socket.emit(EmitEventEnum.CreateMessageWithFile, {
+          chatId,
+          senderId,
+          text: text.trim(),
+          messageType,
+          file: fileData,
+          productId,
+          type: chatType || 'product_chat',
+        });
+      }
+    } catch (error) {
+      console.error('Ошибка подготовки файла:', error);
+      toast.error('Ошибка подготовки файла');
+    } finally {
+      setText('');
+      setFile(null);
+    }
+  }
+
+  const handleSendVoiceMessage = async () => {
+    try {
+      if (!socket || !socket.connected) {
+        toast.error('Соединение не установлено');
+        return;
+      }
+
+      if (voiceBlob) {
+        const voiceFile = await prepareAudioForUpload(voiceBlob, voiceTime!);
+
+        if (sendMessage) {
+          sendMessage(null, { file: voiceFile, type: MessageTypeEnum.VOICE });
+          setVoiceUrl(null);
+          setVoiceBlob(null);
+        } else {
+          socket.emit(EmitEventEnum.CreateMessageWithFile, {
+            chatId,
+            senderId,
+            messageType: MessageTypeEnum.VOICE,
+            file: voiceFile,
+            productId,
+            type: chatType || 'product_chat',
+          });
+        }
+      }
+
+    } catch (error) {
+      console.error('Ошибка подготовки файла:', error);
+      toast.error('Ошибка подготовки файла');
+    } finally {
+      setVoiceUrl(null);
+      setVoiceBlob(null);
+    }
+  }
+
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     // Логика обработки файла
-    const target = (event.target as HTMLInputElement);
-    const { files } = target;
-    const filesArray = Array.from(files as FileList);
+    if (checkFileSize(event)) {
+      const target = (event.target as HTMLInputElement);
+      const { files } = target;
+      const filesArray = Array.from(files as FileList);
 
-    setFile(filesArray[0]);
+      setFile(filesArray[0]);
+    } else {
+      toast.error("Размер загружаемого файла слишком велик");
+    }
   };
 
   const handleStartRecording = () => {
@@ -91,6 +177,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
         const url = URL.createObjectURL(blob);
         setVoiceUrl(url);
         setVoiceTime(recordingTime);
+        setVoiceBlob(blob);
       }
     })
   };
@@ -174,7 +261,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
                 className={styles.fileInput}
                 onChange={handleFileChange}
                 disabled={isRecording}
-                accept="image/*, .pdf, .doc, .docx, .txt"
+                accept={allowedMimeTypes.join(', ')}
               />
             </button>
           ) : (
@@ -186,7 +273,14 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
               <TrashIcon />
             </button>
           )}
-          {!file ? (
+          <div className={styles.fileWithInput}>
+            {file && (
+              <FileMessage
+                messageType={getFileMessageType(file!.type) || MessageTypeEnum.FILE}
+                fileName={file.name}
+                className={styles.inputLoadedFile}
+              />
+            )}
             <div className={styles.chatInput__textWrapper}>
               <input
                 type="text"
@@ -197,12 +291,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
                 disabled={isRecording}
               />
             </div>
-          ) : (
-            <div className={styles.loadedFile}>
-              <FileIcon />
-              <p>{file.name}</p>
-            </div>
-          )}
+          </div>
         </>
       ) : (
         <>

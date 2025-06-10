@@ -13,15 +13,12 @@ import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { IAnnouncementInfo } from '@/app/create-announcement/types';
 import { SocketContext } from '@/app/wrapper';
 import { CustomButton } from '@/components/CustomButton';
+import { CustomLink } from '@/components/CustomLink';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
-import {
-  useSendMessage,
-  useHandleCreateChat,
-  useSocketMessages,
-} from '@/hooks/chat';
+import { useHandleCreateChat, useSendMessage, useSocketMessages } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsPaymentPortal, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -101,7 +98,7 @@ export default function Announcement({ params }: IProps) {
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
 
-  //TODO: убрать все комменты, когда будет Проверка оператором 
+  //TODO: убрать все комменты, когда будет Проверка оператором
 
   // const [operatorCheck, setOperatorCheck] = useState(false);
   // const [insurance, setInsurance] = useState(false);
@@ -197,7 +194,9 @@ export default function Announcement({ params }: IProps) {
 
     const handleChatsResponse = (payload: ChatsGetResponse) => {
       if (payload.ok && payload.data) {
-        const existingChat = payload.data.find((chat: Chat) => chat.customer.id === Number(product.owner.id));
+        const existingChat = payload.data.find(
+          (chat: Chat) => chat.customer.id === Number(product.owner.id),
+        );
 
         if (existingChat && !currentChatId) {
           setCurrentChatId(existingChat.id);
@@ -293,7 +292,7 @@ export default function Announcement({ params }: IProps) {
   const handleBuyProduct = () => {
     dispatch(setTotalPrice(product!.price));
     dispatch(setIsPaymentPortal(true));
-  }
+  };
 
   const renderActionButton = () => {
     if (isUserOwner) {
@@ -303,7 +302,7 @@ export default function Announcement({ params }: IProps) {
           theme="outline2"
           className={styles.btn}
           onClick={() => {
-            router.push(`${product?.id}/edit`)
+            router.push(`${product?.id}/edit`);
           }}
         >
           Редактировать
@@ -312,12 +311,7 @@ export default function Announcement({ params }: IProps) {
     }
 
     return (
-      <CustomButton
-        type="button"
-        theme="tertiary"
-        className={styles.btn}
-        onClick={handleBuyProduct}
-      >
+      <CustomButton type="button" theme="tertiary" className={styles.btn} onClick={handleBuyProduct}>
         Купить
       </CustomButton>
     );
@@ -393,7 +387,11 @@ export default function Announcement({ params }: IProps) {
               <div className={styles.sellerContainer}>
                 <UserAvatar userImg={product.owner.avatar} userName={product.owner.name} radius={68} />
                 <div>
-                  <p className={styles.sellerName}>{product.owner.name}</p>
+                  <p className={styles.sellerName}>
+                    <CustomLink href={`/seller/${product.ownerId}`} className={styles.sellerNameLink}>
+                      {product.owner.name}
+                    </CustomLink>
+                  </p>
                   <div className={styles.sellerInfo}>
                     <div className={styles.sellerInfoItem}>
                       <Rating rating={product.owner.rating} />

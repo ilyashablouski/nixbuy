@@ -172,6 +172,15 @@
     line-height: 28px;
     font-weight: 700;
     color: $text-primary;
+
+
+    &Link {
+      cursor: pointer;
+
+      &:hover {
+        color: $buttons-primary-hover;
+      }
+    }
   }
 
   & .sellerInfo {
@@ -236,6 +245,7 @@
   display: none;
 
   background-color: $bg-background;
+
   &.active {
     display: block;
   }

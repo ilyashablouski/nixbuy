@@ -45,3 +45,10 @@ export const getReferralStatsReq = (accessToken: string): Promise<AxiosResponse<
     },
   });
 };
+
+export const getUserProductsReq = (id: number): Promise<AxiosResponse<any>> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.user.getUserProducts(id),
+  });
+};

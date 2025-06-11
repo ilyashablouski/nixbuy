@@ -33,7 +33,7 @@ export interface ICustomField {
   instructions?: string;
   label: string;
   required: boolean | null;
-  type?: "input" | "radioButton" | "select";
+  type?: 'input' | 'radioButton' | 'select';
   value?: string;
   options?: ICustomFieldOption[];
 }
@@ -118,15 +118,16 @@ export interface IPlanPrice {
   updatedAt: string;
 }
 
-interface IOwner {
+export interface IOwner {
   name: string;
   id: number;
   avatar: null | string;
-  lastName?: string | null;
+  rating: string;
   online: boolean;
   nameShort: string;
+  reviewsCount: number;
+  lastName?: string | null;
   createdAt?: string;
-  rating: string;
 }
 
 export interface IAnnouncementInfo {

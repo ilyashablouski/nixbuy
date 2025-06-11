@@ -13,16 +13,13 @@ import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { IAnnouncementInfo } from '@/app/create-announcement/types';
 import { SocketContext } from '@/app/wrapper';
 import { CustomButton } from '@/components/CustomButton';
-import { CustomLink } from '@/components/CustomLink';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
-import { Rating } from '@/components/Rating';
-import { UserAvatar } from '@/components/UserAvatar';
+import SellerCard from '@/components/SellerCard';
 import { useHandleCreateChat, useSendMessage, useSocketMessages } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsPaymentPortal, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
-import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
@@ -252,14 +249,6 @@ export default function Announcement({ params }: IProps) {
     };
   }, [userID, product, isUserOwner, currentChatId, pendingMessage, socket]);
 
-  const getUserCreateDate = (date: string) => {
-    const day = getDayOfDate(date);
-    const year = getYear(date);
-    const transformedMonth = getTransformedMonth(date);
-
-    return `${day} ${transformedMonth} ${year}`;
-  };
-
   const onOpenFullImage = (e: SyntheticEvent<HTMLImageElement>) => {
     const imagePath = e.currentTarget.src;
 
@@ -382,27 +371,8 @@ export default function Announcement({ params }: IProps) {
                 ))}
               </div>
             )}
-            <div className={styles.seller}>
-              <div className={styles.label}>Продавец</div>
-              <div className={styles.sellerContainer}>
-                <UserAvatar userImg={product.owner.avatar} userName={product.owner.name} radius={68} />
-                <div>
-                  <p className={styles.sellerName}>
-                    <CustomLink href={`/seller/${product.ownerId}`} className={styles.sellerNameLink}>
-                      {product.owner.name}
-                    </CustomLink>
-                  </p>
-                  <div className={styles.sellerInfo}>
-                    <div className={styles.sellerInfoItem}>
-                      <Rating rating={product.owner.rating} />
-                    </div>
-                    <div className={styles.sellerInfoItem}>
-                      на Nixbuy с {getUserCreateDate(product.owner.createdAt!)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+
+            <SellerCard owner={product.owner} />
           </div>
           <div className={styles.footer}>
             <PayInfoLabel className={styles.footerPrice} sum={`${product.price}`} />

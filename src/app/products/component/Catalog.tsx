@@ -179,9 +179,11 @@ export function Catalog() {
               title={product.title}
               imgUrl={product.image}
               date={getProductCardDate(product)}
-              owner={product.owner.name || 'N/A'}
+              owner={product.owner.name || 'No name'}
               price={product.price}
               statusText={product.transactionStatus.statusText}
+              rating={product.owner.rating}
+              reviewsCount={product.owner.reviewsCount}
               onClickCard={() => handleGoAnnouncement(product.id)}
             />
           ))}

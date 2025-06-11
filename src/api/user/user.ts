@@ -3,7 +3,7 @@ import { AxiosResponse } from 'axios';
 import { request } from '@/api';
 import { API_PATHS } from '@/api/API_PATHS';
 import { IUserRespDTO } from '@/types/auth/auth';
-import { IReferralStatsResp } from '@/types/user/user';
+import { IReferralStatsResp, IUserReviewsResp } from '@/types/user/user';
 
 export const getUserProfileReq = (accessToken: string): Promise<AxiosResponse<IUserRespDTO>> => {
   return request({
@@ -60,8 +60,7 @@ export const getUserByIdReq = (id: number): Promise<AxiosResponse<IUserRespDTO>>
   });
 };
 
-//Todo: change any to real data type
-export const getReviewsAboutUserReq = (userId: number): Promise<AxiosResponse<any>> => {
+export const getReviewsAboutUserReq = (userId: number): Promise<AxiosResponse<IUserReviewsResp>> => {
   return request({
     method: 'GET',
     url: API_PATHS.user.getReviewsAboutUser(userId),

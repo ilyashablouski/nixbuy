@@ -372,6 +372,7 @@ export default function Announcement({ params }: IProps) {
               </div>
             )}
 
+            <div className={styles.label}>Продавец</div>
             <SellerCard owner={product.owner} />
           </div>
           <div className={styles.footer}>

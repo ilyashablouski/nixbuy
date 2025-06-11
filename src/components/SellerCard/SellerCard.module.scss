@@ -1,43 +1,41 @@
-.seller {
-  & .sellerContainer {
-    padding: 12px;
-    display: flex;
-    align-items: center;
-    column-gap: 12px;
-    background-color: $bg-overlay-1;
-    border-radius: 16px;
-  }
+.sellerContainer {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  column-gap: 12px;
+  background-color: $bg-overlay-1;
+  border-radius: 16px;
+}
 
-  & .sellerName {
-    margin-bottom: 4px;
-    font-size: 18px;
-    line-height: 28px;
-    font-weight: 700;
-    color: $text-primary;
-  }
+.sellerName {
+  margin-bottom: 4px;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 700;
+  color: $text-primary;
+}
 
-  & .sellerNameLink {
-    cursor: pointer;
+.sellerNameLink {
+  cursor: pointer;
 
-    &:hover {
-      color: $buttons-primary-hover;
-    }
+  &:hover {
+    color: $buttons-primary-hover;
   }
+}
 
-  & .sellerInfo {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    color: $text-primary;
-  }
+.sellerInfo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: $text-primary;
+}
 
-  & .sellerInfoItem {
-    padding: 2px 8px;
-    display: flex;
-    font-size: 14px;
-    background-color: $bg-disable;
-    border-radius: 8px;
-  }
+.sellerInfoItem {
+  padding: 2px 8px;
+  display: flex;
+  font-size: 14px;
+  background-color: $bg-disable;
+  border-radius: 8px;
 }
 
 .label {

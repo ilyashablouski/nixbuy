@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 
+import styles from './seller.module.scss';
 import { getUserByIdReq } from '@/api';
+import { CustomTitle } from '@/components/CustomTitle';
+import SellerCard from '@/components/SellerCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
 
 interface IProps {
@@ -22,7 +25,12 @@ export default async function SellerPage({ params }: IProps) {
     return (
       <main>
         <WidthWrapper>
-          <h1>Продавец: {user.name}</h1>
+          <CustomTitle as="h1" className={styles.headerTitle}>
+            Профиль&nbsp;{user.name}
+          </CustomTitle>
+
+          <SellerCard owner={user} />
+
           <p>Email: {user.email}</p>
           <p>Рейтинг: {user.rating}</p>
           <p>На сайте с: {new Date(user.createdAt).toLocaleDateString()}</p>

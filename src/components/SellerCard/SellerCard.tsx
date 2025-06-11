@@ -1,19 +1,23 @@
+'use client';
 import { FC } from 'react';
 
 import styles from './SellerCard.module.scss';
 import { IOwner } from '@/app/create-announcement/types';
+import { CustomButton } from '@/components/CustomButton';
 import { CustomLink } from '@/components/CustomLink';
 import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
+import { IUserRespData } from '@/types/auth/auth';
 import { getUserCreateDate } from '@/utils/dates';
 
 interface ISellerCardProps {
-  owner: IOwner;
+  owner: IOwner | IUserRespData;
+  isChatButton?: boolean;
 }
 
-const SellerCard: FC<ISellerCardProps> = ({ owner }) => {
+const SellerCard: FC<ISellerCardProps> = ({ owner, isChatButton }) => {
   return (
-    <div className={styles.sellerContainer}>
+    <div className={styles.sellerContainer} style={isChatButton ? { flexWrap: 'wrap' } : {}}>
       <UserAvatar userImg={owner.avatar} userName={owner.name} radius={68} />
       <div>
         <p className={styles.sellerName}>
@@ -28,6 +32,19 @@ const SellerCard: FC<ISellerCardProps> = ({ owner }) => {
           <div className={styles.sellerInfoItem}>на Nixbuy с {getUserCreateDate(owner.createdAt!)}</div>
         </div>
       </div>
+
+      {isChatButton && (
+        <div className={styles.chatButtonContainer}>
+          <CustomButton
+            type="button"
+            theme="outline2"
+            className={styles.chatButton}
+            onClick={() => console.log('chat button')}
+          >
+            Написать
+          </CustomButton>
+        </div>
+      )}
     </div>
   );
 };

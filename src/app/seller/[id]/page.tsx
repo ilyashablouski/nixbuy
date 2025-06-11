@@ -29,7 +29,7 @@ export default async function SellerPage({ params }: IProps) {
             Профиль&nbsp;{user.name}
           </CustomTitle>
 
-          <SellerCard owner={user} />
+          <SellerCard owner={user} isChatButton />
 
           <p>Email: {user.email}</p>
           <p>Рейтинг: {user.rating}</p>

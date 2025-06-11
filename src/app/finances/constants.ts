@@ -14,12 +14,12 @@ export const topUpItems = [
     value: "belarus",
     comission: `${TOP_UP_COMISSION}%`
   },
-  {
-    id: 3,
-    label: "Банковская карта / Украина",
-    value: "ukraine",
-    comission: `${TOP_UP_COMISSION}%`
-  },
+  // {
+  //   id: 3,
+  //   label: "Банковская карта / Украина",
+  //   value: "ukraine",
+  //   comission: `${TOP_UP_COMISSION}%`
+  // },
   {
     id: 4,
     label: "Банковская карта / Иностранная",
@@ -38,12 +38,12 @@ export const topUpItems = [
     value: "umoney",
     comission: `${TOP_UP_COMISSION}%`
   },
-  {
-    id: 7,
-    label: "Криптовалюта",
-    value: "cryptomus",
-    comission: `${TOP_UP_COMISSION}%`
-  },
+  // {
+  //   id: 7,
+  //   label: "Криптовалюта",
+  //   value: "cryptomus",
+  //   comission: `${TOP_UP_COMISSION}%`
+  // },
 ]
 
 export const withdrawItems = [
@@ -65,10 +65,10 @@ export const withdrawItems = [
     value: "umoney",
     comission: `${WITHDRAW_COMISSION}%`
   },
-  {
-    id: 4,
-    label: "Криптовалюта",
-    value: "cryptomus",
-    comission: `${WITHDRAW_COMISSION}%`
-  },
+  // {
+  //   id: 4,
+  //   label: "Криптовалюта",
+  //   value: "cryptomus",
+  //   comission: `${WITHDRAW_COMISSION}%`
+  // },
 ]

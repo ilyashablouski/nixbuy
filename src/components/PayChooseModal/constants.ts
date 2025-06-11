@@ -23,10 +23,10 @@ export const payItems = [
         name: "payWay",
         value: "umoney"
     },
-    {
-        id: 5,
-        label: "Криптовалюта",
-        name: "payWay",
-        value: "crypto"
-    },
+    // {
+    //     id: 5,
+    //     label: "Криптовалюта",
+    //     name: "payWay",
+    //     value: "crypto"
+    // },
 ]

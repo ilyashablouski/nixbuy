@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import styles from './seller.module.scss';
 import { getUserByIdReq } from '@/api';
+import SellerProductsAndReviews from '@/app/seller/[id]/components/SellerProductsAndReviews/SellerProductsAndReviews';
 import { CustomTitle } from '@/components/CustomTitle';
 import SellerCard from '@/components/SellerCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
@@ -30,6 +31,8 @@ export default async function SellerPage({ params }: IProps) {
           </CustomTitle>
 
           <SellerCard owner={user} isChatButton />
+
+          <SellerProductsAndReviews sellerId={userId} />
         </WidthWrapper>
       </main>
     );

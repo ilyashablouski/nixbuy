@@ -97,7 +97,9 @@ const SellerProductsAndReviews: FC<IProps> = ({ sellerId }) => {
       )}
 
       <div className={styles.wrapper}>
-        {!isLoading && activeTab === 'products' && !hasNoProducts ? (
+        {!isLoading &&
+          activeTab === 'products' &&
+          sellersProducts.length > 0 &&
           sellersProducts.map((product: IProduct) => (
             <ProductCard
               key={product.id}
@@ -106,16 +108,17 @@ const SellerProductsAndReviews: FC<IProps> = ({ sellerId }) => {
               date={getProductCardDate(product)}
               owner={product.owner.name || 'No name'}
               price={product.price}
-              statusText={product.transactionStatus.statusText}
               rating={product.owner.rating}
               reviewsCount={product.owner.reviewsCount}
               onClickCard={() => handleGoAnnouncement(product.id)}
-              buyButton={<CustomButton theme="tertiary">Купить</CustomButton>}
+              buyButton={
+                <CustomButton theme="tertiary" className={styles.cardBtn}>
+                  Купить
+                </CustomButton>
+              }
             />
-          ))
-        ) : (
-          <CustomParagraph>Нет товаров для отображения.</CustomParagraph>
-        )}
+          ))}
+        {!isLoading && hasNoProducts && <CustomParagraph>Нет товаров для отображения.</CustomParagraph>}
       </div>
     </>
   );

@@ -10,7 +10,7 @@ type ProductCardProps = {
   owner: string;
   price: number;
   imgUrl: StaticImageData | string;
-  statusText: string;
+  statusText?: string;
   rating?: string;
   reviewsCount?: number;
   buyButton?: ReactElement;
@@ -37,14 +37,14 @@ export const ProductCard: FC<ProductCardProps> = ({
 
       <div className={styles.card__content}>
         <p className={styles.card__name}>{title}</p>
-        <p className={styles.card__owner}>
-          <span>{rating && <Rating rating={rating} />}</span>
+        <div className={styles.card__owner}>
+          {rating && <Rating rating={rating} />}
           <span>({reviewsCount}&nbsp;оценки)</span>
           <span className={styles.dote}></span>
           <span> {owner}</span>
           <span className={styles.dote}></span>
           <span>{date}</span>
-        </p>
+        </div>
       </div>
       <div className={styles.footer}>
         <p className={styles.price}>{price} ₽</p>

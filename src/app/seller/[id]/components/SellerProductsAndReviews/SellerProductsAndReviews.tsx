@@ -43,52 +43,7 @@ const SellerProductsAndReviews: FC<IProps> = ({ sellerId }) => {
         setSellersProducts(response.data);
       } else if (tab === 'reviews') {
         const { data: response } = await getReviewsAboutUserReq(sellerId);
-        setReviewsAboutUser([
-          {
-            id: 8,
-            productId: 20,
-            starsCount: 5,
-            text: 'Отличный продавеу и товар',
-            userId: 125,
-            createdAt: '2025-06-04T22:49:40.103Z',
-            updatedAt: '2025-06-04T22:49:40.103Z',
-            product: {
-              title: 'Аккаунт в бравл',
-              id: 20,
-              ownerId: 28,
-            },
-            user: {
-              name: 'seeint',
-              id: 125,
-              avatar:
-                'https://storage.yandexcloud.net/dev-public-asset-bucket/a33007ff-4145-45ee-87f8-500af2283402',
-              online: false,
-              nameShort: 'S',
-            },
-          },
-          {
-            id: 9,
-            productId: 20,
-            starsCount: 5,
-            text: 'Отличный продавеу и товар',
-            userId: 125,
-            createdAt: '2025-06-04T22:49:40.103Z',
-            updatedAt: '2025-06-04T22:49:40.103Z',
-            product: {
-              title: 'Аккаунт в бравл',
-              id: 20,
-              ownerId: 28,
-            },
-            user: {
-              name: 'seeint',
-              id: 125,
-              avatar:
-                'https://storage.yandexcloud.net/dev-public-asset-bucket/a33007ff-4145-45ee-87f8-500af2283402',
-              online: false,
-              nameShort: 'S',
-            },
-          },
-        ]);
+        setReviewsAboutUser(response.data);
       }
     } catch (error: unknown) {
       const axiosError = error as AxiosError<ErrorResponse>;

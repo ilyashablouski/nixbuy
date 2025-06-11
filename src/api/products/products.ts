@@ -2,10 +2,10 @@ import { AxiosResponse } from 'axios';
 
 import { request } from '@/api';
 import { API_PATHS } from '@/api/API_PATHS';
-import { IProductResp, ProductsEnums } from '@/types/products/products';
+import { GetMyProductEnum, IProductResp } from '@/types/products/products';
 
 export const getProductsReq = (
-  type: ProductsEnums,
+  type: GetMyProductEnum,
   accessToken: string,
 ): Promise<AxiosResponse<IProductResp>> => {
   return request({

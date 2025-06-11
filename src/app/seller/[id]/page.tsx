@@ -8,7 +8,7 @@ import SellerCard from '@/components/SellerCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
 
 interface IProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function SellerPage({ params }: IProps) {

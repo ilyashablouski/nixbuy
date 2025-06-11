@@ -11,12 +11,12 @@ export const bankCardsItems = [
         name: "bankCard",
         value: "belarus"
     },
-    {
-        id: 3,
-        label: "Банковская карта / Украина",
-        name: "bankCard",
-        value: "ukraine"
-    },
+    // {
+    //     id: 3,
+    //     label: "Банковская карта / Украина",
+    //     name: "bankCard",
+    //     value: "ukraine"
+    // },
     {
         id: 4,
         label: "Банковская карта / Зарубежная",

@@ -3,8 +3,8 @@ import { FC } from 'react';
 import styles from './ReviewsContent.module.scss';
 import Comment from '@/components/Comment';
 import { CustomParagraph } from '@/components/CustomParagraph';
-import { mapReviewsData } from '@/components/ReviewsContent/utils/mapReviewsData';
 import { IUserReviewDTO } from '@/types/user/user';
+import { mapReviewsData } from '@/utils/mapReviewsData';
 
 interface IReviewsContentProps {
   reviews: Array<IUserReviewDTO>;

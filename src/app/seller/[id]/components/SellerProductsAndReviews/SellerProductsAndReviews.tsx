@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import styles from './SellerProductsAndReviews.module.scss';
 import { getReviewsAboutUserReq, getUserProductsReq } from '@/api';
 import { getProductCardDate } from '@/app/products/utils';
+import Comment from '@/components/Comment';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { ProductCard } from '@/components/ProductCard';
@@ -15,6 +16,7 @@ import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { ErrorResponse } from '@/types/auth/auth';
 import { IProduct } from '@/types/products/products';
 import { IUserReviewDTO } from '@/types/user/user';
+import { mapReviewsData } from '@/utils/mapReviewsData';
 
 interface IProps {
   sellerId: number;
@@ -41,7 +43,52 @@ const SellerProductsAndReviews: FC<IProps> = ({ sellerId }) => {
         setSellersProducts(response.data);
       } else if (tab === 'reviews') {
         const { data: response } = await getReviewsAboutUserReq(sellerId);
-        setReviewsAboutUser(response.data);
+        setReviewsAboutUser([
+          {
+            id: 8,
+            productId: 20,
+            starsCount: 5,
+            text: 'Отличный продавеу и товар',
+            userId: 125,
+            createdAt: '2025-06-04T22:49:40.103Z',
+            updatedAt: '2025-06-04T22:49:40.103Z',
+            product: {
+              title: 'Аккаунт в бравл',
+              id: 20,
+              ownerId: 28,
+            },
+            user: {
+              name: 'seeint',
+              id: 125,
+              avatar:
+                'https://storage.yandexcloud.net/dev-public-asset-bucket/a33007ff-4145-45ee-87f8-500af2283402',
+              online: false,
+              nameShort: 'S',
+            },
+          },
+          {
+            id: 9,
+            productId: 20,
+            starsCount: 5,
+            text: 'Отличный продавеу и товар',
+            userId: 125,
+            createdAt: '2025-06-04T22:49:40.103Z',
+            updatedAt: '2025-06-04T22:49:40.103Z',
+            product: {
+              title: 'Аккаунт в бравл',
+              id: 20,
+              ownerId: 28,
+            },
+            user: {
+              name: 'seeint',
+              id: 125,
+              avatar:
+                'https://storage.yandexcloud.net/dev-public-asset-bucket/a33007ff-4145-45ee-87f8-500af2283402',
+              online: false,
+              nameShort: 'S',
+            },
+          },
+        ]);
       }
     } catch (error: unknown) {
       const axiosError = error as AxiosError<ErrorResponse>;
@@ -66,10 +113,8 @@ const SellerProductsAndReviews: FC<IProps> = ({ sellerId }) => {
     fetchProductsOrReviews(tab);
   };
 
-  const hasNoProducts = sellersProducts.length === 0;
-  const hasNoReviews = reviewsAboutUser.length === 0;
-
-  // const tabsContentToDisplay = activeTab === 'products' ? sellersProducts : reviewsAboutUser;
+  const hasNoProducts = activeTab === 'products' && sellersProducts.length === 0;
+  const hasNoReviews = activeTab === 'reviews' && reviewsAboutUser.length === 0;
 
   return (
     <>
@@ -118,7 +163,17 @@ const SellerProductsAndReviews: FC<IProps> = ({ sellerId }) => {
               }
             />
           ))}
+
+        {!isLoading && activeTab === 'reviews' && reviewsAboutUser.length > 0 && (
+          <div className={styles.reviews}>
+            {mapReviewsData(reviewsAboutUser).map((reviewComment, index, arr) => (
+              <Comment {...reviewComment} key={reviewComment.id} isBorder={arr.length !== index + 1} />
+            ))}
+          </div>
+        )}
+
         {!isLoading && hasNoProducts && <CustomParagraph>Нет товаров для отображения.</CustomParagraph>}
+        {!isLoading && hasNoReviews && <CustomParagraph>Отзывов пока нет</CustomParagraph>}
       </div>
     </>
   );

@@ -7,6 +7,7 @@ export const mapReviewsData = (reviewsData: IUserReviewDTO[]): IReviewComment[] 
 
   return reviewsData.map((item) => {
     return {
+      id: item.id,
       text: item.text,
       subText: item.product.title,
       senderName: item.user.name,

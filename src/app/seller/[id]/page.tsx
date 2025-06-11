@@ -12,7 +12,9 @@ interface IProps {
 }
 
 export default async function SellerPage({ params }: IProps) {
-  const userId = Number(params.id);
+  const { id } = await params;
+
+  const userId = Number(id);
 
   if (isNaN(userId)) {
     notFound();

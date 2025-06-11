@@ -58,3 +58,9 @@
   height: 32px;
   font-size: 14px;
 }
+
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}

@@ -29,10 +29,11 @@ export default async function SellerPage({ params }: IProps) {
       <main>
         <WidthWrapper>
           <CustomTitle as="h1" className={styles.headerTitle}>
-            Профиль&nbsp;{user.name}
+            Профиль {user.name}
           </CustomTitle>
-
-          <SellerCard owner={user} isChatButton />
+          <div className={styles.sellerWrapper}>
+            <SellerCard owner={user} isChatButton />
+          </div>
 
           <SellerProductsAndReviews sellerId={userId} />
         </WidthWrapper>

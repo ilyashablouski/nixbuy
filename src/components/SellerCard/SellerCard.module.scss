@@ -51,4 +51,16 @@
 
 .chatButtonContainer {
   margin-left: auto;
+
+  @include media-max($md) {
+    margin-top: 16px;
+    width: 100%;
+  }
+}
+
+.chatButton {
+  @include media-max($md) {
+    justify-content: center;
+    width: 100%;
+  }
 }

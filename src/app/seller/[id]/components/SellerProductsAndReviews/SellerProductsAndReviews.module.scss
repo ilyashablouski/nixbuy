@@ -1,0 +1,35 @@
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+
+  &__item {
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 150%;
+    text-align: center;
+    padding: 10px 16px;
+    border-radius: 100px;
+    color: $text-primary;
+    backdrop-filter: blur(24px);
+    background: #ffffff18;
+    border: none;
+    cursor: pointer;
+
+    transition: all 0.4s;
+  }
+}
+
+.active {
+  color: $text-primary-inv;
+  background: #eceff1;
+}
+
+.wrapper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+  padding-bottom: 224px;
+}

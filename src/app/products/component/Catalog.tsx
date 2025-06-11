@@ -23,7 +23,6 @@ export function Catalog() {
     (searchParams.get('tab') as 'selling' | 'purchases') || 'selling',
   );
 
-  //Todo: change any to IProduct type
   const [sellingProducts, setSellingProducts] = useState<IProduct[]>([]);
   const [purchasedProducts, setPurchasedProducts] = useState<IProduct[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);

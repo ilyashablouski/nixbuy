@@ -2,12 +2,12 @@
 import { FC } from 'react';
 
 import styles from './SellerCard.module.scss';
-import { IOwner } from '@/app/create-announcement/types';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomLink } from '@/components/CustomLink';
 import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
 import { IUserRespData } from '@/types/auth/auth';
+import { IOwner } from '@/types/products/products';
 import { getUserCreateDate } from '@/utils/dates';
 
 interface ISellerCardProps {

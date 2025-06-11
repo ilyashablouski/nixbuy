@@ -8,13 +8,13 @@ import { toast } from 'react-toastify';
 import styles from './catalog.module.scss';
 import { getServerToken } from '@/api';
 import { getProductsReq } from '@/api/products/products';
+import { getProductCardDate } from '@/app/products/utils';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { ProductCard } from '@/components/ProductCard';
 import { WidthWrapper } from '@/components/WidthWrapper';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { ErrorResponse } from '@/types/auth/auth';
-import { GetMyProductEnum, IProduct, productStatuses } from '@/types/products/products';
-import { get2DigitNumericDate } from '@/utils/getFormattedDate';
+import { GetMyProductEnum, IProduct } from '@/types/products/products';
 
 //Todo: remove after ready a real data
 // const testSellingProductItem = {
@@ -173,18 +173,15 @@ export function Catalog() {
       <div className={styles.wrapper}>
         {!isLoading &&
           productsToDisplay.length > 0 &&
-          productsToDisplay.map((product) => (
+          productsToDisplay.map((product: IProduct) => (
             <ProductCard
               key={product.id}
               title={product.title}
               imgUrl={product.image}
-              //Todo: change to Date from api
-              date={get2DigitNumericDate('2025-05-03T15:42:26.469Z')}
-              //Todo: change to name from api product.ownerName
-              //@ts-expect-error prop owner should be from backend'.
-              owner={'i_shablouski3' || 'N/A'}
+              date={getProductCardDate(product)}
+              owner={product.owner.name || 'N/A'}
               price={product.price}
-              statusText={productStatuses[product.status]}
+              statusText={product.transactionStatus.statusText}
               onClickCard={() => handleGoAnnouncement(product.id)}
             />
           ))}

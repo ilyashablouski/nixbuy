@@ -26,7 +26,7 @@ const testSellingProductItem = {
   owner: 'ShadowFox',
   price: 1000,
   rating: '4.8',
-  evaluationCount: 32,
+  reviewsCount: 32,
 };
 
 const PaymentForm = () => {

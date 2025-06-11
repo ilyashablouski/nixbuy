@@ -2,6 +2,7 @@ import Image, { StaticImageData } from 'next/image';
 import { FC, MouseEventHandler, ReactElement } from 'react';
 
 import styles from './card.module.scss';
+import { Rating } from '@/components/Rating';
 
 type ProductCardProps = {
   title: string;
@@ -10,6 +11,8 @@ type ProductCardProps = {
   price: number;
   imgUrl: StaticImageData | string;
   statusText: string;
+  rating?: string;
+  reviewsCount?: number;
   buyButton?: ReactElement;
   onClickCard?: MouseEventHandler<HTMLDivElement>;
 };
@@ -21,6 +24,8 @@ export const ProductCard: FC<ProductCardProps> = ({
   owner,
   price,
   statusText,
+  rating,
+  reviewsCount,
   buyButton,
   onClickCard,
 }) => {
@@ -33,6 +38,9 @@ export const ProductCard: FC<ProductCardProps> = ({
       <div className={styles.card__content}>
         <p className={styles.card__name}>{title}</p>
         <p className={styles.card__owner}>
+          {rating && <Rating rating={rating} />}
+          {reviewsCount && `(${reviewsCount}&nbsp;оценки)`}
+          <span className={styles.dote}></span>
           {owner} <span className={styles.dote}></span>
           {date}
         </p>

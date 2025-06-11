@@ -1,3 +1,5 @@
+import { IOwner } from '@/types/products/products';
+
 export interface ICategory {
   id: number;
   title: string;
@@ -116,18 +118,6 @@ export interface IPlanPrice {
   id: number;
   price: number;
   updatedAt: string;
-}
-
-export interface IOwner {
-  name: string;
-  id: number;
-  avatar: null | string;
-  rating: string;
-  online: boolean;
-  nameShort: string;
-  reviewsCount: number;
-  lastName?: string | null;
-  createdAt?: string;
 }
 
 export interface IAnnouncementInfo {

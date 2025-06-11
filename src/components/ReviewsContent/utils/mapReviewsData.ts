@@ -1,4 +1,4 @@
-import { IReviewComment } from '@/app/account/components/reviews/types';
+import { IReviewComment } from '@/components/Comment/types';
 import { IUserReviewDTO } from '@/types/user/user';
 import { get2DigitNumericDate, get2DigitTime } from '@/utils/getFormattedDate';
 

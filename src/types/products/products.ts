@@ -17,11 +17,11 @@ export interface IProduct {
   categoryId: number;
   status: string;
   pricingId: number | null;
-  createdAt: string;
+  createdAt?: string;
   //Todo: change from any to type from server
-  confirmation: any | null;
+  confirmation?: any | null;
   owner: IOwner;
-  transactionStatus: {
+  transactionStatus?: {
     status: string;
     statusText: string;
     badgeColor: string;

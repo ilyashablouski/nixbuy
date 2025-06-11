@@ -67,11 +67,6 @@ export function Catalog() {
     fetchProducts(tab);
   };
 
-  // const handleBuyClick = () => {
-  //   dispatch(setTotalPrice(testSellingProductItem.price));
-  //   dispatch(setIsPaymentPortal(true));
-  // };
-
   const productsToDisplay = activeTab === 'selling' ? sellingProducts : purchasedProducts;
 
   return (

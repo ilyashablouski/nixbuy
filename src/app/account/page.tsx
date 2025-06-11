@@ -15,6 +15,7 @@ import { Advertising } from '@/components/AccountPage/Advertising';
 import { AUTH_PATHS } from '@/components/Auth/constants/AUTH_PATHS';
 import CircularSpinner from '@/components/CircularSpinner';
 import { CustomParagraph } from '@/components/CustomParagraph';
+import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setAuthPath, setIsAuthPortal } from '@/store/slices/auth/authSlice';
@@ -116,7 +117,9 @@ export default function Account() {
 
       <div className={styles.container}>
         <div className={styles.header}>
-          <h3 className={styles.header__title}>Профиль</h3>
+          <CustomTitle as="h1" className={styles.headerTitle}>
+            Профиль
+          </CustomTitle>
         </div>
 
         <section className={styles.wrapper}>

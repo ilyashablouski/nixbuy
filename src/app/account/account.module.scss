@@ -2,25 +2,25 @@
   max-width: 1176px;
   width: 100%;
 
-  margin: 0 auto;
+  margin: 40px auto 0;
   @include media-max(1176px - 0.2) {
     padding-left: 24px;
     padding-right: 24px;
   }
+
+  @media (max-width: $md) {
+    margin-top: 70px;
+  }
 }
 
 .header {
-  &__title {
-    margin-top: 40px;
-    font-weight: 700;
-    font-size: 40px;
-    line-height: 100%;
-    color: #fff;
-
-    @include media-max($md) {
-      margin-top: 24px;
-    }
+  @media (max-width: $md) {
+    margin-top: 24px;
   }
+}
+
+.headerTitle {
+  color: $text-primary !important;
 }
 
 .wrapper {
@@ -128,11 +128,5 @@
       justify-content: space-around;
       flex-wrap: wrap;
     }
-  }
-}
-
-@media (max-width: $md) {
-  .header {
-    padding-top: 70px;
   }
 }

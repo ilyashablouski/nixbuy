@@ -30,10 +30,6 @@ export default async function SellerPage({ params }: IProps) {
           </CustomTitle>
 
           <SellerCard owner={user} isChatButton />
-
-          <p>Email: {user.email}</p>
-          <p>Рейтинг: {user.rating}</p>
-          <p>На сайте с: {new Date(user.createdAt).toLocaleDateString()}</p>
         </WidthWrapper>
       </main>
     );

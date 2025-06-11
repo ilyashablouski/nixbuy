@@ -33,6 +33,7 @@ export const API_PATHS = {
     transferReferralPayment: '/v1/api/referral/transfer',
     getUserById: (id: number) => `/v1/api/user/${id}`,
     getUserProducts: (id: number) => `/v1/api/user/${id}/products`,
+    getReviewsAboutUser: (userId: number) => `/v1/api/reviews/user/${userId}/received`,
   },
   telegram: {
     verify: 'v1/api/telegram/verify',

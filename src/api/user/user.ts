@@ -59,3 +59,11 @@ export const getUserByIdReq = (id: number): Promise<AxiosResponse<IUserRespDTO>>
     url: API_PATHS.user.getUserById(id),
   });
 };
+
+//Todo: change any to real data type
+export const getReviewsAboutUserReq = (userId: number): Promise<AxiosResponse<any>> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.user.getReviewsAboutUser(userId),
+  });
+};

@@ -3,7 +3,7 @@ import { AxiosResponse } from 'axios';
 import { request } from '@/api';
 import { API_PATHS } from '@/api/API_PATHS';
 import { IUserRespDTO } from '@/types/auth/auth';
-import { IReferralStatsResp } from '@/types/user/user';
+import { IReferralStatsResp, IUserReviewsResp } from '@/types/user/user';
 
 export const getUserProfileReq = (accessToken: string): Promise<AxiosResponse<IUserRespDTO>> => {
   return request({
@@ -43,5 +43,26 @@ export const getReferralStatsReq = (accessToken: string): Promise<AxiosResponse<
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
+  });
+};
+
+export const getUserProductsReq = (id: number): Promise<AxiosResponse<any>> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.user.getUserProducts(id),
+  });
+};
+
+export const getUserByIdReq = (id: number): Promise<AxiosResponse<IUserRespDTO>> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.user.getUserById(id),
+  });
+};
+
+export const getReviewsAboutUserReq = (userId: number): Promise<AxiosResponse<IUserReviewsResp>> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.user.getReviewsAboutUser(userId),
   });
 };

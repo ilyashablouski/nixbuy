@@ -15,17 +15,11 @@ import { SocketContext } from '@/app/wrapper';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
-import { Rating } from '@/components/Rating';
-import { UserAvatar } from '@/components/UserAvatar';
-import {
-  useSendMessage,
-  useHandleCreateChat,
-  useSocketMessages,
-} from '@/hooks/chat';
+import SellerCard from '@/components/SellerCard';
+import { useHandleCreateChat, useSendMessage, useSocketMessages } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsPaymentPortal, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
-import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
@@ -101,7 +95,7 @@ export default function Announcement({ params }: IProps) {
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
 
-  //TODO: убрать все комменты, когда будет Проверка оператором 
+  //TODO: убрать все комменты, когда будет Проверка оператором
 
   // const [operatorCheck, setOperatorCheck] = useState(false);
   // const [insurance, setInsurance] = useState(false);
@@ -197,7 +191,9 @@ export default function Announcement({ params }: IProps) {
 
     const handleChatsResponse = (payload: ChatsGetResponse) => {
       if (payload.ok && payload.data) {
-        const existingChat = payload.data.find((chat: Chat) => chat.customer.id === Number(product.owner.id));
+        const existingChat = payload.data.find(
+          (chat: Chat) => chat.customer.id === Number(product.owner.id),
+        );
 
         if (existingChat && !currentChatId) {
           setCurrentChatId(existingChat.id);
@@ -253,14 +249,6 @@ export default function Announcement({ params }: IProps) {
     };
   }, [userID, product, isUserOwner, currentChatId, pendingMessage, socket]);
 
-  const getUserCreateDate = (date: string) => {
-    const day = getDayOfDate(date);
-    const year = getYear(date);
-    const transformedMonth = getTransformedMonth(date);
-
-    return `${day} ${transformedMonth} ${year}`;
-  };
-
   const onOpenFullImage = (e: SyntheticEvent<HTMLImageElement>) => {
     const imagePath = e.currentTarget.src;
 
@@ -293,7 +281,7 @@ export default function Announcement({ params }: IProps) {
   const handleBuyProduct = () => {
     dispatch(setTotalPrice(product!.price));
     dispatch(setIsPaymentPortal(true));
-  }
+  };
 
   const renderActionButton = () => {
     if (isUserOwner) {
@@ -303,7 +291,7 @@ export default function Announcement({ params }: IProps) {
           theme="outline2"
           className={styles.btn}
           onClick={() => {
-            router.push(`${product?.id}/edit`)
+            router.push(`${product?.id}/edit`);
           }}
         >
           Редактировать
@@ -312,12 +300,7 @@ export default function Announcement({ params }: IProps) {
     }
 
     return (
-      <CustomButton
-        type="button"
-        theme="tertiary"
-        className={styles.btn}
-        onClick={handleBuyProduct}
-      >
+      <CustomButton type="button" theme="tertiary" className={styles.btn} onClick={handleBuyProduct}>
         Купить
       </CustomButton>
     );
@@ -388,23 +371,9 @@ export default function Announcement({ params }: IProps) {
                 ))}
               </div>
             )}
-            <div className={styles.seller}>
-              <div className={styles.label}>Продавец</div>
-              <div className={styles.sellerContainer}>
-                <UserAvatar userImg={product.owner.avatar} userName={product.owner.name} radius={68} />
-                <div>
-                  <p className={styles.sellerName}>{product.owner.name}</p>
-                  <div className={styles.sellerInfo}>
-                    <div className={styles.sellerInfoItem}>
-                      <Rating rating={product.owner.rating} />
-                    </div>
-                    <div className={styles.sellerInfoItem}>
-                      на Nixbuy с {getUserCreateDate(product.owner.createdAt!)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+
+            <div className={styles.label}>Продавец</div>
+            <SellerCard owner={product.owner} />
           </div>
           <div className={styles.footer}>
             <PayInfoLabel className={styles.footerPrice} sum={`${product.price}`} />

@@ -1,4 +1,5 @@
 import { IAnnouncementsParams } from '@/app/create-announcement/types';
+import { GetMyProductEnum } from '@/types/products/products';
 
 export const API_PATHS = {
   categories: (searchString?: string | null, isMain?: boolean) =>
@@ -30,6 +31,9 @@ export const API_PATHS = {
     toggleTelegramNotifications: '/v1/api/telegram/notifications/toggle',
     getReferralStats: '/v1/api/referral/stats',
     transferReferralPayment: '/v1/api/referral/transfer',
+    getUserById: (id: number) => `/v1/api/user/${id}`,
+    getUserProducts: (id: number) => `/v1/api/user/${id}/products`,
+    getReviewsAboutUser: (userId: number) => `/v1/api/reviews/user/${userId}/received`,
   },
   telegram: {
     verify: 'v1/api/telegram/verify',
@@ -55,5 +59,8 @@ export const API_PATHS = {
   },
   pricing: {
     get: '/v1/api/pricing',
+  },
+  products: {
+    get: (type: GetMyProductEnum) => `/v1/api/products/my-products/${type}`,
   },
 };

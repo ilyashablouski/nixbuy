@@ -9,6 +9,7 @@ export interface IUserReviewDTO {
   product: {
     title: string;
     id: number;
+    ownerId: number;
   };
   user: {
     name: string;
@@ -17,6 +18,11 @@ export interface IUserReviewDTO {
     online: boolean;
     nameShort: string;
   };
+}
+
+export interface IUserReviewsResp {
+  data: IUserReviewDTO[];
+  ok: boolean;
 }
 
 export interface IReferralStatsResp {

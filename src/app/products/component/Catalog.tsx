@@ -106,7 +106,7 @@ export function Catalog() {
               date={getProductCardDate(product)}
               owner={product.owner.name || 'No name'}
               price={product.price}
-              statusText={product.transactionStatus.statusText}
+              statusText={product.transactionStatus?.statusText}
               rating={product.owner.rating}
               reviewsCount={product.owner.reviewsCount}
               onClickCard={() => handleGoAnnouncement(product.id)}

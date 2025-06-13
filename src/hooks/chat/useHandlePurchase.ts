@@ -30,13 +30,14 @@ interface ChatData {
 
 interface HandlePurchaseResult {
   chatData: ChatData | null;
+  formattedDeadline: string | null;
 }
 
 export const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHandlePurchaseProps) => {
   const handlePurchase = async (operatorCheck: boolean, insurance: boolean): Promise<HandlePurchaseResult> => {
     if (!product || !userID) {
       toast.error('Ошибка: данные продукта или пользователя отсутствуют');
-      return { chatData: null };
+      return { chatData: null, formattedDeadline: null };
     }
 
     if (!operatorCheck) {
@@ -52,11 +53,12 @@ export const useHandlePurchase = ({ product, sendSystemMessage, userID }: UseHan
       const { buyerMessageText, sellerMessageText } = formatPurchaseMessages(product.title, formattedDeadline);
 
       const chatData = await sendSystemMessage(buyerMessageText, sellerMessageText, { operatorCheck, insurance }, null);
-      return { chatData };
+      return { chatData, formattedDeadline };
     }
 
+    //TODO: заглушки. пересмотреть, когда будет проверка оператором
     const chatData = await sendSystemMessage('', '', { operatorCheck, insurance }, null);
-    return { chatData };
+    return { chatData, formattedDeadline: null };
   };
 
   return handlePurchase;

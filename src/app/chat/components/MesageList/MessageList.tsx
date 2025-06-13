@@ -1,15 +1,20 @@
 'use client';
 import Image from 'next/image';
 import { memo, useEffect, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from './MesageList.module.scss';
 import { ReadIcon, UnReadIcon } from '../../icons';
 import { MessageTypeEnum } from '../../types';
 import { downloadFile } from '../../utils/prepareFiles';
 import { TWO_DIGIT } from '../constants';
+import { getServerToken } from '@/api';
+import { confirmAnnouncementPurchase } from '@/api/announcement/announcement';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
+import { CustomButton } from '@/components/CustomButton';
 import { FileMessage } from '@/components/FileMessage/FileMessage';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 
 import type { Message, MessagesListProps } from '../../types';
 
@@ -85,6 +90,38 @@ const MessagesList = memo(
       }
     }
 
+    const renderConfirmDataBtn = () => {
+      return (
+        <CustomButton
+          type="button"
+          theme="tertiary"
+          className={styles.confirmDataBtn}
+          onClick={handleConfirmData}
+        >
+          Подтвердить данные
+        </CustomButton>
+      )
+    }
+
+    const handleConfirmData = async () => {
+      //Confirm data by seller
+      try {
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        //TODO
+        const { data } = await confirmAnnouncementPurchase(
+          { productId: 0, customerId: 0, purchaseId: 0 },
+          accessToken
+        );
+
+      } catch (e) {
+        toast.error(RESPONSE_MESSAGES.unknownError);
+        console.error(RESPONSE_MESSAGES.unknownError, e);
+      }
+    }
+
     return (
       <div className={styles.messages} ref={messagesContainerRef}>
         {messages
@@ -102,13 +139,16 @@ const MessagesList = memo(
               if (msg.recipientRole === 'buyer' && isSeller) {
                 return null; // Покупатель видит только свои сообщения
               }
-              // Специальные случаи для покупателя и продавца
-              if (
-                (msg.text.includes('Покупатель перевел оплату') || msg.text.includes('Деньги заморожены')) &&
-                !isSeller
-              ) {
-                return null; // Только продавец видит это сообщение
-              }
+              // Специальные случаи для продавца
+              // || msg.text.includes('Подтвердите данные')) &&
+
+              // if (
+              //   (msg.text.includes('Покупатель перевел оплату')
+              //     || msg.text.includes('Деньги заморожены')) &&
+              //   !isSeller
+              // ) {
+              //   return null; // Только продавец видит это сообщение
+              // }
             }
 
             return (
@@ -137,13 +177,15 @@ const MessagesList = memo(
                   )}
                   {isSystemMessage ? (
                     msg.text.split('\n').map((line, lineIndex) => (
-                      <div
-                        key={`${msg.id}-line-${lineIndex}`}
-                        className={
-                          lineIndex === 0 ? styles.system_message_main : styles.system_message_secondary
-                        }
-                      >
-                        {line}
+                      <div key={`${msg.id}-line-${lineIndex}`}>
+                        <div
+                          className={
+                            lineIndex === 0 ? styles.system_message_main : styles.system_message_secondary
+                          }
+                        >
+                          {line}
+                        </div>
+                        {msg.text.includes('Подтвердите данные') && lineIndex !== 0 && renderConfirmDataBtn()}
                       </div>
                     ))
                   ) : (

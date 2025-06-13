@@ -1,8 +1,9 @@
-import { Dispatch } from '@reduxjs/toolkit';
 import { useContext } from 'react';
 import { toast } from 'react-toastify';
 
 import { SocketContext } from '@/app/wrapper';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectCurrentChatId, setCurrentChatId } from '@/store/slices/chat/chatSlice';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
 
@@ -13,11 +14,8 @@ interface User {
 }
 
 interface UseSendSystemMessageProps {
-  currentChatId: string | null;
-  setCurrentChatId: (chatId: string | null) => void;
   product: IAnnouncementInfo | null;
   userID: string | null;
-  dispatch: Dispatch;
   handleCreateChat: (user: User, initialMessage: string) => Promise<string | null>;
 }
 
@@ -30,14 +28,14 @@ interface SystemMessage {
 }
 
 const useSendSystemMessage = ({
-  currentChatId,
-  setCurrentChatId,
   product,
   userID,
-  dispatch,
   handleCreateChat,
 }: UseSendSystemMessageProps) => {
+  const dispatch = useAppDispatch();
+
   const socket = useContext(SocketContext);
+  const currentChatId = useAppSelector(selectCurrentChatId);
 
   const sendSystemMessage = async (
     buyerMessageText: string,
@@ -68,7 +66,7 @@ const useSendSystemMessage = ({
       );
 
       if (finalChatId) {
-        setCurrentChatId(finalChatId);
+        dispatch(setCurrentChatId(finalChatId));
       }
     }
 
@@ -94,6 +92,8 @@ const useSendSystemMessage = ({
       createdAt: new Date().toISOString(),
     };
     dispatch({ type: 'chat/addSystemMessage', payload: systemMessage });
+
+    return finalChatId;
   };
 
   return sendSystemMessage;

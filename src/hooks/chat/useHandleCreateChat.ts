@@ -28,6 +28,7 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
 
   const handleCreateChat = async (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }) => {
     if (!socketInitialized || !socket?.connected) {
+      console.log(2)
       toast.error('Соединение не установлено');
       return null;
     }

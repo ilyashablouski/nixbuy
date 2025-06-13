@@ -104,3 +104,30 @@ export const getAnnouncements = (params: IAnnouncementsParams, signal?: AbortSig
     signal
   })
 }
+
+export const buyAnnouncement = (data: { productId: number }, accessToken: string, signal?: AbortSignal) => {
+  return request({
+    method: 'POST',
+    url: API_PATHS.announcement.buy,
+    data,
+    signal,
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  })
+}
+
+export const confirmAnnouncementPurchase = (
+  data: { productId: number, customerId: number, purchaseId: number }, 
+  accessToken: string, signal?: AbortSignal
+) => {
+  return request({
+    method: 'POST',
+    url: API_PATHS.announcement.confirmBuy,
+    data,
+    signal,
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  })
+}

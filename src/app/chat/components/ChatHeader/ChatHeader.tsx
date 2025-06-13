@@ -52,12 +52,12 @@ const ChatHeader = ({
   const formatTimer = (seconds: number | null | undefined) => {
     if (seconds === null || seconds === undefined) return '0:00:00:00';
 
-    const days = Math.floor(seconds / (24 * 60 * 60));
+    // const days = Math.floor(seconds / (24 * 60 * 60));
     const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
     const minutes = Math.floor((seconds % (60 * 60)) / 60);
     const secs = seconds % 60;
 
-    return `${days}:${hours < 10 ? '0' : ''}${hours}:${minutes < 10 ? '0' : ''}${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    return `${hours < 10 ? '0' : ''}${hours}:${minutes < 10 ? '0' : ''}${minutes}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
   // Обработчик клика на кнопку

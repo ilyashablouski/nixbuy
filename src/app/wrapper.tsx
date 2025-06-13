@@ -3,6 +3,7 @@ import { createContext } from "react";
 import { Socket } from "socket.io-client";
 
 import { SocketInitWrap } from "./SocketInitWrap";
+import WithPaymentModalProxy from "@/components/Payment/components/WithPaymentModalProxy";
 import useSocketInit from "@/hooks/useSocketInit";
 
 interface IProps {
@@ -17,7 +18,9 @@ export const Wrapper = ({ children }: IProps) => {
   return (
     <SocketContext.Provider value={socketObj}>
       <SocketInitWrap>
-        {children}
+        <WithPaymentModalProxy>
+          {children}
+        </WithPaymentModalProxy>
       </SocketInitWrap>
     </SocketContext.Provider>
   )

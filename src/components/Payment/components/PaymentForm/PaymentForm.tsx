@@ -1,8 +1,11 @@
 'use client';
 
 import { ChangeEvent } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from './PaymentForm.module.scss';
+import { getServerToken } from '@/api';
+import { buyAnnouncement } from '@/api/announcement/announcement';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomCheckbox } from '@/components/CustomCheckbox';
 import { CustomLink } from '@/components/CustomLink';
@@ -11,34 +14,46 @@ import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { PAYMENT_PATHS } from '@/components/Payment/components/constants/PAYMENT_PATHS';
 import { ExtraPriceEnum } from '@/components/Payment/types/extra-prices';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { currentTotalPrice, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
+import { currentTotalPrice, selectCurrentProduct, setIsInsuranceSelected, setIsPurchaseTimerStarted, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
-
-import img from '@/app/products/component/testPhoto.png';
 
 import commonStyles from '@/components/Payment/payments-modals.module.scss';
 
-//Todo: remove & replace when ready a real data
-const testSellingProductItem = {
-  title: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
-  imgUrl: img,
-  owner: 'ShadowFox',
-  price: 1000,
-  rating: '4.8',
-  evaluationCount: 32,
-};
-
 const PaymentForm = () => {
   const dispatch = useAppDispatch();
+  // const socket = useContext(SocketContext);
+
   const user = useAppSelector(authedUser);
   const totalPrice = useAppSelector(currentTotalPrice);
+  // const isInsuranceSelected = useAppSelector(selectIsInsuranceSelected);
+  // const isOperatorCheckSelected = useAppSelector(selectIsOperatorCheckSelected);
+  const product = useAppSelector(selectCurrentProduct);
   const isEnoughMoney = user!.balance >= totalPrice;
+
+  const productImageUrl = product?.image.split(',')[0];
+  // const userID = `${user?.id}`;
+
+  // const handleCreateChat = useHandleCreateChat(true, userID);
+
+  // const sendSystemMessage = useSendSystemMessage({
+  //   product,
+  //   userID,
+  //   handleCreateChat,
+  // });
+
+  // const handlePurchase = useHandlePurchase({
+  //   product,
+  //   sendSystemMessage,
+  //   userID
+  // });
 
   //TODO: раскомментировать, как будет проверка оператором
 
   // const handleOperatorCheckChange = (e: ChangeEvent<HTMLInputElement>) => {
   //   const checked = e.target.checked;
+  //   dispatch(setIsOperatorCheckSelected(checked));
   //   dispatch(
   //     setTotalPrice(totalPrice + (checked ? ExtraPriceEnum.operatorCheck : -ExtraPriceEnum.operatorCheck)),
   //   );
@@ -46,14 +61,37 @@ const PaymentForm = () => {
 
   const handleInsuranceChange = (e: ChangeEvent<HTMLInputElement>) => {
     const checked = e.target.checked;
+    dispatch(setIsInsuranceSelected(checked));
     dispatch(setTotalPrice(totalPrice + (checked ? ExtraPriceEnum.insurance : -ExtraPriceEnum.insurance)));
   };
 
-  const handlePay = () => {
-    //Todo: add real payment api logic
+  const handlePay = async () => {
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
 
-    //then successfully redirect to success modal
-    dispatch(setPaymentPath(PAYMENT_PATHS.paidSuccessfully));
+      await buyAnnouncement({ productId: product!.id }, accessToken);
+      dispatch(setPaymentPath(PAYMENT_PATHS.paidSuccessfully));
+      // handlePurchase(isOperatorCheckSelected, isInsuranceSelected)
+      //   .then(({ chatData, formattedDeadline }) => {
+      //     if (socket && chatData && formattedDeadline) {
+      //       const { sellerConfirmDataText } = formatConfirmDataMessage(formattedDeadline);
+
+      //       socket.emit('system:message', {
+      //         chatId: chatData,
+      //         defaultText: null,
+      //         roleSpecificTexts: {
+      //           seller: sellerConfirmDataText,
+      //         },
+      //       });
+      //     }
+      //   })
+      dispatch(setIsPurchaseTimerStarted(true));
+    } catch (e) {
+      toast.error(RESPONSE_MESSAGES.unknownError);
+      console.error(RESPONSE_MESSAGES.unknownError, e);
+    }
   };
 
   const handleFillBalance = () => {
@@ -68,7 +106,13 @@ const PaymentForm = () => {
             Оплата
           </CustomTitle>
 
-          <ProductCardHoriz {...testSellingProductItem} />
+          <ProductCardHoriz
+            title={product!.title}
+            owner={product!.owner.name}
+            price={product!.price}
+            rating={product!.owner.rating}
+            imgUrl={productImageUrl!}
+          />
 
           <div className={styles.checkboxes}>
             {/* TODO: раскомментировать, как будет проверка оператором */}

@@ -1,9 +1,16 @@
 'use client';
-import styles from './Chat.module.scss';
-import { ChatList, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from './components';
+import { useRouter as useRouterNav } from 'next/navigation';
+import { useEffect } from 'react';
+
+import styles from '../Chat.module.scss';
+import { ChatList, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from '../components';
 import { useChatLogic } from '@/hooks/chat';
 
-export default function Chat() {
+interface IProps {
+  params: Promise<{ slug: string }>;
+}
+
+export default function Chat({ params }: IProps) {
   const {
     inputValue,
     setInputValue,
@@ -14,10 +21,28 @@ export default function Chat() {
     noChatsAtAll,
     noSearchResults,
   } = useChatLogic();
+  const router = useRouterNav();
+
+  const getSlug = async () => {
+    const { slug } = await params;
+    if (slug[0]) {
+      setActiveChatId(slug[0]);
+    }
+  }
+
+  useEffect(() => {
+    getSlug();
+  }, []);
 
   const handleBackToChats = () => {
     setActiveChatId(null);
   };
+
+  const onSelect = (id: string) => {
+    if (id) {
+      router.push(`/chat/${id}`)
+    }
+  }
 
   return (
     <div className={styles.main}>
@@ -38,7 +63,7 @@ export default function Chat() {
               <ChatList
                 chats={allChats}
                 activeChatId={activeChatId}
-                onSelect={setActiveChatId}
+                onSelect={onSelect}
               />
             )}
           </div>

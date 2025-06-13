@@ -6,10 +6,12 @@ import type { ChatType } from '@/app/chat/types';
 
 interface ChatState {
   chats: Record<string, ChatType>;
+  currentChatId: string | null;
 }
 
 const initialState: ChatState = {
   chats: {},
+  currentChatId: null,
 };
 
 interface RootState {
@@ -20,6 +22,9 @@ export const chatSlice = createSlice({
   name: 'chat',
   initialState,
   reducers: {
+    setCurrentChatId(state, action: PayloadAction<string | null>) {
+      state.currentChatId = action.payload;
+    },
     addMessage: (
       state,
       action: PayloadAction<{
@@ -119,9 +124,10 @@ export const chatSlice = createSlice({
   },
 });
 
-export const { addMessage, setMessages, markMessageAsRead, markMessagesAsRead } = chatSlice.actions;
+export const { setCurrentChatId, addMessage, setMessages, markMessageAsRead, markMessagesAsRead } = chatSlice.actions;
 
 const selectChatState = (state: RootState) => state.chat;
+export const selectCurrentChatId = (state: RootState) => state.chat.currentChatId;
 
 export const selectMessagesByChatId = (chatId: string) =>
   createSelector([selectChatState], (chatState) => chatState.chats[chatId]?.messages || []);

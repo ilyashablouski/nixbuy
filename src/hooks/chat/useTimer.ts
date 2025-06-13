@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectIsInsuranceSelected, selectIsOperatorCheckSelected } from '@/store/slices/payments/paymentsSlice';
 import { formatPurchaseMessages } from '@/utils/messages';
 
 interface UseTimerProps {
   initialDuration: number;
   onTimerEnd: (chatId: string | null) => void;
-  operatorCheck: boolean;
   currentChatId: string | null;
   sendSystemMessage: (
     buyerMessage: string,
     sellerMessage: string,
     options: { operatorCheck: boolean; insurance: boolean },
     chatId: string | null,
-  ) => Promise<void>;
-  insurance: boolean;
+  ) => Promise<string | undefined>;
   productId: number | null;
   productTitle: string;
   startTimer: boolean; // Пропс для активации таймера
@@ -42,14 +42,15 @@ const calculateRemainingTime = (endTime: string): number => {
 const useTimer = ({
   initialDuration,
   onTimerEnd,
-  operatorCheck,
   currentChatId,
   sendSystemMessage,
-  insurance,
   productId,
   productTitle,
   startTimer
 }: UseTimerProps) => {
+
+  const isInsuranceSelected = useAppSelector(selectIsInsuranceSelected);
+  const isOperatorCheckSelected = useAppSelector(selectIsOperatorCheckSelected);
 
   const [timer, setTimer] = useState<number | undefined>(undefined);
   const [timerDuration, setTimerDuration] = useState<number | undefined>(undefined);
@@ -74,7 +75,7 @@ const useTimer = ({
     sendSystemMessage(
       buyerMessageText,
       sellerMessageText,
-      { operatorCheck: false, insurance },
+      { operatorCheck: false, insurance: isInsuranceSelected },
       currentChatId,
     ).then(() => {
       setTimerDuration(7 * 24 * 60 * 60);
@@ -88,7 +89,7 @@ const useTimer = ({
 
       if (onTimerEnd) onTimerEnd(currentChatId);
     });
-  }, [currentChatId, sendSystemMessage, insurance, productId, productTitle, onTimerEnd]);
+  }, [currentChatId, productId, productTitle, sendSystemMessage, isInsuranceSelected, onTimerEnd]);
 
   useEffect(() => {
     if (!currentChatId || !productId) return;
@@ -99,7 +100,7 @@ const useTimer = ({
     if (startTimer && !savedEndTime) {
 
       const now = new Date();
-      const endTime = operatorCheck
+      const endTime = isOperatorCheckSelected
         ? new Date(now.getTime() + initialDuration * 1000)
         : new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 часа по умолчанию
       const newSavedEndTime = endTime.toISOString();
@@ -108,11 +109,11 @@ const useTimer = ({
       setTimer(remainingTime);
       setTimerDuration(remainingTime);
 
-      if (operatorCheck && !isOperatorMessageSent && !isConfirmationSent) {
+      if (isOperatorCheckSelected && !isOperatorMessageSent && !isConfirmationSent) {
         sendSystemMessage(
           '🛡 Ваш заказ проверяется оператором. Это займёт до 15 минут.',
           '🛡 Ваш заказ проверяется оператором. Это займёт до 15 минут.',
-          { operatorCheck: false, insurance },
+          { operatorCheck: false, insurance: isInsuranceSelected },
           currentChatId,
         ).then(() => {
           setIsOperatorMessageSent(true);
@@ -135,7 +136,7 @@ const useTimer = ({
           setTimerDuration(remainingTime);
         }
 
-        if (remainingTime <= 0 && operatorCheck && !isConfirmationSent) {
+        if (remainingTime <= 0 && isOperatorCheckSelected && !isConfirmationSent) {
           clearInterval(interval);
           handleTimerEnd();
         }
@@ -144,19 +145,7 @@ const useTimer = ({
       return () => clearInterval(interval);
     }
 
-  }, [
-    startTimer,
-    initialDuration,
-    operatorCheck,
-    currentChatId,
-    sendSystemMessage,
-    insurance,
-    productId,
-    timer,
-    isOperatorMessageSent,
-    isConfirmationSent,
-    handleTimerEnd
-  ]);
+  }, [startTimer, initialDuration, currentChatId, sendSystemMessage, productId, timer, isOperatorMessageSent, isConfirmationSent, handleTimerEnd, isOperatorCheckSelected, isInsuranceSelected]);
 
   // Очистка localStorage после завершения второго таймера
   useEffect(() => {

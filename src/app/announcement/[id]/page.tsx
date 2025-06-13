@@ -21,9 +21,12 @@ import {
   useSendMessage,
   useHandleCreateChat,
   useSocketMessages,
+  useSendSystemMessage,
+  useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { setIsPaymentPortal, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
+import { selectCurrentChatId, setCurrentChatId } from '@/store/slices/chat/chatSlice';
+import { selectIsPurchaseTimerStarted, setCurrentProduct, setIsPaymentPortal, setIsPurchaseTimerStarted, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
@@ -96,61 +99,47 @@ export default function Announcement({ params }: IProps) {
   const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
   const fullImage = useRef<HTMLImageElement | null>(null);
 
-  const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
 
   //TODO: убрать все комменты, когда будет Проверка оператором 
-
-  // const [operatorCheck, setOperatorCheck] = useState(false);
-  // const [insurance, setInsurance] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
-  // const productId = product?.id ?? null; // Приводим к number | null
-  // const [startTimer, setStartTimer] = useState(false);
+  const productId = product?.id ?? null; // Приводим к number | null
+
+  const isPurchaseTimerStarted = useAppSelector(selectIsPurchaseTimerStarted);
+  const currentChatId = useAppSelector(selectCurrentChatId);
 
   useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(true, userID);
 
-  // const sendSystemMessage = useSendSystemMessage({
-  //   currentChatId,
-  //   setCurrentChatId,
-  //   product,
-  //   userID,
-  //   dispatch,
-  //   handleCreateChat,
-  // });
-
-  // const handlePurchase = useHandlePurchase({
-  //   product,
-  //   sendSystemMessage,
-  //   userID,
-  // });
-
-  const { sendMessage, newCreatedChatId } = useSendMessage({
-    currentChatId,
-    setPendingMessage,
+  const sendSystemMessage = useSendSystemMessage({
     product,
     userID,
-    dispatch,
     handleCreateChat,
   });
 
-  // const { timer, timerDuration } = useTimer({
-  //   initialDuration: operatorCheck ? 5 : 0,
-  //   onTimerEnd: () => { },
-  //   operatorCheck,
-  //   currentChatId,
-  //   sendSystemMessage,
-  //   insurance,
-  //   productId,
-  //   productTitle: product?.title || 'Продукт',
-  //   // price: product?.price || 0,
-  //   startTimer,
-  // });
+  const { sendMessage, newCreatedChatId } = useSendMessage({
+    setPendingMessage,
+    product,
+    userID,
+    handleCreateChat,
+  });
+
+  const { timer, timerDuration } = useTimer({
+    // initialDuration: operatorCheck ? 5 : 0,
+    initialDuration: 0,
+    onTimerEnd: () => { },
+    currentChatId,
+    sendSystemMessage,
+    productId,
+    productTitle: product?.title || 'Продукт',
+    // price: product?.price || 0,
+    startTimer: isPurchaseTimerStarted,
+  });
 
   useEffect(() => {
     const fetchUserID = async () => {
@@ -170,17 +159,18 @@ export default function Announcement({ params }: IProps) {
       const { id } = await params;
       const data = await getAnnouncementInfo(id);
       setProduct(data.data.data);
+      dispatch(setCurrentProduct(data.data.data));
     } catch (e) {
       console.log(e);
     }
   };
 
-  // useEffect(() => {
-  //   if (currentChatId && productId) {
-  //     const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
-  //     setStartTimer(purchaseMade);
-  //   }
-  // }, [currentChatId, productId]);
+  useEffect(() => {
+    if (currentChatId && productId) {
+      const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
+      dispatch(setIsPurchaseTimerStarted(purchaseMade))
+    }
+  }, [currentChatId, productId]);
 
   useEffect(() => {
     if (!userID || !product || isUserOwner) {
@@ -200,7 +190,7 @@ export default function Announcement({ params }: IProps) {
         const existingChat = payload.data.find((chat: Chat) => chat.customer.id === Number(product.owner.id));
 
         if (existingChat && !currentChatId) {
-          setCurrentChatId(existingChat.id);
+          dispatch(setCurrentChatId(existingChat.id))
           socket.emit('chat:get', { chatId: existingChat.id });
         }
       } else {
@@ -213,6 +203,7 @@ export default function Announcement({ params }: IProps) {
         const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
         if (chatId) {
           setCurrentChatId(String(chatId));
+          dispatch(setCurrentChatId(String(chatId)));
           socket.emit(SubscribeEventEnum.GetMessages, { chatId: String(chatId) });
 
           if (pendingMessage) {
@@ -235,7 +226,7 @@ export default function Announcement({ params }: IProps) {
 
     const handleChatData = (payload: ChatGetResponse) => {
       if (payload.ok && payload.data.chat.id) {
-        setCurrentChatId(payload.data.chat.id);
+        dispatch(setCurrentChatId(String(payload.data.chat.id)));
         setMessages(payload.data.messages);
       }
     };
@@ -292,6 +283,7 @@ export default function Announcement({ params }: IProps) {
 
   const handleBuyProduct = () => {
     dispatch(setTotalPrice(product!.price));
+    dispatch(setCurrentProduct(product!));
     dispatch(setIsPaymentPortal(true));
   }
 
@@ -431,8 +423,8 @@ export default function Announcement({ params }: IProps) {
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
-            // timer={productId === product.id ? timer : undefined}
-            // timerDuration={productId === product.id ? timerDuration : undefined}
+              timer={productId === product.id ? timer : undefined}
+              timerDuration={productId === product.id ? timerDuration : undefined}
             />
           </div>
         )}

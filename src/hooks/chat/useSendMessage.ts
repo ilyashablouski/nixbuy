@@ -1,10 +1,11 @@
-import { Dispatch } from '@reduxjs/toolkit';
 import { useContext, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { MessageTypeEnum } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectCurrentChatId } from '@/store/slices/chat/chatSlice';
 
 import type { IAnnouncementInfo } from '@/app/create-announcement/types';
 
@@ -15,22 +16,21 @@ interface User {
 }
 
 interface UseSendMessageProps {
-  currentChatId: string | null;
   setPendingMessage: (message: string | null) => void;
   product: IAnnouncementInfo | null;
   userID: string | null;
-  dispatch: Dispatch;
   handleCreateChat: (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }) => Promise<string | null>;
 }
 
 const useSendMessage = ({
-  currentChatId,
   setPendingMessage,
   product,
   userID,
   handleCreateChat,
 }: UseSendMessageProps) => {
   const socket = useContext(SocketContext);
+  const currentChatId = useAppSelector(selectCurrentChatId);
+
   const [newCreatedChatId, setNewCreatedChatId] = useState<string | null>(null);
 
   const sendMessage = async (text: string | null, file?: { file: any, type: MessageTypeEnum }) => {

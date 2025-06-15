@@ -1,4 +1,4 @@
-import Image, { StaticImageData } from 'next/image';
+import Image from 'next/image';
 import { FC } from 'react';
 
 import styles from './ProductCardHoriz.module.scss';
@@ -9,8 +9,8 @@ interface ProductCardHorizProps {
   owner: string;
   price: number;
   rating: string;
-  reviewsCount: number;
-  imgUrl: StaticImageData;
+  reviewsCount?: number;
+  imgUrl: string;
 }
 
 const ProductCardHoriz: FC<ProductCardHorizProps> = ({
@@ -34,7 +34,7 @@ const ProductCardHoriz: FC<ProductCardHorizProps> = ({
         </p>
 
         <div className={styles.cardHorizOwner}>
-          <Rating rating={rating} />({reviewsCount}&nbsp;оценки)
+          <Rating rating={rating} />{!!reviewsCount && <span>({reviewsCount}&nbsp;оценки)</span>}
           <span className={styles.cardHorizDot}></span>
           {owner}
         </div>

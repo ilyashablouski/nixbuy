@@ -4,7 +4,6 @@ import { FC, ReactNode, useRef } from 'react';
 import { Provider } from 'react-redux';
 
 import { WithAuthPortalProxy } from '@/components/Auth/components/WithAuthPortalProxy';
-import WithPaymentModalProxy from '@/components/Payment/components/WithPaymentModalProxy';
 import { AppStore, makeStore } from '@/store';
 
 interface IProps {
@@ -21,7 +20,7 @@ const StoreProvider: FC<IProps> = ({ children }) => {
   return (
     <Provider store={storeRef.current}>
       <WithAuthPortalProxy>
-        <WithPaymentModalProxy>{children}</WithPaymentModalProxy>
+        {children}
       </WithAuthPortalProxy>
     </Provider>
   );

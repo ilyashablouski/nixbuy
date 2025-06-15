@@ -118,6 +118,10 @@
     cursor: pointer;
   }
 
+  .confirmDataBtn {
+    margin-top: 12px;
+  }
+
   @media (max-width: 1024px) {
     gap: 0.625rem;
     padding: 0 1rem;
@@ -205,3 +209,10 @@
     }
   }
 }
+
+.modalBg {
+  @include media-max($md) {
+    height: 100% !important;
+  }
+}
+

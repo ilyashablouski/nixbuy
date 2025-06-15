@@ -4,26 +4,28 @@ import styles from './PaidSuccessfullyForm.module.scss';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
-
-import img from '@/app/products/component/testPhoto.png';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectChats } from '@/store/slices/chat/chatListSlice';
+import { resetPaymentPath, selectCurrentProduct, setIsPaymentPortal } from '@/store/slices/payments/paymentsSlice';
+import { formatDeadline } from '@/utils/dates';
 
 import commonStyles from '@/components/Payment/payments-modals.module.scss';
 
-//Todo: remove & replace when ready a real data
-const testSellingProductItem = {
-  title: '☑️170 ГЕМОВ BRAWL STARS на твой аккаунт☑️',
-  imgUrl: img,
-  owner: 'ShadowFox',
-  price: 1000,
-  rating: '4.8',
-  reviewsCount: 32,
-};
-
 const PaidSuccessfullyForm = () => {
+  const dispatch = useAppDispatch();
+  const product = useAppSelector(selectCurrentProduct);
+  const chats = useAppSelector(selectChats);
   const router = useRouter();
 
+  const productImageUrl = product?.image.split(',')[0];
+
   const handleClick = () => {
-    router.push('/chat');
+    const chat = chats.find((chat) => chat.customerId === product?.ownerId);
+    if (chat) {
+      router.push(`/chat/${chat.id}`);
+      dispatch(setIsPaymentPortal(false));
+      dispatch(resetPaymentPath());
+    }
   };
 
   return (
@@ -36,13 +38,19 @@ const PaidSuccessfullyForm = () => {
 
           <p className={styles.description}>
             <span className={styles.descriptionTitle}>
-              🔒&nbsp;Вы приобрели “{testSellingProductItem.title}”
+              🔒&nbsp;Вы приобрели “{product!.title}”
             </span>
-            <span>У продавца есть 24 часа (до 13 мая 20:15), чтобы отправить вам данные.</span>
+            <span>У продавца есть 24 часа (до {formatDeadline()}), чтобы отправить вам данные.</span>
             <span>Ваша покупка под защитой Nixbuy.</span>
           </p>
 
-          <ProductCardHoriz {...testSellingProductItem} />
+          <ProductCardHoriz
+            title={product!.title}
+            owner={product!.owner.name}
+            price={product!.price}
+            rating={product!.owner.rating}
+            imgUrl={productImageUrl!}
+          />
         </div>
       </div>
 

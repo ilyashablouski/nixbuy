@@ -22,7 +22,18 @@ const ChatCard = ({
   const latestMessage = message?.fileName || message?.text || '';
   const lastMessageTime = formatTime(message?.createdAt);
 
-  const truncatedMessage = isSupport ? 'Задать вопрос' : truncateMessage(latestMessage);
+  const truncatedMessage = () => {
+    if (isSupport) {
+      return 'Задать вопрос'
+    }
+
+    // TODO: временное решение, нужно отображать правильные сис. сообщ.
+    if (!message.senderId) {
+      return 'Системное сообщение'
+    }
+
+    return truncateMessage(latestMessage)
+  }
 
   return (
     <div className={clsx(styles.card, isActive && styles.active)} onClick={onClick}>
@@ -53,7 +64,7 @@ const ChatCard = ({
           )}
         </div>
 
-        <div className={styles.message}>{truncatedMessage}</div>
+        <div className={styles.message}>{truncatedMessage()}</div>
       </div>
 
       <div className={styles.timeAndCount}>

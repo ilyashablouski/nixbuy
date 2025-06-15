@@ -1,20 +1,33 @@
 'use client';
 import Image from 'next/image';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useContext, useEffect, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from './MesageList.module.scss';
 import { ReadIcon, UnReadIcon } from '../../icons';
-import { MessageTypeEnum } from '../../types';
+import { MessageTypeEnum, SystemMessageActionEnum } from '../../types';
 import { downloadFile } from '../../utils/prepareFiles';
 import { TWO_DIGIT } from '../constants';
+import { getServerToken } from '@/api';
+import { confirmAnnouncementPayment, confirmAnnouncementPurchaseData } from '@/api/announcement/announcement';
+import { EmitEventEnum } from '@/app/api/chat/events';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
+import { SocketContext } from '@/app/wrapper';
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
+import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
+import { CustomButton } from '@/components/CustomButton';
 import { FileMessage } from '@/components/FileMessage/FileMessage';
+import { Portal } from '@/components/Portal';
+import { ReviewModal } from '@/components/ReviewModal';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 
-import type { Message, MessagesListProps } from '../../types';
+import type { Message, MessageActionData, MessagesListProps } from '../../types';
 
 const MessagesList = memo(
-  ({ messages, ownerId }: MessagesListProps) => {
+  ({ messages, chatId }: MessagesListProps) => {
+    const socket = useContext(SocketContext);
+    const [reviewOpened, setReviewOpened] = useState(false);
+    const [reviewProductId, setReviewProductId] = useState(0);
     const [userID, setUserID] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -45,7 +58,7 @@ const MessagesList = memo(
       return null;
     }
 
-    const isSeller = ownerId ? userID === ownerId : false;
+    // const isSeller = ownerId ? userID === ownerId : false;
 
     const renderFileTextMessages = (message: Message) => {
       const { messageType } = message;
@@ -85,6 +98,105 @@ const MessagesList = memo(
       }
     }
 
+    const renderConfirmDataBtn = (message: Message) => {
+      if (message.actionType && message.actionData && message.actionType === SystemMessageActionEnum.CONFIRM_DATA) {
+        return (
+          <CustomButton
+            type="button"
+            theme="tertiary"
+            className={styles.confirmDataBtn}
+            isDisabled={message.isPressed}
+            onClick={() => handleConfirmData(message.actionData!)}
+          >
+            {message.buttonText}
+          </CustomButton>
+        )
+      }
+    }
+
+    const renderConfirmPaymentBtn = (message: Message) => {
+      if (message.actionType && message.actionData && message.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT) {
+        return (
+          <CustomButton
+            type="button"
+            theme="tertiary"
+            className={styles.confirmDataBtn}
+            isDisabled={message.isPressed}
+            onClick={() => handleConfirmPayment(message.actionData!)}
+          >
+            {message.buttonText}
+          </CustomButton>
+        )
+      }
+    }
+
+    const renderLeaveReviewBtn = (message: Message) => {
+      if (message.actionType && message.actionData && message.actionType === SystemMessageActionEnum.LEAVE_REVIEW) {
+        return (
+          <CustomButton
+            type="button"
+            theme="tertiary"
+            className={styles.confirmDataBtn}
+            isDisabled={message.isPressed}
+            onClick={() => openReviewModal(message.actionData!.productId)}
+          >
+            {message.buttonText}
+          </CustomButton>
+        )
+      }
+    }
+
+    const openReviewModal = (productId: number) => {
+      setReviewProductId(productId);
+      setReviewOpened(true);
+    }
+
+    const handleConfirmData = async (actionData: MessageActionData) => {
+      //Confirm data by seller
+      try {
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        const { productId, customerId, purchaseId } = actionData;
+        await confirmAnnouncementPurchaseData(
+          { productId, customerId, purchaseId },
+          accessToken
+        );
+
+        if (socket) {
+          socket.emit(EmitEventEnum.GetChat, { chatId });
+        }
+
+      } catch (e) {
+        toast.error(RESPONSE_MESSAGES.unknownError);
+        console.error(RESPONSE_MESSAGES.unknownError, e);
+      }
+    }
+
+    const handleConfirmPayment = async (actionData: MessageActionData) => {
+      // Confirm payment by buyer
+      try {
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        const { productId, sellerId, purchaseId } = actionData;
+        await confirmAnnouncementPayment(
+          { productId, sellerId, purchaseId },
+          accessToken
+        );
+
+        if (socket) {
+          socket.emit(EmitEventEnum.GetChat, { chatId });
+        }
+
+      } catch (e) {
+        toast.error(RESPONSE_MESSAGES.unknownError);
+        console.error(RESPONSE_MESSAGES.unknownError, e);
+      }
+    }
+
     return (
       <div className={styles.messages} ref={messagesContainerRef}>
         {messages
@@ -93,23 +205,6 @@ const MessagesList = memo(
           .map((msg, index) => {
             const isOwnMessage = String(msg.senderId) === String(userID);
             const isSystemMessage = msg.messageType === MessageTypeEnum.SYSTEM;
-
-            // Фильтрация системных сообщений по recipientRole
-            if (isSystemMessage) {
-              if (msg.recipientRole === 'seller' && !isSeller) {
-                return null; // Продавец видит только свои сообщения
-              }
-              if (msg.recipientRole === 'buyer' && isSeller) {
-                return null; // Покупатель видит только свои сообщения
-              }
-              // Специальные случаи для покупателя и продавца
-              if (
-                (msg.text.includes('Покупатель перевел оплату') || msg.text.includes('Деньги заморожены')) &&
-                !isSeller
-              ) {
-                return null; // Только продавец видит это сообщение
-              }
-            }
 
             return (
               <div
@@ -136,16 +231,14 @@ const MessagesList = memo(
                     </div>
                   )}
                   {isSystemMessage ? (
-                    msg.text.split('\n').map((line, lineIndex) => (
-                      <div
-                        key={`${msg.id}-line-${lineIndex}`}
-                        className={
-                          lineIndex === 0 ? styles.system_message_main : styles.system_message_secondary
-                        }
-                      >
-                        {line}
-                      </div>
-                    ))
+                    <>
+                      {!msg.systemTitle && !msg.systemMessage && <div className={styles.system_message_main}>{msg.text}</div>}
+                      {msg.systemTitle && <div className={styles.system_message_main}>{msg.systemTitle}</div>}
+                      {msg.systemMessage && <div className={styles.system_message_secondary}>{msg.systemMessage}</div>}
+                      {renderConfirmDataBtn(msg)}
+                      {renderConfirmPaymentBtn(msg)}
+                      {renderLeaveReviewBtn(msg)}
+                    </>
                   ) : (
                     <div>
                       {msg.fileName && renderFileTextMessages(msg)}
@@ -172,6 +265,16 @@ const MessagesList = memo(
             );
           })}
         <div ref={messagesEndRef} />
+        {reviewOpened && (
+          <Portal>
+            <BackgroundSubstrate className={styles.modalBg}>
+              <ReviewModal
+                onClose={() => setReviewOpened(false)}
+                productId={reviewProductId}
+              />
+            </BackgroundSubstrate>
+          </Portal>
+        )}
       </div>
     );
   },

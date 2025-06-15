@@ -16,7 +16,6 @@ import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
 import type {
-  Message,
   ExtendedChatMessagesProps,
   GetMessagesPayload,
   MessageTypeEnum,
@@ -110,18 +109,7 @@ const ChatMessagesForAnnouncements = ({
         ) : (
           <MessagesList
             chatId={chat.id}
-            messages={messages.map((msg: Message) => ({
-              id: msg.id,
-              text: msg.text,
-              createdAt: msg.createdAt ?? new Date().toISOString(),
-              senderId: msg.senderId,
-              read: msg.read,
-              chatId: msg.chatId,
-              duration: msg?.duration,
-              fileName: msg?.fileName,
-              fileUrl: msg?.fileUrl,
-              messageType: msg?.messageType,
-            }))}
+            messages={messages}
             ownerId={chat.owner ? String(chat.owner.id) : ''}
           />
         )}

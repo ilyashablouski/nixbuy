@@ -56,6 +56,9 @@ export const API_PATHS = {
 
       return `/v1/api/products?${categoryIds?.map((id) => `categoryIds[]=${id}&`)}${filterId ? `filterId=${filterId}&` : ''}${!!customFields?.length ? customFields?.map((id) => `customFields[]=${id}&`).join('') : ''}${!!optionId?.length ? optionId?.map((id) => `optionId[]=${id}&`).join('') : ''}${valueFrom ? `valueFrom=${valueFrom}&` : ''}${valueTo ? `valueTo=${valueTo}&` : ''}${count ? `count=${count}` : ''}`;
     },
+    buy: '/v1/api/product/buy',
+    confirmBuy: '/v1/api/product/confirm-transfer',
+    confirmPayment: '/v1/api/product/confirmReceipt',
   },
   pricing: {
     get: '/v1/api/pricing',
@@ -63,4 +66,7 @@ export const API_PATHS = {
   products: {
     get: (type: GetMyProductEnum) => `/v1/api/products/my-products/${type}`,
   },
+  reviews: {
+    create: '/v1/api/reviews'
+  }
 };

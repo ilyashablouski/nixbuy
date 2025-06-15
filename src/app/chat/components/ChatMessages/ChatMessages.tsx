@@ -20,7 +20,6 @@ import {
 import { selectUser } from '@/store/slices/user/userSlice';
 
 import type {
-  Message,
   ExtendedChatMessagesProps,
   GetMessagesPayload,
   CreateMessagePayload,
@@ -147,18 +146,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
       <div className={styles.messages_list}>
         <MessagesList
           chatId={chat.id}
-          messages={messages.map((msg: Message) => ({
-            id: msg.id,
-            text: msg.text,
-            createdAt: msg.createdAt ?? new Date().toISOString(),
-            senderId: msg.senderId,
-            read: msg.read,
-            chatId: msg.chatId,
-            duration: msg?.duration,
-            fileName: msg?.fileName,
-            fileUrl: msg?.fileUrl,
-            messageType: msg?.messageType,
-          }))}
+          messages={messages}
         />
       </div>
       <div className={styles.input_area}>

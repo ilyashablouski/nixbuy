@@ -8,6 +8,12 @@ export enum MessageTypeEnum {
   DOCUMENT = 'document' // Документ
 }
 
+export enum SystemMessageActionEnum {
+  CONFIRM_DATA = 'confirm_data', //подтвердить данные (для продавца)
+  CONFIRM_PAYMENT = 'confirm_payment', //подтвердить оплату (для покупателя)
+  LEAVE_REVIEW = 'leave_review', //оставить отзыв (для покупателя)
+}
+
 export interface ChatType {
   id: string;
   name: string;
@@ -43,6 +49,13 @@ export type ChatCardProps = {
   online?: boolean;
 };
 
+export interface MessageActionData {
+    customerId: number;
+    productId: number;
+    purchaseId: number;
+    sellerId: number;
+  }
+
 export interface Message {
   id: string;
   chatId: string;
@@ -50,6 +63,12 @@ export interface Message {
   text: string;
   createdAt: string;
   read?: boolean;
+  actionType?: SystemMessageActionEnum | null;
+  actionData?: MessageActionData | null;
+  systemMessage?: string | null;
+  systemTitle?: string | null;
+  buttonText?: string | null;
+  isPressed?: boolean; //нажата ли кнопка в системном сообщении
   customerId?: number | undefined;
   messageType?: MessageTypeEnum;
   recipientRole?: string;

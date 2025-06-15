@@ -1,35 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { formatPurchaseMessages } from '@/utils/messages';
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectIsInsuranceSelected, selectIsOperatorCheckSelected, selectIsPurchaseTimerStarted } from '@/store/slices/payments/paymentsSlice';
 
 interface UseTimerProps {
   initialDuration: number;
   onTimerEnd: (chatId: string | null) => void;
-  operatorCheck: boolean;
   currentChatId: string | null;
-  sendSystemMessage: (
-    buyerMessage: string,
-    sellerMessage: string,
-    options: { operatorCheck: boolean; insurance: boolean },
-    chatId: string | null,
-  ) => Promise<void>;
-  insurance: boolean;
   productId: number | null;
   productTitle: string;
-  startTimer: boolean; // Пропс для активации таймера
 }
-
-const getDeadline = () => {
-  const now = new Date();
-  now.setHours(now.getHours() + 24);
-  return now.toLocaleString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
 
 const calculateRemainingTime = (endTime: string): number => {
   const end = new Date(endTime).getTime();
@@ -42,14 +22,14 @@ const calculateRemainingTime = (endTime: string): number => {
 const useTimer = ({
   initialDuration,
   onTimerEnd,
-  operatorCheck,
   currentChatId,
-  sendSystemMessage,
-  insurance,
   productId,
-  productTitle,
-  startTimer
 }: UseTimerProps) => {
+
+  const isInsuranceSelected = useAppSelector(selectIsInsuranceSelected);
+  const isOperatorCheckSelected = useAppSelector(selectIsOperatorCheckSelected);
+
+  const isPurchaseTimerStarted = useAppSelector(selectIsPurchaseTimerStarted);
 
   const [timer, setTimer] = useState<number | undefined>(undefined);
   const [timerDuration, setTimerDuration] = useState<number | undefined>(undefined);
@@ -63,32 +43,17 @@ const useTimer = ({
   const handleTimerEnd = useCallback(() => {
     if (!currentChatId || !productId) return;
 
-    const formattedDeadline = getDeadline();
-    const { buyerMessageText: originalBuyerMessage, sellerMessageText } = formatPurchaseMessages(
-      productTitle,
-      formattedDeadline,
-    );
+    setTimerDuration(7 * 24 * 60 * 60);
+    setTimer(7 * 24 * 60 * 60);
+    setIsConfirmationSent(true);
+    localStorage.setItem(`confirmationSent_${currentChatId}_${productId}`, 'true');
 
-    const buyerMessageText = `✅ Всё супер с этим объявлением!\nОператор проверил — заказ подтверждён.\n${originalBuyerMessage}`;
+    const now = new Date();
+    const newEndTime = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    localStorage.setItem(`timerEnd_${currentChatId}_${productId}`, newEndTime.toISOString());
 
-    sendSystemMessage(
-      buyerMessageText,
-      sellerMessageText,
-      { operatorCheck: false, insurance },
-      currentChatId,
-    ).then(() => {
-      setTimerDuration(7 * 24 * 60 * 60);
-      setTimer(7 * 24 * 60 * 60);
-      setIsConfirmationSent(true);
-      localStorage.setItem(`confirmationSent_${currentChatId}_${productId}`, 'true');
-
-      const now = new Date();
-      const newEndTime = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-      localStorage.setItem(`timerEnd_${currentChatId}_${productId}`, newEndTime.toISOString());
-
-      if (onTimerEnd) onTimerEnd(currentChatId);
-    });
-  }, [currentChatId, sendSystemMessage, insurance, productId, productTitle, onTimerEnd]);
+    if (onTimerEnd) onTimerEnd(currentChatId);
+  }, [currentChatId, productId, onTimerEnd]);
 
   useEffect(() => {
     if (!currentChatId || !productId) return;
@@ -96,10 +61,10 @@ const useTimer = ({
     const endTimeKey = `timerEnd_${currentChatId}_${productId}`;
     const savedEndTime = localStorage.getItem(endTimeKey);
 
-    if (startTimer && !savedEndTime) {
+    if (isPurchaseTimerStarted && !savedEndTime) {
 
       const now = new Date();
-      const endTime = operatorCheck
+      const endTime = isOperatorCheckSelected
         ? new Date(now.getTime() + initialDuration * 1000)
         : new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 часа по умолчанию
       const newSavedEndTime = endTime.toISOString();
@@ -108,17 +73,11 @@ const useTimer = ({
       setTimer(remainingTime);
       setTimerDuration(remainingTime);
 
-      if (operatorCheck && !isOperatorMessageSent && !isConfirmationSent) {
-        sendSystemMessage(
-          '🛡 Ваш заказ проверяется оператором. Это займёт до 15 минут.',
-          '🛡 Ваш заказ проверяется оператором. Это займёт до 15 минут.',
-          { operatorCheck: false, insurance },
-          currentChatId,
-        ).then(() => {
-          setIsOperatorMessageSent(true);
-          localStorage.setItem(`operatorMessageSent_${currentChatId}_${productId}`, 'true');
-        });
-      }
+      // if (isOperatorCheckSelected && !isOperatorMessageSent && !isConfirmationSent) {
+      //   // TODO
+      //   setIsOperatorMessageSent(true);
+      //   localStorage.setItem(`operatorMessageSent_${currentChatId}_${productId}`, 'true');
+      // }
     }
 
     if (savedEndTime && timer === undefined) {
@@ -135,7 +94,7 @@ const useTimer = ({
           setTimerDuration(remainingTime);
         }
 
-        if (remainingTime <= 0 && operatorCheck && !isConfirmationSent) {
+        if (remainingTime <= 0 && isOperatorCheckSelected && !isConfirmationSent) {
           clearInterval(interval);
           handleTimerEnd();
         }
@@ -144,19 +103,7 @@ const useTimer = ({
       return () => clearInterval(interval);
     }
 
-  }, [
-    startTimer,
-    initialDuration,
-    operatorCheck,
-    currentChatId,
-    sendSystemMessage,
-    insurance,
-    productId,
-    timer,
-    isOperatorMessageSent,
-    isConfirmationSent,
-    handleTimerEnd
-  ]);
+  }, [isPurchaseTimerStarted, initialDuration, currentChatId, productId, timer, isOperatorMessageSent, isConfirmationSent, handleTimerEnd, isOperatorCheckSelected, isInsuranceSelected]);
 
   // Очистка localStorage после завершения второго таймера
   useEffect(() => {

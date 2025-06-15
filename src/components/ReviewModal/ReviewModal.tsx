@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Rating as RatingComponent } from 'react-simple-star-rating'
+import { toast } from "react-toastify";
 
 import styles from "./ReviewModal.module.scss";
 import { CustomParagraph } from "../CustomParagraph";
 import { CustomTextarea } from "../CustomTextarea";
+import { getServerToken } from "@/api";
 import { getAnnouncementInfo } from "@/api/announcement/announcement";
+import { leaveReview } from "@/api/reviews/reviews";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomTitle } from "@/components/CustomTitle";
+import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
 import useWindowWidth from "@/hooks/useWindowWidth";
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
@@ -45,8 +49,25 @@ export const ReviewModal = ({
     setRating(rate)
   }
 
-  const handleLeaveReview = () => {
-    console.log(rating, reviewDescription)
+  const handleLeaveReview = async () => {
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+
+      const reviewData = {
+        productId,
+        text: reviewDescription,
+        starsCount: rating
+      }
+
+      await leaveReview(reviewData, accessToken);
+      toast.success(RESPONSE_MESSAGES.reviewGet);
+      onClose();
+    } catch (e) {
+      toast.error(RESPONSE_MESSAGES.unknownError);
+      console.error(RESPONSE_MESSAGES.unknownError, e);
+    }
   }
 
   const renderModalHeader = () => {

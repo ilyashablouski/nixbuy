@@ -25,4 +25,5 @@ export const RESPONSE_MESSAGES = {
   announcementEdited: 'Объявление изменено',
   cloudflareVerificationError: 'Не удалось пройти проверку',
   alreadyRegistered: 'Вы уже зарегистрированы',
+  reviewGet: 'Ваш отзыв принят!',
 };

@@ -66,4 +66,7 @@ export const API_PATHS = {
   products: {
     get: (type: GetMyProductEnum) => `/v1/api/products/my-products/${type}`,
   },
+  reviews: {
+    create: '/v1/api/reviews'
+  }
 };

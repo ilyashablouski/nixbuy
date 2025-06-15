@@ -9,7 +9,7 @@ interface ProductCardHorizProps {
   owner: string;
   price: number;
   rating: string;
-  reviewsCount: number;
+  reviewsCount?: number;
   imgUrl: string;
 }
 
@@ -34,7 +34,7 @@ const ProductCardHoriz: FC<ProductCardHorizProps> = ({
         </p>
 
         <div className={styles.cardHorizOwner}>
-          <Rating rating={rating} />({reviewsCount}&nbsp;оценки)
+          <Rating rating={rating} />{!!reviewsCount && <span>({reviewsCount}&nbsp;оценки)</span>}
           <span className={styles.cardHorizDot}></span>
           {owner}
         </div>

@@ -67,7 +67,6 @@ const PaymentForm = () => {
       dispatch(setIsPurchaseTimerStarted(true));
 
       const chat = chats.find((chat) => chat.customerId === product?.ownerId);
-      console.log(chat);
       if (chat) {
         localStorage.setItem(`purchaseMade_${chat?.id}_${product!.id}`, 'true');
       }

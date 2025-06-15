@@ -150,8 +150,6 @@ export default function Announcement({ params }: IProps) {
   };
 
   useEffect(() => {
-
-    console.log(isPurchaseTimerStarted)
     if (currentChatId && productId) {
       const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
       dispatch(setIsPurchaseTimerStarted(purchaseMade))

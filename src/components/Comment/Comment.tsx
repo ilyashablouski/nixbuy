@@ -1,7 +1,7 @@
 import { FC } from 'react';
 
 import styles from './comment.module.scss';
-import { IReviewComment } from '@/app/account/components/reviews/types';
+import { IReviewComment } from '@/components/Comment/types';
 
 import GoldStarIcon from '@/assets/icons/stars/GoldStarIcon.svg';
 import GrayStarIcon from '@/assets/icons/stars/GrayStar.svg';
@@ -10,7 +10,7 @@ interface ICommentProps extends IReviewComment {
   isBorder?: boolean;
 }
 
-export const Comment: FC<ICommentProps> = ({
+const Comment: FC<ICommentProps> = ({
   text,
   subText,
   senderName,
@@ -43,3 +43,5 @@ export const Comment: FC<ICommentProps> = ({
     </div>
   );
 };
+
+export default Comment;

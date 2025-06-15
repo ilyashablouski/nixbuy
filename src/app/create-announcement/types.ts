@@ -1,3 +1,5 @@
+import { IOwner } from '@/types/products/products';
+
 export interface ICategory {
   id: number;
   title: string;
@@ -33,7 +35,7 @@ export interface ICustomField {
   instructions?: string;
   label: string;
   required: boolean | null;
-  type?: "input" | "radioButton" | "select";
+  type?: 'input' | 'radioButton' | 'select';
   value?: string;
   options?: ICustomFieldOption[];
 }
@@ -116,17 +118,6 @@ export interface IPlanPrice {
   id: number;
   price: number;
   updatedAt: string;
-}
-
-interface IOwner {
-  name: string;
-  id: number;
-  avatar: null | string;
-  lastName?: string | null;
-  online: boolean;
-  nameShort: string;
-  createdAt?: string;
-  rating: string;
 }
 
 export interface IAnnouncementInfo {

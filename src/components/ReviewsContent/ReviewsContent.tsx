@@ -1,10 +1,10 @@
 import { FC } from 'react';
 
 import styles from './ReviewsContent.module.scss';
-import { mapReviewsData } from '@/app/account/components/reviews/utils/mapReviewsData';
-import { Comment } from '@/components/AccountPage/Comment';
+import Comment from '@/components/Comment';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { IUserReviewDTO } from '@/types/user/user';
+import { mapReviewsData } from '@/utils/mapReviewsData';
 
 interface IReviewsContentProps {
   reviews: Array<IUserReviewDTO>;

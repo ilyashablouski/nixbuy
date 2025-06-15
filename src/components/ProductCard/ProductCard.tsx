@@ -1,16 +1,20 @@
 import Image, { StaticImageData } from 'next/image';
-import { FC, ReactElement } from 'react';
+import { FC, MouseEventHandler, ReactElement } from 'react';
 
 import styles from './card.module.scss';
+import { Rating } from '@/components/Rating';
 
 type ProductCardProps = {
   title: string;
   date: string;
   owner: string;
   price: number;
-  imgUrl: StaticImageData;
-  statusText: string;
+  imgUrl: StaticImageData | string;
+  statusText?: string;
+  rating?: string;
+  reviewsCount?: number;
   buyButton?: ReactElement;
+  onClickCard?: MouseEventHandler<HTMLDivElement>;
 };
 
 export const ProductCard: FC<ProductCardProps> = ({
@@ -20,20 +24,27 @@ export const ProductCard: FC<ProductCardProps> = ({
   owner,
   price,
   statusText,
+  rating,
+  reviewsCount,
   buyButton,
+  onClickCard,
 }) => {
   return (
-    <div className={styles.card}>
+    <div className={styles.card} onClick={onClickCard} style={onClickCard ? { cursor: 'pointer' } : {}}>
       <div className={styles.card__img}>
-        <Image src={imgUrl} alt={title} layout="fill" />
+        <Image src={imgUrl} alt={title} fill style={{ objectFit: 'cover', borderRadius: '12px' }} />
       </div>
 
       <div className={styles.card__content}>
         <p className={styles.card__name}>{title}</p>
-        <p className={styles.card__owner}>
-          {owner} <span className={styles.dote}></span>
-          {date}
-        </p>
+        <div className={styles.card__owner}>
+          {rating && <Rating rating={rating} />}
+          <span>({reviewsCount}&nbsp;оценки)</span>
+          <span className={styles.dote}></span>
+          <span> {owner}</span>
+          <span className={styles.dote}></span>
+          <span>{date}</span>
+        </div>
       </div>
       <div className={styles.footer}>
         <p className={styles.price}>{price} ₽</p>

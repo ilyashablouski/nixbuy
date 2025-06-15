@@ -9,6 +9,7 @@ interface ProductCardHorizProps {
   owner: string;
   price: number;
   rating: string;
+  reviewsCount: number;
   imgUrl: string;
 }
 
@@ -17,12 +18,13 @@ const ProductCardHoriz: FC<ProductCardHorizProps> = ({
   owner,
   price,
   rating,
+  reviewsCount,
   imgUrl,
 }) => {
   return (
     <div className={styles.cardHoriz}>
       <div className={styles.cardHorizImg}>
-        <Image src={imgUrl} alt={title} layout="fill" />
+        <Image src={imgUrl} alt={title} fill />
       </div>
 
       <div className={styles.cardHorizContent}>
@@ -32,7 +34,7 @@ const ProductCardHoriz: FC<ProductCardHorizProps> = ({
         </p>
 
         <div className={styles.cardHorizOwner}>
-          <Rating rating={rating} />
+          <Rating rating={rating} />({reviewsCount}&nbsp;оценки)
           <span className={styles.cardHorizDot}></span>
           {owner}
         </div>

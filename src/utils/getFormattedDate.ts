@@ -12,6 +12,8 @@ export const getFormattedDate = (dateString: string) => {
 };
 
 export const get2DigitNumericDate = (dateString: string) => {
+  if (dateString === '') return 'No date';
+
   const date = new Date(dateString);
   return date.toLocaleDateString(userLocale, {
     day: '2-digit',

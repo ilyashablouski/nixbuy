@@ -1,4 +1,5 @@
 export interface IReviewComment {
+  id: number;
   text: string;
   subText: string;
   senderName: string;

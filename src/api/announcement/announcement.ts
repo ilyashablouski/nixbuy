@@ -117,13 +117,28 @@ export const buyAnnouncement = (data: { productId: number }, accessToken: string
   })
 }
 
-export const confirmAnnouncementPurchase = (
+export const confirmAnnouncementPurchaseData = (
   data: { productId: number, customerId: number, purchaseId: number }, 
   accessToken: string, signal?: AbortSignal
 ) => {
   return request({
     method: 'POST',
     url: API_PATHS.announcement.confirmBuy,
+    data,
+    signal,
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  })
+}
+
+export const confirmAnnouncementPayment = (
+  data: { productId: number, sellerId: number, purchaseId: number }, 
+  accessToken: string, signal?: AbortSignal
+) => {
+  return request({
+    method: 'POST',
+    url: API_PATHS.announcement.confirmPayment,
     data,
     signal,
     headers: {

@@ -54,6 +54,7 @@ export const API_PATHS = {
     },
     buy: '/v1/api/product/buy',
     confirmBuy: '/v1/api/product/confirm-transfer',
+    confirmPayment: '/v1/api/product/confirmReceipt',
   },
   pricing: {
     get: '/v1/api/pricing',

@@ -27,7 +27,8 @@ const ChatCard = ({
       return 'Задать вопрос'
     }
 
-    if (message.isSystem) {
+    // TODO: временное решение, нужно отображать правильные сис. сообщ.
+    if (!message.senderId) {
       return 'Системное сообщение'
     }
 

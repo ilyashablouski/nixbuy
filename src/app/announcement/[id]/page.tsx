@@ -21,7 +21,6 @@ import {
   useSendMessage,
   useHandleCreateChat,
   useSocketMessages,
-  useSendSystemMessage,
   useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
@@ -116,12 +115,6 @@ export default function Announcement({ params }: IProps) {
   useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(true, userID);
 
-  const sendSystemMessage = useSendSystemMessage({
-    product,
-    userID,
-    handleCreateChat,
-  });
-
   const { sendMessage, newCreatedChatId } = useSendMessage({
     setPendingMessage,
     product,
@@ -134,7 +127,6 @@ export default function Announcement({ params }: IProps) {
     initialDuration: 0,
     onTimerEnd: () => { },
     currentChatId,
-    sendSystemMessage,
     productId,
     productTitle: product?.title || 'Продукт',
     // price: product?.price || 0,
@@ -166,11 +158,13 @@ export default function Announcement({ params }: IProps) {
   };
 
   useEffect(() => {
+
+    console.log(isPurchaseTimerStarted)
     if (currentChatId && productId) {
       const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
       dispatch(setIsPurchaseTimerStarted(purchaseMade))
     }
-  }, [currentChatId, productId]);
+  }, [currentChatId, productId, isPurchaseTimerStarted]);
 
   useEffect(() => {
     if (!userID || !product || isUserOwner) {
@@ -271,15 +265,6 @@ export default function Announcement({ params }: IProps) {
       fullImage.current.parentElement!.parentElement!.style.overflow = 'visible';
     }
   };
-
-  // const handleConfirmPurchase = (operatorCheck: boolean, insurance: boolean) => {
-  //   setOperatorCheck(operatorCheck);
-  //   setInsurance(insurance);
-  //   handlePurchase(operatorCheck, insurance).then(() => {
-  //     setIsModalOpen(false);
-  //     setStartTimer(true);
-  //   });
-  // };
 
   const handleBuyProduct = () => {
     dispatch(setTotalPrice(product!.price));

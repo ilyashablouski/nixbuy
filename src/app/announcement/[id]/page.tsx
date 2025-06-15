@@ -102,12 +102,11 @@ export default function Announcement({ params }: IProps) {
   const [userID, setUserID] = useState<string | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
 
-  //TODO: убрать все комменты, когда будет Проверка оператором 
   const [messages, setMessages] = useState<Message[]>([]);
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
-  const productId = product?.id ?? null; // Приводим к number | null
+  const productId = product?.id ?? null;
 
   const isPurchaseTimerStarted = useAppSelector(selectIsPurchaseTimerStarted);
   const currentChatId = useAppSelector(selectCurrentChatId);
@@ -130,7 +129,6 @@ export default function Announcement({ params }: IProps) {
     productId,
     productTitle: product?.title || 'Продукт',
     // price: product?.price || 0,
-    startTimer: isPurchaseTimerStarted,
   });
 
   useEffect(() => {

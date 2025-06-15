@@ -9,7 +9,6 @@ interface UseTimerProps {
   currentChatId: string | null;
   productId: number | null;
   productTitle: string;
-  startTimer: boolean; // Пропс для активации таймера
 }
 
 const calculateRemainingTime = (endTime: string): number => {
@@ -25,7 +24,6 @@ const useTimer = ({
   onTimerEnd,
   currentChatId,
   productId,
-  startTimer
 }: UseTimerProps) => {
 
   const isInsuranceSelected = useAppSelector(selectIsInsuranceSelected);

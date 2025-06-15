@@ -14,8 +14,11 @@ import { EmitEventEnum } from '@/app/api/chat/events';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { SocketContext } from '@/app/wrapper';
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
+import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
 import { FileMessage } from '@/components/FileMessage/FileMessage';
+import { Portal } from '@/components/Portal';
+import { ReviewModal } from '@/components/ReviewModal';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 
 import type { Message, MessageActionData, MessagesListProps } from '../../types';
@@ -23,6 +26,8 @@ import type { Message, MessageActionData, MessagesListProps } from '../../types'
 const MessagesList = memo(
   ({ messages, chatId }: MessagesListProps) => {
     const socket = useContext(SocketContext);
+    const [reviewOpened, setReviewOpened] = useState(false);
+    const [reviewProductId, setReviewProductId] = useState(0);
     const [userID, setUserID] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -41,9 +46,6 @@ const MessagesList = memo(
     }, []);
 
     useEffect(() => {
-
-      console.log(messages)
-
       if (messages.length > prevMessagesLength.current) {
         if (messagesContainerRef.current) {
           messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
@@ -136,12 +138,17 @@ const MessagesList = memo(
             theme="tertiary"
             className={styles.confirmDataBtn}
             isDisabled={message.isPressed}
-            // onClick={() => handleLeaveReview(message.actionData!)}
+            onClick={() => openReviewModal(message.actionData!.productId)}
           >
             {message.buttonText}
           </CustomButton>
         )
       }
+    }
+
+    const openReviewModal = (productId: number) => {
+      setReviewProductId(productId);
+      setReviewOpened(true);
     }
 
     const handleConfirmData = async (actionData: MessageActionData) => {
@@ -189,10 +196,6 @@ const MessagesList = memo(
         console.error(RESPONSE_MESSAGES.unknownError, e);
       }
     }
-
-    // const handleLeaveReview = (actionData: MessageActionData) => {
-
-    // }
 
     return (
       <div className={styles.messages} ref={messagesContainerRef}>
@@ -262,6 +265,16 @@ const MessagesList = memo(
             );
           })}
         <div ref={messagesEndRef} />
+        {reviewOpened && (
+          <Portal>
+            <BackgroundSubstrate className={styles.modalBg}>
+              <ReviewModal
+                onClose={() => setReviewOpened(false)}
+                productId={reviewProductId}
+              />
+            </BackgroundSubstrate>
+          </Portal>
+        )}
       </div>
     );
   },

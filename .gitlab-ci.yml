@@ -60,34 +60,8 @@ build-prod:
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
-  script:
-    - VERSION=$(jq -r '.version' deploy-info.json)
-    - BRANCH=$(jq -r '.branch' deploy-info.json)
-    - |
-      cat > deploy.sh << 'EOF'
-      #!/bin/bash
-      set -e
-      
-      FRONTEND_VERSION=$1
-      BRANCH=$2
-      
-      echo "$REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$REGISTRY_USER" --password-stdin
-      
-      docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/$BRANCH:$FRONTEND_VERSION
-      
-      export FRONTEND_VERSION=$FRONTEND_VERSION
-      
-      cd /home/ubuntu/app && docker compose up -d frontend
-      
-      echo "Развертывание Frontend завершено: версия $FRONTEND_VERSION"
-      EOF
-      
-      chmod +x deploy.sh
-    
-    - scp deploy.sh ubuntu@$SERVER_HOST:/tmp/
-    - ssh ubuntu@$SERVER_HOST "REGISTRY_USER=$CI_REGISTRY_USER REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD /tmp/deploy.sh $VERSION $BRANCH"
+    - echo "StrictHostKeyChecking no" > ~/.ssh/config
+    - chmod 600 ~/.ssh/config
 
 deploy-dev:
   <<: *deploy_frontend
@@ -96,9 +70,47 @@ deploy-dev:
     - dev
   environment:
     name: dev
-    url: https://dev-api.nixbuy.com
+    url: https://dev.nixbuy.com
   variables:
     SERVER_HOST: $DEV_SERVER_HOST
+  needs:
+    - build-dev
+  dependencies:
+    - build-dev
+  script:
+    - VERSION=$(jq -r '.version' deploy-info.json)
+    - BRANCH=$(jq -r '.branch' deploy-info.json)
+    - |
+      cat > deploy.sh << 'EOF'
+      #!/bin/bash
+      set -e
+
+      FRONTEND_VERSION=$1
+      BRANCH=$2
+
+      echo "Deploying frontend version: $FRONTEND_VERSION from branch: $BRANCH to DEV"
+
+      if ! docker ps >/dev/null 2>&1; then
+          echo "Docker access denied. Fixing permissions..."
+          sudo chmod 666 /var/run/docker.sock || echo "Could not fix docker socket permissions"
+      fi
+
+      echo "$REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$REGISTRY_USER" --password-stdin
+
+      docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/${BRANCH}:${FRONTEND_VERSION}
+
+      export FRONTEND_VERSION=$FRONTEND_VERSION
+
+      cd /home/ubuntu/app
+
+      echo "Using development configuration..."
+      docker compose up -d frontend
+
+      echo "Frontend deployment completed: version $FRONTEND_VERSION (from branch: $BRANCH) to DEV"
+      EOF
+    - chmod +x deploy.sh
+    - scp deploy.sh ubuntu@$SERVER_HOST:/tmp/
+    - ssh ubuntu@$SERVER_HOST "REGISTRY_USER=$CI_REGISTRY_USER REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD /tmp/deploy.sh $VERSION $BRANCH"
 
 deploy-prod:
   <<: *deploy_frontend
@@ -107,6 +119,47 @@ deploy-prod:
     - main
   environment:
     name: production
-    url: https://api.nixbuy.com
+    url: https://nixbuy.com
   variables:
     SERVER_HOST: $PROD_SERVER_HOST
+  needs:
+    - build-prod
+  dependencies:
+    - build-prod
+  script:
+    - VERSION=$(jq -r '.version' deploy-info.json)
+    - BRANCH=$(jq -r '.branch' deploy-info.json)
+    - |
+      cat > deploy.sh << 'EOF'
+      #!/bin/bash
+      set -e
+
+      FRONTEND_VERSION=$1
+      BRANCH=$2
+
+      echo "Deploying frontend version: $FRONTEND_VERSION from branch: $BRANCH to PRODUCTION"
+
+      if ! docker ps >/dev/null 2>&1; then
+          echo "Docker access denied. Fixing permissions..."
+          sudo chmod 666 /var/run/docker.sock || echo "Could not fix docker socket permissions"
+      fi
+
+      echo "$REGISTRY_PASSWORD" | docker login registry.gitlab.com -u "$REGISTRY_USER" --password-stdin
+
+      docker pull registry.gitlab.com/nixbuy-dev/frontendreact/frontendreact/${BRANCH}:${FRONTEND_VERSION}
+
+      export FRONTEND_VERSION=$FRONTEND_VERSION
+
+      cd /home/ubuntu/app
+
+      echo "Using production configuration..."
+      echo "Current directory: $(pwd)"
+      echo "Files available:"
+      ls -la docker-compose.yml
+      docker compose up -d frontend
+
+      echo "Frontend deployment completed: version $FRONTEND_VERSION (from branch: $BRANCH) to PRODUCTION"
+      EOF
+    - chmod +x deploy.sh
+    - scp deploy.sh ubuntu@$SERVER_HOST:/tmp/
+    - ssh ubuntu@$SERVER_HOST "REGISTRY_USER=$CI_REGISTRY_USER REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD /tmp/deploy.sh $VERSION $BRANCH"

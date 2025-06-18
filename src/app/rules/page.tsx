@@ -1,4 +1,4 @@
-import { refund, rulesItems, sellerLimits } from "./constants";
+import { refund, refundDescription, rulesItems, sellerLimits } from "./constants";
 import styles from "./Rules.module.scss";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { CustomTitle } from "@/components/CustomTitle";
@@ -15,9 +15,8 @@ export default function Rules() {
             <div className={styles.content}>
               {rulesItems.map((item, index) => (
                 <div className={styles.item} key={index}>
-                  <CustomParagraph as="b1" className={styles.primaryColor}>{`${
-                    index + 1
-                  }.`}</CustomParagraph>
+                  <CustomParagraph as="b1" className={styles.primaryColor}>{`${index + 1
+                    }.`}</CustomParagraph>
                   <CustomParagraph as="b1" className={styles.grayColor}>
                     {item}
                   </CustomParagraph>
@@ -32,14 +31,16 @@ export default function Rules() {
             <div className={styles.subContent}>
               {refund.map((item, index) => (
                 <div className={styles.item} key={index}>
-                  <CustomParagraph as="b1" className={styles.primaryColor}>{`${
-                    index + 1
-                  }.`}</CustomParagraph>
+                  <CustomParagraph as="b1" className={styles.primaryColor}>{`${index + 1
+                    }.`}</CustomParagraph>
                   <CustomParagraph as="b1" className={styles.grayColor}>
                     {item}
                   </CustomParagraph>
                 </div>
               ))}
+              <CustomParagraph as="b1" className={styles.grayColor}>
+                {refundDescription}
+              </CustomParagraph>
             </div>
           </div>
           <div className={styles.subBlock}>

@@ -82,6 +82,7 @@ export const CHANGE_PASSWORD_FORM_SCHEMES = Yup.object({
 });
 
 export const CREATE_ANNOUNCEMENT_FORM_SCHEMES = Yup.object({
+  images: Yup.array().min(1, validationErrors.createAnnouncement.required),
   name: Yup.string().required(validationErrors.createAnnouncement.required),
   category: Yup.string().required(validationErrors.createAnnouncement.required),
   price: Yup.string()

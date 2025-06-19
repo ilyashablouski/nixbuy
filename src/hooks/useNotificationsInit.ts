@@ -45,6 +45,17 @@ export const useNotificationsInit = () => {
             dispatch(setNotifications(newNotifications));
           }
         });
+
+        socket.on(SubscribeEventEnum.ReadNotifications, (payload: any) => {
+          socket.emit(SubscribeEventEnum.GetNotifications);
+
+          if (!payload?.ok || !payload.data) {
+            console.error('[ERROR]', payload?.message);
+            return;
+          }
+
+          dispatch(setNotifications([]));
+        })
       });
     };
 
@@ -53,8 +64,8 @@ export const useNotificationsInit = () => {
     return () => {
       if (socket) {
         // socket.off('connect');
-        socket.off(SubscribeEventEnum.GetNotifications);
-        socket.off(SubscribeEventEnum.ReadNotification);
+        // socket.off(SubscribeEventEnum.GetNotifications);
+        // socket.off(SubscribeEventEnum.ReadNotification);
       }
     };
   }, [dispatch, notifications, socket]);
@@ -65,5 +76,11 @@ export const useNotificationsInit = () => {
     }
   }
 
-  return { readNotification }
+  const readAllNotifications = () => {
+    if (socket) {
+      socket.emit(SubscribeEventEnum.ReadNotifications);
+    }
+  }
+
+  return { readNotification, readAllNotifications }
 };

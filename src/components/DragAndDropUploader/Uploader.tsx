@@ -15,13 +15,15 @@ type TFileData = {
 }
 
 interface IProps {
+  errorText?: any;
+  isError?: boolean;
   onChangeValue: (data: File[], isChanging: boolean) => void;
   loadedImages?: File[];
 }
 
 const FILES_SIZE_LIMIT = 2 * 1024 * 1024;
 
-export const Uploader = ({ onChangeValue, loadedImages }: IProps) => {
+export const Uploader = ({ onChangeValue, loadedImages, errorText, isError }: IProps) => {
   const [images, setImages] = useState<TFileData[]>([]);
   const [loadedFiles, setLoadedFiles] = useState<File[]>([]);
 
@@ -164,6 +166,7 @@ export const Uploader = ({ onChangeValue, loadedImages }: IProps) => {
           <div className={classNames(
             styles.uploader,
             { [styles.uploaderWithImg]: images.length > 0 },
+            { [styles.uploaderError]: isError },
           )}>
             <input
               type="file"
@@ -181,6 +184,7 @@ export const Uploader = ({ onChangeValue, loadedImages }: IProps) => {
             </div>
           </div>
         )}
+        {errorText && <div className={styles.errorText}>{errorText}</div>}
       </div>
     </div>
   )

@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import { useMemo, useRef, useState } from 'react';
 
 import styles from './CustomDropdownForNotification.module.scss';
+import { CustomButton } from '../CustomButton';
 import { CustomCaption } from '../CustomCaption';
 import { CustomParagraph } from '../CustomParagraph';
 import { UserAvatar } from '../UserAvatar';
@@ -18,9 +19,10 @@ import SeparatorIcon from '@/assets/icons/SeparatorNotification.svg';
 
 interface IProps {
   onRead: (id: number) => void;
+  onReadAll: () => void;
 }
 
-export const CustomDropdownForNotification = ({ onRead }: IProps) => {
+export const CustomDropdownForNotification = ({ onRead, onReadAll }: IProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownMenuRef = useRef<HTMLDivElement>(null);
@@ -35,14 +37,23 @@ export const CustomDropdownForNotification = ({ onRead }: IProps) => {
         <div className={classNames(styles.dropdownListNotification)}>
           <div className={classNames(styles.notifications)}>
             <CustomCaption as="c1">Уведомления {`(${notifications?.length || 0})`}</CustomCaption>
+            {!!notifications && notifications?.length && (
+              <CustomButton
+                className={styles.readAllBtn}
+                theme='withoutStyles'
+                onClick={onReadAll}
+              >
+                Прочитать все
+              </CustomButton>
+            )}
           </div>
           <SeparatorIcon />
           {!notifications || notifications?.length === 0 && (
-            <CustomParagraph as="b3" className={classNames(styles.textWithoutItems)}>
+            <CustomParagraph as="b3">
               Нет новых уведомлений
             </CustomParagraph>
           )}
-          {notifications && notifications?.length && notifications.map((item) => {
+          {notifications && !!notifications?.length && notifications.map((item) => {
             return (
               <div key={item.id} onClick={() => onRead(item.id)} className={classNames(styles.wrapperItemNotification)}>
                 {item.meta?.senderId ? (

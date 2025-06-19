@@ -13,7 +13,7 @@ import { authedUser } from "@/store/slices/user/userSlice";
 
 export const UserMenu = () => {
   const user = useAppSelector(authedUser);
-  const { readNotification } = useNotificationsInit();
+  const { readNotification, readAllNotifications } = useNotificationsInit();
 
   return (
     <div className={classNames(styles.wrapper)}>
@@ -22,8 +22,8 @@ export const UserMenu = () => {
         userName={user?.name ?? ''}
         userMenuData={userMenuData}
       />
-      <CustomDropdownForNotification onRead={readNotification} />
-      <CustomChatForHeader/>
+      <CustomDropdownForNotification onRead={readNotification} onReadAll={readAllNotifications} />
+      <CustomChatForHeader />
     </div>
   );
 };

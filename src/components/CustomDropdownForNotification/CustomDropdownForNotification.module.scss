@@ -120,6 +120,16 @@
   flex-direction: column;
 }
 
-.textWithoutItems {
-  margin-bottom: 21px !important;
+.notifications {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.readAllBtn {
+  color: $text-tertiary !important;
+
+  &:hover {
+    color: $text-primary !important;
+  }
 }

@@ -112,7 +112,7 @@ export interface IPlanOption {
 }
 
 export interface IPlanPrice {
-  comment: string;
+  comment: string[];
   createdAt: string;
   entityType: string;
   id: number;

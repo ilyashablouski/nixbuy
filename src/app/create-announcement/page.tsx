@@ -195,7 +195,12 @@ export default function CreateAnnouncement() {
             <CustomTitle as="h4" className={styles.uploaderTitle}>
               Фотография товара
             </CustomTitle>
-            <Uploader onChangeValue={onSetImages} loadedImages={announcementData?.files} />
+            <Uploader
+              errorText={formik.errors.images}
+              isError={!!formik.errors.images}
+              onChangeValue={onSetImages}
+              loadedImages={announcementData?.files}
+            />
           </div>
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>

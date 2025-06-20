@@ -51,7 +51,13 @@ export default function Plan() {
       const { data } = await getPricing();
       const prices = data?.data;
       if (prices?.length) {
-        setPrices(prices);
+        const newPrices = prices.map((price: any) => {
+          return {
+            ...price,
+            comment: price.comment.split("<br>"),
+          }
+        });
+        setPrices(newPrices);
       }
     } catch (e) {
       toast.error(RESPONSE_MESSAGES.unknownError);
@@ -72,9 +78,10 @@ export default function Plan() {
         router.push(`/announcement/${productId}`);
         toast.success(RESPONSE_MESSAGES.announcementCreated);
       }
-    } catch (e) {
-      toast.error(RESPONSE_MESSAGES.unknownError);
-      console.error(RESPONSE_MESSAGES.unknownError, e);
+    } catch (e: any) {
+      const message = e.response.data.message || RESPONSE_MESSAGES.unknownError;
+      toast.error(message);
+      console.error(message, e);
     }
   }
 
@@ -92,13 +99,23 @@ export default function Plan() {
             {prices.map(({ id, comment, price }) => (
               <PlanCard
                 key={id}
-                onChange={() => setPlan({ title: comment, price, id })}
-                checked={plan.title === comment}
-                value={comment || ""}
+                onChange={() => setPlan({ title: comment[0], price, id })}
+                checked={plan.title === comment[0]}
+                value={comment[0] || ""}
                 name="plan"
-                title={comment}
+                title={comment[0]}
                 price={`${price} ₽`}
-              />
+              >
+                {comment.map((text, ind) => {
+                  if (ind !== 0) {
+                    return (
+                      <div key={text} className={styles.plansTips}>
+                        <div><span>{text}</span></div>
+                      </div>
+                    )
+                  }
+                })}
+              </PlanCard>
             ))}
             <PlanCard
               onChange={() => setPlan({ title: "free", price: 0, id: 0 })}

@@ -2,7 +2,7 @@ import { useRouter } from 'next/navigation';
 
 import { deleteServerToken } from '@/api';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectIsUserAuth, setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
+import { selectIsUserAuth, setIsUserAuth, selectIsAuthInitialized } from '@/store/slices/auth/isUserAuthSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 
 const useAuthStore = () => {
@@ -22,12 +22,13 @@ const useAuthStore = () => {
 
   const user = useAppSelector(authedUser);
   const isAuth = useAppSelector(selectIsUserAuth);
+  const isAuthInitialized = useAppSelector(selectIsAuthInitialized);
 
   return {
     isAuth,
-    // isAuthInitialized: false,
     user,
     setLogout: logoutHandler,
+    isAuthInitialized,
   };
 };
 

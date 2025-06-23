@@ -2,8 +2,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-
-  padding: 18px 0;
+  min-height: 80px;
 
 
   @include media-max($md) {
@@ -12,8 +11,7 @@
     left: 0;
     width: 100%;
     z-index: 2;
-
-    padding: 12px 0;
+    min-height: 64px;
 
     background: $bg-background;
   }
@@ -32,6 +30,7 @@
 }
 
 .leftWrapper {
+  margin-right: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -41,8 +40,6 @@
 
   @include media-max($md) {
     width: unset;
-
-    padding: 12px 0;
   }
 }
 
@@ -52,12 +49,10 @@
 }
 
 .logo {
-  width: 76px;
-  height: 24px;
+  height: 60px;
 
   @include media-max($md) {
-    width: 70px;
-    height: 22px;
+    height: 47px;
   }
 }
 

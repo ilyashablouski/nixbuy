@@ -1,7 +1,6 @@
 'use client';
 
 import classNames from 'classnames';
-import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
 import styles from './CustomDropdownForUserMenu.module.scss';
@@ -10,10 +9,8 @@ import { CustomCaption } from '../CustomCaption';
 import { CustomLink } from '../CustomLink';
 import { IUserMenuData } from '../Header/components/UserMenu/types';
 import { UserAvatar } from '../UserAvatar';
-import { deleteServerToken } from '@/api';
+import useAuthStore from '@/hooks/useAuthStore';
 import { useClickOutside } from '@/hooks/useClickOutside';
-import { useAppDispatch } from '@/store/hooks/hooks';
-import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 
 import DropdownIcon from '@/assets/icons/Dropdown.svg';
 import SeparatorIcon from '@/assets/icons/Separator.svg';
@@ -27,23 +24,10 @@ interface DropdownProps {
 
 export const CustomDropdownForUserMenu = ({ userName, userAvatar, userMenuData }: DropdownProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const router = useRouter();
+  const { setLogout } = useAuthStore();
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownMenuRef = useRef<HTMLDivElement>(null);
-
-  const dispatch = useAppDispatch();
-
-  const logoutHandler = async () => {
-    try {
-      await deleteServerToken();
-
-      dispatch(setIsUserAuth(false));
-      router.push('/');
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   useClickOutside([dropdownRef, dropdownMenuRef], () => setIsOpen(false));
 
@@ -73,7 +57,7 @@ export const CustomDropdownForUserMenu = ({ userName, userAvatar, userMenuData }
             <CustomButton
               theme="withoutStyles"
               className={classNames(styles.dropdownItem)}
-              onClick={logoutHandler}
+              onClick={setLogout}
             >
               <LogoutIcon />
               <CustomCaption className={classNames(styles.hoverItem)} as="c1">

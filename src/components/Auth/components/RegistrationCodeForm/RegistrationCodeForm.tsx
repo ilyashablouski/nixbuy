@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { FC } from "react";
+import { FC } from 'react';
 
-import styles from "./RegistrationCodeForm.module.scss";
-import { CustomParagraph } from "@/components/CustomParagraph";
-import { CustomTitle } from "@/components/CustomTitle";
+import styles from './RegistrationCodeForm.module.scss';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { CustomTitle } from '@/components/CustomTitle';
 
 export const RegistrationCodeForm: FC = () => {
   return (
@@ -14,7 +14,7 @@ export const RegistrationCodeForm: FC = () => {
           <CustomTitle as="h4" className={styles.colorBtn}>
             Подтверждение почты
           </CustomTitle>
-          <CustomParagraph as="b3">
+          <CustomParagraph as="b3" className={styles.text}>
             Мы отправили вам сообщение на почту для подтверждения аккаунта.
           </CustomParagraph>
         </div>

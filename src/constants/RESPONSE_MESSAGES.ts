@@ -26,4 +26,8 @@ export const RESPONSE_MESSAGES = {
   cloudflareVerificationError: 'Не удалось пройти проверку',
   alreadyRegistered: 'Вы уже зарегистрированы',
   reviewGet: 'Ваш отзыв принят!',
+  announcementAuthError: 'Для редактирования объявления необходимо авторизоваться',
+  announcementEditNoAccessError: 'У вас нет прав для редактирования этого объявления',
+  announcementError: 'Объявление не найдено или произошла ошибка',
+  invalidRecoveryCode: 'Вы ввели неверный код',
 };

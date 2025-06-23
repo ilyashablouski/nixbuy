@@ -3,11 +3,11 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 
 import { logInUser, setServerToken } from '@/api';
-import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { setUser } from '@/store/slices/user/userSlice';
 import { ErrorResponse, ICredentials } from '@/types/auth/auth';
+import { getMappedError } from '@/utils/getMappedError';
 
 const useLoginWith2faReq = () => {
   const router = useRouter();
@@ -41,8 +41,8 @@ const useLoginWith2faReq = () => {
       router.push('/');
     } catch (error: unknown) {
       const axiosError = error as AxiosError<ErrorResponse>;
-      toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
-      console.error(RESPONSE_MESSAGES.unknownError, error);
+      toast.error(getMappedError(axiosError?.response?.data.message));
+      console.error(getMappedError(axiosError?.response?.data.message), error);
     }
   };
 };

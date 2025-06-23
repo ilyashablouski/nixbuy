@@ -4,11 +4,15 @@ import classNames from 'classnames';
 import { useMemo, useRef, useState } from 'react';
 
 import styles from './CustomDropdownForNotification.module.scss';
+import { BackgroundSubstrate } from '../BackgroundSubstrate';
 import { CustomButton } from '../CustomButton';
 import { CustomCaption } from '../CustomCaption';
 import { CustomParagraph } from '../CustomParagraph';
+import { MobileNotificationsModal } from '../MobileNotificationsModal/MobileNotificationsModal';
+import { Portal } from '../Portal';
 import { UserAvatar } from '../UserAvatar';
 import { useClickOutside } from '@/hooks/useClickOutside';
+import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { selectNotifications } from '@/store/slices/notifications/notificationsSlice';
 import { getTimeAgo } from '@/utils/dates';
@@ -24,12 +28,23 @@ interface IProps {
 
 export const CustomDropdownForNotification = ({ onRead, onReadAll }: IProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isMobileModalOpened, setIsMobileModalOpened] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownMenuRef = useRef<HTMLDivElement>(null);
 
   const notifications = useAppSelector(selectNotifications);
 
+  const windowWidth = useWindowWidth();
+
   useClickOutside([dropdownRef, dropdownMenuRef], () => setIsOpen(false));
+
+  const handleOpenNotifications = () => {
+    if (windowWidth && windowWidth > 768 - 0.2) {
+      setIsOpen(!isOpen);
+    } else {
+      setIsMobileModalOpened(true);
+    }
+  }
 
   const renderDropdownList = useMemo(() => {
     return (
@@ -93,7 +108,7 @@ export const CustomDropdownForNotification = ({ onRead, onReadAll }: IProps) => 
       ref={dropdownRef}
     >
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleOpenNotifications}
         className={classNames(styles.button)}
         type="button"
       >
@@ -101,6 +116,18 @@ export const CustomDropdownForNotification = ({ onRead, onReadAll }: IProps) => 
         <NotificationIcon />
       </button>
       {isOpen && <>{renderDropdownList}</>}
+      {isMobileModalOpened && (
+        <Portal>
+          <BackgroundSubstrate className={styles.modalBg}>
+            <MobileNotificationsModal
+              onClose={() => setIsMobileModalOpened(false)}
+              onRead={onRead}
+              onReadAll={onReadAll}
+              notifications={notifications}
+            />
+          </BackgroundSubstrate>
+        </Portal>
+      )}
     </div>
   );
 };

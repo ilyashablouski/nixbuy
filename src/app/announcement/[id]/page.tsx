@@ -16,7 +16,8 @@ import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import SellerCard from '@/components/SellerCard';
-import { useHandleCreateChat, useSendMessage, useSocketMessages, useTimer,
+import {
+  useChatLogic, useHandleCreateChat, useSendMessage, useTimer,
 } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectCurrentChatId, setCurrentChatId } from '@/store/slices/chat/chatSlice';
@@ -105,7 +106,8 @@ export default function Announcement({ params }: IProps) {
   const isPurchaseTimerStarted = useAppSelector(selectIsPurchaseTimerStarted);
   const currentChatId = useAppSelector(selectCurrentChatId);
 
-  useSocketMessages(userID);
+  const { startHeartbeat, stopHeartbeat } = useChatLogic();
+  // useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(true, userID);
 
   const { sendMessage, newCreatedChatId } = useSendMessage({
@@ -175,9 +177,13 @@ export default function Announcement({ params }: IProps) {
           (chat: Chat) => chat.customer.id === Number(product.owner.id),
         );
 
-        if (existingChat && !currentChatId) {
-          dispatch(setCurrentChatId(existingChat.id))
-          socket.emit('chat:get', { chatId: existingChat.id });
+        if (existingChat) {
+          dispatch(setCurrentChatId(existingChat.id));
+          socket.emit(EmitEventEnum.ActivateChat, { chatId: existingChat.id });
+          startHeartbeat(existingChat.id);
+          socket.emit(EmitEventEnum.GetChat, { chatId: existingChat.id });
+        } else {
+          dispatch(setCurrentChatId(null))
         }
       } else {
         toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
@@ -188,7 +194,6 @@ export default function Announcement({ params }: IProps) {
       if (payload.ok) {
         const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
         if (chatId) {
-          setCurrentChatId(String(chatId));
           dispatch(setCurrentChatId(String(chatId)));
           socket.emit(SubscribeEventEnum.GetMessages, { chatId: String(chatId) });
 
@@ -218,14 +223,17 @@ export default function Announcement({ params }: IProps) {
     };
 
     socket.on(SubscribeEventEnum.GetChats, handleChatsResponse);
-    socket.on('chat:get', handleChatData);
+    socket.on(EmitEventEnum.GetChat, handleChatData);
     socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
 
     checkExistingChat();
 
     return () => {
+      stopHeartbeat();
+      socket.emit(EmitEventEnum.DeactivateChat, { chatId: currentChatId });
+
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
-      socket.off('chat:get', handleChatData);
+      socket.off(EmitEventEnum.GetChat, handleChatData);
       socket.off(EmitEventEnum.NewChatConversation, handleChatCreated);
     };
   }, [userID, product, isUserOwner, currentChatId, pendingMessage, socket]);

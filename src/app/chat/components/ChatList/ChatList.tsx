@@ -5,11 +5,13 @@ import ChatCard from '../ChatCard';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
+import { useChatLogic } from '@/hooks/chat';
 
 import type { ChatListProps, ChatType } from '../../types';
 
 const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
   const socket = useContext(SocketContext);
+  const { startHeartbeat, stopHeartbeat, setActiveChatId } = useChatLogic();
 
   const sortedChats = [...chats].sort((a, b) => {
     if (a.chatType === SUPPORT_CHAT_TYPE) return -1;
@@ -25,11 +27,21 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
         socket.emit(SubscribeEventEnum.GetChats);
       });
     }
+
+    return () => {
+      if (socket) {
+        stopHeartbeat();
+        socket.emit(EmitEventEnum.DeactivateChat, { chatId: activeChatId });
+      }
+    }
   }, [socket]);
 
   const onSelectChat = (id: string) => {
     onSelect(id);
+    setActiveChatId(id);
     if (socket) {
+      socket.emit(EmitEventEnum.ActivateChat, { chatId: id });
+      startHeartbeat(id);
       socket.emit(EmitEventEnum.GetChat, { chatId: id });
     }
   }

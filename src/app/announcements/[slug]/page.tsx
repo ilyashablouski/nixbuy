@@ -190,7 +190,7 @@ export default function Announcements({ params }: IProps) {
           <CustomTitle as="h1" className={styles.pageTitle}>
             {categoryData?.title}
           </CustomTitle>
-          {categoryData?.description && (
+          {activeChip.FilterGroupsModel?.description1 && (
             <div>
               <p
                 ref={descriptionRef}
@@ -198,7 +198,7 @@ export default function Announcements({ params }: IProps) {
                   isLongDescription && !isDescriptionExpanded ? styles.collapsed : ''
                 }`}
               >
-                {categoryData.description}
+                {activeChip.FilterGroupsModel?.description1}
               </p>
               {isLongDescription && (
                 <button onClick={toggleDescription} className={styles.readMoreBtn}>
@@ -241,8 +241,10 @@ export default function Announcements({ params }: IProps) {
           ) : (
             <div className={styles.empty}>Объявления не найдены</div>
           )}
-          {categoryData?.metaDescription && (
-            <p className={styles.description}>{categoryData.metaDescription}</p>
+          {activeChip.FilterGroupsModel?.description2 && (
+            <p className={styles.description}>
+              {activeChip.FilterGroupsModel?.description2}
+            </p>
           )}
         </div>
       </div>

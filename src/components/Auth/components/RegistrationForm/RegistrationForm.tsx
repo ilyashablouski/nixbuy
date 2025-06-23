@@ -122,12 +122,12 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
               Нажимая на кнопку “Зарегистрироваться”, вы соглашаетесь с
             </CustomParagraph>
             <div className={styles.wrapperButtons}>
-              <CustomLink href="/privacy-policy">
+              <CustomLink href="/documents/privacy-policy.pdf">
                 <CustomParagraph as="b6" className={styles.colorBtn}>
                   Политикой конфиденциальности
                 </CustomParagraph>
               </CustomLink>
-              <CustomLink href="/user-agreement">
+              <CustomLink href="/documents/user-agreement.pdf">
                 <CustomParagraph as="b6" className={styles.colorBtn}>
                   Пользовательским соглашением
                 </CustomParagraph>
@@ -139,12 +139,12 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
             <CustomParagraph as="b6">
               Нажимая на кнопку “Зарегистрироваться”, вы соглашаетесь с
             </CustomParagraph>
-            <CustomLink href="/privacy-policy">
+            <CustomLink href="/documents/privacy-policy.pdf">
               <CustomParagraph as="b6" className={styles.colorBtn}>
                 Политикой конфиденциальности
               </CustomParagraph>
             </CustomLink>
-            <CustomLink href="/user-agreement">
+            <CustomLink href="/documents/user-agreement.pdf">
               <CustomParagraph as="b6" className={styles.colorBtn}>
                 Пользовательским соглашением
               </CustomParagraph>

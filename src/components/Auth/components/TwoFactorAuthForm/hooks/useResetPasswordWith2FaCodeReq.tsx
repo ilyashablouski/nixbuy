@@ -6,6 +6,7 @@ import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { currentPasswordFormValues } from '@/store/slices/auth/twoFactorAuthSlice';
 import { ErrorResponse } from '@/types/auth/auth';
+import { getMappedError } from '@/utils/getMappedError';
 
 const useResetPasswordWith2FaCodeReq = () => {
   const tempPasswords = useAppSelector(currentPasswordFormValues);
@@ -26,8 +27,8 @@ const useResetPasswordWith2FaCodeReq = () => {
       toast.success(RESPONSE_MESSAGES.changePasswordSuccess);
     } catch (error: unknown) {
       const axiosError = error as AxiosError<ErrorResponse>;
-      toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
-      console.error(RESPONSE_MESSAGES.unknownError, error);
+      toast.error(getMappedError(axiosError?.response?.data.message));
+      console.error(getMappedError(axiosError?.response?.data.message), error);
     }
   };
 };

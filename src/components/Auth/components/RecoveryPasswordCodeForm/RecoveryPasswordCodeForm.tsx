@@ -6,7 +6,6 @@ import { FC } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './RecoveryPasswordCodeForm.module.scss';
-import { getInvalidCodeError } from './utils/getInvalidCodeError';
 import { AUTH_PATHS } from '../../constants/AUTH_PATHS';
 import { getRecoveryPasswordCheckCode } from '@/api/auth/auth';
 import { setServerToken } from '@/api/token/token';
@@ -20,6 +19,7 @@ import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { selectRecoveryData } from '@/store/slices/auth/recoveryPasswordSlice';
 import { setUser } from '@/store/slices/user/userSlice';
 import { ErrorResponse } from '@/types/auth/auth';
+import { getMappedError } from '@/utils/getMappedError';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -65,7 +65,7 @@ export const RecoveryPasswordCodeForm: FC<IProps> = ({ setActiveFormHandler }) =
         } catch (error: unknown) {
           const axiosError = error as AxiosError<ErrorResponse>;
 
-          toast.error(getInvalidCodeError(axiosError.response?.data.message));
+          toast.error(getMappedError(axiosError.response?.data.message));
           console.error(axiosError.response?.data.message);
         }
       } else {

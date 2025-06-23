@@ -16,6 +16,6 @@
 
   @include media-max($md) {
     top: auto;
-    height: calc(90% + 1px);
+    height: calc(100% - 64px);
   }
 }

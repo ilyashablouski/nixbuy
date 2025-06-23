@@ -30,4 +30,5 @@ export const RESPONSE_MESSAGES = {
   announcementEditNoAccessError: 'У вас нет прав для редактирования этого объявления',
   announcementError: 'Объявление не найдено или произошла ошибка',
   invalidRecoveryCode: 'Вы ввели неверный код',
+  invalid2FACode: 'Вы ввели неверный код',
 };

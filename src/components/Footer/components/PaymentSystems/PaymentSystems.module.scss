@@ -21,10 +21,10 @@
 }
 
 .wrapper {
-  grid-area: payment;
   justify-self: end;
 
   display: flex;
+  justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   column-gap: 39px;
@@ -34,7 +34,9 @@
   width: 100%;
 
   @include media-max($md) {
+    margin: 0 auto;
     justify-content: center;
+    max-width: 312px;
   }
 }
 

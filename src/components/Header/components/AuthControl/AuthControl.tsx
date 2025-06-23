@@ -83,8 +83,7 @@ export const AuthControl = () => {
             )}
           </>
         )}
-
-        {!isAnyModalOpen && (
+        {windowWidth && windowWidth > 768 - 0.2 && !isAnyModalOpen && (
           <CustomButton
             theme="primary"
             className={styles.createAnnouncementLink}

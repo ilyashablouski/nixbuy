@@ -133,3 +133,9 @@
     color: $text-primary !important;
   }
 }
+
+.modalBg {
+  @include media-max($md) {
+    height: 100% !important;
+  }
+}

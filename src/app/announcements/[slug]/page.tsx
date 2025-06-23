@@ -164,9 +164,9 @@ export default function Announcements({
           <CustomTitle as="h1" className={styles.pageTitle}>
             {categoryData?.title}
           </CustomTitle>
-          {categoryData?.description && (
+          {activeChip.FilterGroupsModel?.description1 && (
             <p className={styles.description}>
-              {categoryData.description}
+              {activeChip.FilterGroupsModel?.description1}
             </p>
           )}
           <div className={styles.filterBar}>
@@ -205,9 +205,9 @@ export default function Announcements({
               Объявления не найдены
             </div>
           )}
-          {categoryData?.metaDescription && (
+          {activeChip.FilterGroupsModel?.description2 && (
             <p className={styles.description}>
-              {categoryData.metaDescription}
+              {activeChip.FilterGroupsModel?.description2}
             </p>
           )}
         </div>

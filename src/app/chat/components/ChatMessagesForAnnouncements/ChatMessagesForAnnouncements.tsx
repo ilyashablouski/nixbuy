@@ -82,7 +82,7 @@ const ChatMessagesForAnnouncements = ({
     socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
-      socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      // socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 

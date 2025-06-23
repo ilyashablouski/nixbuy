@@ -23,6 +23,10 @@ export interface IFilter {
   id: number;
   title: string;
   customFields?: ICustomField[];
+  FilterGroupsModel?: {
+    description1: string | null;
+    description2: string | null;
+  }
 }
 
 export interface ICustomFieldOption {

@@ -1,7 +1,7 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 
 import useDebouncedValue from './useDebounceValue';
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { EmitEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { selectChats } from '@/store/slices/chat/chatListSlice';
@@ -9,6 +9,8 @@ import { selectChats } from '@/store/slices/chat/chatListSlice';
 const useChatLogic = () => {
   const [inputValue, setInputValue] = useState('');
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const heartbeatInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const heartbeatDelay = 20000; // 20 секунд
 
   const socket = useContext(SocketContext);
   const chats = useAppSelector(selectChats);
@@ -25,12 +27,27 @@ const useChatLogic = () => {
   const noChatsAtAll = chats.length === 0;
   const noSearchResults = filteredChats.length === 0 && inputValue !== '';
 
-  useEffect(() => {
-    if (!socket) {
-      return;
+  const startHeartbeat = (chatId?: string) => {
+    heartbeatInterval.current = setInterval(() => {
+      if (socket && chatId) {
+        socket.emit(EmitEventEnum.StartHeartbeat, { chatId });
+      }
+    }, heartbeatDelay);
+  }
+
+  const stopHeartbeat = () => {
+    if (heartbeatInterval.current) {
+      clearInterval(heartbeatInterval.current);
+      heartbeatInterval.current = null;
     }
-    socket.emit(SubscribeEventEnum.GetChats);
-  }, [socket]);
+  }
+
+  // useEffect(() => {
+  //   if (!socket) {
+  //     return;
+  //   }
+  //   socket.emit(SubscribeEventEnum.GetChats);
+  // }, [socket]);
 
   return {
     inputValue,
@@ -42,6 +59,8 @@ const useChatLogic = () => {
     noChatsAtAll,
     noSearchResults,
     allChats,
+    startHeartbeat,
+    stopHeartbeat
   };
 };
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
 import Image from 'next/image';
 import { ChangeEvent, FC, useEffect, useState } from 'react';
@@ -18,7 +19,8 @@ import { SPINNER_DATA_URL } from '@/constants/urls';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { currentAuthPath, resetAuthPath } from '@/store/slices/auth/authSlice';
 import { setTwoFactorAuthenticationEnabled } from '@/store/slices/user/userSlice';
-import { ICredentials } from '@/types/auth/auth';
+import { ErrorResponse, ICredentials } from '@/types/auth/auth';
+import { getMappedError } from '@/utils/getMappedError';
 
 interface ITwoFactorAuthFormProps {
   type: 'confirm' | 'enable';
@@ -32,7 +34,11 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
   onClose,
   sendReqWithCode,
   //Todo: refactor this logic & move to 2fa slice
-  credentials = { login: '', password: '', captchaToken: '' },
+  credentials = {
+    login: '',
+    password: '',
+    captchaToken: '',
+  },
 }) => {
   const [qrCode, setQrCode] = useState<Base64URLString>('');
   const dispatch = useAppDispatch();
@@ -60,8 +66,10 @@ export const TwoFactorAuthForm: FC<ITwoFactorAuthFormProps> = ({
           const { ok, message } = response.data;
           dispatch(setTwoFactorAuthenticationEnabled(ok));
           toast.success(type === 'enable' ? `${message}` : 'Код успешно подтвержден');
-        } catch (error) {
-          toast.error(RESPONSE_MESSAGES.unknownError);
+        } catch (error: unknown) {
+          const axiosError = error as AxiosError<ErrorResponse>;
+
+          toast.error(getMappedError(axiosError?.response?.data.message));
           console.error(error);
         }
       } else {

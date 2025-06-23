@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="100%" height="100%" version="1.1"
+     style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+     viewBox="0 0 6112 6112">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .fil0 {fill:#0D1034}
+    .fil1 {fill:#555CF0}
+    .fil2 {fill:#FF6816}
+   ]]>
+  </style>
+ </defs>
+    <g id="Слой_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+        <g id="_2337403267184">
+   <rect class="fil0" width="6112" height="6112" rx="1831" ry="1831"/>
+            <g>
+    <polygon class="fil1"
+             points="1794,2462 1794,3546 2028,3546 2028,2865 4530,4310 3056,4977 1307,4185 1307,2180 1073,2045 1073,4335 3056,5233 5039,4335 "/>
+                <path class="fil2"
+                      d="M3056 880l-1983 897 272 157c1440,831 1322,763 2762,1595l211 122 0 -1084 -234 0 0 681 -2502 -1445 1474 -667 1749 792 0 2005 234 135 0 -2290 -1983 -897z"/>
+   </g>
+  </g>
+ </g>
+</svg>

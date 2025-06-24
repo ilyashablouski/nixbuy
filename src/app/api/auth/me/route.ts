@@ -1,3 +1,4 @@
+import { jwtDecode } from 'jwt-decode';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
@@ -38,7 +39,11 @@ export async function GET() {
       { status: 200 },
     );
 
-    responseWithCookies.cookies.set('accessToken', newAccessToken, { httpOnly: true });
+    const decodedNewAccessToken = jwtDecode(newAccessToken as string);
+    responseWithCookies.cookies.set('accessToken', newAccessToken, {
+      httpOnly: true,
+      expires: new Date(decodedNewAccessToken.exp! * 1000),
+    });
 
     return responseWithCookies;
   } catch (error) {

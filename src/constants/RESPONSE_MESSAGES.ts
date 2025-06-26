@@ -7,6 +7,8 @@ export const RESPONSE_MESSAGES = {
   changePasswordSuccess: 'Пароль успешно изменен',
   updateAvatarSuccess: 'Аватар успешно обновлен',
   updateAvatarError: 'Ошибка при обновлении аватара',
+  avatarSizeError: 'Размер файла не должен превышать 10 МБ',
+  avatarFormatError: 'Недопустимый формат. Используйте jpeg, jpg или png',
   getUserError: 'Ошибка при получении данных пользователя',
   tokenError: 'Ошибка получения токена:',
   twoFactorQrCodeResponseError: 'Ошибка при получении QR-кода',

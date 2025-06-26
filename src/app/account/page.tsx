@@ -72,6 +72,15 @@ export default function Account() {
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!allowedTypes.includes(file.type)) {
+        toast.error(RESPONSE_MESSAGES.avatarFormatError);
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error(RESPONSE_MESSAGES.avatarSizeError);
+        return;
+      }
       try {
         const formData = new FormData();
         formData.append('file', file);
@@ -137,7 +146,7 @@ export default function Account() {
                   id="file-upload"
                   className={styles.buttons__input}
                   onChange={handleAvatarChange}
-                  accept="image/*"
+                  accept="image/jpeg,image/jpg,image/png"
                 />
                 Изменить фото <ArrowIcon />
               </button>

@@ -6,6 +6,9 @@ import { CustomButton } from '@/components/CustomButton';
 import { CustomLink } from '@/components/CustomLink';
 import { Rating } from '@/components/Rating';
 import { UserAvatar } from '@/components/UserAvatar';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
+import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { IUserRespData } from '@/types/auth/auth';
 import { IOwner } from '@/types/products/products';
 import { getUserCreateDate } from '@/utils/dates';
@@ -16,6 +19,15 @@ interface ISellerCardProps {
 }
 
 const SellerCard: FC<ISellerCardProps> = ({ owner, isChatButton }) => {
+  const dispatch = useAppDispatch();
+  const isAuth = useAppSelector(selectIsUserAuth);
+
+  const handleChatBtn = () => {
+    if (!isAuth) {
+      dispatch(setIsAuthPortal(true));
+    }
+  };
+
   return (
     <div className={styles.sellerContainer} style={isChatButton ? { flexWrap: 'wrap' } : {}}>
       <UserAvatar userImg={owner.avatar} userName={owner.name} radius={68} />
@@ -39,7 +51,7 @@ const SellerCard: FC<ISellerCardProps> = ({ owner, isChatButton }) => {
             type="button"
             theme="outline2"
             className={styles.chatButton}
-            onClick={() => console.log('chat button')}
+            onClick={handleChatBtn}
           >
             Написать
           </CustomButton>

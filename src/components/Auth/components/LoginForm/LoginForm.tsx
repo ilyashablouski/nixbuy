@@ -75,7 +75,6 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
         }
         dispatch(setUser(logInUserResp.data.user));
         dispatch(setIsUserAuth(true));
-        router.push('/');
 
         onClose();
       } catch (error: unknown) {

@@ -2,7 +2,6 @@
 
 import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
-import { useRouter } from 'next/navigation';
 import { FC } from 'react';
 import { toast } from 'react-toastify';
 
@@ -20,6 +19,7 @@ import { setAuthPath } from '@/store/slices/auth/authSlice';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { setUser } from '@/store/slices/user/userSlice';
 import { ErrorResponse, ICredentials } from '@/types/auth/auth';
+import { getMappedError } from '@/utils/getMappedError';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -29,7 +29,6 @@ interface IProps {
 
 export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCredentials }) => {
   const dispatch = useAppDispatch();
-  const router = useRouter();
 
   const formik = useFormik({
     initialValues: {
@@ -75,20 +74,13 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
         }
         dispatch(setUser(logInUserResp.data.user));
         dispatch(setIsUserAuth(true));
-        router.push('/');
 
         onClose();
       } catch (error: unknown) {
         const axiosError = error as AxiosError<ErrorResponse>;
 
         if (axiosError.response) {
-          const status = axiosError.response.status;
-
-          if (status === 401) {
-            toast.error('Неверный логин или пароль');
-          } else {
-            toast.error(RESPONSE_MESSAGES.unknownError);
-          }
+          toast.error(getMappedError(axiosError.response?.data.message));
         } else if (axiosError.request) {
           toast.error('Сервер не отвечает. Проверьте соединение.');
         } else {

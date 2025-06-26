@@ -92,7 +92,12 @@ export const RecoveryPasswordCodeForm: FC<IProps> = ({ setActiveFormHandler }) =
           value={formik.values.code}
           errorText={formik.errors.code}
           isError={!!formik.errors.code}
-          onChange={formik.handleChange}
+          onChange={(e) => {
+            const onlyDigits = e.target.value.replace(/\D/g, '');
+            formik.setFieldValue('code', onlyDigits);
+          }}
+          inputMode="numeric"
+          pattern="\d*"
           className={styles.input}
         />
       </div>

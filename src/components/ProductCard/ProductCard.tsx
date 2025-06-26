@@ -47,7 +47,7 @@ export const ProductCard: FC<ProductCardProps> = ({
         </div>
       </div>
       <div className={styles.footer}>
-        <p className={styles.price}>{price} ₽</p>
+        <p className={styles.price}>{price}&nbsp;₽</p>
         {!!buyButton ? buyButton : <div className={styles.status}>{statusText}</div>}
       </div>
     </div>

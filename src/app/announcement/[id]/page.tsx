@@ -16,12 +16,18 @@ import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import SellerCard from '@/components/SellerCard';
-import {
-  useChatLogic, useHandleCreateChat, useSendMessage, useTimer,
-} from '@/hooks/chat';
+import { useChatLogic, useHandleCreateChat, useSendMessage, useTimer } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
+import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { selectCurrentChatId, setCurrentChatId } from '@/store/slices/chat/chatSlice';
-import { selectIsPurchaseTimerStarted, setCurrentProduct, setIsPaymentPortal, setIsPurchaseTimerStarted, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
+import {
+  selectIsPurchaseTimerStarted,
+  setCurrentProduct,
+  setIsPaymentPortal,
+  setIsPurchaseTimerStarted,
+  setTotalPrice,
+} from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
@@ -87,6 +93,7 @@ interface ChatCreatedPayload {
 export default function Announcement({ params }: IProps) {
   const dispatch = useAppDispatch();
   const socket = useContext(SocketContext);
+  const isAuth = useAppSelector(selectIsUserAuth);
 
   const user = useAppSelector(authedUser);
   const router = useRouter();
@@ -120,12 +127,20 @@ export default function Announcement({ params }: IProps) {
   const { timer, timerDuration } = useTimer({
     // initialDuration: operatorCheck ? 5 : 0,
     initialDuration: 0,
-    onTimerEnd: () => { },
+    onTimerEnd: () => {},
     currentChatId,
     productId,
     productTitle: product?.title || 'Продукт',
     // price: product?.price || 0,
   });
+
+  const handleChatBtn = () => {
+    if (!isAuth) {
+      dispatch(setIsAuthPortal(true));
+    } else {
+      setIsChatOpen(true);
+    }
+  };
 
   useEffect(() => {
     const fetchUserID = async () => {
@@ -154,7 +169,7 @@ export default function Announcement({ params }: IProps) {
   useEffect(() => {
     if (currentChatId && productId) {
       const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
-      dispatch(setIsPurchaseTimerStarted(purchaseMade))
+      dispatch(setIsPurchaseTimerStarted(purchaseMade));
     }
   }, [currentChatId, productId, isPurchaseTimerStarted]);
 
@@ -183,7 +198,7 @@ export default function Announcement({ params }: IProps) {
           startHeartbeat(existingChat.id);
           socket.emit(EmitEventEnum.GetChat, { chatId: existingChat.id });
         } else {
-          dispatch(setCurrentChatId(null))
+          dispatch(setCurrentChatId(null));
         }
       } else {
         toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
@@ -291,7 +306,7 @@ export default function Announcement({ params }: IProps) {
     if (isUserOwner || !userID || isChatOpen) return null;
 
     return (
-      <CustomButton type="button" className={styles.chatButton} onClick={() => setIsChatOpen(true)}>
+      <CustomButton type="button" className={styles.chatButton} onClick={handleChatBtn}>
         Написать продавцу
       </CustomButton>
     );
@@ -366,7 +381,7 @@ export default function Announcement({ params }: IProps) {
           <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements
               chat={{
-                id: currentChatId as string || newCreatedChatId as string,
+                id: (currentChatId as string) || (newCreatedChatId as string),
                 name: product?.owner.name,
                 avatar: product?.owner.avatar || '',
                 messages,

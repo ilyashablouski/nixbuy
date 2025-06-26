@@ -16,8 +16,8 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { setUser } from '@/store/slices/user/userSlice';
 import { selectRecoveryData } from '@/store/slices/auth/recoveryPasswordSlice';
+import { setUser } from '@/store/slices/user/userSlice';
 import { ErrorResponse } from '@/types/auth/auth';
 import { getMappedError } from '@/utils/getMappedError';
 

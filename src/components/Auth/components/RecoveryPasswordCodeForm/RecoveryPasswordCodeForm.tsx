@@ -16,8 +16,8 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { selectRecoveryData } from '@/store/slices/auth/recoveryPasswordSlice';
 import { setUser } from '@/store/slices/user/userSlice';
+import { selectRecoveryData } from '@/store/slices/auth/recoveryPasswordSlice';
 import { ErrorResponse } from '@/types/auth/auth';
 import { getMappedError } from '@/utils/getMappedError';
 
@@ -92,7 +92,12 @@ export const RecoveryPasswordCodeForm: FC<IProps> = ({ setActiveFormHandler }) =
           value={formik.values.code}
           errorText={formik.errors.code}
           isError={!!formik.errors.code}
-          onChange={formik.handleChange}
+          onChange={(e) => {
+            const onlyDigits = e.target.value.replace(/\D/g, '');
+            formik.setFieldValue('code', onlyDigits);
+          }}
+          inputMode="numeric"
+          pattern="\d*"
           className={styles.input}
         />
       </div>

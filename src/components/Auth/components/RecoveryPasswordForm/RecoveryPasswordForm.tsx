@@ -86,7 +86,7 @@ export const RecoveryPasswordForm: FC<IProps> = ({ setActiveFormHandler }) => {
         isDisabled={!formik.isValid || !formik.dirty}
         className={styles.submitBtn}
       >
-        Получить ссылку
+        Получить код
       </CustomButton>
     </form>
   );

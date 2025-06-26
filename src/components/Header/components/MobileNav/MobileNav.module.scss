@@ -35,11 +35,12 @@
     line-height: 20px;
 
     color: $text-secondary;
+    background: transparent;
   }
 }
 
 .hideOnMobileChat {
   @include media-max($md) {
-      display: none; 
+    display: none;
   }
 }

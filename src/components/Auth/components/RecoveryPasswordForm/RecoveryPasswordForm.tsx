@@ -1,5 +1,6 @@
 'use client';
 
+import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
 import { FC } from 'react';
 import { toast } from 'react-toastify';
@@ -16,6 +17,7 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import { setRecoveryPasswordEmail } from '@/store/slices/auth/recoveryPasswordSlice';
+import { ErrorResponse } from '@/types/auth/auth';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -40,7 +42,8 @@ export const RecoveryPasswordForm: FC<IProps> = ({ setActiveFormHandler }) => {
           setActiveFormHandler(AUTH_PATHS.recoveryPassSteps.recoveryPassCode);
         }
       } catch (error) {
-        toast.error(RESPONSE_MESSAGES.unknownError);
+        const axiosError = error as AxiosError<ErrorResponse>;
+        toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
         console.error(error);
       }
     },

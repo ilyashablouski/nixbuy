@@ -2,7 +2,6 @@
 
 import { AxiosError } from 'axios';
 import { useFormik } from 'formik';
-import { useRouter } from 'next/navigation';
 import { FC } from 'react';
 import { toast } from 'react-toastify';
 
@@ -29,7 +28,6 @@ interface IProps {
 
 export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCredentials }) => {
   const dispatch = useAppDispatch();
-  const router = useRouter();
 
   const formik = useFormik({
     initialValues: {

@@ -19,6 +19,7 @@ import { setAuthPath } from '@/store/slices/auth/authSlice';
 import { setIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { setUser } from '@/store/slices/user/userSlice';
 import { ErrorResponse, ICredentials } from '@/types/auth/auth';
+import { getMappedError } from '@/utils/getMappedError';
 
 interface IProps {
   setActiveFormHandler: (value: string) => void;
@@ -79,13 +80,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
         const axiosError = error as AxiosError<ErrorResponse>;
 
         if (axiosError.response) {
-          const status = axiosError.response.status;
-
-          if (status === 401) {
-            toast.error('Неверный логин или пароль');
-          } else {
-            toast.error(RESPONSE_MESSAGES.unknownError);
-          }
+          toast.error(getMappedError(axiosError.response?.data.message));
         } else if (axiosError.request) {
           toast.error('Сервер не отвечает. Проверьте соединение.');
         } else {

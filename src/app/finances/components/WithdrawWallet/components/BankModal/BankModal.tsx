@@ -26,7 +26,7 @@ export const BankModal = ({ onClose, bank }: IProps) => {
   const windowWidth = useWindowWidth();
 
   const handleApply = () => {
-
+    //TODO:
   }
 
   const onChangeInput = (e: ChangeEvent<HTMLInputElement>) => {

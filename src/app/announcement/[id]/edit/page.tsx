@@ -192,7 +192,7 @@ export default function EditAnnouncement({ params }: IProps) {
   };
 
   const getCategories = async () => {
-    const { data } = await getMainSearchCategories(null, false);
+    const { data } = await getMainSearchCategories(null);
     const categories = data.data.map(({ id, title, url }) => ({ id, title, url }));
     setCategories(categories);
   };

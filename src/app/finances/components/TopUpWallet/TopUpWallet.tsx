@@ -1,33 +1,62 @@
 "use client"
-import { useState } from "react";
+import { AxiosError } from "axios";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 import styles from './TopUpWallet.module.scss'
-import { TOP_UP_COMISSION, topUpItems } from "../../constants";
+import { IPaymentMethods, TCommissionAndType, TPayMethods } from "../../types";
 import { getFinalPrice } from "../../utils";
+import { domainURL, getServerToken } from "@/api";
 import { topUpWallet } from "@/app/api/payment/payment";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
 import { PayInfoLabel } from "@/components/PayInfoLabel";
 import { RadioLabel } from "@/components/RadioLabel";
+import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
+import { ErrorResponse } from "@/types/auth/auth";
 
-export const TopUpWallet = () => {
+interface IProps {
+  methods: IPaymentMethods[];
+}
+
+export const TopUpWallet = ({ methods }: IProps) => {
   const [price, setPrice] = useState("30");
-  const [payMethod, setPayMethod] = useState("russia");
+  const [payMethod, setPayMethod] = useState<TPayMethods>(methods[0]?.type);
+  const [payCommission, setPayCommission] = useState<number>(methods[0]?.commission);
+
+  useEffect(() => {
+    setPayMethod(methods[0]?.type)
+    setPayCommission(methods[0]?.commission);
+  }, [methods]);
 
   const handleSubmit = async () => {
-    const payload = {
-      amount: Number(price),
-      returnUrl: "string"
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+
+      const payload = {
+        amount: Number(price),
+        returnUrl: `${domainURL}finances`
+      }
+
+      const data = await topUpWallet(payMethod, payload, accessToken);
+      toast.success(RESPONSE_MESSAGES.balanceFilled);
+      console.log(data)
+    } catch (error) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
     }
+  }
 
-    const data = await topUpWallet(payMethod, payload);
-
-    console.log(data)
+  const onChangePayMethod = ({ type, commission }: TCommissionAndType) => {
+    setPayMethod(type);
+    setPayCommission(commission);
   }
 
   const getPayLabel = () => {
-    const finalPrice = getFinalPrice(price, TOP_UP_COMISSION);
+    const finalPrice = getFinalPrice(price, payCommission);
     return price.length ? String(finalPrice) : "0"
   }
 
@@ -53,16 +82,16 @@ export const TopUpWallet = () => {
         <p className={styles.fieldValidation}>Минимальная сумма пополнения 30 RUB</p>
       </div>
       <div className={styles.payItems}>
-        {topUpItems.map(({ id, label, value, comission }) => (
+        {methods.map(({ id, name, type, operationType, commission }) => (
           <RadioLabel
             key={id}
-            label={label}
-            name="topUp"
-            value={value}
-            checked={value === payMethod}
-            onChange={() => setPayMethod(value)}
+            label={name}
+            name={operationType}
+            value={type}
+            checked={type === payMethod}
+            onChange={() => onChangePayMethod({ type, commission })}
             className={styles.payItem}
-            rightContent={comission}
+            rightContent={`${commission}%`}
           />
         ))}
       </div>

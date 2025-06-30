@@ -26,7 +26,9 @@ interface IProps {
 }
 
 const cloudflareKey =
-  process.env.NODE_ENV === 'development' ? '' : (process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT ?? '');
+  process.env.NODE_ENV === 'development'
+    ? '3x00000000000000000000FF'
+    : (process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT ?? '');
 
 export const CaptchaForm: FC<IProps> = ({
   value,

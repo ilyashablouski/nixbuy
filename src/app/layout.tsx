@@ -7,7 +7,7 @@ import { Wrapper } from './wrapper';
 import { exo2, roboto } from '@/assets/fonts/fonts';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import YandexMetrika from '@/components/YandexMetrika';
+import YandexMetrikaContainer from '@/components/YandexMetrika';
 import StoreProvider from '@/store/components/StoreProvider/StoreProvider';
 
 export const metadata: Metadata = {
@@ -43,7 +43,7 @@ export default function RootLayout({
           theme="dark"
           transition={Slide}
         />
-        <YandexMetrika />
+        <YandexMetrikaContainer />
       </body>
     </html>
   );

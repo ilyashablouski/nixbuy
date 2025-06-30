@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 
 const METRIKA_ID = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID;
 
@@ -60,4 +60,12 @@ const YandexMetrika = () => {
   );
 };
 
-export default YandexMetrika;
+const YandexMetrikaContainer = () => {
+  return (
+    <Suspense>
+      <YandexMetrika />
+    </Suspense>
+  );
+};
+
+export default YandexMetrikaContainer;

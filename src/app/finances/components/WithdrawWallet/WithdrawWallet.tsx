@@ -5,7 +5,7 @@ import { BankModal } from './components/BankModal'
 import { CryptoModal } from './components/CryptoModal'
 import { UmoneyModal } from './components/UmoneyModal'
 import styles from './WithdrawWallet.module.scss'
-import { IPaymentMethods, TCommissionAndType, TPayMethods } from '../../types'
+import { IPaymentMethods, TPayMethods } from '../../types'
 import { getFinalPrice } from '../../utils'
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate'
 import { CustomButton } from '@/components/CustomButton'
@@ -23,6 +23,7 @@ interface IProps {
 
 export const WithdrawWallet = ({ methods }: IProps) => {
   const [price, setPrice] = useState<string>("200");
+  const [payMethodData, setPayMethodData] = useState(methods[0]);
   const [payMethod, setPayMethod] = useState<TPayMethods>(methods[0]?.type);
   const [payCommission, setPayCommission] = useState<number>(methods[0]?.commission);
 
@@ -35,6 +36,7 @@ export const WithdrawWallet = ({ methods }: IProps) => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
+    setPayMethodData(methods[0]);
     setPayMethod(methods[0]?.type);
     setPayCommission(methods[0]?.commission);
   }, [methods]);
@@ -59,9 +61,10 @@ export const WithdrawWallet = ({ methods }: IProps) => {
     }
   }
 
-  const onChangePayMethod = ({ type, commission }: TCommissionAndType) => {
-    setPayMethod(type);
-    setPayCommission(commission);
+  const onChangePayMethod = (method: IPaymentMethods) => {
+    setPayMethodData(method);
+    setPayMethod(method.type);
+    setPayCommission(method.commission);
   }
 
   const getPayLabel = () => {
@@ -90,17 +93,17 @@ export const WithdrawWallet = ({ methods }: IProps) => {
         <p className={styles.fieldValidation}>Минимальная сумма пополнения 200 RUB</p>
       </div>
       <div className={styles.payItems}>
-        {methods.map(({ id, name, type, operationType, commission }) => (
+        {methods.map((method) => (
           <RadioLabel
-            key={id}
-            label={name}
-            name={operationType}
+            key={method.id}
+            label={method.name}
+            name={method.operationType}
             theme="yellow"
-            value={type}
-            checked={type === payMethod}
-            onChange={() => onChangePayMethod({ type, commission })}
+            value={method.type}
+            checked={method.type === payMethod}
+            onChange={() => onChangePayMethod(method)}
             className={styles.payItem}
-            rightContent={`${commission}%`}
+            rightContent={`${method.commission}%`}
           />
         ))}
       </div>
@@ -128,14 +131,22 @@ export const WithdrawWallet = ({ methods }: IProps) => {
       {bankOpened && (
         <Portal>
           <BackgroundSubstrate className={styles.modalBg}>
-            <BankModal onClose={() => setIsBankOpened(false)} bank={payMethod} />
+            <BankModal
+              onClose={() => setIsBankOpened(false)}
+              bank={payMethod}
+              payCommission={payCommission}
+            />
           </BackgroundSubstrate>
         </Portal>
       )}
       {cryptoOpened && (
         <Portal>
           <BackgroundSubstrate className={styles.modalBg}>
-            <CryptoModal onClose={() => setIsCryptoOpened(false)} payCommission={payCommission} />
+            <CryptoModal
+              onClose={() => setIsCryptoOpened(false)}
+              payCommission={payCommission}
+              subMethods={payMethod === "cryptomus" ? payMethodData.subMethods : null}
+            />
           </BackgroundSubstrate>
         </Portal>
       )}

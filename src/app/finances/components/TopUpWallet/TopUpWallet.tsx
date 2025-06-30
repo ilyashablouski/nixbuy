@@ -43,7 +43,7 @@ export const TopUpWallet = ({ methods }: IProps) => {
 
       const data = await topUpWallet(payMethod, payload, accessToken);
       toast.success(RESPONSE_MESSAGES.balanceFilled);
-      console.log(data)
+      console.log(data.data.data)
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);

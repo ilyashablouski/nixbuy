@@ -14,11 +14,12 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { UserAvatar } from '@/components/UserAvatar';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppSelector } from '@/store/hooks/hooks';
-import { authedUser } from '@/store/slices/user/userSlice';
+import { authedUser, selectUserBalance } from '@/store/slices/user/userSlice';
 import { getDayOfDate, getTransformedMonth, getYear } from '@/utils/dates';
 
 export default function Finances() {
   const user = useAppSelector(authedUser);
+  const userBalance = useAppSelector(selectUserBalance);
 
   const [activeTab, setActiveTab] = useState<TPaymentTypes | string>('top-up');
   const [topUpMethods, setTopUpMethods] = useState([]);
@@ -80,7 +81,7 @@ export default function Finances() {
               <div className={styles.balanceContent}>
                 <p className={styles.balanceContentTitle}>Баланс</p>
                 <CustomTitle as="h2" className={styles.balanceNumber}>
-                  {user?.balance || 0} RUB
+                  {userBalance || 0} RUB
                 </CustomTitle>
               </div>
             </div>

@@ -40,6 +40,11 @@ export const userSlice = createSlice({
         state.user.avatar = action.payload;
       }
     },
+    updateUserBalance(state, action: PayloadAction<number>) {
+      if (state.user) {
+        state.user.balance = action.payload;
+      }
+    },
 
     setTwoFactorAuthenticationEnabled(state, action: PayloadAction<boolean>) {
       if (state.user) {
@@ -57,6 +62,7 @@ export const userSlice = createSlice({
 
 export const authedUser = (state: RootState) => state.user.user;
 export const selectUser = (state: RootState) => state.user.user;
+export const selectUserBalance = (state: RootState) => state.user.user?.balance;
 
 export const {
   setUser,
@@ -64,6 +70,7 @@ export const {
   updateUserAvatar,
   setTwoFactorAuthenticationEnabled,
   updateTelegramSettings,
+  updateUserBalance,
 } = userSlice.actions;
 
 export default userSlice.reducer;

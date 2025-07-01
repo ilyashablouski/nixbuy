@@ -10,14 +10,17 @@ import CircularSpinner from '@/components/CircularSpinner';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 
 interface IProps {
-  name?: string;
+  name: string;
   isError?: boolean;
   errorText?: string;
   className?: string;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const cloudflareKey = '0x4AAAAAABeCB3m1_bJOl9PT';
+const cloudflareKey =
+  process.env.NODE_ENV === 'development'
+    ? '3x00000000000000000000FF'
+    : (process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT ?? '');
 
 console.log('cloudflareKey: ', cloudflareKey);
 
@@ -26,8 +29,11 @@ export const CaptchaForm: FC<IProps> = ({ name, onChange, errorText, className }
 
   const handleTurnstileVerify = (token: string) => {
     if (token === 'XXXX.DUMMY.TOKEN.XXXX') {
+      console.log('Dummy token');
       token = '';
     }
+
+    console.log('Not dummy token:', token);
 
     const tokenEvent = {
       target: {

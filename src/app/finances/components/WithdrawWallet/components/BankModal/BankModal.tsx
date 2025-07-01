@@ -46,7 +46,7 @@ export const BankModal = ({ onClose, payCommission, bank }: IProps) => {
         returnUrl: `${domainURL}finances`,
         payoutType: "card"
       }
-
+      //TODO: добавить overpay, как будет на бэке
       const data = await withdrawWallet("one-payment", payload, accessToken);
       toast.success(RESPONSE_MESSAGES.withdrawSuccess);
       dispatch(updateUserBalance(data.data.data.newBalance));

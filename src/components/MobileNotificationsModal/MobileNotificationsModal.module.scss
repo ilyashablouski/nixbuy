@@ -115,6 +115,11 @@
   gap: 12px;
 }
 
+.notificationsContainer {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
 .greenCircle {
   min-width: 6px;
   height: 6px;

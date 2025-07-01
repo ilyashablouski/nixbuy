@@ -1,45 +1,70 @@
+import { AxiosError } from 'axios';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from "../Modal.module.scss";
-import { cryptoItems } from './constants';
+import { domainURL, getServerToken } from '@/api';
 import { withdrawWallet } from '@/app/api/payment/payment';
+import { getFinalPrice } from '@/app/finances/utils';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { RadioLabel } from '@/components/RadioLabel';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import useWindowWidth from "@/hooks/useWindowWidth";
-import { useAppSelector } from '@/store/hooks/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectWithdrawPrice } from '@/store/slices/payments/paymentsSlice';
+import { updateUserBalance } from '@/store/slices/user/userSlice';
+import { ErrorResponse } from '@/types/auth/auth';
 
 import CloseIcon from "@/assets/icons/CloseIcon.svg";
 import LogoIcon from "@/assets/icons/LogoIcon.svg";
 
 interface IProps {
   onClose: () => void;
+  payCommission: number;
+  subMethods: any[] | null;
 }
 
-export const CryptoModal = ({ onClose }: IProps) => {
+export const CryptoModal = ({ onClose, payCommission, subMethods }: IProps) => {
   const [cryptoNum, setCryptoNum] = useState("");
-  const [coin, setCoin] = useState("usdt");
+  const [coin, setCoin] = useState(subMethods![0]?.value);
 
   const withdrawPrice = useAppSelector(selectWithdrawPrice);
+  const finalPrice = getFinalPrice(`${withdrawPrice}`, payCommission);
 
+  const dispatch = useAppDispatch();
   const windowWidth = useWindowWidth();
 
+  useEffect(() => {
+    setCoin(subMethods![0]?.value);
+  }, [subMethods]);
+
   const handleApply = async () => {
-    const payload = {
-      amount: Number(withdrawPrice),
-      network: coin,
-      address: cryptoNum,
-      returnUrl: "string"
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+
+      const payload = {
+        amount: Number(withdrawPrice),
+        destination: cryptoNum,
+        returnUrl: `${domainURL}finances`,
+        payoutType: coin
+      }
+
+      const data = await withdrawWallet("cryptomus", payload, accessToken);
+      toast.success(RESPONSE_MESSAGES.withdrawSuccess);
+      dispatch(updateUserBalance(data.data.data.newBalance));
+    } catch (error) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      toast.error(axiosError?.response?.data.message || RESPONSE_MESSAGES.unknownError);
+    } finally {
+      onClose();
     }
-
-    const data = await withdrawWallet("cryptomus", payload);
-
-    console.log(data)
   }
 
   const renderModalHeader = () => {
@@ -81,13 +106,13 @@ export const CryptoModal = ({ onClose }: IProps) => {
           Вывести средства через <span>Криптовалюту</span>
         </CustomTitle>
         <CustomParagraph as="b3" className={styles.graySubtitle}>
-          Комиссия 7%. Срок зачисления до 5 рабочих дней.
+          Комиссия {payCommission}%. Срок зачисления до 5 рабочих дней.
         </CustomParagraph>
         <div className={styles.cryptoItems}>
-          {cryptoItems.map(({ id, label, value }) => (
+          {subMethods!.map(({ id, name, value }) => (
             <RadioLabel
               key={id}
-              label={label}
+              label={name}
               name="coin"
               theme="yellow"
               value={value}
@@ -112,7 +137,7 @@ export const CryptoModal = ({ onClose }: IProps) => {
           />
         </div>
         <div className={styles.modalFooter}>
-          <PayInfoLabel title="Сумма к выводу" sum={withdrawPrice} theme="yellow" />
+          <PayInfoLabel title="Сумма к выводу" sum={finalPrice} theme="yellow" />
           <CustomButton
             type="button"
             theme="primary"

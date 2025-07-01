@@ -90,7 +90,7 @@ export default function CreateAnnouncement() {
   }
 
   const getCategories = async () => {
-    const { data } = await getMainSearchCategories(null, false);
+    const { data } = await getMainSearchCategories(null);
     const categories = data.data.map(({ id, title, url }) => ({ id, title, url }));
     setCategories(categories);
   };

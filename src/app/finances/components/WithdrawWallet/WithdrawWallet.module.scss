@@ -43,7 +43,7 @@
   max-width: 804px;
   display: flex;
   justify-content: space-between;
-  row-gap: 12px;
+  gap: 12px;
   flex-wrap: wrap;
 
   & .payItem {

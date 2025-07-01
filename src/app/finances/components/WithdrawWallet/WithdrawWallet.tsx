@@ -1,11 +1,11 @@
 "use client"
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import styles from './WithdrawWallet.module.scss'
-import { WITHDRAW_COMISSION, withdrawItems } from '../../constants'
 import { BankModal } from './components/BankModal'
 import { CryptoModal } from './components/CryptoModal'
 import { UmoneyModal } from './components/UmoneyModal'
+import styles from './WithdrawWallet.module.scss'
+import { IPaymentMethods, TPayMethods } from '../../types'
 import { getFinalPrice } from '../../utils'
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate'
 import { CustomButton } from '@/components/CustomButton'
@@ -17,26 +17,38 @@ import { RadioLabel } from '@/components/RadioLabel'
 import { useAppDispatch } from '@/store/hooks/hooks'
 import { setWithdrawPrice } from '@/store/slices/payments/paymentsSlice'
 
-export const WithdrawWallet = () => {
+interface IProps {
+  methods: IPaymentMethods[];
+}
+
+export const WithdrawWallet = ({ methods }: IProps) => {
   const [price, setPrice] = useState<string>("200");
-  const [payMethod, setPayMethod] = useState<string>("russia");
+  const [payMethodData, setPayMethodData] = useState(methods[0]);
+  const [payMethod, setPayMethod] = useState<TPayMethods>(methods[0]?.type);
+  const [payCommission, setPayCommission] = useState<number>(methods[0]?.commission);
 
   const [umoneyOpened, setIsUmoneyOpened] = useState<boolean>(false);
   const [bankOpened, setIsBankOpened] = useState<boolean>(false);
   const [cryptoOpened, setIsCryptoOpened] = useState<boolean>(false);
 
-  const finalPrice = getFinalPrice(price, WITHDRAW_COMISSION);
+  const finalPrice = getFinalPrice(price, payCommission);
 
   const dispatch = useAppDispatch();
 
-  const handleSubmit = () => {
-    dispatch(setWithdrawPrice(String(finalPrice)));
+  useEffect(() => {
+    setPayMethodData(methods[0]);
+    setPayMethod(methods[0]?.type);
+    setPayCommission(methods[0]?.commission);
+  }, [methods]);
 
-    if (payMethod === "umoney") {
+  const handleSubmit = () => {
+    dispatch(setWithdrawPrice(Number(price)));
+
+    if (payMethod === "morune") {
       setIsUmoneyOpened(true)
     }
 
-    else if (payMethod === "russia" || payMethod === "foreign") {
+    else if (payMethod === "one-payment" || payMethod === "overpay") {
       setIsBankOpened(true)
     }
 
@@ -47,6 +59,12 @@ export const WithdrawWallet = () => {
     else {
       console.log(price, payMethod)
     }
+  }
+
+  const onChangePayMethod = (method: IPaymentMethods) => {
+    setPayMethodData(method);
+    setPayMethod(method.type);
+    setPayCommission(method.commission);
   }
 
   const getPayLabel = () => {
@@ -75,17 +93,17 @@ export const WithdrawWallet = () => {
         <p className={styles.fieldValidation}>Минимальная сумма пополнения 200 RUB</p>
       </div>
       <div className={styles.payItems}>
-        {withdrawItems.map(({ id, label, value, comission }) => (
+        {methods.map((method) => (
           <RadioLabel
-            key={id}
-            label={label}
-            name="withdraw"
+            key={method.id}
+            label={method.name}
+            name={method.operationType}
             theme="yellow"
-            value={value}
-            checked={value === payMethod}
-            onChange={() => setPayMethod(value)}
+            value={method.type}
+            checked={method.type === payMethod}
+            onChange={() => onChangePayMethod(method)}
             className={styles.payItem}
-            rightContent={comission}
+            rightContent={`${method.commission}%`}
           />
         ))}
       </div>
@@ -113,14 +131,22 @@ export const WithdrawWallet = () => {
       {bankOpened && (
         <Portal>
           <BackgroundSubstrate className={styles.modalBg}>
-            <BankModal onClose={() => setIsBankOpened(false)} bank={payMethod} />
+            <BankModal
+              onClose={() => setIsBankOpened(false)}
+              bank={payMethod}
+              payCommission={payCommission}
+            />
           </BackgroundSubstrate>
         </Portal>
       )}
       {cryptoOpened && (
         <Portal>
           <BackgroundSubstrate className={styles.modalBg}>
-            <CryptoModal onClose={() => setIsCryptoOpened(false)} />
+            <CryptoModal
+              onClose={() => setIsCryptoOpened(false)}
+              payCommission={payCommission}
+              subMethods={payMethod === "cryptomus" ? payMethodData.subMethods : null}
+            />
           </BackgroundSubstrate>
         </Portal>
       )}

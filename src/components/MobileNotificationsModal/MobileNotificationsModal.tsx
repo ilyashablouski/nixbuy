@@ -70,40 +70,42 @@ export const MobileNotificationsModal = ({ onClose, notifications, onRead, onRea
             Прочитать все
           </CustomButton>
         )}
-        {!notifications || notifications?.length === 0 && (
-          <CustomParagraph as="b3" className={styles.emptyTitle}>
-            Нет новых уведомлений
-          </CustomParagraph>
-        )}
-        {notifications && !!notifications?.length && notifications.map((item) => {
-          return (
-            <div key={item.id} onClick={() => onRead(item.id)} className={styles.wrapperItemNotification}>
-              {item.meta?.senderId ? (
-                <>
-                  {!item.read && <div className={styles.greenCircleForUser}></div>}
-                  <div className={styles.wrapperItemUserContent}>
-                    <UserAvatar userName={item.meta?.senderName || "Nix Com"} userImg={item.meta?.senderAvatar} radius={36} />
-                    <div className={styles.itemContent}>
-                      <CustomCaption as="c2">{`Новое сообщение от: ${item.meta?.senderName || item.meta?.senderNameShort || item.meta?.senderId}`}</CustomCaption>
-                      <CustomParagraph as="b4">{getTimeAgo(item.createdAt)}</CustomParagraph>
-                      <span></span>
+        <div className={styles.notificationsContainer}>
+          {!notifications || notifications?.length === 0 && (
+            <CustomParagraph as="b3" className={styles.emptyTitle}>
+              Нет новых уведомлений
+            </CustomParagraph>
+          )}
+          {notifications && !!notifications?.length && notifications.map((item) => {
+            return (
+              <div key={item.id} onClick={() => onRead(item.id)} className={styles.wrapperItemNotification}>
+                {item.meta?.senderId ? (
+                  <>
+                    {!item.read && <div className={styles.greenCircleForUser}></div>}
+                    <div className={styles.wrapperItemUserContent}>
+                      <UserAvatar userName={item.meta?.senderName || "Nix Com"} userImg={item.meta?.senderAvatar} radius={36} />
+                      <div className={styles.itemContent}>
+                        <CustomCaption as="c2">{`Новое сообщение от: ${item.meta?.senderName || item.meta?.senderNameShort || item.meta?.senderId}`}</CustomCaption>
+                        <CustomParagraph as="b4">{getTimeAgo(item.createdAt)}</CustomParagraph>
+                        <span></span>
+                      </div>
                     </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  {!item.read && <div className={styles.greenCircle}></div>}
-                  <div className={styles.wrapperItemContent}>
-                    <div className={styles.itemContent}>
-                      <CustomCaption as="c2">{item.text}</CustomCaption>
-                      <CustomParagraph as="b4">{getTimeAgo(item.createdAt)}</CustomParagraph>
+                  </>
+                ) : (
+                  <>
+                    {!item.read && <div className={styles.greenCircle}></div>}
+                    <div className={styles.wrapperItemContent}>
+                      <div className={styles.itemContent}>
+                        <CustomCaption as="c2">{item.text}</CustomCaption>
+                        <CustomParagraph as="b4">{getTimeAgo(item.createdAt)}</CustomParagraph>
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
-            </div>
-          )
-        })}
+                  </>
+                )}
+              </div>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

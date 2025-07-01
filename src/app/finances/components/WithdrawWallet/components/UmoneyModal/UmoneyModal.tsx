@@ -25,7 +25,7 @@ export const UmoneyModal = ({ onClose }: IProps) => {
   const windowWidth = useWindowWidth();
 
   const handleApply = () => {
-
+    // TODO
   }
 
     const onChangeInput = (e: ChangeEvent<HTMLInputElement>) => {

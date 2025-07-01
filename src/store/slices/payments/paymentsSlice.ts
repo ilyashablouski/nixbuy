@@ -9,7 +9,7 @@ interface IInitialState {
   isInsuranceSelected: boolean;
   isOperatorCheckSelected: boolean;
   isPurchaseTimerStarted: boolean;
-  withdrawPrice: string;
+  withdrawPrice: number;
   isPaymentPortal: boolean;
   paymentPath: string;
   totalPrice: number;
@@ -20,7 +20,7 @@ const initialState: IInitialState = {
   isInsuranceSelected: false,
   isOperatorCheckSelected: false,
   isPurchaseTimerStarted: false,
-  withdrawPrice: '',
+  withdrawPrice: 0,
   isPaymentPortal: false,
   paymentPath: PAYMENT_PATHS.payment,
   totalPrice: 0,
@@ -42,7 +42,7 @@ export const paymentsSlice = createSlice({
     setIsPurchaseTimerStarted(state, action: PayloadAction<boolean>) {
       state.isPurchaseTimerStarted = action.payload;
     },
-    setWithdrawPrice(state, action: PayloadAction<string>) {
+    setWithdrawPrice(state, action: PayloadAction<number>) {
       state.withdrawPrice = action.payload;
     },
     setIsPaymentPortal(state, action: PayloadAction<boolean>) {

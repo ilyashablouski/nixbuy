@@ -6,6 +6,7 @@ export const API_PATHS = {
     `v1/api/categories?isMain=${isMain}${searchString ? `&search=${searchString}` : ''}`,
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,
   payment: {
+    getMethods: (operationType: string) => `v1/api/payment/methods/${operationType}`,
     topUp: (type: string) => `v1/api/payment/payment/create/${type}`,
     withdraw: (type: string) => `v1/api/payment/payout/create/${type}`,
   },

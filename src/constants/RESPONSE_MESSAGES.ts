@@ -34,4 +34,6 @@ export const RESPONSE_MESSAGES = {
   announcementError: 'Объявление не найдено или произошла ошибка',
   invalidRecoveryCode: 'Вы ввели неверный код',
   invalid2FACode: 'Вы ввели неверный код',
+  balanceFilled: 'Баланс успешно пополнен',
+  withdrawSuccess: 'Средства направлены на вывод',
 };

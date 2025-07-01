@@ -22,18 +22,13 @@ const cloudflareKey =
     ? '3x00000000000000000000FF'
     : (process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT ?? '');
 
-console.log('cloudflareKey: ', cloudflareKey);
-
 export const CaptchaForm: FC<IProps> = ({ name, onChange, errorText, className }) => {
   const [isTurnstileLoading, setIsTurnstileLoading] = useState(true);
 
   const handleTurnstileVerify = (token: string) => {
     if (token === 'XXXX.DUMMY.TOKEN.XXXX') {
-      console.log('Dummy token');
       token = '';
     }
-
-    console.log('Not dummy token:', token);
 
     const tokenEvent = {
       target: {

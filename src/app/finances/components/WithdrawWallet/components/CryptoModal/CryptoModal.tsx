@@ -51,10 +51,9 @@ export const CryptoModal = ({ onClose, payCommission, subMethods }: IProps) => {
 
       const payload = {
         amount: Number(withdrawPrice),
-        network: coin,
         destination: cryptoNum,
         returnUrl: `${domainURL}finances`,
-        payoutType: "cryptomus"
+        payoutType: coin
       }
 
       const data = await withdrawWallet("cryptomus", payload, accessToken);

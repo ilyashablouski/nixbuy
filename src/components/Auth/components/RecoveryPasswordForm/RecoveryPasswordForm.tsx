@@ -71,9 +71,7 @@ export const RecoveryPasswordForm: FC<IProps> = ({ setActiveFormHandler }) => {
           className={styles.input}
         />
         <CaptchaForm
-          id="recovery_form_captcha"
           name="captcha"
-          value={formik.values.captcha}
           onChange={formik.handleChange}
           isError={!!formik.errors.captcha}
           errorText={formik.errors.captcha}

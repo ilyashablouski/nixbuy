@@ -3,7 +3,7 @@
 import classNames from 'classnames';
 import { ChangeEvent, FC, useState } from 'react';
 import { toast } from 'react-toastify';
-import Turnstile, { useTurnstile } from 'react-turnstile';
+import Turnstile from 'react-turnstile';
 
 import styles from './CaptchaForm.module.scss';
 import CircularSpinner from '@/components/CircularSpinner';
@@ -17,15 +17,12 @@ interface IProps {
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const cloudflareKey =
-  process.env.NODE_ENV === 'development'
-    ? '3x00000000000000000000FF'
-    : (process.env.NEXT_PUBLIC_CLOUDFLARE_CLIENT ?? '');
+const cloudflareKey = '0x4AAAAAABeCB3m1_bJOl9PT';
+
+console.log('cloudflareKey: ', cloudflareKey);
 
 export const CaptchaForm: FC<IProps> = ({ name, onChange, errorText, className }) => {
   const [isTurnstileLoading, setIsTurnstileLoading] = useState(true);
-
-  const turnstile = useTurnstile();
 
   const handleTurnstileVerify = (token: string) => {
     if (token === 'XXXX.DUMMY.TOKEN.XXXX') {
@@ -53,9 +50,6 @@ export const CaptchaForm: FC<IProps> = ({ name, onChange, errorText, className }
   const handleTurnstileError = () => {
     toast.error(RESPONSE_MESSAGES.cloudflareVerificationError);
     console.error('Turnstile verification failed');
-    if (turnstile) {
-      turnstile.reset();
-    }
   };
 
   return (

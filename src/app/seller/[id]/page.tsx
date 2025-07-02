@@ -32,7 +32,7 @@ export default async function SellerPage({ params }: IProps) {
             Профиль {user.name}
           </CustomTitle>
           <div className={styles.sellerWrapper}>
-            <SellerCard owner={user} isChatButton />
+            <SellerCard owner={user} sellerId={userId} isChatButton />
           </div>
 
           <SellerProductsAndReviews sellerId={userId} />

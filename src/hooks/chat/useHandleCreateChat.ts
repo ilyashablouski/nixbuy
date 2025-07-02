@@ -20,14 +20,14 @@ interface ChatCreatedPayload {
   message?: string;
 }
 
-const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) => {
+const useHandleCreateChat = (userID: string | null, productId: number | null) => {
   const socket = useContext(SocketContext);
 
   const dispatch = useAppDispatch();
   const chats = useAppSelector(selectChats);
 
-  const handleCreateChat = async (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }) => {
-    if (!socketInitialized || !socket?.connected) {
+  const handleCreateChat = async (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }, chatType?: string) => {
+    if (!socket?.connected) {
       toast.error('Соединение не установлено');
       return null;
     }
@@ -60,15 +60,18 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
         chatId: null,
         senderId: userIdNumber,
         to: ownerIdNumber,
-        text: !!initialMessage?.length ? initialMessage : ' ',
+        // TODO: убрать на бэке валидацию - Текст сообщения не может быть пустым
+        text: !!initialMessage?.length ? initialMessage : 'Приветствую!',
         file: file?.file || null,
-        chatType: 'product_chat',
+        productId,
+        chatType: chatType || 'product_chat',
         messageType: file?.type || MessageTypeEnum.USER,
       });
 
       const handleChatCreated = (payload: ChatCreatedPayload) => {
         if (payload.ok && payload.data.newChat) {
           const chatId = payload.data.chat.id;
+          alert(chatId)
           const message: Message = {
             id: payload.data.message.chatId,
             senderId: String(userIdNumber),
@@ -83,7 +86,7 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
             online: true,
             messages: [message],
             customerId: user.id,
-            chatType: 'product_chat',
+            chatType: chatType || 'product_chat',
           };
           dispatch(addChat(newChat));
           dispatch(
@@ -98,7 +101,7 @@ const useHandleCreateChat = (socketInitialized: boolean, userID: string | null) 
           toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));
           resolve(null);
         }
-        socket.off(SubscribeEventEnum.CreateMessage, handleChatCreated);
+        // socket.off(SubscribeEventEnum.CreateMessage, handleChatCreated);
       };
 
       socket.on(SubscribeEventEnum.CreateMessage, handleChatCreated);

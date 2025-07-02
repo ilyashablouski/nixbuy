@@ -38,7 +38,7 @@ const PaymentForm = () => {
   const productImageUrl = product?.image.split(',')[0];
   // const userID = `${user?.id}`;
 
-  // const handleCreateChat = useHandleCreateChat(true, userID);
+  // const handleCreateChat = useHandleCreateChat(userID);
 
   //TODO: раскомментировать, как будет проверка оператором
 

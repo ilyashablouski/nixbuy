@@ -78,6 +78,10 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
           if (typeof chat.customerId !== 'number') {
             toast.error('Отсутствует customerId для чата');
             return;
+          } else if (message.messageType === 'system' && user.id  !== Number(message.to)) {
+            // после подтверждения данных продавцом, рендерится сообщение спокупателя.
+            // эта проверка не рендерит его
+            return;
           }
           dispatch(
             addMessage({
@@ -89,7 +93,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
         }
       }
 
-      socket.emit(SubscribeEventEnum.GetChats);
+      socket.emit(SubscribeEventEnum.GetChat, { chatId: chat.id });
 
     };
 

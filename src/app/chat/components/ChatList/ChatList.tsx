@@ -6,11 +6,14 @@ import { SUPPORT_CHAT_TYPE } from '../constants';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatLogic } from '@/hooks/chat';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setMessages } from '@/store/slices/chat/chatSlice';
 
 import type { ChatListProps, ChatType } from '../../types';
 
 const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
   const socket = useContext(SocketContext);
+  const dispatch = useAppDispatch();
   const { startHeartbeat, stopHeartbeat, setActiveChatId } = useChatLogic();
 
   const sortedChats = [...chats].sort((a, b) => {
@@ -23,7 +26,21 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
 
   useEffect(() => {
     if (socket) {
-      socket.on(SubscribeEventEnum.GetChat, () => {
+      socket.on(SubscribeEventEnum.GetChat, (payload: any) => {
+        if (!payload?.ok || !payload.data) {
+          console.error('[ERROR] Ошибка получения чатов:', payload?.message);
+          return;
+        }
+
+        dispatch(
+          setMessages({
+            chatId: payload.data.chat.id,
+            messages: payload.data.messages,
+            userId: String(payload.data.chat.owner.id),
+            customerId: payload.data.chat.customer.id,
+          }),
+        );
+
         socket.emit(SubscribeEventEnum.GetChats);
       });
     }

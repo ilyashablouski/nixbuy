@@ -115,7 +115,7 @@ export default function Announcement({ params }: IProps) {
 
   const { startHeartbeat, stopHeartbeat } = useChatLogic();
   // useSocketMessages(userID);
-  const handleCreateChat = useHandleCreateChat(true, userID);
+  const handleCreateChat = useHandleCreateChat(userID, productId);
 
   const { sendMessage, newCreatedChatId } = useSendMessage({
     setPendingMessage,

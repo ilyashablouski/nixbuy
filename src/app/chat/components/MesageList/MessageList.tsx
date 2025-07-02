@@ -28,7 +28,9 @@ const MessagesList = memo(
     const socket = useContext(SocketContext);
     const [reviewOpened, setReviewOpened] = useState(false);
     const [reviewProductId, setReviewProductId] = useState(0);
+    const [isLoading, setIsLoading] = useState(false);
     const [userID, setUserID] = useState<string | null>(null);
+
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
     const prevMessagesLength = useRef(messages.length);
@@ -105,7 +107,7 @@ const MessagesList = memo(
             type="button"
             theme="tertiary"
             className={styles.confirmDataBtn}
-            isDisabled={message.isPressed}
+            isDisabled={isLoading || message.isPressed}
             onClick={() => handleConfirmData(message.actionData!)}
           >
             {message.buttonText}
@@ -121,7 +123,7 @@ const MessagesList = memo(
             type="button"
             theme="tertiary"
             className={styles.confirmDataBtn}
-            isDisabled={message.isPressed}
+            isDisabled={isLoading || message.isPressed}
             onClick={() => handleConfirmPayment(message.actionData!)}
           >
             {message.buttonText}
@@ -154,6 +156,7 @@ const MessagesList = memo(
     const handleConfirmData = async (actionData: MessageActionData) => {
       //Confirm data by seller
       try {
+        setIsLoading(true);
         const {
           data: { accessToken },
         } = await getServerToken();
@@ -177,6 +180,7 @@ const MessagesList = memo(
     const handleConfirmPayment = async (actionData: MessageActionData) => {
       // Confirm payment by buyer
       try {
+        setIsLoading(true);
         const {
           data: { accessToken },
         } = await getServerToken();

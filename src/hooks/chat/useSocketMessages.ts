@@ -17,6 +17,8 @@ interface GetMessagesPayload {
   message?: string;
 }
 
+// возможно этот хук не актуален
+
 const useSocketMessages = (userId?: string | null) => {
   const dispatch = useAppDispatch();
   const socket = useContext(SocketContext);

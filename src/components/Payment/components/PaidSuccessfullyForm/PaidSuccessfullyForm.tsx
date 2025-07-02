@@ -1,11 +1,9 @@
-import { useRouter } from 'next/navigation';
 
 import styles from './PaidSuccessfullyForm.module.scss';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectChats } from '@/store/slices/chat/chatListSlice';
 import { resetPaymentPath, selectCurrentProduct, setIsPaymentPortal } from '@/store/slices/payments/paymentsSlice';
 import { formatDeadline } from '@/utils/dates';
 
@@ -14,18 +12,12 @@ import commonStyles from '@/components/Payment/payments-modals.module.scss';
 const PaidSuccessfullyForm = () => {
   const dispatch = useAppDispatch();
   const product = useAppSelector(selectCurrentProduct);
-  const chats = useAppSelector(selectChats);
-  const router = useRouter();
 
   const productImageUrl = product?.image.split(',')[0];
 
   const handleClick = () => {
-    const chat = chats.find((chat) => chat.customerId === product?.ownerId);
-    if (chat) {
-      router.push(`/chat/${chat.id}`);
-      dispatch(setIsPaymentPortal(false));
-      dispatch(resetPaymentPath());
-    }
+    dispatch(setIsPaymentPortal(false));
+    dispatch(resetPaymentPath());
   };
 
   return (

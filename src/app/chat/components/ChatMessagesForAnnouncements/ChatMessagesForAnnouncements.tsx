@@ -11,7 +11,7 @@ import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setActiveChat } from '@/store/slices/chat/chatListSlice';
-import { setMessages, selectMessagesByChatId } from '@/store/slices/chat/chatSlice';
+import { setMessages } from '@/store/slices/chat/chatSlice';
 import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
@@ -38,7 +38,8 @@ const ChatMessagesForAnnouncements = ({
   const socket = useContext(SocketContext);
 
   const supportChat = useAppSelector(selectSupportChat);
-  const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
+  // const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
+  const normalMessages = chat.messages;
   const dispatch = useAppDispatch();
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;

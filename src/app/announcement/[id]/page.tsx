@@ -8,7 +8,7 @@ import styles from './Announcement.module.scss';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
-import { MessageTypeEnum } from '@/app/chat/types';
+import { CreateMessagePayload, MessageTypeEnum } from '@/app/chat/types';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { IAnnouncementInfo } from '@/app/create-announcement/types';
 import { SocketContext } from '@/app/wrapper';
@@ -112,6 +112,7 @@ export default function Announcement({ params }: IProps) {
 
   const isPurchaseTimerStarted = useAppSelector(selectIsPurchaseTimerStarted);
   const currentChatId = useAppSelector(selectCurrentChatId);
+  const [currentChat, setCurrentChat] = useState<any>(null);
 
   const { startHeartbeat, stopHeartbeat } = useChatLogic();
   // useSocketMessages(userID);
@@ -127,7 +128,7 @@ export default function Announcement({ params }: IProps) {
   const { timer, timerDuration } = useTimer({
     // initialDuration: operatorCheck ? 5 : 0,
     initialDuration: 0,
-    onTimerEnd: () => {},
+    onTimerEnd: () => { },
     currentChatId,
     productId,
     productTitle: product?.title || 'Продукт',
@@ -174,7 +175,7 @@ export default function Announcement({ params }: IProps) {
   }, [currentChatId, productId, isPurchaseTimerStarted]);
 
   useEffect(() => {
-    if (!userID || !product || isUserOwner) {
+    if (!userID || !product) {
       return;
     }
 
@@ -182,23 +183,23 @@ export default function Announcement({ params }: IProps) {
       return;
     }
 
-    const checkExistingChat = () => {
-      socket.emit(SubscribeEventEnum.GetChats);
-    };
+    socket.emit(SubscribeEventEnum.GetChats);
 
     const handleChatsResponse = (payload: ChatsGetResponse) => {
       if (payload.ok && payload.data) {
         const existingChat = payload.data.find(
-          (chat: Chat) => chat.customer.id === Number(product.owner.id),
+          (chat: Chat) => chat.product && Number(chat.product.id) === product.id,
         );
 
         if (existingChat) {
           dispatch(setCurrentChatId(existingChat.id));
+          setCurrentChat(existingChat);
           socket.emit(EmitEventEnum.ActivateChat, { chatId: existingChat.id });
           startHeartbeat(existingChat.id);
           socket.emit(EmitEventEnum.GetChat, { chatId: existingChat.id });
         } else {
           dispatch(setCurrentChatId(null));
+          setCurrentChat(null);
         }
       } else {
         toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
@@ -237,21 +238,27 @@ export default function Announcement({ params }: IProps) {
       }
     };
 
+    const handleNewMessage = (payload: CreateMessagePayload) => {
+      if (payload.ok && payload.data.chat.id) {
+        socket.emit(SubscribeEventEnum.GetChat, { chatId: payload.data.chat.id });
+      }
+    };
+
+    socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
     socket.on(SubscribeEventEnum.GetChats, handleChatsResponse);
     socket.on(EmitEventEnum.GetChat, handleChatData);
     socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
-
-    checkExistingChat();
 
     return () => {
       stopHeartbeat();
       socket.emit(EmitEventEnum.DeactivateChat, { chatId: currentChatId });
 
+      socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
       socket.off(EmitEventEnum.GetChat, handleChatData);
       socket.off(EmitEventEnum.NewChatConversation, handleChatCreated);
     };
-  }, [userID, product, isUserOwner, currentChatId, pendingMessage, socket]);
+  }, [userID, product, currentChatId, pendingMessage, socket]);
 
   const onOpenFullImage = (e: SyntheticEvent<HTMLImageElement>) => {
     const imagePath = e.currentTarget.src;
@@ -377,20 +384,20 @@ export default function Announcement({ params }: IProps) {
             {renderChatButton()}
           </div>
         </div>
-        {!isUserOwner && userID && !isChatOpen && (
+        {userID && !isChatOpen && currentChat && (
           <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements
               chat={{
                 id: (currentChatId as string) || (newCreatedChatId as string),
-                name: product?.owner.name,
-                avatar: product?.owner.avatar || '',
+                name: isUserOwner ? currentChat?.customer.name || '' : product?.owner.name || '',
+                avatar: isUserOwner ? currentChat?.customer.avatar || '' : product?.owner.avatar || '',
                 messages,
                 customerId: Number(userID),
                 owner: {
                   id: product?.owner.id,
                   name: product?.owner.name,
                   avatar: product?.owner.avatar || '',
-                  online: product?.owner.online || false,
+                  online: isUserOwner ? currentChat?.customer.online : product?.owner.online,
                 },
                 chatType: 'product_chat',
               }}

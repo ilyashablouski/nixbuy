@@ -4,8 +4,8 @@ import { toast } from 'react-toastify';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { Message, MessageTypeEnum, User } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
-import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { addChat, selectChats } from '@/store/slices/chat/chatListSlice';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { addChat } from '@/store/slices/chat/chatListSlice';
 import { addMessage } from '@/store/slices/chat/chatSlice';
 
 interface ChatCreatedPayload {
@@ -24,7 +24,7 @@ const useHandleCreateChat = (userID: string | null, productId: number | null) =>
   const socket = useContext(SocketContext);
 
   const dispatch = useAppDispatch();
-  const chats = useAppSelector(selectChats);
+  // const chats = useAppSelector(selectChats);
 
   const handleCreateChat = async (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }, chatType?: string) => {
     if (!socket?.connected) {
@@ -37,11 +37,13 @@ const useHandleCreateChat = (userID: string | null, productId: number | null) =>
       return null;
     }
 
-    const chatExists = chats.some((chat) => chat.customerId === user.id);
-    if (chatExists) {
-      const existingChat = chats.find((chat) => chat.customerId === user.id);
-      return existingChat?.id || null;
-    }
+    // const chatExists = chats.some((chat) => chat.customerId === user.id);
+    // console.log(chatExists)
+
+    // if (chatExists) {
+    //   const existingChat = chats.find((chat) => chat.customerId === user.id);
+    //   return existingChat?.id || null;
+    // }
 
     const userIdNumber = Number(userID);
     if (isNaN(userIdNumber)) {
@@ -71,7 +73,6 @@ const useHandleCreateChat = (userID: string | null, productId: number | null) =>
       const handleChatCreated = (payload: ChatCreatedPayload) => {
         if (payload.ok && payload.data.newChat) {
           const chatId = payload.data.chat.id;
-          alert(chatId)
           const message: Message = {
             id: payload.data.message.chatId,
             senderId: String(userIdNumber),

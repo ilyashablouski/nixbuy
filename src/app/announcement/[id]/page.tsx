@@ -384,7 +384,7 @@ export default function Announcement({ params }: IProps) {
             {renderChatButton()}
           </div>
         </div>
-        {userID && !isChatOpen && currentChat && (
+        {userID && !isChatOpen && (isUserOwner && currentChat || !isUserOwner) && (
           <div className={styles.chatContainer}>
             <ChatMessagesForAnnouncements
               chat={{

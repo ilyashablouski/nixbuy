@@ -1,12 +1,12 @@
 .root {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  grid-template-columns: repeat(auto-fit, 80px);
   gap: 29.6px 28px;
   justify-content: center;
   justify-items: center;
 
   @include media-max($md) {
-    grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+    grid-template-columns: repeat(auto-fit, 66px);
     gap: 16px 20px;
   }
 

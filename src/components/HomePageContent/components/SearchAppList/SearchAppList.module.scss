@@ -1,12 +1,10 @@
 .root {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, 80px);
+  display: flex;
+  flex-wrap: wrap;
   gap: 29.6px 28px;
-  justify-content: center;
-  justify-items: center;
+  justify-content: space-between;
 
   @include media-max($md) {
-    grid-template-columns: repeat(auto-fit, 66px);
     gap: 16px 20px;
   }
 
@@ -49,7 +47,7 @@
 
   .img {
     border-radius: 16px;
-    
+
     @include media-max($md) {
       width: 66px;
       height: 66px;

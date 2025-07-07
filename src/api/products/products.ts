@@ -16,3 +16,27 @@ export const getProductsReq = (
     },
   });
 };
+
+export const getMySales = (
+  accessToken: string,
+): Promise<AxiosResponse> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.products.getSales,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};
+
+export const getMyPurchases = (
+  accessToken: string,
+): Promise<AxiosResponse> => {
+  return request({
+    method: 'GET',
+    url: API_PATHS.products.getPurchases,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};

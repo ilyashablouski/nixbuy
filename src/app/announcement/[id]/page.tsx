@@ -67,6 +67,10 @@ interface ChatsGetResponse {
 
 interface ChatData {
   id: string;
+  product?: {
+    id: number;
+    title: string;
+  } | null;
 }
 
 interface ChatGetResponse {
@@ -142,6 +146,21 @@ export default function Announcement({ params }: IProps) {
   };
 
   useEffect(() => {
+    if (socket && currentChatId) {
+      socket.emit(EmitEventEnum.ActivateChat, { chatId: currentChatId });
+      startHeartbeat(currentChatId);
+      socket.emit(EmitEventEnum.GetChat, { chatId: currentChatId });
+    }
+
+    return () => {
+      if (socket && currentChatId) {
+        stopHeartbeat();
+        socket.emit(EmitEventEnum.DeactivateChat, { chatId: currentChatId });
+      }
+    }
+  }, [currentChatId, socket]);
+
+  useEffect(() => {
     const fetchUserID = async () => {
       try {
         const id = await getCurrentUserId();
@@ -155,7 +174,7 @@ export default function Announcement({ params }: IProps) {
   }, []);
 
   useEffect(() => {
-    if (isUserOwner && productId) {
+    if (isUserOwner && !!productId) {
       getSalesInfo();
     } else {
       getPurchasesInfo();
@@ -188,7 +207,7 @@ export default function Announcement({ params }: IProps) {
       } else {
         dispatch(setEndDateTimeFromServer(null));
       }
-      
+
       setMySales(sales);
     } catch (e) {
       console.error(RESPONSE_MESSAGES.unknownError, e);
@@ -203,7 +222,7 @@ export default function Announcement({ params }: IProps) {
       const { data } = await getMyPurchases(accessToken);
       const purchases = data.data;
       const currentPurchase = purchases.find((purchase: any) => purchase.id === product?.id);
-      
+
       if (currentPurchase && currentPurchase.confirmation?.type === "in_progress") {
         const endDate = currentPurchase.confirmation?.endDate;
         dispatch(setEndDateTimeFromServer(endDate));
@@ -253,9 +272,6 @@ export default function Announcement({ params }: IProps) {
         // если чат существует
         if (currentChat) {
           dispatch(setCurrentChatId(currentChat.id));
-          socket.emit(EmitEventEnum.ActivateChat, { chatId: currentChat.id });
-          startHeartbeat(currentChat.id);
-          socket.emit(EmitEventEnum.GetChat, { chatId: currentChat.id });
         } else {
           dispatch(setCurrentChatId(null));
         }
@@ -293,6 +309,10 @@ export default function Announcement({ params }: IProps) {
       if (payload.ok && payload.data.chat.id) {
         dispatch(setCurrentChatId(String(payload.data.chat.id)));
         setMessages(payload.data.messages);
+
+        if (isUserOwner) {
+          getSalesInfo();
+        }
       }
     };
 
@@ -308,9 +328,6 @@ export default function Announcement({ params }: IProps) {
     socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
 
     return () => {
-      stopHeartbeat();
-      socket.emit(EmitEventEnum.DeactivateChat, { chatId: currentChatId });
-
       socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
       socket.off(EmitEventEnum.GetChat, handleChatData);

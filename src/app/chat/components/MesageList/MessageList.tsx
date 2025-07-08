@@ -64,8 +64,6 @@ const MessagesList = memo(
       return null;
     }
 
-    // const isSeller = ownerId ? userID === ownerId : false;
-
     const renderFileTextMessages = (message: Message) => {
       const { messageType } = message;
       const fileUrl = message.fileUrl;

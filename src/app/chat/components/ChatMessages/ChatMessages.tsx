@@ -94,6 +94,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
       }
 
       socket.emit(SubscribeEventEnum.GetChat, { chatId: chat.id });
+      socket.emit(SubscribeEventEnum.GetChats);
 
     };
 

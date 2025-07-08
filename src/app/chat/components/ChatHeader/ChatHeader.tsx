@@ -6,10 +6,10 @@ import { TimerIcon } from '../../icons';
 import { ChatHeaderProps } from '../../types';
 import { OFFLINE, ONLINE, SUPPORT } from '../constants';
 import { UserAvatar } from '@/components/UserAvatar';
+import { getTimeFromSeconds } from '@/utils/dates';
 
 interface ExtendedChatHeaderProps extends ChatHeaderProps {
   timer?: number | null;
-  timerDuration?: number;
 }
 
 const ChatHeader = ({
@@ -19,7 +19,6 @@ const ChatHeader = ({
   onBack,
   className,
   timer,
-  timerDuration,
 }: ExtendedChatHeaderProps) => {
   const isSupport = chatName === SUPPORT;
   const displayOnline = isSupport ? true : online;
@@ -49,25 +48,21 @@ const ChatHeader = ({
     };
   }, [isComplaintOpen]);
 
-  const formatTimer = (seconds: number | null | undefined) => {
-    if (seconds === null || seconds === undefined) return '0:00:00:00';
+  const formatTimer = (milliseconds: number | null | undefined) => {
+    if (!milliseconds) return null;
 
-    // const days = Math.floor(seconds / (24 * 60 * 60));
-    const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
-    const minutes = Math.floor((seconds % (60 * 60)) / 60);
-    const secs = seconds % 60;
-
-    return `${hours < 10 ? '0' : ''}${hours}:${minutes < 10 ? '0' : ''}${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    const seconds = milliseconds / 1000;
+    return getTimeFromSeconds(seconds);
   };
 
   // Обработчик клика на кнопку
   const handleComplaintClick = () => {
     if (!isComplaintOpen) {
-      setShowMenuButton(true); 
-      setIsComplaintOpen(true); 
+      setShowMenuButton(true);
+      setIsComplaintOpen(true);
     } else {
-      setShowMenuButton(false); 
-      setIsComplaintOpen(false); 
+      setShowMenuButton(false);
+      setIsComplaintOpen(false);
     }
   };
 
@@ -94,7 +89,7 @@ const ChatHeader = ({
 
       {!isSupport && (
         <div className={styles.right_section}>
-          {timer !== undefined && timer !== null && timerDuration !== undefined && (
+          {timer && (
             <div className={styles.timer_container}>
               <TimerIcon />
               <span className={styles.timer_text}>{formatTimer(timer)}</span>

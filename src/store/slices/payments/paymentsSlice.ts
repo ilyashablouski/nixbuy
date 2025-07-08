@@ -8,7 +8,9 @@ interface IInitialState {
   currentProduct: IAnnouncementInfo | null;
   isInsuranceSelected: boolean;
   isOperatorCheckSelected: boolean;
-  isPurchaseTimerStarted: boolean;
+  isPurchaseTimerStarted: boolean; //24h timer
+  isConfirmPurchaseTimerStarted: boolean; //7 days timer
+  endDateTimeFromServer: string | null; //time from server
   withdrawPrice: number;
   isPaymentPortal: boolean;
   paymentPath: string;
@@ -20,6 +22,8 @@ const initialState: IInitialState = {
   isInsuranceSelected: false,
   isOperatorCheckSelected: false,
   isPurchaseTimerStarted: false,
+  isConfirmPurchaseTimerStarted: false,
+  endDateTimeFromServer: null,
   withdrawPrice: 0,
   isPaymentPortal: false,
   paymentPath: PAYMENT_PATHS.payment,
@@ -42,6 +46,12 @@ export const paymentsSlice = createSlice({
     setIsPurchaseTimerStarted(state, action: PayloadAction<boolean>) {
       state.isPurchaseTimerStarted = action.payload;
     },
+    setIsConfirmPurchaseTimerStarted(state, action: PayloadAction<boolean>) {
+      state.isConfirmPurchaseTimerStarted = action.payload;
+    },
+    setEndDateTimeFromServer(state, action: PayloadAction<string | null>) {
+      state.endDateTimeFromServer = action.payload;
+    },
     setWithdrawPrice(state, action: PayloadAction<number>) {
       state.withdrawPrice = action.payload;
     },
@@ -63,7 +73,9 @@ export const paymentsSlice = createSlice({
 export const selectIsInsuranceSelected = (state: RootState) => state.payments.isInsuranceSelected;
 export const selectIsOperatorCheckSelected = (state: RootState) => state.payments.isOperatorCheckSelected;
 export const selectIsPurchaseTimerStarted = (state: RootState) => state.payments.isPurchaseTimerStarted;
+export const selectIsConfirmPurchaseTimerStarted = (state: RootState) => state.payments.isConfirmPurchaseTimerStarted;
 export const selectCurrentProduct = (state: RootState) => state.payments.currentProduct;
+export const selectEndDateTimeFromServer = (state: RootState) => state.payments.endDateTimeFromServer;
 export const selectWithdrawPrice = (state: RootState) => state.payments.withdrawPrice;
 export const isPaymentPortal = (state: RootState) => state.payments.isPaymentPortal;
 export const currentPaymentPath = (state: RootState) => state.payments.paymentPath;
@@ -78,6 +90,8 @@ export const {
   setIsInsuranceSelected,
   setIsOperatorCheckSelected,
   setIsPurchaseTimerStarted,
+  setIsConfirmPurchaseTimerStarted,
+  setEndDateTimeFromServer,
   setCurrentProduct
 } = paymentsSlice.actions;
 

@@ -20,6 +20,8 @@ import { FileMessage } from '@/components/FileMessage/FileMessage';
 import { Portal } from '@/components/Portal';
 import { ReviewModal } from '@/components/ReviewModal';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setEndDateTimeFromServer, setIsConfirmPurchaseTimerStarted } from '@/store/slices/payments/paymentsSlice';
 
 import type { Message, MessageActionData, MessagesListProps } from '../../types';
 
@@ -34,6 +36,8 @@ const MessagesList = memo(
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
     const prevMessagesLength = useRef(messages.length);
+
+    const dispatch = useAppDispatch();
 
     useEffect(() => {
       const fetchUserID = async () => {
@@ -166,6 +170,7 @@ const MessagesList = memo(
           { productId, customerId, purchaseId },
           accessToken
         );
+        dispatch(setIsConfirmPurchaseTimerStarted(true));
 
         if (socket) {
           socket.emit(EmitEventEnum.GetChat, { chatId });
@@ -190,6 +195,8 @@ const MessagesList = memo(
           { productId, sellerId, purchaseId },
           accessToken
         );
+        dispatch(setIsConfirmPurchaseTimerStarted(false));
+        dispatch(setEndDateTimeFromServer(null));
 
         if (socket) {
           socket.emit(EmitEventEnum.GetChat, { chatId });

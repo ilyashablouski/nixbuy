@@ -16,7 +16,6 @@ import { ExtraPriceEnum } from '@/components/Payment/types/extra-prices';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectChats } from '@/store/slices/chat/chatListSlice';
 import { currentTotalPrice, selectCurrentProduct, setIsInsuranceSelected, setIsPurchaseTimerStarted, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 
@@ -28,7 +27,6 @@ const PaymentForm = () => {
 
   const user = useAppSelector(authedUser);
   const totalPrice = useAppSelector(currentTotalPrice);
-  const chats = useAppSelector(selectChats);
 
   // const isInsuranceSelected = useAppSelector(selectIsInsuranceSelected);
   // const isOperatorCheckSelected = useAppSelector(selectIsOperatorCheckSelected);
@@ -65,11 +63,6 @@ const PaymentForm = () => {
       await buyAnnouncement({ productId: product!.id }, accessToken);
       dispatch(setPaymentPath(PAYMENT_PATHS.paidSuccessfully));
       dispatch(setIsPurchaseTimerStarted(true));
-
-      const chat = chats.find((chat) => chat.customerId === product?.ownerId);
-      if (chat) {
-        localStorage.setItem(`purchaseMade_${chat?.id}_${product!.id}`, 'true');
-      }
     } catch (e) {
       toast.error(RESPONSE_MESSAGES.unknownError);
       console.error(RESPONSE_MESSAGES.unknownError, e);

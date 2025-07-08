@@ -154,7 +154,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
         />
       </div>
       <div className={styles.input_area}>
-        <ChatInput chatId={chat.id} senderId={String(user.id)} />
+        <ChatInput chatId={chat.id} senderId={String(user.id)} chatType={chat.chatType} />
       </div>
     </div>
   );

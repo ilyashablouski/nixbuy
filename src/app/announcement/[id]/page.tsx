@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 import styles from './Announcement.module.scss';
 import { getServerToken } from '@/api';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
-import { getMySales } from '@/api/products/products';
+import { getMyPurchases, getMySales } from '@/api/products/products';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
 import { CreateMessagePayload, MessageTypeEnum } from '@/app/chat/types';
@@ -19,16 +19,17 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import SellerCard from '@/components/SellerCard';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
-import { useChatLogic, useHandleCreateChat, useSendMessage, useTimer } from '@/hooks/chat';
+import { useChatLogic, useHandleCreateChat, useSendMessage } from '@/hooks/chat';
+import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { selectCurrentChatId, setCurrentChatId } from '@/store/slices/chat/chatSlice';
 import {
-  selectIsPurchaseTimerStarted,
+  selectEndDateTimeFromServer,
   setCurrentProduct,
+  setEndDateTimeFromServer,
   setIsPaymentPortal,
-  setIsPurchaseTimerStarted,
   setTotalPrice,
 } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -113,15 +114,14 @@ export default function Announcement({ params }: IProps) {
   const isUserOwner = user?.id === product?.owner.id;
   const productId = product?.id ?? null;
 
-  const isPurchaseTimerStarted = useAppSelector(selectIsPurchaseTimerStarted);
   const currentChatId = useAppSelector(selectCurrentChatId);
   const [chatOwnerWithCustomer, setСhatOwnerWithCustomer] = useState<any>(null);
 
   const [mySales, setMySales] = useState<any>(null);
-  // const [myPurchases, setMyPurchases] = useState<any>(null);
+
+  const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
 
   const { startHeartbeat, stopHeartbeat } = useChatLogic();
-  // useSocketMessages(userID);
   const handleCreateChat = useHandleCreateChat(userID, productId);
 
   const { sendMessage, newCreatedChatId } = useSendMessage({
@@ -131,15 +131,7 @@ export default function Announcement({ params }: IProps) {
     handleCreateChat,
   });
 
-  const { timer, timerDuration } = useTimer({
-    // initialDuration: operatorCheck ? 5 : 0,
-    initialDuration: 0,
-    onTimerEnd: () => { },
-    currentChatId,
-    productId,
-    productTitle: product?.title || 'Продукт',
-    // price: product?.price || 0,
-  });
+  const { time } = usePurchaseTimers(endDateTimeFromServer);
 
   const handleChatBtn = () => {
     if (!isAuth) {
@@ -163,10 +155,12 @@ export default function Announcement({ params }: IProps) {
   }, []);
 
   useEffect(() => {
-    if (isUserOwner) {
+    if (isUserOwner && productId) {
       getSalesInfo();
+    } else {
+      getPurchasesInfo();
     }
-  }, [isUserOwner]);
+  }, [isUserOwner, productId]);
 
   const getInfo = async () => {
     try {
@@ -185,18 +179,41 @@ export default function Announcement({ params }: IProps) {
         data: { accessToken },
       } = await getServerToken();
       const { data } = await getMySales(accessToken);
-      setMySales(data.data);
+      const sales = data.data;
+      const currentSale = sales.find((sale: any) => sale.id === product?.id);
+
+      if (currentSale && currentSale.confirmation?.type === "in_progress") {
+        const endDate = currentSale.confirmation?.endDate;
+        dispatch(setEndDateTimeFromServer(endDate));
+      } else {
+        dispatch(setEndDateTimeFromServer(null));
+      }
+      
+      setMySales(sales);
     } catch (e) {
       console.error(RESPONSE_MESSAGES.unknownError, e);
     }
   }
 
-  useEffect(() => {
-    if (currentChatId && productId) {
-      const purchaseMade = localStorage.getItem(`purchaseMade_${currentChatId}_${productId}`) === 'true';
-      dispatch(setIsPurchaseTimerStarted(purchaseMade));
+  const getPurchasesInfo = async () => {
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+      const { data } = await getMyPurchases(accessToken);
+      const purchases = data.data;
+      const currentPurchase = purchases.find((purchase: any) => purchase.id === product?.id);
+      
+      if (currentPurchase && currentPurchase.confirmation?.type === "in_progress") {
+        const endDate = currentPurchase.confirmation?.endDate;
+        dispatch(setEndDateTimeFromServer(endDate));
+      } else {
+        dispatch(setEndDateTimeFromServer(null));
+      }
+    } catch (e) {
+      console.error(RESPONSE_MESSAGES.unknownError, e);
     }
-  }, [currentChatId, productId, isPurchaseTimerStarted]);
+  }
 
   useEffect(() => {
     if (!userID || !product) {
@@ -444,8 +461,8 @@ export default function Announcement({ params }: IProps) {
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
-              timer={productId === product.id ? timer : undefined}
-              timerDuration={productId === product.id ? timerDuration : undefined}
+              timer={productId === product.id ? time : undefined}
+            // timerDuration={productId === product.id ? timerDuration : undefined}
             />
           </div>
         )}

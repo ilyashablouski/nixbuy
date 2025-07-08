@@ -121,6 +121,7 @@ const ChatMessagesForAnnouncements = ({
           senderId={String(user.id)}
           sendMessage={sendMessage}
           className={styles.inputChatWithBorder}
+          chatType={chat.chatType}
         />
       </div>
     </div>

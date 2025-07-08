@@ -462,7 +462,6 @@ export default function Announcement({ params }: IProps) {
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
               timer={productId === product.id ? time : undefined}
-            // timerDuration={productId === product.id ? timerDuration : undefined}
             />
           </div>
         )}

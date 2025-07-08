@@ -23,6 +23,7 @@ export interface ChatType {
   chatType?: string;
   unreadCount?: number;
   customerId?: number;
+  productId?: number | null;
   owner?: {
     id: number;
     name: string;

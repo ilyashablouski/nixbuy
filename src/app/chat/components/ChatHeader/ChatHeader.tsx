@@ -1,15 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 
 import styles from './ChatHeader.module.scss';
-import { SupportAvatarIcon, BackIcon, ComplaintIcon, ComplaintModalIcon, MenuIcon } from '../../icons';
+import { SupportAvatarIcon, BackIcon, ComplaintIcon, MenuIcon } from '../../icons';
 import { TimerIcon } from '../../icons';
 import { ChatHeaderProps } from '../../types';
 import { OFFLINE, ONLINE, SUPPORT } from '../constants';
 import { UserAvatar } from '@/components/UserAvatar';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setIsDisputeStarted } from '@/store/slices/chat/chatSlice';
+import { getTimeFromSeconds } from '@/utils/dates';
+
+import DisputeIcon from '@/assets/icons/DisputeIcon.svg';
 
 interface ExtendedChatHeaderProps extends ChatHeaderProps {
   timer?: number | null;
-  timerDuration?: number;
+  isPurchaseProcess: boolean;
 }
 
 const ChatHeader = ({
@@ -19,14 +24,14 @@ const ChatHeader = ({
   onBack,
   className,
   timer,
-  timerDuration,
+  isPurchaseProcess,
 }: ExtendedChatHeaderProps) => {
   const isSupport = chatName === SUPPORT;
   const displayOnline = isSupport ? true : online;
   const [isComplaintOpen, setIsComplaintOpen] = useState(false);
-  const [showMenuButton, setShowMenuButton] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const complaintButtonRef = useRef<HTMLDivElement>(null);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -36,7 +41,6 @@ const ChatHeader = ({
         !complaintButtonRef.current?.contains(event.target as Node)
       ) {
         setIsComplaintOpen(false);
-        setShowMenuButton(false);
       }
     };
 
@@ -49,27 +53,21 @@ const ChatHeader = ({
     };
   }, [isComplaintOpen]);
 
-  const formatTimer = (seconds: number | null | undefined) => {
-    if (seconds === null || seconds === undefined) return '0:00:00:00';
+  const formatTimer = (milliseconds: number | null | undefined) => {
+    if (!milliseconds) return null;
 
-    // const days = Math.floor(seconds / (24 * 60 * 60));
-    const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
-    const minutes = Math.floor((seconds % (60 * 60)) / 60);
-    const secs = seconds % 60;
-
-    return `${hours < 10 ? '0' : ''}${hours}:${minutes < 10 ? '0' : ''}${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    const seconds = milliseconds / 1000;
+    return getTimeFromSeconds(seconds);
   };
 
-  // Обработчик клика на кнопку
   const handleComplaintClick = () => {
-    if (!isComplaintOpen) {
-      setShowMenuButton(true); 
-      setIsComplaintOpen(true); 
-    } else {
-      setShowMenuButton(false); 
-      setIsComplaintOpen(false); 
-    }
+    setIsComplaintOpen(!isComplaintOpen);
   };
+
+  const handleStartDispute = () => {
+    dispatch(setIsDisputeStarted(true));
+    handleComplaintClick();
+  }
 
   return (
     <div className={`${styles.chat_header} ${className || ''}`}>
@@ -92,26 +90,29 @@ const ChatHeader = ({
         </div>
       </div>
 
-      {!isSupport && (
+      {!isSupport && isPurchaseProcess && (
         <div className={styles.right_section}>
-          {timer !== undefined && timer !== null && timerDuration !== undefined && (
+          {timer && (
             <div className={styles.timer_container}>
               <TimerIcon />
               <span className={styles.timer_text}>{formatTimer(timer)}</span>
             </div>
           )}
-          <div className={styles.complaint_button} ref={complaintButtonRef}>
-            {showMenuButton ? <MenuIcon /> : <ComplaintIcon onClick={handleComplaintClick} />}
+          <div className={styles.complaint_button} ref={complaintButtonRef} onClick={handleComplaintClick}>
+            {isComplaintOpen ? <MenuIcon /> : <ComplaintIcon />}
           </div>
         </div>
       )}
 
-      {/* Модалка с переключаемой иконкой */}
       {isComplaintOpen && (
-        <div className={styles.complaint_modal}>
-          <div ref={modalRef}>
-            <ComplaintModalIcon /> {/* Модалка всегда показывает ComplaintModalIcon */}
-          </div>
+        <div ref={modalRef} className={styles.complaint_modal}>
+          {/* <button className={styles.complaint_modal_btn}>
+            <p>Поддержка</p>
+          </button> */}
+          <button className={styles.complaint_modal_btn} onClick={handleStartDispute}>
+            <DisputeIcon />
+            <p>Арбитраж</p>
+          </button>
         </div>
       )}
     </div>

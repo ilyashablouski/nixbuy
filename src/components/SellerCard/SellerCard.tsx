@@ -39,13 +39,12 @@ const SellerCard: FC<ISellerCardProps> = ({ owner, isChatButton, sellerId }) => 
       dispatch(setIsAuthPortal(true));
     }
 
-    const searchedChat = chats.find((chat) => chat.chatType === 'conversation_chat' && chat.customerId === sellerId!);
+    const searchedChat = chats.find((chat) => !chat.productId && chat.customerId === sellerId!);
 
     if (searchedChat) {
       router.push(`/chat/${searchedChat.id}`)
     } else {
-      // вероятно, такой чат не создаётся на бэке
-      handleCreateChat(owner, null, undefined, 'conversation_chat')
+      handleCreateChat(owner, null, undefined, 'product_chat')
         .then((chatId) => {
           router.push(`/chat/${chatId}`);
         })

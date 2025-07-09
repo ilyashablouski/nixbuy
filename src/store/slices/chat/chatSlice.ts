@@ -7,11 +7,13 @@ import type { ChatType } from '@/app/chat/types';
 interface ChatState {
   chats: Record<string, ChatType>;
   currentChatId: string | null;
+  isDisputeStarted: boolean;
 }
 
 const initialState: ChatState = {
   chats: {},
   currentChatId: null,
+  isDisputeStarted: false,
 };
 
 interface RootState {
@@ -25,6 +27,9 @@ export const chatSlice = createSlice({
     setCurrentChatId(state, action: PayloadAction<string | null>) {
       state.currentChatId = action.payload;
     },
+    setIsDisputeStarted(state, action: PayloadAction<boolean>) {
+      state.isDisputeStarted = action.payload;
+    },
     addMessage: (
       state,
       action: PayloadAction<{
@@ -35,8 +40,7 @@ export const chatSlice = createSlice({
     ) => {
       const { message } = action.payload;
       const { chatId } = message;
-      //TODO: костыль. addMessage в useSocketMessages и ChatMessages срабатывают два раза 
-      // при отправке сообще. и переключении между chats page и announc. page
+
       const isStoreMessageExist = state.chats[chatId]?.messages.some((m) => m.id === message.id);
 
       if (!state.chats[chatId]) {
@@ -124,10 +128,12 @@ export const chatSlice = createSlice({
   },
 });
 
-export const { setCurrentChatId, addMessage, setMessages, markMessageAsRead, markMessagesAsRead } = chatSlice.actions;
+export const { setCurrentChatId, setIsDisputeStarted, addMessage, setMessages, markMessageAsRead, markMessagesAsRead } = chatSlice.actions;
 
 const selectChatState = (state: RootState) => state.chat;
 export const selectCurrentChatId = (state: RootState) => state.chat.currentChatId;
+
+export const selectIsDisputeStarted = (state: RootState) => state.chat.isDisputeStarted;
 
 export const selectMessagesByChatId = (chatId: string) =>
   createSelector([selectChatState], (chatState) => chatState.chats[chatId]?.messages || []);

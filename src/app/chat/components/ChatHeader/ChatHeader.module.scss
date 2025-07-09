@@ -66,6 +66,7 @@
   }
 
   .right_section {
+    margin-right: 16px;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -97,6 +98,11 @@
     margin-left: auto;
     position: relative;
 
+    button {
+      padding: 0;
+      margin: 0;
+    }
+
     svg {
       &.menuIcon {
         width: 16px;
@@ -111,17 +117,42 @@
   }
 
   .complaint_modal {
+    padding: 10px 8px;
     position: absolute;
-    top: 100%;
-    right: 0;
+    top: calc(100% - 12px);
+    right: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 2px;
+    background-color: #0C1036;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 16px;
     z-index: 1000;
-    background: none;
-    pointer-events: auto;
 
-    svg {
-      &.complaintModalIcon {
-        width: 200px;
-        height: 104px;
+    & .complaint_modal_btn {
+      padding: 8px 16px;
+      margin: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      column-gap: 12px;
+      border: 0;
+      border-radius: 8px;
+      background-color: transparent;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 700;
+      color: $text-primary;
+      cursor: pointer;
+
+      svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.12);
       }
     }
   }
@@ -176,12 +207,7 @@
     }
 
     .complaint_modal {
-      svg {
-        &.complaintModalIcon {
-          width: 180px;
-          height: 94px;
-        }
-      }
+
     }
   }
 
@@ -218,6 +244,7 @@
     }
 
     .complaint_button {
+
       svg {
         &.complaintIcon {
           width: 22px;
@@ -231,12 +258,7 @@
     }
 
     .complaint_modal {
-      svg {
-        &.complaintModalIcon {
-          width: 160px;
-          height: 84px;
-        }
-      }
+
     }
   }
 
@@ -272,7 +294,7 @@
     }
 
     .complaint_button {
-      margin-right: 0.2rem;
+      // margin-right: 0.2rem;
 
       svg {
         &.complaintIcon {
@@ -287,14 +309,7 @@
     }
 
     .complaint_modal {
-      transform: translateY(5px);
 
-      svg {
-        &.complaintModalIcon {
-          width: 140px;
-          height: 74px;
-        }
-      }
     }
   }
 }

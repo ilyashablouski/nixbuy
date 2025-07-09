@@ -9,6 +9,10 @@ import { selectChats, setChats, updateChatOnline } from '@/store/slices/chat/cha
 interface GetChatsPayload {
   ok: boolean;
   data: {
+    product?: {
+      id: number;
+      title: string;
+    } | null;
     id: string;
     chatType: string;
     unreadCount: number;
@@ -57,6 +61,7 @@ const useChatsInit = () => {
             chatType: chat.chatType,
             unreadCount: chat.unreadCount,
             customerId: chat?.customer.id,
+            productId: chat?.product?.id || null,
             name: chat?.customer?.name,
             avatar: chat?.customer.avatar,
             online: chat?.customer.online,

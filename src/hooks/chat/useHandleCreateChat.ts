@@ -24,7 +24,6 @@ const useHandleCreateChat = (userID: string | null, productId: number | null) =>
   const socket = useContext(SocketContext);
 
   const dispatch = useAppDispatch();
-  // const chats = useAppSelector(selectChats);
 
   const handleCreateChat = async (user: User, initialMessage: string | null, file?: { file: any, type: MessageTypeEnum }, chatType?: string) => {
     if (!socket?.connected) {
@@ -36,14 +35,6 @@ const useHandleCreateChat = (userID: string | null, productId: number | null) =>
       toast.error('Ошибка авторизации. Пожалуйста, войдите в аккаунт');
       return null;
     }
-
-    // const chatExists = chats.some((chat) => chat.customerId === user.id);
-    // console.log(chatExists)
-
-    // if (chatExists) {
-    //   const existingChat = chats.find((chat) => chat.customerId === user.id);
-    //   return existingChat?.id || null;
-    // }
 
     const userIdNumber = Number(userID);
     if (isNaN(userIdNumber)) {
@@ -62,7 +53,7 @@ const useHandleCreateChat = (userID: string | null, productId: number | null) =>
         chatId: null,
         senderId: userIdNumber,
         to: ownerIdNumber,
-        // TODO: убрать на бэке валидацию - Текст сообщения не может быть пустым
+        // отправка приветственного сообщения при создании нового чата по кнопке Написать (SellerCard.tsx)
         text: !!initialMessage?.length ? initialMessage : 'Приветствую!',
         file: file?.file || null,
         productId,

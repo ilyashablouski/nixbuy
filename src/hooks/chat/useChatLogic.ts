@@ -28,6 +28,10 @@ const useChatLogic = () => {
   const noSearchResults = filteredChats.length === 0 && inputValue !== '';
 
   const startHeartbeat = (chatId?: string) => {
+    if (heartbeatInterval.current) {
+      clearInterval(heartbeatInterval.current);
+    }
+    
     heartbeatInterval.current = setInterval(() => {
       if (socket && chatId) {
         socket.emit(EmitEventEnum.StartHeartbeat, { chatId });

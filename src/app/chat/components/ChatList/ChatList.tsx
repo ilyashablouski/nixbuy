@@ -7,7 +7,7 @@ import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatLogic } from '@/hooks/chat';
 import { useAppDispatch } from '@/store/hooks/hooks';
-import { setMessages } from '@/store/slices/chat/chatSlice';
+import { setIsDisputeStarted, setMessages } from '@/store/slices/chat/chatSlice';
 
 import type { ChatListProps, ChatType } from '../../types';
 
@@ -25,7 +25,12 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
   });
 
   useEffect(() => {
-    if (socket) {
+    if (socket && activeChatId) {
+
+      socket.emit(EmitEventEnum.ActivateChat, { chatId: activeChatId });
+      startHeartbeat(activeChatId);
+      socket.emit(EmitEventEnum.GetChat, { chatId: activeChatId });
+
       socket.on(SubscribeEventEnum.GetChat, (payload: any) => {
         if (!payload?.ok || !payload.data) {
           console.error('[ERROR] Ошибка получения чатов:', payload?.message);
@@ -41,25 +46,24 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
           }),
         );
 
-        socket.emit(SubscribeEventEnum.GetChats);
+        // socket.emit(SubscribeEventEnum.GetChats);
       });
     }
 
     return () => {
-      if (socket) {
+      if (socket && activeChatId) {
         stopHeartbeat();
         socket.emit(EmitEventEnum.DeactivateChat, { chatId: activeChatId });
+        dispatch(setIsDisputeStarted(false));
       }
     }
-  }, [socket]);
+  }, [activeChatId, socket]);
 
   const onSelectChat = (id: string) => {
     onSelect(id);
     setActiveChatId(id);
     if (socket) {
-      socket.emit(EmitEventEnum.ActivateChat, { chatId: id });
-      startHeartbeat(id);
-      socket.emit(EmitEventEnum.GetChat, { chatId: id });
+
     }
   }
 

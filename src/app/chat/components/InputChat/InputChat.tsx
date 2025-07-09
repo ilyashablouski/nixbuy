@@ -10,6 +10,8 @@ import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
 import { FileMessage } from '@/components/FileMessage/FileMessage';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectIsDisputeStarted, setIsDisputeStarted } from '@/store/slices/chat/chatSlice';
 
 import SendIcon from '@/assets/icons/SendIcon.svg';
 import StopRecordIcon from '@/assets/icons/StopRecordIcon.svg';
@@ -28,6 +30,9 @@ interface ExtendedChatInputProps extends ChatInputProps {
 
 const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatType }: ExtendedChatInputProps) => {
   const socket = useContext(SocketContext);
+  const dispatch = useAppDispatch();
+
+  const isDisputeStarted = useAppSelector(selectIsDisputeStarted);
 
   const [text, setText] = useState('');
   const [voiceUrl, setVoiceUrl] = useState<string | null>(null);
@@ -66,6 +71,16 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
     //   handleSendVoiceMessage();
     //   return;
     // }
+
+    if (isDisputeStarted) {
+      const message = {
+        chatId,
+        reason: text.trim(),
+      };
+      socket.emit(SubscribeEventEnum.DisputeInit, message);
+      setText('');
+      dispatch(setIsDisputeStarted(false));
+    }
 
     if (sendMessage) {
       sendMessage(text.trim());
@@ -256,7 +271,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
             <button
               className={`${styles.fileButton} ${className ? styles.roundedButtons : ''}`}
               title="Отправить файл"
-              // disabled={isRecording}
+            // disabled={isRecording}
             >
               <ClipIcon />
               <input
@@ -287,11 +302,11 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
             <div className={styles.chatInput__textWrapper}>
               <input
                 type="text"
-                placeholder="Напишите сообщение"
+                placeholder={isDisputeStarted ? "Введите ваш запрос" : "Напишите сообщение"}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={handleKeyDown}
-                // disabled={isRecording}
+              // disabled={isRecording}
               />
             </div>
           </div>

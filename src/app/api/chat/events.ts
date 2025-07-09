@@ -7,6 +7,8 @@ export enum SubscribeEventEnum {
   ReadNotification = 'notification:read',
   ReadNotifications = 'notifications:read',
   GetNotifications = 'notifications:get',
+  DisputeInit = 'arbitrage:initiate',
+  DisputeInitiated = 'arbitrage:initiated',
 }
 
 export enum EmitEventEnum {

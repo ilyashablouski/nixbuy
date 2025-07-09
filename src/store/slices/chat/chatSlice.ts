@@ -7,11 +7,13 @@ import type { ChatType } from '@/app/chat/types';
 interface ChatState {
   chats: Record<string, ChatType>;
   currentChatId: string | null;
+  isDisputeStarted: boolean;
 }
 
 const initialState: ChatState = {
   chats: {},
   currentChatId: null,
+  isDisputeStarted: false,
 };
 
 interface RootState {
@@ -24,6 +26,9 @@ export const chatSlice = createSlice({
   reducers: {
     setCurrentChatId(state, action: PayloadAction<string | null>) {
       state.currentChatId = action.payload;
+    },
+    setIsDisputeStarted(state, action: PayloadAction<boolean>) {
+      state.isDisputeStarted = action.payload;
     },
     addMessage: (
       state,
@@ -123,10 +128,12 @@ export const chatSlice = createSlice({
   },
 });
 
-export const { setCurrentChatId, addMessage, setMessages, markMessageAsRead, markMessagesAsRead } = chatSlice.actions;
+export const { setCurrentChatId, setIsDisputeStarted, addMessage, setMessages, markMessageAsRead, markMessagesAsRead } = chatSlice.actions;
 
 const selectChatState = (state: RootState) => state.chat;
 export const selectCurrentChatId = (state: RootState) => state.chat.currentChatId;
+
+export const selectIsDisputeStarted = (state: RootState) => state.chat.isDisputeStarted;
 
 export const selectMessagesByChatId = (chatId: string) =>
   createSelector([selectChatState], (chatState) => chatState.chats[chatId]?.messages || []);

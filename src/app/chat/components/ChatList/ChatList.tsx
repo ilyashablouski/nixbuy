@@ -7,7 +7,7 @@ import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatLogic } from '@/hooks/chat';
 import { useAppDispatch } from '@/store/hooks/hooks';
-import { setMessages } from '@/store/slices/chat/chatSlice';
+import { setIsDisputeStarted, setMessages } from '@/store/slices/chat/chatSlice';
 
 import type { ChatListProps, ChatType } from '../../types';
 
@@ -54,6 +54,7 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
       if (socket && activeChatId) {
         stopHeartbeat();
         socket.emit(EmitEventEnum.DeactivateChat, { chatId: activeChatId });
+        dispatch(setIsDisputeStarted(false));
       }
     }
   }, [activeChatId, socket]);

@@ -24,6 +24,7 @@ import type {
 interface ExtendedChatMessagesPropsWithSend extends ExtendedChatMessagesProps {
   sendMessage: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
   timer?: number | null;
+  isPurchaseProcess: boolean;
 }
 
 const ChatMessagesForAnnouncements = ({
@@ -31,6 +32,7 @@ const ChatMessagesForAnnouncements = ({
   onBack,
   sendMessage,
   timer,
+  isPurchaseProcess,
 }: ExtendedChatMessagesPropsWithSend) => {
   const user = useAppSelector(selectUser);
   const socket = useContext(SocketContext);
@@ -99,6 +101,7 @@ const ChatMessagesForAnnouncements = ({
           onBack={onBack}
           className={styles.chatHeaderWithRadius}
           timer={timer}
+          isPurchaseProcess={isPurchaseProcess}
         />
       </div>
       <div className={styles.messages_list}>

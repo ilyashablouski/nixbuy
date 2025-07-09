@@ -1,9 +1,12 @@
 'use client';
 import { useRouter as useRouterNav } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import styles from '../Chat.module.scss';
 import { ChatList, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from '../components';
+import { getServerToken } from '@/api';
+import { getMyPurchases, getMySales } from '@/api/products/products';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useChatLogic } from '@/hooks/chat';
 
 interface IProps {
@@ -23,6 +26,9 @@ export default function Chat({ params }: IProps) {
   } = useChatLogic();
   const router = useRouterNav();
 
+  const [mySales, setMySales] = useState<any>(null);
+  const [myPurchases, setMyPurchases] = useState<any>(null);
+
   const getSlug = async () => {
     const { slug } = await params;
     if (slug[0]) {
@@ -33,6 +39,37 @@ export default function Chat({ params }: IProps) {
   useEffect(() => {
     getSlug();
   }, []);
+
+  useEffect(() => {
+    getSalesInfo();
+    getPurchasesInfo();
+  }, []);
+
+  const getSalesInfo = async () => {
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+      const { data } = await getMySales(accessToken);
+      const sales = data.data;
+      setMySales(sales);
+    } catch (e) {
+      console.error(RESPONSE_MESSAGES.unknownError, e);
+    }
+  }
+
+  const getPurchasesInfo = async () => {
+    try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
+      const { data } = await getMyPurchases(accessToken);
+      const purchases = data.data;
+      setMyPurchases(purchases);
+    } catch (e) {
+      console.error(RESPONSE_MESSAGES.unknownError, e);
+    }
+  }
 
   const handleBackToChats = () => {
     setActiveChatId(null);
@@ -70,7 +107,12 @@ export default function Chat({ params }: IProps) {
 
           <div className={`${styles.chat_main} ${activeChatId ? styles.chat_main__active : ''}`}>
             {activeChat ? (
-              <ChatMessages chat={activeChat} onBack={handleBackToChats} />
+              <ChatMessages
+                chat={activeChat}
+                onBack={handleBackToChats}
+                mySales={mySales}
+                myPurchases={myPurchases}
+              />
             ) : (
               <NotSelectedChat />
             )}

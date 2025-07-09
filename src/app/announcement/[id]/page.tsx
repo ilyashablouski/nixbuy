@@ -24,7 +24,7 @@ import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { selectCurrentChatId, setCurrentChatId } from '@/store/slices/chat/chatSlice';
+import { selectCurrentChatId, setCurrentChatId, setIsDisputeStarted } from '@/store/slices/chat/chatSlice';
 import {
   selectEndDateTimeFromServer,
   setCurrentProduct,
@@ -123,6 +123,8 @@ export default function Announcement({ params }: IProps) {
 
   const [mySales, setMySales] = useState<any>(null);
 
+  const [isPurchaseProcess, setIsPurchaseProcess] = useState<boolean>(false);
+
   const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
 
   const { startHeartbeat, stopHeartbeat } = useChatLogic();
@@ -156,6 +158,7 @@ export default function Announcement({ params }: IProps) {
       if (socket && currentChatId) {
         stopHeartbeat();
         socket.emit(EmitEventEnum.DeactivateChat, { chatId: currentChatId });
+        dispatch(setIsDisputeStarted(false));
       }
     }
   }, [currentChatId, socket]);
@@ -201,6 +204,12 @@ export default function Announcement({ params }: IProps) {
       const sales = data.data;
       const currentSale = sales.find((sale: any) => sale.id === product?.id);
 
+      if (currentSale && !!currentSale.confirmation) {
+        setIsPurchaseProcess(true);
+      } else {
+        setIsPurchaseProcess(false);
+      }
+
       if (currentSale && currentSale.confirmation?.type === "in_progress") {
         const endDate = currentSale.confirmation?.endDate;
         dispatch(setEndDateTimeFromServer(endDate));
@@ -222,6 +231,12 @@ export default function Announcement({ params }: IProps) {
       const { data } = await getMyPurchases(accessToken);
       const purchases = data.data;
       const currentPurchase = purchases.find((purchase: any) => purchase.id === product?.id);
+
+      if (currentPurchase && !!currentPurchase.confirmation) {
+        setIsPurchaseProcess(true);
+      } else {
+        setIsPurchaseProcess(false);
+      }
 
       if (currentPurchase && currentPurchase.confirmation?.type === "in_progress") {
         const endDate = currentPurchase.confirmation?.endDate;
@@ -322,12 +337,18 @@ export default function Announcement({ params }: IProps) {
       }
     };
 
+    const handleDisputeUpdate = () => {
+      socket.emit(SubscribeEventEnum.GetChat, { chatId: currentChatId });
+    }
+
+    socket.on(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
     socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
     socket.on(SubscribeEventEnum.GetChats, handleChatsResponse);
     socket.on(EmitEventEnum.GetChat, handleChatData);
     socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
 
     return () => {
+      socket.off(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
       socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
       socket.off(EmitEventEnum.GetChat, handleChatData);
@@ -479,6 +500,7 @@ export default function Announcement({ params }: IProps) {
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
               timer={productId === product.id ? time : undefined}
+              isPurchaseProcess={isPurchaseProcess}
             />
           </div>
         )}

@@ -36,6 +36,8 @@ export interface ChatType {
 
 export type ChatMessagesProps = {
   chat: ChatType;
+  mySales?: any;
+  myPurchases?: any;
 };
 
 export type ChatCardProps = {
@@ -51,11 +53,11 @@ export type ChatCardProps = {
 };
 
 export interface MessageActionData {
-    customerId: number;
-    productId: number;
-    purchaseId: number;
-    sellerId: number;
-  }
+  customerId: number;
+  productId: number;
+  purchaseId: number;
+  sellerId: number;
+}
 
 export interface Message {
   id: string;

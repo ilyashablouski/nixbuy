@@ -1,5 +1,5 @@
 'use client';
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessages.module.scss';
@@ -25,7 +25,7 @@ import type {
   CreateMessagePayload,
 } from '../../types';
 
-const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
+const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessagesProps) => {
   const user = useAppSelector(selectUser);
   const socket = useContext(SocketContext);
 
@@ -37,6 +37,8 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
   const messages = isSupport ? supportChat.messages : normalMessages;
 
   const chats = useAppSelector(selectChats);
+
+  const [isPurchaseProcess, setIsPurchaseProcess] = useState<boolean>(false);
 
   const currentChat = useMemo(() => {
     return isSupport
@@ -78,7 +80,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
           if (typeof chat.customerId !== 'number') {
             toast.error('Отсутствует customerId для чата');
             return;
-          } else if (message.messageType === 'system' && user.id  !== Number(message.to)) {
+          } else if (message.messageType === 'system' && user.id !== Number(message.to)) {
             // после подтверждения данных продавцом, рендерится сообщение спокупателя.
             // эта проверка не рендерит его
             return;
@@ -122,17 +124,38 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
       }
     };
 
+    const handleDisputeUpdate = () => {
+      socket.emit(SubscribeEventEnum.GetChat, { chatId: chat.id });
+    }
+
+    socket.on(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
     socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
     socket.on(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
     socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
+      socket.off(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
       socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
       socket.off(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
       socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
+
+  useEffect(() => {
+    const setPurchaseProcess = () => {
+      const currentSale = mySales?.find((sale: any) => sale.id === chat.productId);
+      const currentPurchase = myPurchases?.find((purchase: any) => purchase.id === chat.productId);
+
+      if (currentPurchase && !!currentPurchase.confirmation || currentSale && !!currentSale.confirmation) {
+        setIsPurchaseProcess(true);
+      } else {
+        setIsPurchaseProcess(false);
+      }
+    }
+
+    setPurchaseProcess()
+  }, [chat.productId, myPurchases, mySales]);
 
   if (!user?.id) {
     return null;
@@ -146,6 +169,7 @@ const ChatMessages = ({ chat, onBack }: ExtendedChatMessagesProps) => {
           avatar={currentChat?.avatar || ''}
           online={currentChat?.online ?? false}
           onBack={onBack}
+          isPurchaseProcess={isPurchaseProcess}
         />
       </div>
       <div className={styles.messages_list}>

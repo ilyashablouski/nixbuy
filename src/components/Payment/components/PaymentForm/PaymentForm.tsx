@@ -16,7 +16,7 @@ import { ExtraPriceEnum } from '@/components/Payment/types/extra-prices';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { currentTotalPrice, selectCurrentProduct, setIsInsuranceSelected, setIsPurchaseTimerStarted, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
+import { currentTotalPrice, selectCurrentProduct, setIsInsuranceSelected, setIsPurchaseProcess, setIsPurchaseTimerStarted, setPaymentPath, setTotalPrice } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
 
 import commonStyles from '@/components/Payment/payments-modals.module.scss';
@@ -62,6 +62,7 @@ const PaymentForm = () => {
 
       await buyAnnouncement({ productId: product!.id }, accessToken);
       dispatch(setPaymentPath(PAYMENT_PATHS.paidSuccessfully));
+      dispatch(setIsPurchaseProcess(true));
       dispatch(setIsPurchaseTimerStarted(true));
     } catch (e) {
       toast.error(RESPONSE_MESSAGES.unknownError);

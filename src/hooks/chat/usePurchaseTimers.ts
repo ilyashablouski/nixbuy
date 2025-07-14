@@ -26,6 +26,8 @@ export const usePurchaseTimers = (endDateFromServer: string | null) => {
     let interval: any = null;
     const endTime = getEndOfTimer();
     if (endTime) {
+      clearInterval(interval);
+
       interval = setInterval(() => {
         const remainingTime = getDiffFromNow(endTime);
 
@@ -38,6 +40,9 @@ export const usePurchaseTimers = (endDateFromServer: string | null) => {
           clearInterval(interval);
         }
       }, 1000);
+    } else {
+      clearInterval(interval);
+      setTime(null);
     }
 
     return () => clearInterval(interval);

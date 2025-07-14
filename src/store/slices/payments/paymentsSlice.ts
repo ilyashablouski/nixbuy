@@ -8,6 +8,7 @@ interface IInitialState {
   currentProduct: IAnnouncementInfo | null;
   isInsuranceSelected: boolean;
   isOperatorCheckSelected: boolean;
+  isPurchaseProcess: boolean;
   isPurchaseTimerStarted: boolean; //24h timer
   isConfirmPurchaseTimerStarted: boolean; //7 days timer
   endDateTimeFromServer: string | null; //time from server
@@ -21,6 +22,7 @@ const initialState: IInitialState = {
   currentProduct: null,
   isInsuranceSelected: false,
   isOperatorCheckSelected: false,
+  isPurchaseProcess: false,
   isPurchaseTimerStarted: false,
   isConfirmPurchaseTimerStarted: false,
   endDateTimeFromServer: null,
@@ -45,6 +47,9 @@ export const paymentsSlice = createSlice({
     },
     setIsPurchaseTimerStarted(state, action: PayloadAction<boolean>) {
       state.isPurchaseTimerStarted = action.payload;
+    },
+    setIsPurchaseProcess(state, action: PayloadAction<boolean>) {
+      state.isPurchaseProcess = action.payload;
     },
     setIsConfirmPurchaseTimerStarted(state, action: PayloadAction<boolean>) {
       state.isConfirmPurchaseTimerStarted = action.payload;
@@ -72,6 +77,7 @@ export const paymentsSlice = createSlice({
 
 export const selectIsInsuranceSelected = (state: RootState) => state.payments.isInsuranceSelected;
 export const selectIsOperatorCheckSelected = (state: RootState) => state.payments.isOperatorCheckSelected;
+export const selectIsPurchaseProcess = (state: RootState) => state.payments.isPurchaseProcess;
 export const selectIsPurchaseTimerStarted = (state: RootState) => state.payments.isPurchaseTimerStarted;
 export const selectIsConfirmPurchaseTimerStarted = (state: RootState) => state.payments.isConfirmPurchaseTimerStarted;
 export const selectCurrentProduct = (state: RootState) => state.payments.currentProduct;
@@ -89,6 +95,7 @@ export const {
   setTotalPrice,
   setIsInsuranceSelected,
   setIsOperatorCheckSelected,
+  setIsPurchaseProcess,
   setIsPurchaseTimerStarted,
   setIsConfirmPurchaseTimerStarted,
   setEndDateTimeFromServer,

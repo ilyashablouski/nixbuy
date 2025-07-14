@@ -1,5 +1,5 @@
 'use client';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessages.module.scss';
@@ -18,7 +18,7 @@ import {
   setSupportChatMessages,
   selectSupportChat,
 } from '@/store/slices/chat/supportChatSlice';
-import { selectEndDateTimeFromServer, setEndDateTimeFromServer } from '@/store/slices/payments/paymentsSlice';
+import { selectEndDateTimeFromServer, selectIsPurchaseProcess, setEndDateTimeFromServer, setIsPurchaseProcess } from '@/store/slices/payments/paymentsSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
 import type {
@@ -41,7 +41,7 @@ const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessag
   const chats = useAppSelector(selectChats);
 
   const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
-  const [isPurchaseProcess, setIsPurchaseProcess] = useState<boolean>(false);
+  const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
 
   const { time } = usePurchaseTimers(endDateTimeFromServer);
 
@@ -150,12 +150,12 @@ const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessag
   useEffect(() => {
     const currentSale = mySales?.find((sale: any) => sale.id === chat.productId);
     const currentPurchase = myPurchases?.find((purchase: any) => purchase.id === chat.productId);
-    
+
     const setPurchaseProcess = () => {
       if (currentPurchase && !!currentPurchase.confirmation || currentSale && !!currentSale.confirmation) {
-        setIsPurchaseProcess(true);
+        dispatch(setIsPurchaseProcess(true));
       } else {
-        setIsPurchaseProcess(false);
+        dispatch(setIsPurchaseProcess(false));
       }
     }
 

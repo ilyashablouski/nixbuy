@@ -15,8 +15,10 @@ export const usePurchaseTimers = (endDateFromServer: string | null) => {
       return getAfter24hours().valueOf(); //24h timer
     } else if (isConfirmPurchaseTimerStarted) {
       return getAfter7days().valueOf(); //7 days timer
+    } else if (endDateFromServer) {
+      return getMilliseconds(endDateFromServer); //end date from server
     } else {
-      return endDateFromServer && getMilliseconds(endDateFromServer); //end date from server
+      return null
     }
   }, [endDateFromServer, isConfirmPurchaseTimerStarted, isPurchaseTimerStarted]);
 

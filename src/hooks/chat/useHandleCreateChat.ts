@@ -93,7 +93,7 @@ const useHandleCreateChat = (userID: string | null, productId: number | null) =>
           toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));
           resolve(null);
         }
-        // socket.off(SubscribeEventEnum.CreateMessage, handleChatCreated);
+        socket.off(SubscribeEventEnum.CreateMessage, handleChatCreated);
       };
 
       socket.on(SubscribeEventEnum.CreateMessage, handleChatCreated);

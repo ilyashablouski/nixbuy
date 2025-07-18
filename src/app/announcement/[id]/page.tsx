@@ -27,9 +27,11 @@ import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { selectCurrentChatId, setCurrentChatId, setIsDisputeStarted } from '@/store/slices/chat/chatSlice';
 import {
   selectEndDateTimeFromServer,
+  selectIsPurchaseProcess,
   setCurrentProduct,
   setEndDateTimeFromServer,
   setIsPaymentPortal,
+  setIsPurchaseProcess,
   setTotalPrice,
 } from '@/store/slices/payments/paymentsSlice';
 import { authedUser } from '@/store/slices/user/userSlice';
@@ -123,7 +125,7 @@ export default function Announcement({ params }: IProps) {
 
   const [mySales, setMySales] = useState<any>(null);
 
-  const [isPurchaseProcess, setIsPurchaseProcess] = useState<boolean>(false);
+  const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
 
   const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
 
@@ -205,9 +207,9 @@ export default function Announcement({ params }: IProps) {
       const currentSale = sales.find((sale: any) => sale.id === product?.id);
 
       if (currentSale && !!currentSale.confirmation) {
-        setIsPurchaseProcess(true);
+        dispatch(setIsPurchaseProcess(true));
       } else {
-        setIsPurchaseProcess(false);
+        dispatch(setIsPurchaseProcess(false));
       }
 
       if (currentSale && currentSale.confirmation?.type === "in_progress") {
@@ -233,9 +235,9 @@ export default function Announcement({ params }: IProps) {
       const currentPurchase = purchases.find((purchase: any) => purchase.id === product?.id);
 
       if (currentPurchase && !!currentPurchase.confirmation) {
-        setIsPurchaseProcess(true);
+        dispatch(setIsPurchaseProcess(true));
       } else {
-        setIsPurchaseProcess(false);
+        dispatch(setIsPurchaseProcess(false));
       }
 
       if (currentPurchase && currentPurchase.confirmation?.type === "in_progress") {
@@ -499,7 +501,7 @@ export default function Announcement({ params }: IProps) {
               }}
               onBack={() => setIsChatOpen(false)}
               sendMessage={sendMessage}
-              timer={productId === product.id ? time : undefined}
+              timer={time}
               isPurchaseProcess={isPurchaseProcess}
             />
           </div>

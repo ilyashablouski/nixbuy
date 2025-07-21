@@ -26,7 +26,7 @@ import ArrowIcon from '@/assets/icons/arrows/Arrow.svg';
 const advertising = [
   {
     title: '🌟 Пригласи своих друзей и зарабатывайте вместе!',
-    text: `Получи 5% от первой покупки нового пользователя и 1% от всех
+    text: `Получи 10% от первой покупки нового пользователя и 10% от всех
               последующих его покупок! 🎁`,
     buttonText: 'Пригласить друга',
     theme: 'secondary' as const,

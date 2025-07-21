@@ -38,6 +38,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 36px;
 
 
   @include media-max($md) {
@@ -46,7 +47,6 @@
 
   @include media-max($lg) {
     flex-direction: column-reverse;
-    gap: 36px;
   }
 }
 
@@ -72,6 +72,17 @@
 
 .hideOnMobileChat {
   @media (max-width: 768px) {
-      display: none; 
+    display: none;
+  }
+}
+
+.aboutWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 436px;
+
+  @include media-max($md) {
+    text-align: center;
   }
 }

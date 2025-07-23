@@ -34,7 +34,7 @@ export const CryptoModal = ({ onClose, payCommission, subMethods }: IProps) => {
   const [coin, setCoin] = useState(subMethods![0]?.value);
 
   const withdrawPrice = useAppSelector(selectWithdrawPrice);
-  const finalPrice = getFinalPrice(`${withdrawPrice}`, payCommission);
+  const finalPrice = getFinalPrice(`${withdrawPrice}`, payCommission, 'withdraw');
 
   const dispatch = useAppDispatch();
   const windowWidth = useWindowWidth();
@@ -56,7 +56,7 @@ export const CryptoModal = ({ onClose, payCommission, subMethods }: IProps) => {
         payoutType: coin
       }
 
-      const data = await withdrawWallet("cryptomus", payload, accessToken);
+      const data = await withdrawWallet("heleket", payload, accessToken);
       toast.success(RESPONSE_MESSAGES.withdrawSuccess);
       dispatch(updateUserBalance(data.data.data.newBalance));
     } catch (error) {

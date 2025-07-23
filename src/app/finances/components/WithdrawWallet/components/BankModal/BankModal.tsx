@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import styles from "../Modal.module.scss";
 import { domainURL, getServerToken } from '@/api';
 import { withdrawWallet } from '@/app/api/payment/payment';
+import { getFinalPrice } from '@/app/finances/utils';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
 import { CustomParagraph } from '@/components/CustomParagraph';
@@ -31,6 +32,8 @@ export const BankModal = ({ onClose, payCommission, bank }: IProps) => {
   const [cardNum, setCardNum] = useState("");
   const withdrawPrice = useAppSelector(selectWithdrawPrice);
 
+  const finalPrice = getFinalPrice(String(withdrawPrice), payCommission, "withdraw");
+
   const dispatch = useAppDispatch();
   const windowWidth = useWindowWidth();
 
@@ -47,7 +50,7 @@ export const BankModal = ({ onClose, payCommission, bank }: IProps) => {
         payoutType: "card"
       }
       //TODO: добавить overpay, как будет на бэке
-      const data = await withdrawWallet("one-payment", payload, accessToken);
+      const data = await withdrawWallet("antilopay", payload, accessToken);
       toast.success(RESPONSE_MESSAGES.withdrawSuccess);
       dispatch(updateUserBalance(data.data.data.newBalance));
     } catch (error) {
@@ -127,7 +130,7 @@ export const BankModal = ({ onClose, payCommission, bank }: IProps) => {
           />
         </div>
         <div className={styles.modalFooter}>
-          <PayInfoLabel title="Сумма к выводу" sum={withdrawPrice} theme="yellow" />
+          <PayInfoLabel title="Сумма к выводу" sum={finalPrice} theme="yellow" />
           <CustomButton
             type="button"
             theme="primary"

@@ -31,7 +31,7 @@ export const WithdrawWallet = ({ methods }: IProps) => {
   const [bankOpened, setIsBankOpened] = useState<boolean>(false);
   const [cryptoOpened, setIsCryptoOpened] = useState<boolean>(false);
 
-  const finalPrice = getFinalPrice(price, payCommission);
+  const finalPrice = getFinalPrice(price, payCommission, "withdraw");
 
   const dispatch = useAppDispatch();
 
@@ -48,11 +48,11 @@ export const WithdrawWallet = ({ methods }: IProps) => {
       setIsUmoneyOpened(true)
     }
 
-    else if (payMethod === "one-payment" || payMethod === "overpay") {
+    else if (payMethod === "antilopay" || payMethod === "overpay") {
       setIsBankOpened(true)
     }
 
-    else if (payMethod === "cryptomus") {
+    else if (payMethod === "heleket") {
       setIsCryptoOpened(true)
     }
 
@@ -90,7 +90,7 @@ export const WithdrawWallet = ({ methods }: IProps) => {
           onChange={(e) => setPrice(e.target.value)}
           className={styles.fieldInput}
         />
-        <p className={styles.fieldValidation}>Минимальная сумма пополнения 200 RUB</p>
+        <p className={styles.fieldValidation}>Минимальная сумма вывода 200 RUB</p>
       </div>
       <div className={styles.payItems}>
         {methods.map((method) => (
@@ -145,7 +145,7 @@ export const WithdrawWallet = ({ methods }: IProps) => {
             <CryptoModal
               onClose={() => setIsCryptoOpened(false)}
               payCommission={payCommission}
-              subMethods={payMethod === "cryptomus" ? payMethodData.subMethods : null}
+              subMethods={payMethod === "heleket" ? payMethodData.subMethods : null}
             />
           </BackgroundSubstrate>
         </Portal>

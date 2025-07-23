@@ -11,9 +11,11 @@ export type TPayMethods =
   "paykeeper" |
   "paypalych" |
   "freekassa" |
+  "heleket" |
   "morune" |
   "overpay" |
-  "one-payment";
+  "one-payment" | 
+  "antilopay";
 
 export interface IPaymentMethods {
   commission: number;

@@ -79,7 +79,8 @@ export const selectIsInsuranceSelected = (state: RootState) => state.payments.is
 export const selectIsOperatorCheckSelected = (state: RootState) => state.payments.isOperatorCheckSelected;
 export const selectIsPurchaseProcess = (state: RootState) => state.payments.isPurchaseProcess;
 export const selectIsPurchaseTimerStarted = (state: RootState) => state.payments.isPurchaseTimerStarted;
-export const selectIsConfirmPurchaseTimerStarted = (state: RootState) => state.payments.isConfirmPurchaseTimerStarted;
+export const selectIsConfirmPurchaseTimerStarted = (state: RootState) =>
+  state.payments.isConfirmPurchaseTimerStarted;
 export const selectCurrentProduct = (state: RootState) => state.payments.currentProduct;
 export const selectEndDateTimeFromServer = (state: RootState) => state.payments.endDateTimeFromServer;
 export const selectWithdrawPrice = (state: RootState) => state.payments.withdrawPrice;
@@ -99,7 +100,7 @@ export const {
   setIsPurchaseTimerStarted,
   setIsConfirmPurchaseTimerStarted,
   setEndDateTimeFromServer,
-  setCurrentProduct
+  setCurrentProduct,
 } = paymentsSlice.actions;
 
 export default paymentsSlice.reducer;

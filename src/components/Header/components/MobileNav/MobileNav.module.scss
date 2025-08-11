@@ -39,6 +39,16 @@
   }
 }
 
+.chatBtn {
+  position: relative;
+}
+
+.greenCircleMain {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
 .hideOnMobileChat {
   @include media-max($md) {
     display: none;

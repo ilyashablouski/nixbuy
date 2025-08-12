@@ -34,9 +34,20 @@
     width: 400px;
     height: 700px;
   }
+}
 
+.chatContainerMobileClosed {
   @include media-max($md) {
     display: none;
+  }
+}
+
+.chatContainerMobileOpened {
+  @include media-max($md) {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    position: absolute;
   }
 }
 

@@ -46,7 +46,7 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
           }),
         );
 
-        // socket.emit(SubscribeEventEnum.GetChats);
+        socket.emit(SubscribeEventEnum.GetChats);
       });
     }
 
@@ -55,6 +55,8 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
         stopHeartbeat();
         socket.emit(EmitEventEnum.DeactivateChat, { chatId: activeChatId });
         dispatch(setIsDisputeStarted(false));
+        socket.off(SubscribeEventEnum.GetChat);
+
       }
     }
   }, [activeChatId, socket]);
@@ -63,7 +65,7 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
     onSelect(id);
     setActiveChatId(id);
     if (socket) {
-
+      socket.emit(SubscribeEventEnum.GetChats);
     }
   }
 

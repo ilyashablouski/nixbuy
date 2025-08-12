@@ -1,68 +1,76 @@
 .content {
-    max-width: 1176px;
-    width: 100%;
-  
-    @include media-max(1176px - 0.2) {
-      padding-left: 24px;
-      padding-right: 24px;
-    }
+  max-width: 1176px;
+  width: 100%;
+
+  @include media-max(1176px - 0.2) {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
 }
 
 .pageTitle {
-    color: $text-primary !important;
+  color: $text-primary !important;
 }
 
 .uploaderTitle {
-    margin-bottom: 16px !important;
-    color: $text-primary !important;
+  margin-bottom: 16px !important;
+  color: $text-primary !important;
 }
 
 .form {
-    margin-top: 28px;
-    display: flex;
-    flex-direction: column;
-    row-gap: 16px;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
 }
 
 .formField {
-    display: flex;
-    flex-direction: column;
-    row-gap: 8px;
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
 
-    & .fieldTitle {
-        color: #fff;
-    }
+  & .fieldTitle {
+    color: #fff;
+  }
 
-    & .fieldInput {
-        width: 100%;
-    }
+  & .fieldSubtitle {
+    color: $text-tertiary;
 
-    & .fieldTextarea {
-        width: 100%;
-        min-height: 200px;
+    span {
+      color: $text-green;
     }
+  }
+
+  & .fieldInput {
+    width: 100%;
+  }
+
+  & .fieldTextarea {
+    width: 100%;
+    min-height: 200px;
+  }
 }
 
 .imagesError {
-    margin-top: 16px;
-    font-size: 11px;
-    color: $extra-error;
+  margin-top: 16px;
+  font-size: 11px;
+  color: $extra-error;
 }
 
 .formButtons {
-    margin-top: 24px;
-    display: flex;
-    justify-content: flex-end;
-    column-gap: 12px;
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  column-gap: 12px;
 
-    @include media-max(440px) {
-        flex-direction: column;
-        row-gap: 12px;
-    }
+  @include media-max(440px) {
+    flex-direction: column;
+    row-gap: 12px;
+  }
 }
 
 .submitBtn {
-    @include media-max($xs) {
-        justify-content: center;
-    }
+  @include media-max($xs) {
+    justify-content: center;
+  }
 }

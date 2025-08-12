@@ -4,19 +4,21 @@ import { useFormik } from 'formik';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import styles from "./CreateAnnouncement.module.scss";
-import { IAnnouncementForm, ICategoryItem, ICreateAnnouncement, ICustomField, IFilter } from "./types";
-import { getCategoryInfo, getMainSearchCategories } from "@/api";
-import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from "@/components/Auth/constants/FORM_SCHEMES";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomInput } from "@/components/CustomInput";
-import { CustomParagraph } from "@/components/CustomParagraph";
-import { CustomSelect } from "@/components/CustomSelect";
-import { CustomTextarea } from "@/components/CustomTextarea";
-import { CustomTitle } from "@/components/CustomTitle";
-import { Uploader } from "@/components/DragAndDropUploader/Uploader";
-import { useAppDispatch, useAppSelector } from "@/store/hooks/hooks";
-import { selectAnnouncementData, setAnnouncementData } from "@/store/slices/announcement/announcementSlice";
+import styles from './CreateAnnouncement.module.scss';
+import { IAnnouncementForm, ICategoryItem, ICreateAnnouncement, ICustomField, IFilter } from './types';
+import { getCategoryInfo, getMainSearchCategories } from '@/api';
+import { getFinalPrice } from '@/app/finances/utils';
+import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomInput } from '@/components/CustomInput';
+import { CustomParagraph } from '@/components/CustomParagraph';
+import { CustomSelect } from '@/components/CustomSelect';
+import { CustomTextarea } from '@/components/CustomTextarea';
+import { CustomTitle } from '@/components/CustomTitle';
+import { Uploader } from '@/components/DragAndDropUploader/Uploader';
+import { SERVICE_COMMISSION } from '@/constants/consts';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectAnnouncementData, setAnnouncementData } from '@/store/slices/announcement/announcementSlice';
 
 export default function CreateAnnouncement() {
   const router = useRouter();
@@ -30,12 +32,12 @@ export default function CreateAnnouncement() {
   const formik = useFormik({
     initialValues: {
       images: [],
-      name: "",
-      category: "",
-      filter: "",
-      price: "",
+      name: '',
+      category: '',
+      filter: '',
+      price: '',
       customFields: [],
-      description: ""
+      description: '',
     },
     validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
     onSubmit: async (data: IAnnouncementForm) => {
@@ -49,13 +51,16 @@ export default function CreateAnnouncement() {
         filterItem,
         categoryItem,
         customFields: data.customFields,
-        files: data.images
-      }
+        files: data.images,
+      };
 
-      dispatch(setAnnouncementData(formData))
-      router.push('/create-announcement/plan')
+      dispatch(setAnnouncementData(formData));
+      router.push('/create-announcement/plan');
     },
   });
+
+  const priceWithTax = getFinalPrice(formik.values.price, SERVICE_COMMISSION);
+  const isPriceTyped = Boolean(formik.values.price);
 
   const onSetImages = (images: File[], isChanging: boolean) => {
     if (isChanging) {
@@ -78,16 +83,16 @@ export default function CreateAnnouncement() {
       formik.setValues({
         images: announcementData.files,
         name: announcementData.title,
-        category: announcementData.categoryItem?.title || "",
-        filter: announcementData.filterItem?.title || "",
+        category: announcementData.categoryItem?.title || '',
+        filter: announcementData.filterItem?.title || '',
         customFields: announcementData.customFields,
         price: announcementData.price,
-        description: announcementData.description
+        description: announcementData.description,
       });
       getSubcategories(null, announcementData.categoryItem);
       getCustomFields(null, announcementData.filterItem);
     }
-  }
+  };
 
   const getCategories = async () => {
     const { data } = await getMainSearchCategories(null);
@@ -123,10 +128,10 @@ export default function CreateAnnouncement() {
     }
 
     if (selectedFilter && selectedFilter.customFields) {
-      const formattedCustomFields = selectedFilter.customFields.filter((field) => field.id !== "price");
-      setCustomFields(formattedCustomFields)
+      const formattedCustomFields = selectedFilter.customFields.filter((field) => field.id !== 'price');
+      setCustomFields(formattedCustomFields);
     }
-  }
+  };
 
   const renderCustomFields = () => {
     if (customFields.length) {
@@ -149,13 +154,13 @@ export default function CreateAnnouncement() {
                   const item = {
                     value: res,
                     optionId: option?.id,
-                    customFieldId: field.id
-                  }
+                    customFieldId: field.id,
+                  };
                   formik.setFieldValue(`customFields[${index}]`, item);
                 }}
               />
             </div>
-          )
+          );
         }
 
         return (
@@ -172,17 +177,17 @@ export default function CreateAnnouncement() {
                 const item = {
                   value: e.target.value,
                   optionId: 0,
-                  customFieldId: field.id
-                }
+                  customFieldId: field.id,
+                };
                 formik.setFieldValue(`customFields[${index}]`, item);
               }}
               className={styles.fieldInput}
             />
           </div>
-        )
-      })
+        );
+      });
     }
-  }
+  };
 
   return (
     <main>
@@ -233,32 +238,34 @@ export default function CreateAnnouncement() {
               handleChange={(res) => {
                 formik.setFieldValue('category', res);
                 if (formik.values.filter.length) {
-                  formik.setFieldValue('filter', "");
+                  formik.setFieldValue('filter', '');
                 }
                 getSubcategories(res);
               }}
             />
           </div>
-          {!!filters.length && <div className={styles.formField}>
-            <CustomParagraph as="b2" className={styles.fieldTitle}>
-              Выберите подкатегорию
-            </CustomParagraph>
-            <CustomSelect
-              options={filters}
-              label="title"
-              id="filter"
-              name="filter"
-              placeholder="Выберите подкатегорию"
-              value={formik.values.filter}
-              errorText={formik.errors.filter}
-              isError={!!formik.errors.filter}
-              handleChange={(res) => {
-                formik.setFieldValue('filter', res);
-                formik.setFieldValue('customFields', []);
-                getCustomFields(res as string);
-              }}
-            />
-          </div>}
+          {!!filters.length && (
+            <div className={styles.formField}>
+              <CustomParagraph as="b2" className={styles.fieldTitle}>
+                Выберите подкатегорию
+              </CustomParagraph>
+              <CustomSelect
+                options={filters}
+                label="title"
+                id="filter"
+                name="filter"
+                placeholder="Выберите подкатегорию"
+                value={formik.values.filter}
+                errorText={formik.errors.filter}
+                isError={!!formik.errors.filter}
+                handleChange={(res) => {
+                  formik.setFieldValue('filter', res);
+                  formik.setFieldValue('customFields', []);
+                  getCustomFields(res as string);
+                }}
+              />
+            </div>
+          )}
           {renderCustomFields()}
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>
@@ -280,6 +287,11 @@ export default function CreateAnnouncement() {
               }}
               className={styles.fieldInput}
             />
+            {isPriceTyped ? (
+              <CustomParagraph as="b3" className={styles.fieldSubtitle}>
+                Цена для покупателей <span>{priceWithTax}&nbsp;₽</span>
+              </CustomParagraph>
+            ) : null}
           </div>
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>
@@ -317,5 +329,5 @@ export default function CreateAnnouncement() {
         </form>
       </div>
     </main>
-  )
+  );
 }

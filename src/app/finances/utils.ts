@@ -1,7 +1,12 @@
 import { SERVICE_COMMISSION } from '@/constants/consts';
 
 export const getFinalPrice = (price: string | number, comissionConst: number, type = 'top-up'): number => {
-  const priceNum = Number(price);
+  let priceNum: number;
+  if (typeof price === 'string') {
+    priceNum = Number(price);
+  } else {
+    priceNum = price;
+  }
   const comission = priceNum * (comissionConst / 100);
   return type === 'top-up' ? priceNum + comission : priceNum - comission;
 };

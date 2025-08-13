@@ -150,6 +150,8 @@ export interface IAnnouncementInfo {
   purchaseStatus: boolean;
   status: string;
   title: string;
+  canEdit: boolean | null;
+  canBuy: boolean | null;
 }
 
 export interface IAnnouncementsParams {

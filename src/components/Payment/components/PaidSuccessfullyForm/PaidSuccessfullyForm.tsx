@@ -1,10 +1,13 @@
 
+import { useEffect } from 'react';
+
 import styles from './PaidSuccessfullyForm.module.scss';
+import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { resetPaymentPath, selectCurrentProduct, setIsPaymentPortal } from '@/store/slices/payments/paymentsSlice';
+import { resetPaymentPath, selectCurrentProduct, setCurrentProduct, setIsPaymentPortal } from '@/store/slices/payments/paymentsSlice';
 import { formatDeadline } from '@/utils/dates';
 
 import commonStyles from '@/components/Payment/payments-modals.module.scss';
@@ -14,6 +17,19 @@ const PaidSuccessfullyForm = () => {
   const product = useAppSelector(selectCurrentProduct);
 
   const productImageUrl = product?.image.split(',')[0];
+
+  useEffect(() => {
+    const fetchProductInfo = async () => {
+      try {
+        const data = await getAnnouncementInfo(String(product?.id));
+        dispatch(setCurrentProduct(data.data.data));
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    
+    fetchProductInfo();
+  }, []);
 
   const handleClick = () => {
     dispatch(setIsPaymentPortal(false));

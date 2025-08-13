@@ -15,6 +15,7 @@ import {
   IEditAnnouncementForm,
   IFilter,
 } from '@/app/create-announcement/types';
+import { getPriceWithTax } from '@/app/finances/utils';
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
@@ -65,7 +66,7 @@ export default function EditAnnouncement({ params }: IProps) {
         title: data.name,
         description: data.description,
         files: data.images,
-        price: Number(data.price),
+        price: getPriceWithTax(data.price),
         filterId: filterItem?.id,
         categoryId: categoryItem?.id,
         customFields: data.customFields,
@@ -74,6 +75,8 @@ export default function EditAnnouncement({ params }: IProps) {
       submitForm(formData);
     },
   });
+
+  const isPriceTyped = Boolean(formik.values.price);
 
   const onSetImages = (images: File[], isChanging: boolean) => {
     if (isChanging) {
@@ -383,6 +386,11 @@ export default function EditAnnouncement({ params }: IProps) {
               }}
               className={styles.fieldInput}
             />
+            {isPriceTyped && (
+              <CustomParagraph as="b3" className={styles.fieldSubtitle}>
+                Цена для покупателей <span>{getPriceWithTax(formik.values.price)}&nbsp;₽</span>
+              </CustomParagraph>
+            )}
           </div>
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>

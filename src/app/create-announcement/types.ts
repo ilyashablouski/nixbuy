@@ -26,7 +26,7 @@ export interface IFilter {
   FilterGroupsModel?: {
     description1: string | null;
     description2: string | null;
-  }
+  };
 }
 
 export interface ICustomFieldOption {
@@ -69,7 +69,7 @@ export interface IEditAnnouncement {
   files: File[];
   title: string;
   description: string;
-  price: number;
+  price: string;
   filterId?: number;
   categoryId?: number;
   customFields: ICustomField[];

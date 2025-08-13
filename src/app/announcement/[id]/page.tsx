@@ -1,4 +1,5 @@
 'use client';
+import classNames from 'classnames';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { SyntheticEvent, useContext, useEffect, useRef, useState } from 'react';
@@ -24,7 +25,7 @@ import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { selectCurrentChatId, setCurrentChatId, setIsDisputeStarted } from '@/store/slices/chat/chatSlice';
+import { selectCurrentChatId, selectIsMobileProductChatOpened, setCurrentChatId, setIsDisputeStarted, setIsMobileProductChatOpened } from '@/store/slices/chat/chatSlice';
 import {
   selectEndDateTimeFromServer,
   selectIsPurchaseProcess,
@@ -112,7 +113,7 @@ export default function Announcement({ params }: IProps) {
 
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
-  const [isChatOpen, setIsChatOpen] = useState(false);
+  const isMobileProductChatOpened = useAppSelector(selectIsMobileProductChatOpened);
 
   const [messages, setMessages] = useState<Message[]>([]);
 
@@ -145,9 +146,24 @@ export default function Announcement({ params }: IProps) {
     if (!isAuth) {
       dispatch(setIsAuthPortal(true));
     } else {
-      setIsChatOpen(true);
+      dispatch(setIsMobileProductChatOpened(true));
     }
   };
+
+  useEffect(() => {
+    if (isMobileProductChatOpened) {
+      document.body.style.overflow = 'hidden';
+      window.scrollTo({
+        top: 0,
+      });
+    } else {
+      document.body.style.overflow = 'auto';
+    }
+
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [isMobileProductChatOpened]);
 
   useEffect(() => {
     if (socket && currentChatId) {
@@ -408,7 +424,7 @@ export default function Announcement({ params }: IProps) {
   };
 
   const renderChatButton = () => {
-    if (isUserOwner || !userID || isChatOpen) return null;
+    if (isUserOwner || !userID || isMobileProductChatOpened) return null;
 
     return (
       <CustomButton type="button" className={styles.chatButton} onClick={handleChatBtn}>
@@ -416,6 +432,8 @@ export default function Announcement({ params }: IProps) {
       </CustomButton>
     );
   };
+
+  const isChatShown = userID && (isUserOwner && chatOwnerWithCustomer || !isUserOwner);
 
   if (!product) {
     return;
@@ -482,8 +500,11 @@ export default function Announcement({ params }: IProps) {
             {renderChatButton()}
           </div>
         </div>
-        {userID && !isChatOpen && (isUserOwner && chatOwnerWithCustomer || !isUserOwner) && (
-          <div className={styles.chatContainer}>
+        {isChatShown && (
+          <div className={classNames(styles.chatContainer,
+            { [styles.chatContainerMobileOpened]: isMobileProductChatOpened },
+            { [styles.chatContainerMobileClosed]: !isMobileProductChatOpened }
+          )}>
             <ChatMessagesForAnnouncements
               chat={{
                 id: (currentChatId as string) || (newCreatedChatId as string),
@@ -499,7 +520,7 @@ export default function Announcement({ params }: IProps) {
                 },
                 chatType: 'product_chat',
               }}
-              onBack={() => setIsChatOpen(false)}
+              onBack={() => dispatch(setIsMobileProductChatOpened(false))}
               sendMessage={sendMessage}
               timer={time}
               isPurchaseProcess={isPurchaseProcess}

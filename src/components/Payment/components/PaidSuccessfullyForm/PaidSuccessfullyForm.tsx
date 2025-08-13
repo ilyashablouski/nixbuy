@@ -3,7 +3,9 @@ import styles from './PaidSuccessfullyForm.module.scss';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
+import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { setIsMobileProductChatOpened } from '@/store/slices/chat/chatSlice';
 import { resetPaymentPath, selectCurrentProduct, setIsPaymentPortal } from '@/store/slices/payments/paymentsSlice';
 import { formatDeadline } from '@/utils/dates';
 
@@ -11,6 +13,8 @@ import commonStyles from '@/components/Payment/payments-modals.module.scss';
 
 const PaidSuccessfullyForm = () => {
   const dispatch = useAppDispatch();
+  const windowWidth = useWindowWidth();
+
   const product = useAppSelector(selectCurrentProduct);
 
   const productImageUrl = product?.image.split(',')[0];
@@ -18,6 +22,9 @@ const PaidSuccessfullyForm = () => {
   const handleClick = () => {
     dispatch(setIsPaymentPortal(false));
     dispatch(resetPaymentPath());
+    if (windowWidth && windowWidth < 768) {
+      dispatch(setIsMobileProductChatOpened(true));
+    }
   };
 
   return (

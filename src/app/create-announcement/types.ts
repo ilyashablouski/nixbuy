@@ -101,6 +101,11 @@ export interface IFilteredAnnouncement {
   pricingId: number | null;
   status: string;
   title: string;
+  promotionType: string;
+  isPinned: boolean;
+  isHighlighted: boolean;
+  isPromotionActive: boolean;
+  promotionTimeLeft: number;
 }
 
 interface IAnnouncementCustom {

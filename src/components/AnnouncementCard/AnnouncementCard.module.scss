@@ -8,6 +8,28 @@
   border: 1px solid $extra-border;
   border-radius: 20px;
   cursor: pointer;
+
+  &.cardPinned.cardHighlighted {
+    border: 1px solid $border-yellow;
+  }
+
+  &.cardHighlighted:not(.cardPinned) {
+    background: $extra-success;
+
+    .cardPrice, .cardTitle, .cardMarkTitle {
+      color: $text-primary-inv;
+    }
+
+    .cardInfoSeparator {
+      background: $text-primary-inv;
+    }
+  }
+}
+
+.cardImageWrapper {
+  position: relative;
+  display: inline-flex;
+  border-radius: 12px;
 }
 
 .cardImage {
@@ -18,11 +40,18 @@
   border-radius: 12px;
 }
 
+.cardPinIcon {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+}
+
+
 .cardTitle {
   margin: 0 0 4px;
   max-width: 252px;
-  overflow: hidden; 
-  white-space: nowrap; 
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 16px;
   line-height: 24px;

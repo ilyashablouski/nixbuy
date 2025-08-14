@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import styles from './CreateAnnouncement.module.scss';
 import { IAnnouncementForm, ICategoryItem, ICreateAnnouncement, ICustomField, IFilter } from './types';
 import { getCategoryInfo, getMainSearchCategories } from '@/api';
-import { getFinalPrice } from '@/app/finances/utils';
+import { getPriceWithTax } from '@/app/finances/utils';
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
@@ -16,7 +16,6 @@ import { CustomSelect } from '@/components/CustomSelect';
 import { CustomTextarea } from '@/components/CustomTextarea';
 import { CustomTitle } from '@/components/CustomTitle';
 import { Uploader } from '@/components/DragAndDropUploader/Uploader';
-import { SERVICE_COMMISSION } from '@/constants/consts';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectAnnouncementData, setAnnouncementData } from '@/store/slices/announcement/announcementSlice';
 
@@ -47,19 +46,20 @@ export default function CreateAnnouncement() {
       const formData: ICreateAnnouncement = {
         title: data.name,
         description: data.description,
-        price: data.price,
+        price: getPriceWithTax(data.price),
         filterItem,
         categoryItem,
         customFields: data.customFields,
         files: data.images,
       };
 
+      console.log('formData:', formData);
+
       dispatch(setAnnouncementData(formData));
       router.push('/create-announcement/plan');
     },
   });
 
-  const priceWithTax = getFinalPrice(formik.values.price, SERVICE_COMMISSION);
   const isPriceTyped = Boolean(formik.values.price);
 
   const onSetImages = (images: File[], isChanging: boolean) => {
@@ -287,11 +287,11 @@ export default function CreateAnnouncement() {
               }}
               className={styles.fieldInput}
             />
-            {isPriceTyped ? (
+            {isPriceTyped && (
               <CustomParagraph as="b3" className={styles.fieldSubtitle}>
-                Цена для покупателей <span>{priceWithTax}&nbsp;₽</span>
+                Цена для покупателей <span>{getPriceWithTax(formik.values.price)}&nbsp;₽</span>
               </CustomParagraph>
-            ) : null}
+            )}
           </div>
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>

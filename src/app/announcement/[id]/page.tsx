@@ -13,7 +13,6 @@ import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
 import { CreateMessagePayload, MessageTypeEnum } from '@/app/chat/types';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
-import { IAnnouncementInfo } from '@/app/create-announcement/types';
 import { SocketContext } from '@/app/wrapper';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
@@ -27,6 +26,7 @@ import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { selectCurrentChatId, selectIsMobileProductChatOpened, setCurrentChatId, setIsDisputeStarted, setIsMobileProductChatOpened } from '@/store/slices/chat/chatSlice';
 import {
+  selectCurrentProduct,
   selectEndDateTimeFromServer,
   selectIsPurchaseProcess,
   setCurrentProduct,
@@ -108,7 +108,7 @@ export default function Announcement({ params }: IProps) {
 
   const user = useAppSelector(authedUser);
   const router = useRouter();
-  const [product, setProduct] = useState<IAnnouncementInfo | null>(null);
+  const product = useAppSelector(selectCurrentProduct);
   const fullImage = useRef<HTMLImageElement | null>(null);
 
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
@@ -206,7 +206,6 @@ export default function Announcement({ params }: IProps) {
     try {
       const { id } = await params;
       const data = await getAnnouncementInfo(id);
-      setProduct(data.data.data);
       dispatch(setCurrentProduct(data.data.data));
     } catch (e) {
       console.log(e);
@@ -396,31 +395,34 @@ export default function Announcement({ params }: IProps) {
 
   const handleBuyProduct = () => {
     dispatch(setTotalPrice(product!.price));
-    dispatch(setCurrentProduct(product!));
     dispatch(setIsPaymentPortal(true));
   };
 
   const renderActionButton = () => {
     if (isUserOwner) {
-      return (
-        <CustomButton
-          type="button"
-          theme="outline2"
-          className={styles.btn}
-          onClick={() => {
-            router.push(`${product?.id}/edit`);
-          }}
-        >
-          Редактировать
-        </CustomButton>
-      );
+      if (product?.canEdit) {
+        return (
+          <CustomButton
+            type="button"
+            theme="outline2"
+            className={styles.btn}
+            onClick={() => {
+              router.push(`${product?.id}/edit`);
+            }}
+          >
+            Редактировать
+          </CustomButton>
+        );
+      }
+    } else {
+      if (product?.canBuy) {
+        return (
+          <CustomButton type="button" theme="tertiary" className={styles.btn} onClick={handleBuyProduct}>
+            Купить
+          </CustomButton>
+        );
+      }
     }
-
-    return (
-      <CustomButton type="button" theme="tertiary" className={styles.btn} onClick={handleBuyProduct}>
-        Купить
-      </CustomButton>
-    );
   };
 
   const renderChatButton = () => {

@@ -5,6 +5,8 @@ export const API_PATHS = {
   categories: (searchString?: string | null, isMain?: boolean) =>
     `v1/api/categories?isMain=${isMain}${searchString ? `&search=${searchString}` : ''}`,
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,
+  getSubcategoryFilters: (categoryId: number, filterId: number) => 
+    `v1/category-filters/category/${categoryId}/${filterId}`,
   payment: {
     getMethods: (operationType: string) => `v1/api/payment/methods/${operationType}`,
     topUp: (type: string) => `v1/api/payment/payment/create/${type}`,

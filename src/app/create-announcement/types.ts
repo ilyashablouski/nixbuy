@@ -44,6 +44,23 @@ export interface ICustomField {
   options?: ICustomFieldOption[];
 }
 
+export type TSubcategoryFilterType = "range" | "button";
+
+export interface ISubcategoryFilter {
+  categoryId: number;
+  description: string;
+  filterId: number;
+  id: number;
+  isActive: boolean;
+  maxValue: number | null;
+  minValue: number | null;
+  name: string;
+  options?: null;
+  sortOrder?: number | null;
+  type: TSubcategoryFilterType;
+  unit: string | null;
+}
+
 export interface IAnnouncementForm {
   images: File[];
   name: string;

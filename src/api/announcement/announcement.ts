@@ -1,16 +1,20 @@
-import { AxiosResponse } from "axios"
+import { AxiosResponse } from 'axios';
 
-import { API_PATHS } from "../API_PATHS"
-import { request } from "../utils"
-import { IAnnouncementsParams, ICreateAnnouncement, IEditAnnouncement } from "@/app/create-announcement/types"
+import { API_PATHS } from '../API_PATHS';
+import { request } from '../utils';
+import {
+  IAnnouncementsParams,
+  ICreateAnnouncement,
+  IEditAnnouncement,
+} from '@/app/create-announcement/types';
+import { getPriceWithTax } from '@/app/finances/utils';
 
 export const createAnnouncement = (
   data: ICreateAnnouncement,
   isFree: boolean,
   accessToken: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<AxiosResponse> => {
-
   const filterId = data.filterItem?.id && String(data.filterItem.id);
   const categoryId = String(data.categoryItem?.id);
   const customFields = JSON.stringify(data.customFields.map((field) => ({ ...field, value: 0 })));
@@ -18,21 +22,21 @@ export const createAnnouncement = (
 
   const formData = new FormData();
 
-  formData.append("title", data.title);
-  formData.append("description", data.description);
-  formData.append("price", data.price);
+  formData.append('title', data.title);
+  formData.append('description', data.description);
+  formData.append('price', getPriceWithTax(data.price));
   if (filterId) {
-    formData.append("filterId", filterId);
+    formData.append('filterId', filterId);
   }
-  formData.append("categoryId", categoryId);
-  formData.append("customFields", customFields);
+  formData.append('categoryId', categoryId);
+  formData.append('customFields', customFields);
   if (pricingId) {
-    formData.append("pricingId", pricingId);
+    formData.append('pricingId', pricingId);
   }
 
   data.files.forEach((file) => {
-    formData.append("files", file);
-  })
+    formData.append('files', file);
+  });
 
   const url = isFree ? API_PATHS.announcement.createFree : API_PATHS.announcement.createPaid;
 
@@ -42,41 +46,48 @@ export const createAnnouncement = (
     data: formData,
     signal,
     headers: {
-      Authorization: `Bearer ${accessToken}`
-    }
-  })
-}
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};
 
-export const createPaidAnnouncement = (data: ICreateAnnouncement, signal?: AbortSignal): Promise<AxiosResponse<any>> => {
+export const createPaidAnnouncement = (
+  data: ICreateAnnouncement,
+  signal?: AbortSignal,
+): Promise<AxiosResponse<any>> => {
   return request({
     method: 'POST',
     url: API_PATHS.announcement.createPaid,
     data,
-    signal
-  })
-}
+    signal,
+  });
+};
 
-export const editAnnouncement = (data: IEditAnnouncement, accessToken: string, signal?: AbortSignal): Promise<AxiosResponse> => {
+export const editAnnouncement = (
+  data: IEditAnnouncement,
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<AxiosResponse> => {
   const customFieldsString = JSON.stringify(data.customFields);
   const formData = new FormData();
 
-  formData.append("id", `${data.id}`);
-  formData.append("title", data.title);
-  formData.append("description", data.description);
-  formData.append("price", `${data.price}`);
+  formData.append('id', `${data.id}`);
+  formData.append('title', data.title);
+  formData.append('description', data.description);
+  formData.append('price', `${getPriceWithTax(data.price)}`);
   if (data.filterId) {
-    formData.append("filterId", `${data.filterId}`);
+    formData.append('filterId', `${data.filterId}`);
   }
   if (data.categoryId) {
-    formData.append("categoryId", `${data.categoryId}`);
+    formData.append('categoryId', `${data.categoryId}`);
   }
-  formData.append("customFieldsString", customFieldsString);
+  formData.append('customFieldsString', customFieldsString);
 
   data.files.forEach((file) => {
-    formData.append("files", file);
-  })
+    formData.append('files', file);
+  });
 
-  formData.append("replaceAllImages", "true");
+  formData.append('replaceAllImages', 'true');
 
   return request({
     method: 'PUT',
@@ -84,26 +95,26 @@ export const editAnnouncement = (data: IEditAnnouncement, accessToken: string, s
     data: formData,
     signal,
     headers: {
-      Authorization: `Bearer ${accessToken}`
-    }
-  })
-}
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};
 
 export const getAnnouncementInfo = (id: string, signal?: AbortSignal): Promise<AxiosResponse> => {
   return request({
     method: 'GET',
     url: API_PATHS.announcement.getById(id),
-    signal
-  })
-}
+    signal,
+  });
+};
 
 export const getAnnouncements = (params: IAnnouncementsParams, signal?: AbortSignal) => {
   return request({
     method: 'GET',
     url: API_PATHS.announcement.getAll(params),
-    signal
-  })
-}
+    signal,
+  });
+};
 
 export const buyAnnouncement = (data: { productId: number }, accessToken: string, signal?: AbortSignal) => {
   return request({
@@ -112,14 +123,15 @@ export const buyAnnouncement = (data: { productId: number }, accessToken: string
     data,
     signal,
     headers: {
-      Authorization: `Bearer ${accessToken}`
-    }
-  })
-}
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};
 
 export const confirmAnnouncementPurchaseData = (
-  data: { productId: number, customerId: number, purchaseId: number }, 
-  accessToken: string, signal?: AbortSignal
+  data: { productId: number; customerId: number; purchaseId: number },
+  accessToken: string,
+  signal?: AbortSignal,
 ) => {
   return request({
     method: 'POST',
@@ -127,14 +139,15 @@ export const confirmAnnouncementPurchaseData = (
     data,
     signal,
     headers: {
-      Authorization: `Bearer ${accessToken}`
-    }
-  })
-}
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};
 
 export const confirmAnnouncementPayment = (
-  data: { productId: number, sellerId: number, purchaseId: number }, 
-  accessToken: string, signal?: AbortSignal
+  data: { productId: number; sellerId: number; purchaseId: number },
+  accessToken: string,
+  signal?: AbortSignal,
 ) => {
   return request({
     method: 'POST',
@@ -142,7 +155,7 @@ export const confirmAnnouncementPayment = (
     data,
     signal,
     headers: {
-      Authorization: `Bearer ${accessToken}`
-    }
-  })
-}
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};

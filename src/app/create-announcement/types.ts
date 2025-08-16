@@ -55,7 +55,7 @@ export interface ISubcategoryFilter {
   maxValue: number | null;
   minValue: number | null;
   name: string;
-  options?: null;
+  options?: string | null;
   sortOrder?: number | null;
   type: TSubcategoryFilterType;
   unit: string | null;
@@ -67,6 +67,7 @@ export interface IAnnouncementForm {
   category: string;
   filter: string;
   customFields: IAnnouncementCustom[];
+  filterValues: IAnnouncementSubcategoryFilters;
   price: string;
   description: string;
 }
@@ -100,6 +101,7 @@ export interface ICreateAnnouncement {
   filterItem?: IFilter;
   categoryItem?: ICategoryItem;
   customFields: IAnnouncementCustom[];
+  filterValues: IAnnouncementSubcategoryFilters;
   files: File[];
 }
 
@@ -129,6 +131,21 @@ interface IAnnouncementCustom {
   value: string;
   optionId: number;
   customFieldId?: number;
+}
+
+interface IAnnouncementSubcategoryFilters {
+  button?: {
+    categoryFilterId?: number;
+    label?: string;
+    stringValue?: string;
+  };
+  ranges?: {
+    categoryFilterId?: number;
+    label?: string;
+    numberValue?: number;
+    minValue?: number;
+    maxValue?: string;
+  }[]
 }
 
 export interface IPlanOption {

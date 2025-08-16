@@ -14,6 +14,33 @@ export const createAnnouncement = (
   const filterId = data.filterItem?.id && String(data.filterItem.id);
   const categoryId = String(data.categoryItem?.id);
   const customFields = JSON.stringify(data.customFields.map((field) => ({ ...field, value: 0 })));
+
+  const filterValues = [];
+
+  if (data.filterValues.button?.categoryFilterId) {
+    const buttonItem = {
+      categoryFilterId: data.filterValues.button?.categoryFilterId,
+      stringValue: data.filterValues.button?.stringValue,
+    }
+
+    filterValues.push(buttonItem);
+  }
+
+  if (data.filterValues.ranges?.length) {
+    const rangesItems = data.filterValues.ranges.map((range) => ({
+      categoryFilterId: range.categoryFilterId,
+      numberValue: range.numberValue,
+      // minValue: range.minValue,
+      // maxValue: Number(range.maxValue),
+    }))
+
+  console.log(data.filterValues)
+
+    filterValues.push(...rangesItems);
+  }
+
+  console.log(filterValues)
+
   const pricingId = data?.pricingId && String(data?.pricingId);
 
   const formData = new FormData();
@@ -26,6 +53,9 @@ export const createAnnouncement = (
   }
   formData.append("categoryId", categoryId);
   formData.append("customFields", customFields);
+  if (filterValues.length) {
+    formData.append("filterValues", JSON.stringify(filterValues));
+  }
   if (pricingId) {
     formData.append("pricingId", pricingId);
   }
@@ -118,7 +148,7 @@ export const buyAnnouncement = (data: { productId: number }, accessToken: string
 }
 
 export const confirmAnnouncementPurchaseData = (
-  data: { productId: number, customerId: number, purchaseId: number }, 
+  data: { productId: number, customerId: number, purchaseId: number },
   accessToken: string, signal?: AbortSignal
 ) => {
   return request({
@@ -133,7 +163,7 @@ export const confirmAnnouncementPurchaseData = (
 }
 
 export const confirmAnnouncementPayment = (
-  data: { productId: number, sellerId: number, purchaseId: number }, 
+  data: { productId: number, sellerId: number, purchaseId: number },
   accessToken: string, signal?: AbortSignal
 ) => {
   return request({

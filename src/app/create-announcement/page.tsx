@@ -27,8 +27,8 @@ export default function CreateAnnouncement() {
   const [categories, setCategories] = useState<ICategoryItem[]>([]);
   const [currentCategory, setCurrentCategory] = useState<ICategoryItem | null>(null);
 
-  const [subcategoryButtons, setSubcategoryButtons] = useState<ISubcategoryFilter[]>([]);
-  const [chosenSubcategoryBtn, setChosenSubcategoryBtn] = useState<number | null>(null);
+  const [subcategoryButtons, setSubcategoryButtons] = useState<ISubcategoryFilter | null>(null);
+  const [chosenSubcategoryBtn, setChosenSubcategoryBtn] = useState<string | null>(null);
 
   const [subcategoryRanges, setSubcategoryRanges] = useState<ISubcategoryFilter[]>([]);
 
@@ -45,6 +45,10 @@ export default function CreateAnnouncement() {
       filter: '',
       price: '',
       customFields: [],
+      filterValues: {
+        button: {},
+        ranges: []
+      },
       description: '',
     },
     validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
@@ -52,6 +56,7 @@ export default function CreateAnnouncement() {
       const categoryItem = categories.find((cat) => cat.title === data.category);
       const filterItem = filters.find((filter) => filter.title === data.filter);
 
+      console.log(data);
       const formData: ICreateAnnouncement = {
         title: data.name,
         description: data.description,
@@ -59,6 +64,7 @@ export default function CreateAnnouncement() {
         filterItem,
         categoryItem,
         customFields: data.customFields,
+        filterValues: data.filterValues,
         files: data.images,
       };
 
@@ -86,6 +92,9 @@ export default function CreateAnnouncement() {
 
   const setForm = () => {
     if (announcementData) {
+      if (announcementData.filterValues?.button?.stringValue) {
+        setChosenSubcategoryBtn(announcementData.filterValues?.button?.stringValue)
+      }
       formik.setFieldValue('images', announcementData.files);
       formik.setValues({
         images: announcementData.files,
@@ -93,11 +102,13 @@ export default function CreateAnnouncement() {
         category: announcementData.categoryItem?.title || '',
         filter: announcementData.filterItem?.title || '',
         customFields: announcementData.customFields,
+        filterValues: announcementData.filterValues,
         price: announcementData.price,
         description: announcementData.description,
       });
       getSubcategories(null, announcementData.categoryItem);
       getCustomFields(null, announcementData.filterItem);
+      getSubFilters(null, announcementData.filterItem);
     }
   };
 
@@ -110,7 +121,7 @@ export default function CreateAnnouncement() {
   const getSubcategories = async (value: string | number | null, item?: ICategoryItem) => {
     setFilters([]);
     setCustomFields([]);
-    setSubcategoryButtons([]);
+    setSubcategoryButtons(null);
     setSubcategoryRanges([]);
 
     let category = null;
@@ -201,7 +212,7 @@ export default function CreateAnnouncement() {
   };
 
   const getSubFilters = async (filter: string | null, item?: IFilter) => {
-    setSubcategoryButtons([]);
+    setSubcategoryButtons(null);
     setSubcategoryRanges([]);
 
     let selectedFilter = null;
@@ -212,49 +223,70 @@ export default function CreateAnnouncement() {
       selectedFilter = item;
     }
 
-    if (currentCategory && selectedFilter) {
+    const category = currentCategory || announcementData?.categoryItem;
+
+    if (category && selectedFilter) {
       try {
         const {
           data: { accessToken },
         } = await getServerToken();
 
-        const { data } = await getSubcategoryFilters(currentCategory?.id, selectedFilter.id, accessToken);
+        const { data } = await getSubcategoryFilters(category?.id, selectedFilter.id, accessToken);
 
-        const buttons = data.filter((item) => item.type === "button");
+        const buttons = data.find((item) => item.type === "button");
         const ranges = data.filter((item) => item.type === "range");
+        if (buttons) {
+          setSubcategoryButtons(buttons);
+        }
 
-        setSubcategoryButtons(buttons);
-        setSubcategoryRanges(ranges);
+        if (ranges.length) {
+          setSubcategoryRanges(ranges);
+        }
       } catch (e) {
         console.error(e);
       }
     }
   }
 
-  const chooseSubcategoryBtn = (buttonId: number) => {
-    if (chosenSubcategoryBtn === buttonId) {
+  const chooseSubcategoryBtn = (buttonValue: string) => {
+    if (chosenSubcategoryBtn === buttonValue) {
       setChosenSubcategoryBtn(null);
     } else {
-      setChosenSubcategoryBtn(buttonId);
+      setChosenSubcategoryBtn(buttonValue);
     }
   }
+
+  useEffect(() => {
+    if (chosenSubcategoryBtn) {
+      const item = {
+        label: subcategoryButtons?.name,
+        categoryFilterId: subcategoryButtons?.id,
+        stringValue: chosenSubcategoryBtn
+      }
+      formik.setFieldValue(`filterValues["button"]`, item);
+    } else {
+      formik.setFieldValue(`filterValues["button"]`, {});
+    }
+  }, [chosenSubcategoryBtn])
 
   const renderSubFilters = () => {
 
     return (
       <>
-        {!!subcategoryButtons.length && (
+        {subcategoryButtons && (
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>
-              {subcategoryButtons[0].unit}
+              {subcategoryButtons.name}
             </CustomParagraph>
             <div className={styles.chipsContainer}>
-              {subcategoryButtons.map((button) => (
+              {subcategoryButtons?.options?.split(", ").map((button) => (
                 <FilterChip
-                  key={button.id}
-                  title={button.name}
-                  onClickFilter={() => chooseSubcategoryBtn(button.id)}
-                  isActive={chosenSubcategoryBtn === button.id}
+                  key={button}
+                  title={button}
+                  onClickFilter={() => {
+                    chooseSubcategoryBtn(button);
+                  }}
+                  isActive={chosenSubcategoryBtn === button}
                 />
               ))}
             </div>
@@ -262,21 +294,33 @@ export default function CreateAnnouncement() {
         )}
         {!!subcategoryRanges.length && (
           <div className={styles.rangesContainer}>
-            {subcategoryRanges.map((range) => (
+            {subcategoryRanges.map((range, index) => (
               <div key={range.id} className={classNames(styles.formFieldShort, styles.formField)}>
                 <CustomParagraph as="b2" className={styles.fieldTitle}>
                   {range.name}
                 </CustomParagraph>
                 <CustomInput
-                  // id="price"
-                  // name="price"
+                  id={subcategoryRanges[index].name}
+                  name={subcategoryRanges[index].name}
                   placeholder={`От ${range.minValue || 0} до ${range.maxValue || 0}`}
                   theme="valueMoney"
                   type="number"
                   min={range.minValue!}
                   max={`${range.maxValue!}`}
-                  value={""}
-                  onChange={() => { }}
+                  value={formik?.values?.filterValues?.ranges![index]?.numberValue || ''}
+                  onChange={(e) => {
+                    const item = {
+                      label: range.name,
+                      categoryFilterId: range.id,
+                      numberValue: e.target.value
+                    }
+                    if (!!e.target.value.length) {
+                      formik.setFieldValue(`filterValues["ranges"][${index}]`, item);
+                    } else {
+                      const newRanges = formik?.values?.filterValues?.ranges?.filter((formRange) => formRange.label !== item.label);
+                      formik.setFieldValue(`filterValues["ranges"]`, newRanges);
+                    }
+                  }}
                   className={styles.fieldInput}
                 />
               </div>

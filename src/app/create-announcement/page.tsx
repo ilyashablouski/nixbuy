@@ -46,15 +46,13 @@ export default function CreateAnnouncement() {
       const formData: ICreateAnnouncement = {
         title: data.name,
         description: data.description,
-        price: getPriceWithTax(data.price),
+        price: data.price,
         filterItem,
         categoryItem,
         customFields: data.customFields,
         files: data.images,
       };
-
-      console.log('formData:', formData);
-
+      
       dispatch(setAnnouncementData(formData));
       router.push('/create-announcement/plan');
     },

@@ -1,6 +1,11 @@
+import { TPaymentTypes } from '@/app/finances/types';
 import { SERVICE_COMMISSION } from '@/constants/consts';
 
-export const getFinalPrice = (price: string | number, comissionConst: number, type = 'top-up'): number => {
+export const getFinalPrice = (
+  price: string | number,
+  comissionConst: number,
+  type: TPaymentTypes = 'top-up',
+): number => {
   let priceNum: number;
   if (typeof price === 'string') {
     priceNum = Number(price);
@@ -11,5 +16,5 @@ export const getFinalPrice = (price: string | number, comissionConst: number, ty
   return type === 'top-up' ? priceNum + comission : priceNum - comission;
 };
 
-export const getPriceWithTax = (rawPrice: string | number) =>
-  getFinalPrice(rawPrice, SERVICE_COMMISSION).toFixed().toString();
+export const getPriceWithTax = (rawPrice: string | number, type: TPaymentTypes = 'top-up') =>
+  getFinalPrice(rawPrice, SERVICE_COMMISSION, type).toFixed().toString();

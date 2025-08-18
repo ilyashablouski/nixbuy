@@ -348,9 +348,17 @@ export default function Announcement({ params }: IProps) {
       }
     };
 
-    const handleNewMessage = (payload: CreateMessagePayload) => {
-      if (payload.ok && payload.data.chat.id) {
-        socket.emit(SubscribeEventEnum.GetChat, { chatId: payload.data.chat.id });
+    const handleNewMessage = (payload: any) => {
+      console.log('[ANNOUNCEMENT] Received message payload:', payload);
+      
+      // Handle both structures for chat ID
+      const chatId = payload.data?.chat?.id || payload.data?.chatId;
+      
+      if (payload.ok && chatId) {
+        console.log('[ANNOUNCEMENT] Emitting GetChat for chatId:', chatId);
+        socket.emit(SubscribeEventEnum.GetChat, { chatId });
+      } else {
+        console.warn('[ANNOUNCEMENT] Invalid message payload or missing chat ID:', payload);
       }
     };
 
@@ -360,6 +368,7 @@ export default function Announcement({ params }: IProps) {
 
     socket.on(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
     socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+    socket.on(EmitEventEnum.NewMessage, handleNewMessage);
     socket.on(SubscribeEventEnum.GetChats, handleChatsResponse);
     socket.on(EmitEventEnum.GetChat, handleChatData);
     socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
@@ -367,6 +376,7 @@ export default function Announcement({ params }: IProps) {
     return () => {
       socket.off(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
       socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.off(EmitEventEnum.NewMessage, handleNewMessage);
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
       socket.off(EmitEventEnum.GetChat, handleChatData);
       socket.off(EmitEventEnum.NewChatConversation, handleChatCreated);

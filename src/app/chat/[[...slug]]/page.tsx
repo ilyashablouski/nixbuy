@@ -31,7 +31,7 @@ export default function Chat({ params }: IProps) {
 
   const getSlug = async () => {
     const { slug } = await params;
-    if (slug[0]) {
+    if (slug && slug[0]) {
       setActiveChatId(slug[0]);
     }
   }

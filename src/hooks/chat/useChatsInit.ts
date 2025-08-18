@@ -88,6 +88,13 @@ const useChatsInit = () => {
             );
           }
         });
+
+        // Global handler for new messages to update chat list
+        socket.on(EmitEventEnum.NewMessage, (payload: any) => {
+          console.log('[CHATS-INIT] Received new message globally:', payload);
+          // Re-fetch chats to update last messages and unread counts
+          socket.emit(SubscribeEventEnum.GetChats);
+        });
       });
     };
 
@@ -98,6 +105,7 @@ const useChatsInit = () => {
         // socket.off('connect');
         // socket.off(SubscribeEventEnum.GetChats);
         // socket.off(EmitEventEnum.ChangeOnline);
+        socket.off(EmitEventEnum.NewMessage);
       }
     };
 

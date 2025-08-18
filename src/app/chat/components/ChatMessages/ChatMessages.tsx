@@ -24,7 +24,6 @@ import { selectUser } from '@/store/slices/user/userSlice';
 import type {
   ExtendedChatMessagesProps,
   GetMessagesPayload,
-  CreateMessagePayload,
 } from '../../types';
 
 const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessagesProps) => {

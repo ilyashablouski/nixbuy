@@ -11,7 +11,7 @@ import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { getMyPurchases, getMySales } from '@/api/products/products';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
-import { CreateMessagePayload, MessageTypeEnum } from '@/app/chat/types';
+import { MessageTypeEnum } from '@/app/chat/types';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { SocketContext } from '@/app/wrapper';
 import { CustomButton } from '@/components/CustomButton';

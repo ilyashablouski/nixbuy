@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { memo, useContext, useEffect, useRef, useState } from 'react';
+import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './MesageList.module.scss';
@@ -9,7 +9,10 @@ import { MessageTypeEnum, SystemMessageActionEnum } from '../../types';
 import { downloadFile } from '../../utils/prepareFiles';
 import { TWO_DIGIT } from '../constants';
 import { getServerToken } from '@/api';
-import { confirmAnnouncementPayment, confirmAnnouncementPurchaseData } from '@/api/announcement/announcement';
+import {
+  confirmAnnouncementPayment,
+  confirmAnnouncementPurchaseData,
+} from '@/api/announcement/announcement';
 import { EmitEventEnum } from '@/app/api/chat/events';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { SocketContext } from '@/app/wrapper';
@@ -21,21 +24,20 @@ import { Portal } from '@/components/Portal';
 import { ReviewModal } from '@/components/ReviewModal';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch } from '@/store/hooks/hooks';
-import { setEndDateTimeFromServer, setIsConfirmPurchaseTimerStarted } from '@/store/slices/payments/paymentsSlice';
+import {
+  setEndDateTimeFromServer,
+  setIsConfirmPurchaseTimerStarted,
+} from '@/store/slices/payments/paymentsSlice';
 
 import type { Message, MessageActionData, MessagesListProps } from '../../types';
 
 const MessagesList = memo(
-  ({ messages, chatId }: MessagesListProps) => {
+  ({ messages, chatId, containerRef }: MessagesListProps) => {
     const socket = useContext(SocketContext);
     const [reviewOpened, setReviewOpened] = useState(false);
     const [reviewProductId, setReviewProductId] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
     const [userID, setUserID] = useState<string | null>(null);
-
-    const messagesEndRef = useRef<HTMLDivElement | null>(null);
-    const messagesContainerRef = useRef<HTMLDivElement | null>(null);
-    const prevMessagesLength = useRef(messages.length);
 
     const dispatch = useAppDispatch();
 
@@ -51,15 +53,6 @@ const MessagesList = memo(
       fetchUserID();
     }, []);
 
-    useEffect(() => {
-      if (messages.length > prevMessagesLength.current) {
-        if (messagesContainerRef.current) {
-          messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
-        }
-      }
-      prevMessagesLength.current = messages.length;
-    }, [messages]);
-
     if (!userID) {
       return null;
     }
@@ -74,12 +67,12 @@ const MessagesList = memo(
           <Image
             width={200}
             height={134}
-            src={fileUrl || ""}
-            alt={fileName || ""}
+            src={fileUrl || ''}
+            alt={fileName || ''}
             className={styles.imageFile}
             onClick={() => downloadFile(fileUrl!, fileName!)}
           />
-        )
+        );
       } else if (messageType === MessageTypeEnum.DOCUMENT || messageType === MessageTypeEnum.VIDEO) {
         return (
           <FileMessage
@@ -88,9 +81,9 @@ const MessagesList = memo(
             onClick={() => downloadFile(fileUrl!, fileName!)}
             className={styles.fileMessage}
           />
-        )
+        );
       } else if (messageType === MessageTypeEnum.VOICE) {
-        return <AudioPlayer audioSrc={message.fileUrl!} recordingTime={message.duration!} />
+        return <AudioPlayer audioSrc={message.fileUrl!} recordingTime={message.duration!} />;
       } else {
         return (
           <FileMessage
@@ -98,12 +91,16 @@ const MessagesList = memo(
             fileName={fileName!}
             onClick={() => downloadFile(fileUrl!, fileName!)}
           />
-        )
+        );
       }
-    }
+    };
 
     const renderConfirmDataBtn = (message: Message) => {
-      if (message.actionType && message.actionData && message.actionType === SystemMessageActionEnum.CONFIRM_DATA) {
+      if (
+        message.actionType &&
+        message.actionData &&
+        message.actionType === SystemMessageActionEnum.CONFIRM_DATA
+      ) {
         return (
           <CustomButton
             type="button"
@@ -114,12 +111,16 @@ const MessagesList = memo(
           >
             {message.buttonText}
           </CustomButton>
-        )
+        );
       }
-    }
+    };
 
     const renderConfirmPaymentBtn = (message: Message) => {
-      if (message.actionType && message.actionData && message.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT) {
+      if (
+        message.actionType &&
+        message.actionData &&
+        message.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT
+      ) {
         return (
           <CustomButton
             type="button"
@@ -130,12 +131,16 @@ const MessagesList = memo(
           >
             {message.buttonText}
           </CustomButton>
-        )
+        );
       }
-    }
+    };
 
     const renderLeaveReviewBtn = (message: Message) => {
-      if (message.actionType && message.actionData && message.actionType === SystemMessageActionEnum.LEAVE_REVIEW) {
+      if (
+        message.actionType &&
+        message.actionData &&
+        message.actionType === SystemMessageActionEnum.LEAVE_REVIEW
+      ) {
         return (
           <CustomButton
             type="button"
@@ -146,14 +151,14 @@ const MessagesList = memo(
           >
             {message.buttonText}
           </CustomButton>
-        )
+        );
       }
-    }
+    };
 
     const openReviewModal = (productId: number) => {
       setReviewProductId(productId);
       setReviewOpened(true);
-    }
+    };
 
     const handleConfirmData = async (actionData: MessageActionData) => {
       //Confirm data by seller
@@ -164,21 +169,17 @@ const MessagesList = memo(
         } = await getServerToken();
 
         const { productId, customerId, purchaseId } = actionData;
-        await confirmAnnouncementPurchaseData(
-          { productId, customerId, purchaseId },
-          accessToken
-        );
+        await confirmAnnouncementPurchaseData({ productId, customerId, purchaseId }, accessToken);
         dispatch(setIsConfirmPurchaseTimerStarted(true));
 
         if (socket) {
           socket.emit(EmitEventEnum.GetChat, { chatId });
         }
-
       } catch (e) {
         toast.error(RESPONSE_MESSAGES.unknownError);
         console.error(RESPONSE_MESSAGES.unknownError, e);
       }
-    }
+    };
 
     const handleConfirmPayment = async (actionData: MessageActionData) => {
       // Confirm payment by buyer
@@ -189,25 +190,21 @@ const MessagesList = memo(
         } = await getServerToken();
 
         const { productId, sellerId, purchaseId } = actionData;
-        await confirmAnnouncementPayment(
-          { productId, sellerId, purchaseId },
-          accessToken
-        );
+        await confirmAnnouncementPayment({ productId, sellerId, purchaseId }, accessToken);
         dispatch(setIsConfirmPurchaseTimerStarted(false));
         dispatch(setEndDateTimeFromServer(null));
 
         if (socket) {
           socket.emit(EmitEventEnum.GetChat, { chatId });
         }
-
       } catch (e) {
         toast.error(RESPONSE_MESSAGES.unknownError);
         console.error(RESPONSE_MESSAGES.unknownError, e);
       }
-    }
+    };
 
     return (
-      <div className={styles.messages} ref={messagesContainerRef}>
+      <div className={styles.messages} ref={containerRef}>
         {messages
           .slice()
           .reverse()
@@ -218,20 +215,22 @@ const MessagesList = memo(
             return (
               <div
                 key={`${msg.id}-${msg.createdAt}-${index}`} // Уникальный ключ
-                className={`${styles.message_wrapper} ${isSystemMessage
-                  ? styles.system_message_wrapper
-                  : isOwnMessage
-                    ? styles.my_message_wrapper
-                    : styles.other_message_wrapper
-                  }`}
+                className={`${styles.message_wrapper} ${
+                  isSystemMessage
+                    ? styles.system_message_wrapper
+                    : isOwnMessage
+                      ? styles.my_message_wrapper
+                      : styles.other_message_wrapper
+                }`}
               >
                 <div
-                  className={`${styles.message} ${isSystemMessage
-                    ? styles.system_message
-                    : isOwnMessage
-                      ? styles.my_message
-                      : styles.other_message
-                    }`}
+                  className={`${styles.message} ${
+                    isSystemMessage
+                      ? styles.system_message
+                      : isOwnMessage
+                        ? styles.my_message
+                        : styles.other_message
+                  }`}
                 >
                   {isSystemMessage && (
                     <div className={styles.system_message_wrapper}>
@@ -241,9 +240,15 @@ const MessagesList = memo(
                   )}
                   {isSystemMessage ? (
                     <>
-                      {!msg.systemTitle && !msg.systemMessage && <div className={styles.system_message_main}>{msg.text}</div>}
-                      {msg.systemTitle && <div className={styles.system_message_main}>{msg.systemTitle}</div>}
-                      {msg.systemMessage && <div className={styles.system_message_secondary}>{msg.systemMessage}</div>}
+                      {!msg.systemTitle && !msg.systemMessage && (
+                        <div className={styles.system_message_main}>{msg.text}</div>
+                      )}
+                      {msg.systemTitle && (
+                        <div className={styles.system_message_main}>{msg.systemTitle}</div>
+                      )}
+                      {msg.systemMessage && (
+                        <div className={styles.system_message_secondary}>{msg.systemMessage}</div>
+                      )}
                       {renderConfirmDataBtn(msg)}
                       {renderConfirmPaymentBtn(msg)}
                       {renderLeaveReviewBtn(msg)}
@@ -273,14 +278,10 @@ const MessagesList = memo(
               </div>
             );
           })}
-        <div ref={messagesEndRef} />
         {reviewOpened && (
           <Portal>
             <BackgroundSubstrate className={styles.modalBg}>
-              <ReviewModal
-                onClose={() => setReviewOpened(false)}
-                productId={reviewProductId}
-              />
+              <ReviewModal onClose={() => setReviewOpened(false)} productId={reviewProductId} />
             </BackgroundSubstrate>
           </Portal>
         )}

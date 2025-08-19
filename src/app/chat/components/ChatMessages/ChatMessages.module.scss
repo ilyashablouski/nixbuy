@@ -32,23 +32,23 @@
       background: none;
     }
 
-    height: calc(100vh - 64px); // Учитываем высоту основного хедера (64px)
-    padding-top: 64px; // Отступ сверху для основного хедера
-
     .chat_header {
       position: fixed;
       top: 64px;
       left: 0;
       right: 0;
       z-index: 2;
-      background: $bg-background; // Предполагаемый фон для соответствия
-      height: 64px; // Высота ChatHeader на < 768px
+      background: $bg-background;
+      height: 80px;
       box-sizing: border-box;
     }
 
     .messages_list {
+      position: relative;
+      margin-top: 80px;
+      margin-bottom: 124px;
       flex: 1;
-      padding: 0px 10px 60px;
+      padding: 0 10px;
     }
 
     .input_area {
@@ -63,14 +63,6 @@
     }
   }
 
-  @media (width: 768px) {
-    height: 556px;
-    .messages_list {
-      padding: 0px;
-    }
-    padding: 0px;
-  }
-
   .header {
     font-size: 0.875rem;
     padding-bottom: 0.5rem;
@@ -81,8 +73,6 @@
   }
 
   @media (max-width: 480px) {
-    height: calc(100vh - 64px); // Учитываем высоту основного хедера (64px)
-    padding-top: 64px; // Отступ сверху для основного хедера
 
     .chat_header {
       position: fixed;
@@ -91,13 +81,12 @@
       right: 0;
       z-index: 2;
       background: $bg-background; // Предполагаемый фон для соответствия
-      height: 64px; // Высота ChatHeader на < 480px (из стилей)
       box-sizing: border-box;
     }
 
     .messages_list {
-      flex: 1;
-      padding: 30px 10px 0px;
+      margin-top: 84px;
+      margin-bottom: 120px;
     }
 
     .input_area {

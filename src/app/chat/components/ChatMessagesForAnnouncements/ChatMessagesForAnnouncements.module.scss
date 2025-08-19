@@ -8,7 +8,7 @@
 
   .messages_list {
     flex: 1;
-    padding: 0px;
+    padding: 0;
     background: $bg-background;
     border-left: 1px solid rgba(#ffff, 12%);
     border-right: 1px solid rgba(#ffff, 12%);
@@ -41,10 +41,9 @@
       margin: 15px;
     }
   }
-  
+
   @media (max-width: 768px) {
     height: 100vh; // Полная высота экрана
-    padding-top: 0; // Убираем отступ, так как хедер фиксированный
 
     .chat_header {
       position: fixed;
@@ -53,7 +52,7 @@
       right: 0;
       z-index: 1;
       background: $bg-background;
-      height: 64px;
+      height: 80px;
       box-sizing: border-box;
       font-size: 0.875rem;
       padding-bottom: 0.5rem;
@@ -61,14 +60,9 @@
     }
 
     .messages_list {
-      position: absolute; // Фиксируем положение
-      top: 64px; // Под хедером
-
-      left: 0;
-      right: 0;
-      padding: 0 10px;
-      overflow-y: auto; // Включаем прокрутку для сообщений
-      -webkit-overflow-scrolling: touch; // Плавная прокрутка на мобильных
+      position: relative;
+      margin-top: 80px;
+      margin-bottom: 123px;
     }
 
     .input_area {
@@ -94,28 +88,19 @@
   }
 
   @media (max-width: 480px) {
-    padding-top: 0;
-
     .chat_header {
       position: fixed;
       top: 64px;
       left: 0;
       right: 0;
       background: $bg-background;
-      height: 64px;
       box-sizing: border-box;
       font-size: 0.8125rem;
       padding-bottom: 0.375rem;
     }
 
     .messages_list {
-      position: absolute;
-      // top: 128px;
-      bottom: 1px;
-      left: 0;
-      right: 0;
-      padding: 18px 10px 0px;
-      overflow-y: auto;
+      padding: 18px 10px 0;
     }
 
     .input_area {
@@ -125,7 +110,7 @@
     }
 
     .inputChatWithBorder {
-      border: 0px;
+      border: 0;
     }
 
     .back_button {

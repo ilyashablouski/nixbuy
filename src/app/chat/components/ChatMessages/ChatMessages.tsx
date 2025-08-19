@@ -11,6 +11,7 @@ import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
 import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
+import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { addMessage, selectMessagesByChatId, setMessages } from '@/store/slices/chat/chatSlice';
@@ -30,6 +31,7 @@ import { selectUser } from '@/store/slices/user/userSlice';
 import type { ExtendedChatMessagesProps, GetMessagesPayload } from '../../types';
 
 const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessagesProps) => {
+  const windowWidth = useWindowWidth();
   const user = useAppSelector(selectUser);
   const socket = useContext(SocketContext);
 
@@ -62,10 +64,18 @@ const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessag
   useEffect(() => {
     dispatch(setActiveChat(chat.id));
 
+    if (windowWidth && windowWidth <= 768) {
+      document.body.style.overflow = 'hidden';
+      window.scrollTo({
+        top: 0,
+      });
+    }
+
     return () => {
       dispatch(setActiveChat(null));
+      document.body.style.overflow = 'auto';
     };
-  }, [chat.id, dispatch, socket]);
+  }, [chat.id, dispatch, socket, windowWidth]);
 
   useEffect(() => {
     if (!user?.id) {

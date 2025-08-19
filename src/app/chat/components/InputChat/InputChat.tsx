@@ -29,7 +29,6 @@ interface ExtendedChatInputProps extends ChatInputProps {
   className?: string;
   productId?: string;
   chatType?: string;
-  onMessageSent?: () => void;
 }
 
 // TODO: найти решение для записи голосовых. Текущее не работает при next build
@@ -42,7 +41,6 @@ const ChatInput = ({
   className,
   productId,
   chatType,
-  onMessageSent,
 }: ExtendedChatInputProps) => {
   const socket = useContext(SocketContext);
   const dispatch = useAppDispatch();
@@ -95,13 +93,11 @@ const ChatInput = ({
       socket.emit(SubscribeEventEnum.DisputeInit, message);
       setText('');
       dispatch(setIsDisputeStarted(false));
-      onMessageSent?.();
     }
 
     if (sendMessage) {
       sendMessage(text.trim());
       setText('');
-      onMessageSent?.();
     } else {
       const message = {
         chatId,
@@ -113,7 +109,6 @@ const ChatInput = ({
       };
       socket.emit(SubscribeEventEnum.CreateMessage, message);
       setText('');
-      onMessageSent?.();
     }
   };
 
@@ -132,7 +127,6 @@ const ChatInput = ({
         sendMessage(text.trim(), { file: fileData, type: messageType });
         setText('');
         setFile(null);
-        onMessageSent?.();
       } else {
         socket.emit(EmitEventEnum.CreateMessageWithFile, {
           chatId,
@@ -143,7 +137,6 @@ const ChatInput = ({
           productId,
           type: chatType || 'product_chat',
         });
-        onMessageSent?.();
       }
     } catch (error) {
       console.error('Ошибка подготовки файла:', error);
@@ -168,7 +161,6 @@ const ChatInput = ({
           sendMessage(null, { file: voiceFile, type: MessageTypeEnum.VOICE });
           setVoiceUrl(null);
           setVoiceBlob(null);
-          onMessageSent?.();
         } else {
           socket.emit(EmitEventEnum.CreateMessageWithFile, {
             chatId,
@@ -178,7 +170,6 @@ const ChatInput = ({
             productId,
             type: chatType || 'product_chat',
           });
-          onMessageSent?.();
         }
       }
     } catch (error) {

@@ -49,7 +49,7 @@ const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessag
 
   const { time } = usePurchaseTimers(endDateTimeFromServer);
 
-  const { containerRef, scrollToLast } = useChatAutoScroll();
+  const containerRef = useChatAutoScroll(messages.length);
 
   const currentChat = useMemo(() => {
     return isSupport
@@ -258,12 +258,7 @@ const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessag
         <MessagesList chatId={chat.id} messages={messages} containerRef={containerRef} />
       </div>
       <div className={styles.input_area}>
-        <ChatInput
-          chatId={chat.id}
-          senderId={String(user.id)}
-          chatType={chat.chatType}
-          onMessageSent={scrollToLast}
-        />
+        <ChatInput chatId={chat.id} senderId={String(user.id)} chatType={chat.chatType} />
       </div>
     </div>
   );

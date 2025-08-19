@@ -30,16 +30,10 @@ export const createAnnouncement = (
     const rangesItems = data.filterValues.ranges.map((range) => ({
       categoryFilterId: range.categoryFilterId,
       numberValue: range.numberValue,
-      // minValue: range.minValue,
-      // maxValue: Number(range.maxValue),
     }))
-
-  console.log(data.filterValues)
 
     filterValues.push(...rangesItems);
   }
-
-  console.log(filterValues)
 
   const pricingId = data?.pricingId && String(data?.pricingId);
 
@@ -90,6 +84,26 @@ export const editAnnouncement = (data: IEditAnnouncement, accessToken: string, s
   const customFieldsString = JSON.stringify(data.customFields);
   const formData = new FormData();
 
+  const filterValues = [];
+
+  if (data.filterValues.button?.categoryFilterId) {
+    const buttonItem = {
+      categoryFilterId: data.filterValues.button?.categoryFilterId,
+      stringValue: data.filterValues.button?.stringValue,
+    }
+
+    filterValues.push(buttonItem);
+  }
+
+  if (data.filterValues.ranges?.length) {
+    const rangesItems = data.filterValues.ranges.map((range) => ({
+      categoryFilterId: range.categoryFilterId,
+      numberValue: range.numberValue,
+    }))
+
+    filterValues.push(...rangesItems);
+  }
+
   formData.append("id", `${data.id}`);
   formData.append("title", data.title);
   formData.append("description", data.description);
@@ -101,6 +115,7 @@ export const editAnnouncement = (data: IEditAnnouncement, accessToken: string, s
     formData.append("categoryId", `${data.categoryId}`);
   }
   formData.append("customFieldsString", customFieldsString);
+  formData.append("filterValues", JSON.stringify(filterValues));
 
   data.files.forEach((file) => {
     formData.append("files", file);

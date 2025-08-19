@@ -1,19 +1,22 @@
 'use client';
 
+import classNames from 'classnames';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
-import { getCategoryInfo, getMainSearchCategories, getServerToken } from '@/api';
+import { getCategoryInfo, getMainSearchCategories, getServerToken, getSubcategoryFilters } from '@/api';
 import { editAnnouncement, getAnnouncementInfo } from '@/api/announcement/announcement';
 import {
   IAnnouncementInfo,
+  IAnnouncementSubcategoryFilters,
   ICategory,
-  ICustomField,
+  ICategoryItem,
   IEditAnnouncement,
   IEditAnnouncementForm,
   IFilter,
+  ISubcategoryFilter,
 } from '@/app/create-announcement/types';
 import { getPriceWithTax } from '@/app/finances/utils';
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
@@ -24,6 +27,7 @@ import { CustomSelect } from '@/components/CustomSelect';
 import { CustomTextarea } from '@/components/CustomTextarea';
 import { CustomTitle } from '@/components/CustomTitle';
 import { Uploader } from '@/components/DragAndDropUploader/Uploader';
+import { FilterChip } from '@/components/FilterChip';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import useAuthStore from '@/hooks/useAuthStore';
 
@@ -39,7 +43,13 @@ export default function EditAnnouncement({ params }: IProps) {
 
   const [categories, setCategories] = useState<Pick<ICategory, 'id' | 'title' | 'url'>[]>([]);
   const [filters, setFilters] = useState<IFilter[]>([]);
-  const [customFields, setCustomFields] = useState<ICustomField[]>([]);
+
+  const [currentCategory, setCurrentCategory] = useState<ICategoryItem | null>(null);
+
+  const [subcategoryButtons, setSubcategoryButtons] = useState<ISubcategoryFilter | null>(null);
+  const [chosenSubcategoryBtn, setChosenSubcategoryBtn] = useState<string | null>(null);
+
+  const [subcategoryRanges, setSubcategoryRanges] = useState<ISubcategoryFilter[]>([]);
 
   const [editAnnouncementData, setEditAnnouncementData] = useState<IEditAnnouncementForm | null>(null);
   const ownerId = useRef<number | null>(null);
@@ -53,6 +63,10 @@ export default function EditAnnouncement({ params }: IProps) {
       filter: '',
       price: '',
       customFields: [],
+      filterValues: {
+        button: {},
+        ranges: []
+      },
       description: '',
     },
     validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
@@ -60,6 +74,11 @@ export default function EditAnnouncement({ params }: IProps) {
       const { id } = await params;
       const categoryItem = categories.find((cat) => cat.title === data.category);
       const filterItem = filters.find((filter) => filter.title === data.filter);
+
+      const filterValues = {
+        button: { ...data?.filterValues?.button },
+        ranges: data.filterValues?.ranges?.filter((range) => !!range?.numberValue?.length)
+      }
 
       const formData: IEditAnnouncement = {
         id: Number(id),
@@ -70,6 +89,7 @@ export default function EditAnnouncement({ params }: IProps) {
         filterId: filterItem?.id,
         categoryId: categoryItem?.id,
         customFields: data.customFields,
+        filterValues,
       };
 
       submitForm(formData);
@@ -130,7 +150,7 @@ export default function EditAnnouncement({ params }: IProps) {
 
   useEffect(() => {
     if (editAnnouncementData && filters) {
-      getCustomFields(editAnnouncementData.filter);
+      getSubFilters(editAnnouncementData.filter);
     }
   }, [filters, editAnnouncementData]);
 
@@ -159,6 +179,24 @@ export default function EditAnnouncement({ params }: IProps) {
 
       const files = await getFiles(infoData.image);
 
+      const button = infoData?.filterValues?.find((item) => item.categoryFilter.type === "button");
+      const ranges = infoData?.filterValues?.filter((item) => item.categoryFilter.type === "range");
+
+      const filterValues: IAnnouncementSubcategoryFilters = {
+        button: {
+          categoryFilterId: button?.categoryFilterId,
+          label: button?.categoryFilter.name,
+          stringValue: button?.stringValue,
+        },
+        ranges: ranges?.map((range) => ({
+          categoryFilterId: range?.categoryFilterId,
+          label: range?.categoryFilter?.name,
+          numberValue: String(range?.numberValue),
+          minValue: range!.minValue!,
+          maxValue: String(range!.maxValue!),
+        }))
+      }
+
       const editedAnnouncementData = {
         images: files,
         name: infoData.title,
@@ -167,6 +205,7 @@ export default function EditAnnouncement({ params }: IProps) {
         price: String(infoData.price),
         description: infoData.description,
         customFields: infoData.customFields,
+        filterValues,
       };
 
       setEditAnnouncementData(editedAnnouncementData);
@@ -191,6 +230,7 @@ export default function EditAnnouncement({ params }: IProps) {
     if (editAnnouncementData) {
       formik.setFieldValue('images', editAnnouncementData.images);
       formik.setValues(editAnnouncementData);
+      setChosenSubcategoryBtn(editAnnouncementData!.filterValues!.button!.stringValue!);
     }
   };
 
@@ -202,7 +242,6 @@ export default function EditAnnouncement({ params }: IProps) {
 
   const getSubcategories = async (value: string | number | null, item?: ICategory) => {
     setFilters([]);
-    setCustomFields([]);
     let category = null;
 
     if (value && categories.length) {
@@ -212,13 +251,16 @@ export default function EditAnnouncement({ params }: IProps) {
     }
 
     if (category) {
+      setCurrentCategory(category);
       const { data } = await getCategoryInfo(category.url);
       setFilters(data.data.filters);
     }
   };
 
-  const getCustomFields = (filter: string | null, item?: IFilter) => {
-    setCustomFields([]);
+  const getSubFilters = async (filter: string | null, item?: IFilter) => {
+    setSubcategoryButtons(null);
+    setSubcategoryRanges([]);
+
     let selectedFilter = null;
 
     if (filter && filters.length) {
@@ -227,67 +269,108 @@ export default function EditAnnouncement({ params }: IProps) {
       selectedFilter = item;
     }
 
-    if (selectedFilter && selectedFilter.customFields) {
-      const formattedCustomFields = selectedFilter.customFields.filter((field) => field.id !== 'price');
-      setCustomFields(formattedCustomFields);
-    }
-  };
+    const category = currentCategory;
 
-  const renderCustomFields = () => {
-    if (customFields.length) {
-      return customFields.map((field, index) => {
-        if (field.options?.length) {
-          return (
-            <div key={field.id} className={styles.formField}>
-              <CustomParagraph as="b2" className={styles.fieldTitle}>
-                {field.label}
-              </CustomParagraph>
-              <CustomSelect
-                options={field.options}
-                label="label"
-                id={customFields[index].label}
-                name={customFields[index].label}
-                placeholder={field.instructions}
-                value={formik.values.customFields[index]?.value || ''}
-                handleChange={(res) => {
-                  const option = field.options?.find((opt) => opt.label === res);
-                  const item = {
-                    value: res,
-                    optionId: option?.id,
-                    customFieldId: field.id,
-                  };
-                  formik.setFieldValue(`customFields[${index}]`, item);
-                }}
-              />
-            </div>
-          );
+    if (category && selectedFilter) {
+      try {
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        const { data } = await getSubcategoryFilters(category?.id, selectedFilter.id, accessToken);
+
+        const buttons = data.find((item) => item.type === "button");
+        const ranges = data.filter((item) => item.type === "range");
+        if (buttons) {
+          setSubcategoryButtons(buttons);
         }
 
-        return (
-          <div key={field.id} className={styles.formField}>
-            <CustomParagraph as="b2" className={styles.fieldTitle}>
-              {field.label}
-            </CustomParagraph>
-            <CustomInput
-              id={customFields[index].label}
-              name={customFields[index].label}
-              placeholder=""
-              value={formik.values.customFields[index]?.value || ''}
-              onChange={(e) => {
-                const item = {
-                  value: e.target.value,
-                  optionId: 0,
-                  customFieldId: field.id,
-                };
-                formik.setFieldValue(`customFields[${index}]`, item);
-              }}
-              className={styles.fieldInput}
-            />
-          </div>
-        );
-      });
+        if (ranges.length) {
+          setSubcategoryRanges(ranges);
+        }
+      } catch (e) {
+        console.error(e);
+      }
     }
-  };
+  }
+
+  const chooseSubcategoryBtn = (buttonValue: string) => {
+    if (chosenSubcategoryBtn === buttonValue) {
+      setChosenSubcategoryBtn(null);
+    } else {
+      setChosenSubcategoryBtn(buttonValue);
+    }
+  }
+
+  useEffect(() => {
+    if (chosenSubcategoryBtn) {
+      const item = {
+        label: subcategoryButtons?.name,
+        categoryFilterId: subcategoryButtons?.id,
+        stringValue: chosenSubcategoryBtn
+      }
+      formik.setFieldValue(`filterValues["button"]`, item);
+    } else {
+      formik.setFieldValue(`filterValues["button"]`, {});
+    }
+  }, [chosenSubcategoryBtn])
+
+  const renderSubFilters = () => {
+
+    return (
+      <>
+        {subcategoryButtons && (
+          <div className={styles.formField}>
+            <CustomParagraph as="b2" className={styles.fieldTitle}>
+              {subcategoryButtons.name}
+            </CustomParagraph>
+            <div className={styles.chipsContainer}>
+              {subcategoryButtons?.options?.map((button) => (
+                <FilterChip
+                  key={button}
+                  title={button}
+                  onClickFilter={() => {
+                    chooseSubcategoryBtn(button);
+                  }}
+                  isActive={chosenSubcategoryBtn === button}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        {!!subcategoryRanges.length && (
+          <div className={styles.rangesContainer}>
+            {subcategoryRanges.map((range, index) => (
+              <div key={range.id} className={classNames(styles.formFieldShort, styles.formField)}>
+                <CustomParagraph as="b2" className={styles.fieldTitle}>
+                  {range.name}
+                </CustomParagraph>
+                <CustomInput
+                  id={subcategoryRanges[index].name}
+                  name={subcategoryRanges[index].name}
+                  placeholder={`От ${range.minValue || 0} до ${range.maxValue || 0}`}
+                  theme="valueMoney"
+                  type="number"
+                  min={range.minValue!}
+                  max={`${range.maxValue!}`}
+                  value={formik?.values?.filterValues?.ranges![index]?.numberValue || ''}
+                  onChange={(e) => {
+                    const item = {
+                      label: range.name,
+                      categoryFilterId: range.id,
+                      numberValue: e.target.value
+                    }
+                    formik.setFieldValue(`filterValues["ranges"][${index}]`, item);
+                  }}
+                  className={styles.fieldInput}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </>
+    )
+  }
 
   if (isLoading) {
     return null;
@@ -359,13 +442,12 @@ export default function EditAnnouncement({ params }: IProps) {
                 isError={!!formik.errors.filter}
                 handleChange={(res) => {
                   formik.setFieldValue('filter', res);
-                  formik.setFieldValue('customFields', []);
-                  getCustomFields(res as string);
+                  getSubFilters(res as string);
                 }}
               />
             </div>
           )}
-          {renderCustomFields()}
+          {renderSubFilters()}
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>
               Цена*

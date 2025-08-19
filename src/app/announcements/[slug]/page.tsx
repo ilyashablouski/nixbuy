@@ -10,7 +10,6 @@ import { getAnnouncements } from '@/api/announcement/announcement';
 import {
   IAnnouncementsParams,
   ICategory,
-  ICustomFieldOption,
   IFilter,
 } from '@/app/create-announcement/types';
 import { AnnouncementCard } from '@/components/AnnouncementCard/AnnouncementCard';
@@ -34,7 +33,7 @@ export default function Announcements({ params }: IProps) {
   const [categoryData, setCategoryData] = useState<ICategory | null>(null);
   const [activeChip, setActiveChip] = useState<IFilter>({ id: 0, title: 'Все' });
   const [filterModalOpened, setIsFilterModalOpened] = useState<boolean>(false);
-  const [selectedSortFields, setSelectedSortFields] = useState<ICustomFieldOption[]>([]);
+  const [selectedSortFields, setSelectedSortFields] = useState<any[]>([]);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isLongDescription, setIsLongDescription] = useState(false);
 
@@ -120,10 +119,10 @@ export default function Announcements({ params }: IProps) {
     if (selectedSortFields.length) {
       return selectedSortFields.map((field) => (
         <FilterChip
-          key={field.id}
-          title={field.label}
+          key={field.stringValue}
+          title={field.stringValue}
           icon="close"
-          onClose={() => removeSelectedField(field.id)}
+          onClose={() => removeSelectedField(field.stringValue)}
           isActive
         />
       ));
@@ -145,12 +144,12 @@ export default function Announcements({ params }: IProps) {
     filterAnnouncements(params);
   };
 
-  const onSelectSortFields = (newChip: ICustomFieldOption | null) => {
-    const isChipSelected = !!selectedSortFields.find((chip) => chip.id === newChip?.id);
+  const onSelectSortFields = (newChip: any | null) => {
+    const isChipSelected = !!selectedSortFields.find((chip) => chip.stringValue === newChip?.stringValue);
 
     if (newChip) {
       if (isChipSelected) {
-        const newFields = selectedSortFields.filter((field) => field.id !== newChip.id);
+        const newFields = selectedSortFields.filter((field) => field.stringValue !== newChip.stringValue);
         setSelectedSortFields(() => newFields);
       } else {
         setSelectedSortFields((prev) => [...prev, newChip]);
@@ -160,8 +159,8 @@ export default function Announcements({ params }: IProps) {
     }
   };
 
-  const removeSelectedField = (fieldId: number) => {
-    const newFields = selectedSortFields.filter((field) => field.id !== fieldId);
+  const removeSelectedField = (stringValue: string) => {
+    const newFields = selectedSortFields.filter((field) => field.stringValue !== stringValue);
     const newParams = {
       ...filterParams,
       optionId: newFields.map(({ id }) => id),

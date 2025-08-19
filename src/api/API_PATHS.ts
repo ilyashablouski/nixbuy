@@ -55,9 +55,9 @@ export const API_PATHS = {
     edit: '/v1/api/product',
     getById: (id: string) => `v1/api/product/${id}`,
     getAll: (params: IAnnouncementsParams) => {
-      const { categoryIds, filterId, customFields, optionId, valueFrom, valueTo, count } = params;
+      const { categoryIds, filterId, customFields, filterCriteria, optionId, valueFrom, valueTo, count } = params;
 
-      return `/v1/api/products?${categoryIds?.map((id) => `categoryIds[]=${id}&`)}${filterId ? `filterId=${filterId}&` : ''}${!!customFields?.length ? customFields?.map((id) => `customFields[]=${id}&`).join('') : ''}${!!optionId?.length ? optionId?.map((id) => `optionId[]=${id}&`).join('') : ''}${valueFrom ? `valueFrom=${valueFrom}&` : ''}${valueTo ? `valueTo=${valueTo}&` : ''}${count ? `count=${count}` : ''}`;
+      return `/v1/api/products?${categoryIds?.map((id) => `categoryIds[]=${id}&`)}${filterId ? `filterId=${filterId}&` : ''}${!!customFields?.length ? customFields?.map((id) => `customFields[]=${id}&`).join('') : ''}${!!filterCriteria?.length ? `filterCriteria=${JSON.stringify(filterCriteria)}&` : ''}${!!optionId?.length ? optionId?.map((id) => `optionId[]=${id}&`).join('') : ''}${valueFrom ? `valueFrom=${valueFrom}&` : ''}${valueTo ? `valueTo=${valueTo}&` : ''}${count ? `count=${count}` : ''}`;
     },
     buy: '/v1/api/product/buy',
     confirmBuy: '/v1/api/product/confirm-transfer',

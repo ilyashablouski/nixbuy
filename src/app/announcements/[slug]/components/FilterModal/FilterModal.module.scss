@@ -78,8 +78,18 @@
 	}
 }
 
-.priceFields {
-  margin-bottom: 40px;
+.filterFields {
+  max-height: 350px;
+  overflow: auto;
+  padding-right: 8px;
+
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  row-gap: 24px;
+}
+
+.rangeFields {
 	display: flex;
 	flex-direction: column;
 	row-gap: 8px;
@@ -101,7 +111,7 @@
 .fieldsContainer {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 8px;
 }
 
 .fieldTitle {

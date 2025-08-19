@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import styles from './CreateAnnouncement.module.scss';
-import { IAnnouncementForm, ICategoryItem, ICreateAnnouncement, ICustomField, IFilter, ISubcategoryFilter } from './types';
+import { IAnnouncementForm, ICategoryItem, ICreateAnnouncement, IFilter, ISubcategoryFilter } from './types';
 import { getCategoryInfo, getMainSearchCategories, getServerToken, getSubcategoryFilters } from '@/api';
 import { getPriceWithTax } from '@/app/finances/utils';
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
@@ -33,7 +33,6 @@ export default function CreateAnnouncement() {
   const [subcategoryRanges, setSubcategoryRanges] = useState<ISubcategoryFilter[]>([]);
 
   const [filters, setFilters] = useState<IFilter[]>([]);
-  const [customFields, setCustomFields] = useState<ICustomField[]>([]);
 
   const announcementData = useAppSelector(selectAnnouncementData);
 
@@ -56,7 +55,11 @@ export default function CreateAnnouncement() {
       const categoryItem = categories.find((cat) => cat.title === data.category);
       const filterItem = filters.find((filter) => filter.title === data.filter);
 
-      console.log(data);
+      const filterValues = {
+        button: { ...data.filterValues.button },
+        ranges: data.filterValues?.ranges?.filter((range) => !!range?.numberValue?.length)
+      }
+
       const formData: ICreateAnnouncement = {
         title: data.name,
         description: data.description,
@@ -64,7 +67,7 @@ export default function CreateAnnouncement() {
         filterItem,
         categoryItem,
         customFields: data.customFields,
-        filterValues: data.filterValues,
+        filterValues,
         files: data.images,
       };
 
@@ -107,7 +110,6 @@ export default function CreateAnnouncement() {
         description: announcementData.description,
       });
       getSubcategories(null, announcementData.categoryItem);
-      getCustomFields(null, announcementData.filterItem);
       getSubFilters(null, announcementData.filterItem);
     }
   };
@@ -120,7 +122,6 @@ export default function CreateAnnouncement() {
 
   const getSubcategories = async (value: string | number | null, item?: ICategoryItem) => {
     setFilters([]);
-    setCustomFields([]);
     setSubcategoryButtons(null);
     setSubcategoryRanges([]);
 
@@ -136,78 +137,6 @@ export default function CreateAnnouncement() {
       setCurrentCategory(category);
       const { data } = await getCategoryInfo(category.url);
       setFilters(data.data.filters);
-    }
-  };
-
-  const getCustomFields = (filter: string | null, item?: IFilter) => {
-    setCustomFields([]);
-    let selectedFilter = null;
-
-    if (filter && filters.length) {
-      selectedFilter = filters.find((fil) => fil.title === filter);
-    } else {
-      selectedFilter = item;
-    }
-
-    if (selectedFilter && selectedFilter.customFields) {
-      const formattedCustomFields = selectedFilter.customFields.filter((field) => field.id !== 'price');
-      setCustomFields(formattedCustomFields);
-    }
-  };
-
-  const renderCustomFields = () => {
-    if (customFields.length) {
-      return customFields.map((field, index) => {
-        if (field.options?.length) {
-          return (
-            <div key={field.id} className={styles.formField}>
-              <CustomParagraph as="b2" className={styles.fieldTitle}>
-                {field.label}
-              </CustomParagraph>
-              <CustomSelect
-                options={field.options}
-                label="label"
-                id={customFields[index].label}
-                name={customFields[index].label}
-                placeholder={field.instructions}
-                value={formik.values.customFields[index]?.value}
-                handleChange={(res) => {
-                  const option = field.options?.find((opt) => opt.label === res);
-                  const item = {
-                    value: res,
-                    optionId: option?.id,
-                    customFieldId: field.id,
-                  };
-                  formik.setFieldValue(`customFields[${index}]`, item);
-                }}
-              />
-            </div>
-          );
-        }
-
-        return (
-          <div key={field.id} className={styles.formField}>
-            <CustomParagraph as="b2" className={styles.fieldTitle}>
-              {field.label}
-            </CustomParagraph>
-            <CustomInput
-              id={customFields[index].label}
-              name={customFields[index].label}
-              placeholder=""
-              value={formik.values.customFields[index]?.value}
-              onChange={(e) => {
-                const item = {
-                  value: e.target.value,
-                  optionId: 0,
-                  customFieldId: field.id,
-                };
-                formik.setFieldValue(`customFields[${index}]`, item);
-              }}
-              className={styles.fieldInput}
-            />
-          </div>
-        );
-      });
     }
   };
 
@@ -279,7 +208,7 @@ export default function CreateAnnouncement() {
               {subcategoryButtons.name}
             </CustomParagraph>
             <div className={styles.chipsContainer}>
-              {subcategoryButtons?.options?.split(", ").map((button) => (
+              {subcategoryButtons?.options?.map((button) => (
                 <FilterChip
                   key={button}
                   title={button}
@@ -314,12 +243,7 @@ export default function CreateAnnouncement() {
                       categoryFilterId: range.id,
                       numberValue: e.target.value
                     }
-                    if (!!e.target.value.length) {
-                      formik.setFieldValue(`filterValues["ranges"][${index}]`, item);
-                    } else {
-                      const newRanges = formik?.values?.filterValues?.ranges?.filter((formRange) => formRange.label !== item.label);
-                      formik.setFieldValue(`filterValues["ranges"]`, newRanges);
-                    }
+                    formik.setFieldValue(`filterValues["ranges"][${index}]`, item);
                   }}
                   className={styles.fieldInput}
                 />
@@ -402,14 +326,11 @@ export default function CreateAnnouncement() {
                 isError={!!formik.errors.filter}
                 handleChange={(res) => {
                   formik.setFieldValue('filter', res);
-                  formik.setFieldValue('customFields', []);
-                  getCustomFields(res as string);
                   getSubFilters(res as string);
                 }}
               />
             </div>
           )}
-          {/* {renderCustomFields()} */}
           {renderSubFilters()}
           <div className={styles.formField}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>

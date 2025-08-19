@@ -482,12 +482,12 @@ export default function Announcement({ params }: IProps) {
               <div className={styles.label}>Описание</div>
               <p className={styles.descriptionText}>{product.description}</p>
             </div>
-            {!!product.customFields?.length && (
+            {!!product.filterValues?.length && (
               <div className={styles.categoriesList}>
-                {product.customFields.map((field) => (
+                {product.filterValues.map((field) => (
                   <div key={field.id} className={styles.categoryItem}>
-                    <div className={styles.categoryName}>{field.label}</div>
-                    <div className={styles.categoryValue}>{field.value}</div>
+                    <div className={styles.categoryName}>{field.categoryFilter.name}</div>
+                    <div className={styles.categoryValue}>{field.stringValue || field.numberValue}</div>
                   </div>
                 ))}
               </div>

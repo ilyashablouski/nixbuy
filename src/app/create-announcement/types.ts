@@ -55,7 +55,7 @@ export interface ISubcategoryFilter {
   maxValue: number | null;
   minValue: number | null;
   name: string;
-  options?: string | null;
+  options?: string[] | null;
   sortOrder?: number | null;
   type: TSubcategoryFilterType;
   unit: string | null;
@@ -78,6 +78,7 @@ export interface IEditAnnouncementForm {
   category: string;
   filter: string;
   customFields: ICustomField[];
+  filterValues?: IAnnouncementSubcategoryFilters;
   price: string;
   description: string;
 }
@@ -91,6 +92,7 @@ export interface IEditAnnouncement {
   filterId?: number;
   categoryId?: number;
   customFields: ICustomField[];
+  filterValues: IAnnouncementSubcategoryFilters;
 }
 
 export interface ICreateAnnouncement {
@@ -133,16 +135,16 @@ interface IAnnouncementCustom {
   customFieldId?: number;
 }
 
-interface IAnnouncementSubcategoryFilters {
+export interface IAnnouncementSubcategoryFilters {
   button?: {
     categoryFilterId?: number;
     label?: string;
-    stringValue?: string;
+    stringValue?: string | null;
   };
   ranges?: {
     categoryFilterId?: number;
     label?: string;
-    numberValue?: number;
+    numberValue?: string;
     minValue?: number;
     maxValue?: string;
   }[]
@@ -163,6 +165,27 @@ export interface IPlanPrice {
   updatedAt: string;
 }
 
+interface IAnnouncementInfoFilters {
+  categoryFilter: {
+    categoryId: number;
+    description: string | null;
+    filterId: number;
+    id: number;
+    isActive: boolean;
+    maxValue: number | null;
+    minValue: number | null;
+    name: string;
+    type: TSubcategoryFilterType;
+  };
+  categoryFilterId: number;
+  id: number;
+  maxValue: number | null;
+  minValue: number | null;
+  numberValue: number | null;
+  productId: number;
+  stringValue: string | null;
+}
+
 export interface IAnnouncementInfo {
   category: ICategoryItem;
   categoryId: number;
@@ -174,6 +197,7 @@ export interface IAnnouncementInfo {
     required: boolean | null;
     value: string;
   }[];
+  filterValues?: IAnnouncementInfoFilters[];
   description: string;
   filter: IFilter;
   filterId: number;
@@ -198,6 +222,7 @@ export interface IAnnouncementsParams {
   categoryIds?: string[];
   customFieldId?: number;
   customFields?: string[];
+  filterCriteria?: any[];
   optionId?: number[];
   valueFrom?: number;
   valueTo?: number;

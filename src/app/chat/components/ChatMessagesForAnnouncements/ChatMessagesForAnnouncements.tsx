@@ -9,20 +9,17 @@ import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
+import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { setMessages } from '@/store/slices/chat/chatSlice';
 import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
-import type {
-  ExtendedChatMessagesProps,
-  GetMessagesPayload,
-  MessageTypeEnum,
-} from '../../types';
+import type { ExtendedChatMessagesProps, GetMessagesPayload, MessageTypeEnum } from '../../types';
 
 interface ExtendedChatMessagesPropsWithSend extends ExtendedChatMessagesProps {
-  sendMessage: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
+  sendMessage: (text: string | null, file?: { file: any; type: MessageTypeEnum }) => void;
   timer?: number | null;
   isPurchaseProcess: boolean;
 }
@@ -41,6 +38,8 @@ const ChatMessagesForAnnouncements = ({
   // const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const normalMessages = chat.messages;
   const dispatch = useAppDispatch();
+
+  const { containerRef, scrollToLast } = useChatAutoScroll();
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
@@ -87,6 +86,14 @@ const ChatMessagesForAnnouncements = ({
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 
+  // const messagesContainerRef = useRef<HTMLDivElement>(null);
+  // const scrollToLast = useCallback(() => {
+  //   const el = messagesContainerRef.current;
+  //   if (!el) return;
+  //   // column-reverse on inner messages container => top: 0 is visual bottom
+  //   el.scrollTo({ top: 0, behavior: 'smooth' });
+  // }, []);
+
   if (!user?.id) {
     return null;
   }
@@ -112,6 +119,7 @@ const ChatMessagesForAnnouncements = ({
             chatId={chat.id}
             messages={messages}
             ownerId={chat.owner ? String(chat.owner.id) : ''}
+            containerRef={containerRef}
           />
         )}
       </div>
@@ -122,6 +130,7 @@ const ChatMessagesForAnnouncements = ({
           sendMessage={sendMessage}
           className={styles.inputChatWithBorder}
           chatType={chat.chatType}
+          onMessageSent={scrollToLast}
         />
       </div>
     </div>

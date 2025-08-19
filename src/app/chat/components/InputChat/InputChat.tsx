@@ -5,7 +5,13 @@ import { toast } from 'react-toastify';
 import styles from './InputChat.module.scss';
 import { ClipIcon, MicIcon } from '../../icons';
 import { ChatInputProps, MessageTypeEnum } from '../../types';
-import { allowedMimeTypes, checkFileSize, getFileMessageType, prepareAudioForUpload, prepareFileForUpload } from '../../utils/prepareFiles';
+import {
+  allowedMimeTypes,
+  checkFileSize,
+  getFileMessageType,
+  prepareAudioForUpload,
+  prepareFileForUpload,
+} from '../../utils/prepareFiles';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
@@ -19,16 +25,25 @@ import TrashIcon from '@/assets/icons/TrashIcon.svg';
 
 interface ExtendedChatInputProps extends ChatInputProps {
   chatId: string;
-  sendMessage?: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
+  sendMessage?: (text: string | null, file?: { file: any; type: MessageTypeEnum }) => void;
   className?: string;
   productId?: string;
   chatType?: string;
+  onMessageSent?: () => void;
 }
 
 // TODO: найти решение для записи голосовых. Текущее не работает при next build
 // Текущее решение закомментировано
 
-const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatType }: ExtendedChatInputProps) => {
+const ChatInput = ({
+  chatId,
+  senderId,
+  sendMessage,
+  className,
+  productId,
+  chatType,
+  onMessageSent,
+}: ExtendedChatInputProps) => {
   const socket = useContext(SocketContext);
   const dispatch = useAppDispatch();
 
@@ -80,11 +95,13 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       socket.emit(SubscribeEventEnum.DisputeInit, message);
       setText('');
       dispatch(setIsDisputeStarted(false));
+      onMessageSent?.();
     }
 
     if (sendMessage) {
       sendMessage(text.trim());
       setText('');
+      onMessageSent?.();
     } else {
       const message = {
         chatId,
@@ -96,8 +113,9 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       };
       socket.emit(SubscribeEventEnum.CreateMessage, message);
       setText('');
+      onMessageSent?.();
     }
-  }
+  };
 
   const handleSendFile = async () => {
     try {
@@ -114,6 +132,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
         sendMessage(text.trim(), { file: fileData, type: messageType });
         setText('');
         setFile(null);
+        onMessageSent?.();
       } else {
         socket.emit(EmitEventEnum.CreateMessageWithFile, {
           chatId,
@@ -124,6 +143,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
           productId,
           type: chatType || 'product_chat',
         });
+        onMessageSent?.();
       }
     } catch (error) {
       console.error('Ошибка подготовки файла:', error);
@@ -132,7 +152,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       setText('');
       setFile(null);
     }
-  }
+  };
 
   const handleSendVoiceMessage = async () => {
     try {
@@ -148,6 +168,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
           sendMessage(null, { file: voiceFile, type: MessageTypeEnum.VOICE });
           setVoiceUrl(null);
           setVoiceBlob(null);
+          onMessageSent?.();
         } else {
           socket.emit(EmitEventEnum.CreateMessageWithFile, {
             chatId,
@@ -157,9 +178,9 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
             productId,
             type: chatType || 'product_chat',
           });
+          onMessageSent?.();
         }
       }
-
     } catch (error) {
       console.error('Ошибка подготовки файла:', error);
       toast.error('Ошибка подготовки файла');
@@ -167,18 +188,18 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       setVoiceUrl(null);
       setVoiceBlob(null);
     }
-  }
+  };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     // Логика обработки файла
     if (checkFileSize(event)) {
-      const target = (event.target as HTMLInputElement);
+      const target = event.target as HTMLInputElement;
       const { files } = target;
       const filesArray = Array.from(files as FileList);
 
       setFile(filesArray[0]);
     } else {
-      toast.error("Размер загружаемого файла слишком велик");
+      toast.error('Размер загружаемого файла слишком велик');
     }
   };
 
@@ -209,8 +230,8 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       >
         <SendIcon />
       </button>
-    )
-  }
+    );
+  };
 
   const renderMicro = () => {
     return (
@@ -221,8 +242,8 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       >
         <MicIcon />
       </button>
-    )
-  }
+    );
+  };
 
   const renderRecordBtn = () => {
     return (
@@ -236,8 +257,8 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
           <StopRecordIcon />
         </button>
       </div>
-    )
-  }
+    );
+  };
 
   const renderTrashBtn = () => {
     return (
@@ -248,8 +269,8 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
       >
         <TrashIcon />
       </button>
-    )
-  }
+    );
+  };
 
   const renderButtons = () => {
     // if (isRecording) {
@@ -261,7 +282,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
     //     return renderSendBtn();
     //   }
     // }
-  }
+  };
 
   return (
     <div className={`${styles.chatInput} ${className || ''}`}>
@@ -271,7 +292,7 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
             <button
               className={`${styles.fileButton} ${className ? styles.roundedButtons : ''}`}
               title="Отправить файл"
-            // disabled={isRecording}
+              // disabled={isRecording}
             >
               <ClipIcon />
               <input
@@ -302,11 +323,13 @@ const ChatInput = ({ chatId, senderId, sendMessage, className, productId, chatTy
             <div className={styles.chatInput__textWrapper}>
               <input
                 type="text"
-                placeholder={isDisputeStarted ? "Введите ваш запрос" : "Напишите сообщение"}
+                placeholder={isDisputeStarted ? 'Введите ваш запрос' : 'Напишите сообщение'}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                }}
                 onKeyDown={handleKeyDown}
-              // disabled={isRecording}
+                // disabled={isRecording}
               />
             </div>
           </div>

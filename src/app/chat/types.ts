@@ -1,11 +1,13 @@
+import type { RefObject } from 'react';
+
 export enum MessageTypeEnum {
-  USER = 'user',        // Обычное сообщение пользователя
-  SYSTEM = 'system',    // Системное сообщение
-  FILE = 'file',        // Файл
-  VOICE = 'voice',      // Голосовое сообщение
-  IMAGE = 'image',      // Изображение
-  VIDEO = 'video',      // Видео
-  DOCUMENT = 'document' // Документ
+  USER = 'user', // Обычное сообщение пользователя
+  SYSTEM = 'system', // Системное сообщение
+  FILE = 'file', // Файл
+  VOICE = 'voice', // Голосовое сообщение
+  IMAGE = 'image', // Изображение
+  VIDEO = 'video', // Видео
+  DOCUMENT = 'document', // Документ
 }
 
 export enum SystemMessageActionEnum {
@@ -75,24 +77,26 @@ export interface Message {
   customerId?: number | undefined;
   messageType?: MessageTypeEnum;
   recipientRole?: string;
-  fileName?: string;     // Оригинальное имя файла
-  fileUrl?: string;      // URL для скачивания/просмотра
-  fileType?: string;     // MIME тип
-  fileSize?: number;     // Размер в байтах
-  duration?: number;     // Длительность для аудио/видео
-  metadata?: {           // Дополнительные метаданные
-    key: string;         // Ключ в S3
+  fileName?: string; // Оригинальное имя файла
+  fileUrl?: string; // URL для скачивания/просмотра
+  fileType?: string; // MIME тип
+  fileSize?: number; // Размер в байтах
+  duration?: number; // Длительность для аудио/видео
+  metadata?: {
+    // Дополнительные метаданные
+    key: string; // Ключ в S3
     originalName: string;
   };
 
-  nameShort?: string;    // Короткое имя отправителя
-  isSystem?: boolean;    // Системное сообщение
+  nameShort?: string; // Короткое имя отправителя
+  isSystem?: boolean; // Системное сообщение
 }
 
 export interface MessagesListProps {
   chatId: string;
   messages: Message[];
   ownerId?: string;
+  containerRef?: RefObject<HTMLDivElement | null>;
 }
 
 export interface ChatListProps {
@@ -109,7 +113,8 @@ export interface ChatInputProps {
     name: string;
     avatar: string;
   };
-  sendMessage?: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
+  sendMessage?: (text: string | null, file?: { file: any; type: MessageTypeEnum }) => void;
+  onMessageSent?: () => void;
 }
 
 export interface SearchInputProps {

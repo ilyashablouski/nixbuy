@@ -34,7 +34,7 @@ export default function Chat({ params }: IProps) {
     if (slug && slug[0]) {
       setActiveChatId(slug[0]);
     }
-  }
+  };
 
   useEffect(() => {
     getSlug();
@@ -56,7 +56,7 @@ export default function Chat({ params }: IProps) {
     } catch (e) {
       console.error(RESPONSE_MESSAGES.unknownError, e);
     }
-  }
+  };
 
   const getPurchasesInfo = async () => {
     try {
@@ -69,17 +69,22 @@ export default function Chat({ params }: IProps) {
     } catch (e) {
       console.error(RESPONSE_MESSAGES.unknownError, e);
     }
-  }
+  };
 
   const handleBackToChats = () => {
     setActiveChatId(null);
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.replace('/chat');
+    }
   };
 
   const onSelect = (id: string) => {
     if (id) {
-      router.push(`/chat/${id}`)
+      router.push(`/chat/${id}`);
     }
-  }
+  };
 
   return (
     <div className={styles.main}>
@@ -97,11 +102,7 @@ export default function Chat({ params }: IProps) {
             {noSearchResults ? (
               <div className={styles.no_results}>Чаты не найдены</div>
             ) : (
-              <ChatList
-                chats={allChats}
-                activeChatId={activeChatId}
-                onSelect={onSelect}
-              />
+              <ChatList chats={allChats} activeChatId={activeChatId} onSelect={onSelect} />
             )}
           </div>
 

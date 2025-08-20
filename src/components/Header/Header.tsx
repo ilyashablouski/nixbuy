@@ -4,7 +4,6 @@ import Link from 'next/link';
 
 import { WidthWrapper } from '../WidthWrapper';
 import { AuthControl } from './components/AuthControl';
-import { MobileNav } from './components/MobileNav';
 import { Navigation } from './components/Navigation';
 import styles from './Header.module.scss';
 import { useAuthCheck } from '@/hooks/useAuthCheck';
@@ -25,8 +24,6 @@ export const Header = () => {
         </div>
 
         <AuthControl />
-
-        <MobileNav />
       </WidthWrapper>
     </header>
   );

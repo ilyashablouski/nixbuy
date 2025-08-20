@@ -5,7 +5,7 @@
   width: 100%;
   box-sizing: border-box;
   position: relative;
-  z-index: 100;
+  z-index: 5;
   @media (max-width: 768px) {
     height: 98vh;
     height: 100dvh;
@@ -54,6 +54,7 @@
       margin-bottom: 124px;
       flex: 1;
       padding: 0 10px;
+      background: $bg-background;
     }
 
     .input_area {

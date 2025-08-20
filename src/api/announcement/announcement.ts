@@ -7,7 +7,6 @@ import {
   ICreateAnnouncement,
   IEditAnnouncement,
 } from '@/app/create-announcement/types';
-import { getPriceWithTax } from '@/app/finances/utils';
 
 export const createAnnouncement = (
   data: ICreateAnnouncement,
@@ -24,7 +23,7 @@ export const createAnnouncement = (
 
   formData.append('title', data.title);
   formData.append('description', data.description);
-  formData.append('price', getPriceWithTax(data.price));
+  formData.append('price', data.price);
   if (filterId) {
     formData.append('filterId', filterId);
   }
@@ -74,7 +73,7 @@ export const editAnnouncement = (
   formData.append('id', `${data.id}`);
   formData.append('title', data.title);
   formData.append('description', data.description);
-  formData.append('price', `${getPriceWithTax(data.price)}`);
+  formData.append('price', data.price);
   if (data.filterId) {
     formData.append('filterId', `${data.filterId}`);
   }

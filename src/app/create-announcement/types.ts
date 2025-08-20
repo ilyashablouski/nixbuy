@@ -151,6 +151,7 @@ export interface IAnnouncementInfo {
   owner: IOwner;
   ownerId: number;
   price: number;
+  sellerAmount: number;
   purchaseDetails: any;
   purchaseStatus: boolean;
   status: string;

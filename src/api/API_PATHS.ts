@@ -73,6 +73,6 @@ export const API_PATHS = {
     create: '/v1/api/reviews',
   },
   platform: {
-    getCommissionPercent: '/v1/api/platform/constants.ts',
+    getCommissionPercent: '/v1/platform/constants',
   },
 };

@@ -19,6 +19,7 @@
   }
 
   @include media-max($md) {
+    margin-top: 20px;
     row-gap: 24px;
   }
 }
@@ -131,6 +132,7 @@
 
   & .descriptionText {
     color: $text-secondary;
+    white-space: pre-line;
   }
 }
 

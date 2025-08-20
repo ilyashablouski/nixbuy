@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Socket } from 'socket.io-client';
 
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { SubscribeEventEnum, EmitEventEnum } from '@/app/api/chat/events';
 import { initializeSocket, getSocket } from '@/app/api/chat/socket';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
@@ -26,7 +26,12 @@ const useSocketInit = () => {
 
       socket.on('connect', () => {
         if (socket) {
+          console.log('[SOCKET-INIT] Socket connected, joining rooms...');
           socket.emit(SubscribeEventEnum.JoinRooms);
+          
+          socket.on(EmitEventEnum.JoinedRooms, (data) => {
+            console.log('[SOCKET-INIT] Successfully joined rooms:', data);
+          });
         }
       });
     };

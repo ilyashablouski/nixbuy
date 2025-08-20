@@ -85,7 +85,7 @@ export default function EditAnnouncement({ params }: IProps) {
         title: data.name,
         description: data.description,
         files: data.images,
-        price: getPriceWithTax(data.price),
+        price: data.price,
         filterId: filterItem?.id,
         categoryId: categoryItem?.id,
         customFields: data.customFields,

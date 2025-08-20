@@ -7,22 +7,19 @@ import ChatHeader from '../ChatHeader/ChatHeader';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
-import { SubscribeEventEnum } from '@/app/api/chat/events';
+import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
+import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setActiveChat } from '@/store/slices/chat/chatListSlice';
-import { setMessages } from '@/store/slices/chat/chatSlice';
-import { selectSupportChat } from '@/store/slices/chat/supportChatSlice';
+import { addMessage, selectMessagesByChatId, setMessages } from '@/store/slices/chat/chatSlice';
+import { addMessageToSupportChat, selectSupportChat } from '@/store/slices/chat/supportChatSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
-import type {
-  ExtendedChatMessagesProps,
-  GetMessagesPayload,
-  MessageTypeEnum,
-} from '../../types';
+import type { ExtendedChatMessagesProps, GetMessagesPayload, MessageTypeEnum } from '../../types';
 
 interface ExtendedChatMessagesPropsWithSend extends ExtendedChatMessagesProps {
-  sendMessage: (text: string | null, file?: { file: any, type: MessageTypeEnum }) => void;
+  sendMessage: (text: string | null, file?: { file: any; type: MessageTypeEnum }) => void;
   timer?: number | null;
   isPurchaseProcess: boolean;
 }
@@ -38,12 +35,13 @@ const ChatMessagesForAnnouncements = ({
   const socket = useContext(SocketContext);
 
   const supportChat = useAppSelector(selectSupportChat);
-  // const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
-  const normalMessages = chat.messages;
+  const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
+
+  const containerRef = useChatAutoScroll(messages.length);
 
   const currentChat = isSupport ? { ...supportChat, online: true, avatar: '' } : chat;
 
@@ -79,11 +77,50 @@ const ChatMessagesForAnnouncements = ({
       );
     };
 
+    const handleNewMessage = (payload: any) => {
+      const message = payload?.data?.message || payload?.data;
+      if (!payload?.ok || !message) {
+        toast.error(payload?.message || 'Ошибка получения сообщения');
+        return;
+      }
+
+      if (message.chatId === chat.id) {
+        if (isSupport) {
+          dispatch(addMessageToSupportChat(message));
+        } else {
+          if (typeof chat.customerId !== 'number') {
+            return;
+          }
+          // Skip system messages not intended for current user
+          if (message.messageType === 'system' && user.id !== Number(message.to)) {
+            return;
+          }
+          dispatch(
+            addMessage({
+              message,
+              userId: String(user.id),
+              customerId: chat.customerId,
+            }),
+          );
+        }
+      }
+
+      // Keep chat metadata fresh
+      socket.emit(SubscribeEventEnum.GetChat, { chatId: chat.id });
+      socket.emit(SubscribeEventEnum.GetChats);
+    };
+
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
+    socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
+    socket.on(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
+    socket.on(EmitEventEnum.NewMessage, handleNewMessage);
     socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
 
     return () => {
-      // socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
+      socket.off(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
+      socket.off(EmitEventEnum.NewMessage, handleNewMessage);
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 
@@ -112,6 +149,7 @@ const ChatMessagesForAnnouncements = ({
             chatId={chat.id}
             messages={messages}
             ownerId={chat.owner ? String(chat.owner.id) : ''}
+            containerRef={containerRef}
           />
         )}
       </div>

@@ -5,6 +5,8 @@ export const API_PATHS = {
   categories: (searchString?: string | null, isMain?: boolean) =>
     `v1/api/categories?isMain=${isMain}${searchString ? `&search=${searchString}` : ''}`,
   getCategoryInfo: (url: string) => `v1/api/category/${url}`,
+  getSubcategoryFilters: (categoryId: number, filterId: number) => 
+    `v1/category-filters/category/${categoryId}/${filterId}`,
   payment: {
     getMethods: (operationType: string) => `v1/api/payment/methods/${operationType}`,
     topUp: (type: string) => `v1/api/payment/payment/create/${type}`,
@@ -53,9 +55,9 @@ export const API_PATHS = {
     edit: '/v1/api/product',
     getById: (id: string) => `v1/api/product/${id}`,
     getAll: (params: IAnnouncementsParams) => {
-      const { categoryIds, filterId, customFields, optionId, valueFrom, valueTo, count } = params;
+      const { categoryIds, filterId, customFields, filterCriteria, optionId, valueFrom, valueTo, count } = params;
 
-      return `/v1/api/products?${categoryIds?.map((id) => `categoryIds[]=${id}&`)}${filterId ? `filterId=${filterId}&` : ''}${!!customFields?.length ? customFields?.map((id) => `customFields[]=${id}&`).join('') : ''}${!!optionId?.length ? optionId?.map((id) => `optionId[]=${id}&`).join('') : ''}${valueFrom ? `valueFrom=${valueFrom}&` : ''}${valueTo ? `valueTo=${valueTo}&` : ''}${count ? `count=${count}` : ''}`;
+      return `/v1/api/products?${categoryIds?.map((id) => `categoryIds[]=${id}&`)}${filterId ? `filterId=${filterId}&` : ''}${!!customFields?.length ? customFields?.map((id) => `customFields[]=${id}&`).join('') : ''}${!!filterCriteria?.length ? `filterCriteria=${JSON.stringify(filterCriteria)}&` : ''}${!!optionId?.length ? optionId?.map((id) => `optionId[]=${id}&`).join('') : ''}${valueFrom ? `valueFrom=${valueFrom}&` : ''}${valueTo ? `valueTo=${valueTo}&` : ''}${count ? `count=${count}` : ''}`;
     },
     buy: '/v1/api/product/buy',
     confirmBuy: '/v1/api/product/confirm-transfer',

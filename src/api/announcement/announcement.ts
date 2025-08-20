@@ -17,6 +17,29 @@ export const createAnnouncement = (
   const filterId = data.filterItem?.id && String(data.filterItem.id);
   const categoryId = String(data.categoryItem?.id);
   const customFields = JSON.stringify(data.customFields.map((field) => ({ ...field, value: 0 })));
+
+  const filterValues = [];
+
+  if (data.filterValues.button?.categoryFilterId) {
+    const buttonItem = {
+      categoryFilterId: data.filterValues.button?.categoryFilterId,
+      stringValue: data.filterValues.button?.stringValue,
+    }
+
+    filterValues.push(buttonItem);
+  }
+
+  if (data.filterValues.ranges?.length) {
+    const rangesItems = data.filterValues.ranges.map((range) => ({
+      categoryFilterId: range.categoryFilterId,
+      numberValue: range.numberValue,
+      minValue: range.minValue,
+      maxValue: range.maxValue,
+    }))
+
+    filterValues.push(...rangesItems);
+  }
+
   const pricingId = data?.pricingId && String(data?.pricingId);
 
   const formData = new FormData();
@@ -27,8 +50,11 @@ export const createAnnouncement = (
   if (filterId) {
     formData.append('filterId', filterId);
   }
-  formData.append('categoryId', categoryId);
-  formData.append('customFields', customFields);
+  formData.append("categoryId", categoryId);
+  formData.append("customFields", customFields);
+  if (filterValues.length) {
+    formData.append("filterValues", JSON.stringify(filterValues));
+  }
   if (pricingId) {
     formData.append('pricingId', pricingId);
   }
@@ -70,17 +96,40 @@ export const editAnnouncement = (
   const customFieldsString = JSON.stringify(data.customFields);
   const formData = new FormData();
 
-  formData.append('id', `${data.id}`);
-  formData.append('title', data.title);
-  formData.append('description', data.description);
-  formData.append('price', data.price);
+  const filterValues = [];
+
+  if (data.filterValues.button?.categoryFilterId) {
+    const buttonItem = {
+      categoryFilterId: data.filterValues.button?.categoryFilterId,
+      stringValue: data.filterValues.button?.stringValue,
+    }
+
+    filterValues.push(buttonItem);
+  }
+
+  if (data.filterValues.ranges?.length) {
+    const rangesItems = data.filterValues.ranges.map((range) => ({
+      categoryFilterId: range.categoryFilterId,
+      numberValue: range.numberValue,
+      minValue: range.minValue,
+      maxValue: range.maxValue,
+    }))
+
+    filterValues.push(...rangesItems);
+  }
+
+  formData.append("id", `${data.id}`);
+  formData.append("title", data.title);
+  formData.append("description", data.description);
+  formData.append("price", `${data.price}`);
   if (data.filterId) {
     formData.append('filterId', `${data.filterId}`);
   }
   if (data.categoryId) {
     formData.append('categoryId', `${data.categoryId}`);
   }
-  formData.append('customFieldsString', customFieldsString);
+  formData.append("customFieldsString", customFieldsString);
+  formData.append("filterValues", JSON.stringify(filterValues));
 
   data.files.forEach((file) => {
     formData.append('files', file);
@@ -128,9 +177,8 @@ export const buyAnnouncement = (data: { productId: number }, accessToken: string
 };
 
 export const confirmAnnouncementPurchaseData = (
-  data: { productId: number; customerId: number; purchaseId: number },
-  accessToken: string,
-  signal?: AbortSignal,
+  data: { productId: number, customerId: number, purchaseId: number },
+  accessToken: string, signal?: AbortSignal
 ) => {
   return request({
     method: 'POST',
@@ -144,9 +192,8 @@ export const confirmAnnouncementPurchaseData = (
 };
 
 export const confirmAnnouncementPayment = (
-  data: { productId: number; sellerId: number; purchaseId: number },
-  accessToken: string,
-  signal?: AbortSignal,
+  data: { productId: number, sellerId: number, purchaseId: number },
+  accessToken: string, signal?: AbortSignal
 ) => {
   return request({
     method: 'POST',

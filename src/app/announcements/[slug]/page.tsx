@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from 'react';
 
 import styles from './Announcements.module.scss';
 import { FilterModal } from './components/FilterModal';
-import { getCategoryInfo } from '@/api';
+import { getCategoryInfo, getServerToken, getSubcategoryFilters } from '@/api';
 import { getAnnouncements } from '@/api/announcement/announcement';
 import {
   IAnnouncementsParams,
   ICategory,
-  ICustomFieldOption,
   IFilter,
+  ISubcategoryFilter,
 } from '@/app/create-announcement/types';
 import { AnnouncementCard } from '@/components/AnnouncementCard/AnnouncementCard';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
@@ -34,9 +34,12 @@ export default function Announcements({ params }: IProps) {
   const [categoryData, setCategoryData] = useState<ICategory | null>(null);
   const [activeChip, setActiveChip] = useState<IFilter>({ id: 0, title: 'Все' });
   const [filterModalOpened, setIsFilterModalOpened] = useState<boolean>(false);
-  const [selectedSortFields, setSelectedSortFields] = useState<ICustomFieldOption[]>([]);
+  const [selectedSortFields, setSelectedSortFields] = useState<any[]>([]);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isLongDescription, setIsLongDescription] = useState(false);
+
+  const [buttonFilter, setButtonFilter] = useState<ISubcategoryFilter | null>(null);
+  const [rangeFilters, setRangeFilters] = useState<ISubcategoryFilter[]>([]);
 
   const descriptionRef = useRef<HTMLParagraphElement>(null);
 
@@ -45,8 +48,6 @@ export default function Announcements({ params }: IProps) {
 
   const router = useRouter();
   const dispatch = useAppDispatch();
-
-  const filteredCustomFields = activeChip.customFields?.filter((field) => field.id !== 'price');
 
   useEffect(() => {
     getCategoryData();
@@ -74,6 +75,31 @@ export default function Announcements({ params }: IProps) {
 
     return () => window.removeEventListener('resize', checkHeight);
   }, [categoryData?.description]);
+
+  useEffect(() => {
+    const getAllFilters = async () => {
+      try {
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        const { data } = await getSubcategoryFilters(categoryData!.id, activeChip.id, accessToken);
+
+        const button = data.filter((item) => item.type === "button");
+        const ranges = data.filter((item) => item.type === "range");
+
+        setButtonFilter(button[0]);
+        setRangeFilters(ranges);
+
+      } catch (e) {
+        console.log(e);
+      }
+    };
+
+    if (categoryData && categoryData.id && activeChip.id) {
+      getAllFilters()
+    }
+  }, [activeChip, categoryData]);
 
   const getCategoryData = async () => {
     try {
@@ -120,10 +146,10 @@ export default function Announcements({ params }: IProps) {
     if (selectedSortFields.length) {
       return selectedSortFields.map((field) => (
         <FilterChip
-          key={field.id}
-          title={field.label}
+          key={field.stringValue}
+          title={field.stringValue}
           icon="close"
-          onClose={() => removeSelectedField(field.id)}
+          onClose={() => removeSelectedField(field.stringValue)}
           isActive
         />
       ));
@@ -145,12 +171,12 @@ export default function Announcements({ params }: IProps) {
     filterAnnouncements(params);
   };
 
-  const onSelectSortFields = (newChip: ICustomFieldOption | null) => {
-    const isChipSelected = !!selectedSortFields.find((chip) => chip.id === newChip?.id);
+  const onSelectSortFields = (newChip: any | null) => {
+    const isChipSelected = !!selectedSortFields.find((chip) => chip.stringValue === newChip?.stringValue);
 
     if (newChip) {
       if (isChipSelected) {
-        const newFields = selectedSortFields.filter((field) => field.id !== newChip.id);
+        const newFields = selectedSortFields.filter((field) => field.stringValue !== newChip.stringValue);
         setSelectedSortFields(() => newFields);
       } else {
         setSelectedSortFields((prev) => [...prev, newChip]);
@@ -160,11 +186,12 @@ export default function Announcements({ params }: IProps) {
     }
   };
 
-  const removeSelectedField = (fieldId: number) => {
-    const newFields = selectedSortFields.filter((field) => field.id !== fieldId);
+  const removeSelectedField = (stringValue: string) => {
+    const newFields = selectedSortFields.filter((field) => field.stringValue && field.stringValue !== stringValue);
+
     const newParams = {
       ...filterParams,
-      optionId: newFields.map(({ id }) => id),
+      filterCriteria: newFields.map((value) => value),
     };
     setSelectedSortFields(() => newFields);
     dispatch(setFilterParams(newParams));
@@ -194,9 +221,8 @@ export default function Announcements({ params }: IProps) {
             <div>
               <p
                 ref={descriptionRef}
-                className={`${styles.description} ${
-                  isLongDescription && !isDescriptionExpanded ? styles.collapsed : ''
-                }`}
+                className={`${styles.description} ${isLongDescription && !isDescriptionExpanded ? styles.collapsed : ''
+                  }`}
               >
                 {activeChip.FilterGroupsModel?.description1}
               </p>
@@ -255,7 +281,8 @@ export default function Announcements({ params }: IProps) {
               filterName={activeChip.title}
               filterId={activeChip.id}
               categoryId={categoryData!.id}
-              sortFields={filteredCustomFields || []}
+              buttonFilter={buttonFilter}
+              rangeFilters={rangeFilters}
               onSelectSortFields={onSelectSortFields}
               selectedSortFields={selectedSortFields}
               onClose={() => setIsFilterModalOpened(false)}

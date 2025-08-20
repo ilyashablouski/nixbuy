@@ -5,6 +5,10 @@
   width: 100%;
   box-sizing: border-box;
   position: relative;
+  @media (max-width: 768px) {
+    height: 98vh;
+    height: 100dvh;
+  }
 
   .input_area {
     display: flex;

@@ -34,6 +34,8 @@ export const createAnnouncement = (
     const rangesItems = data.filterValues.ranges.map((range) => ({
       categoryFilterId: range.categoryFilterId,
       numberValue: range.numberValue,
+      minValue: range.minValue,
+      maxValue: range.maxValue,
     }))
 
     filterValues.push(...rangesItems);
@@ -110,6 +112,8 @@ export const editAnnouncement = (
     const rangesItems = data.filterValues.ranges.map((range) => ({
       categoryFilterId: range.categoryFilterId,
       numberValue: range.numberValue,
+      minValue: range.minValue,
+      maxValue: range.maxValue,
     }))
 
     filterValues.push(...rangesItems);

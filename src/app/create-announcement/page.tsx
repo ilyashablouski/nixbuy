@@ -241,7 +241,9 @@ export default function CreateAnnouncement() {
                     const item = {
                       label: range.name,
                       categoryFilterId: range.id,
-                      numberValue: e.target.value
+                      numberValue: e.target.value,
+                      minValue: e.target.value,
+                      maxValue: e.target.value
                     }
                     formik.setFieldValue(`filterValues["ranges"][${index}]`, item);
                   }}

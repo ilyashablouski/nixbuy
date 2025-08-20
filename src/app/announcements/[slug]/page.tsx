@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from 'react';
 
 import styles from './Announcements.module.scss';
 import { FilterModal } from './components/FilterModal';
-import { getCategoryInfo } from '@/api';
+import { getCategoryInfo, getServerToken, getSubcategoryFilters } from '@/api';
 import { getAnnouncements } from '@/api/announcement/announcement';
 import {
   IAnnouncementsParams,
   ICategory,
   IFilter,
+  ISubcategoryFilter,
 } from '@/app/create-announcement/types';
 import { AnnouncementCard } from '@/components/AnnouncementCard/AnnouncementCard';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
@@ -37,6 +38,9 @@ export default function Announcements({ params }: IProps) {
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isLongDescription, setIsLongDescription] = useState(false);
 
+  const [buttonFilter, setButtonFilter] = useState<ISubcategoryFilter | null>(null);
+  const [rangeFilters, setRangeFilters] = useState<ISubcategoryFilter[]>([]);
+
   const descriptionRef = useRef<HTMLParagraphElement>(null);
 
   const filteredAnnouncements = useAppSelector(selectFilteredAnnouncements);
@@ -44,8 +48,6 @@ export default function Announcements({ params }: IProps) {
 
   const router = useRouter();
   const dispatch = useAppDispatch();
-
-  const filteredCustomFields = activeChip.customFields?.filter((field) => field.id !== 'price');
 
   useEffect(() => {
     getCategoryData();
@@ -73,6 +75,31 @@ export default function Announcements({ params }: IProps) {
 
     return () => window.removeEventListener('resize', checkHeight);
   }, [categoryData?.description]);
+
+  useEffect(() => {
+    const getAllFilters = async () => {
+      try {
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+
+        const { data } = await getSubcategoryFilters(categoryData!.id, activeChip.id, accessToken);
+
+        const button = data.filter((item) => item.type === "button");
+        const ranges = data.filter((item) => item.type === "range");
+
+        setButtonFilter(button[0]);
+        setRangeFilters(ranges);
+
+      } catch (e) {
+        console.log(e);
+      }
+    };
+
+    if (categoryData && categoryData.id && activeChip.id) {
+      getAllFilters()
+    }
+  }, [activeChip, categoryData]);
 
   const getCategoryData = async () => {
     try {
@@ -160,10 +187,11 @@ export default function Announcements({ params }: IProps) {
   };
 
   const removeSelectedField = (stringValue: string) => {
-    const newFields = selectedSortFields.filter((field) => field.stringValue !== stringValue);
+    const newFields = selectedSortFields.filter((field) => field.stringValue && field.stringValue !== stringValue);
+
     const newParams = {
       ...filterParams,
-      optionId: newFields.map(({ id }) => id),
+      filterCriteria: newFields.map((value) => value),
     };
     setSelectedSortFields(() => newFields);
     dispatch(setFilterParams(newParams));
@@ -193,9 +221,8 @@ export default function Announcements({ params }: IProps) {
             <div>
               <p
                 ref={descriptionRef}
-                className={`${styles.description} ${
-                  isLongDescription && !isDescriptionExpanded ? styles.collapsed : ''
-                }`}
+                className={`${styles.description} ${isLongDescription && !isDescriptionExpanded ? styles.collapsed : ''
+                  }`}
               >
                 {activeChip.FilterGroupsModel?.description1}
               </p>
@@ -254,7 +281,8 @@ export default function Announcements({ params }: IProps) {
               filterName={activeChip.title}
               filterId={activeChip.id}
               categoryId={categoryData!.id}
-              sortFields={filteredCustomFields || []}
+              buttonFilter={buttonFilter}
+              rangeFilters={rangeFilters}
               onSelectSortFields={onSelectSortFields}
               selectedSortFields={selectedSortFields}
               onClose={() => setIsFilterModalOpened(false)}

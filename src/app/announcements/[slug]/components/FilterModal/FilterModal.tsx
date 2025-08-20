@@ -2,9 +2,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./FilterModal.module.scss";
-import { getServerToken, getSubcategoryFilters } from "@/api";
 import { getAnnouncements } from "@/api/announcement/announcement";
-import { IAnnouncementsParams, ICustomField, ISubcategoryFilter } from "@/app/create-announcement/types";
+import { IAnnouncementsParams, ISubcategoryFilter } from "@/app/create-announcement/types";
 import { CustomButton } from "@/components/CustomButton";
 import { CustomInput } from "@/components/CustomInput";
 import { CustomParagraph } from "@/components/CustomParagraph";
@@ -22,7 +21,8 @@ interface IProps {
   filterName: string;
   filterId: number;
   categoryId: number;
-  sortFields: ICustomField[] | [];
+  buttonFilter: ISubcategoryFilter | null;
+  rangeFilters: ISubcategoryFilter[] | [];
   selectedSortFields: any[] | [];
   onSelectSortFields: (option: any) => void;
 }
@@ -31,12 +31,40 @@ const getPrice = (value?: number) => {
   return value === 0 ? "" : `${value}`;
 }
 
+const getSelectedRanges = (filters: any, rangeFilters: any) => {
+  if (filters) {
+    const ranges = filters.filter((item: any) => !item.stringValue);
+
+    const rangesObj = ranges.reduce((acc: any, current: any) => {
+      acc[current.categoryFilterId] = {
+        minValue: current?.minValue || "",
+        maxValue: current?.maxValue || ""
+      }
+
+      return acc
+    }, {});
+
+    return rangesObj
+  } else {
+    return rangeFilters.reduce((acc: any, current: any) => {
+      acc[current.id] = {
+        minValue: "",
+        maxValue: ""
+      }
+
+      return acc
+    }, {});
+  }
+
+}
+
 export const FilterModal = ({
   onClose,
   filterName,
   filterId,
   categoryId,
-  sortFields,
+  buttonFilter,
+  rangeFilters,
   selectedSortFields,
   onSelectSortFields,
 }: IProps) => {
@@ -45,20 +73,7 @@ export const FilterModal = ({
   const [priceMin, setPriceMin] = useState<string>(() => getPrice(filterParams?.valueFrom));
   const [priceMax, setPriceMax] = useState<string>(() => getPrice(filterParams?.valueTo));
 
-  const [buttonFilter, setButtonFilter] = useState<ISubcategoryFilter | null>(null);
-  const [rangeFilters, setRangeFilters] = useState<ISubcategoryFilter[]>([]);
-
-  const [selectedRangeFilters, setSelectedRangeFilters] = useState<any>({});
-
-  /* 
-  
-   const a = {
-    6: {
-     minValue: 3,
-     maxValue: 4
-    }
-   }
-  */
+  const [selectedRangeFilters, setSelectedRangeFilters] = useState<any>(() => getSelectedRanges(filterParams?.filterCriteria, rangeFilters));
 
   const [dataCount, setDataCount] = useState<number>(0);
 
@@ -75,42 +90,19 @@ export const FilterModal = ({
   }
 
   useEffect(() => {
-    const getAllFilters = async () => {
-      try {
-        const {
-          data: { accessToken },
-        } = await getServerToken();
-
-        const { data } = await getSubcategoryFilters(categoryId, filterId, accessToken);
-
-        const button = data.filter((item) => item.type === "button");
-        const ranges = data.filter((item) => item.type === "range");
-
-        setButtonFilter(button[0]);
-        setRangeFilters(ranges);
-
-      } catch (e) {
-        console.log(e);
-      }
-    };
-
-    getAllFilters()
-  }, []);
-
-  useEffect(() => {
     const handleApply = () => {
       const ranges = [];
 
       for (const key of Object.keys(selectedRangeFilters)) {
         const itemRange: any = {}
 
-        if (!!selectedRangeFilters[key].minValue.length) {
+        if (!!selectedRangeFilters[key].minValue) {
           itemRange.categoryFilterId = +key;
           itemRange.minValue = +selectedRangeFilters[key].minValue;
           ranges.push(itemRange);
         }
 
-        if (!!selectedRangeFilters[key].maxValue.length) {
+        if (!!selectedRangeFilters[key].maxValue) {
           itemRange.categoryFilterId = +key;
           itemRange.maxValue = +selectedRangeFilters[key].maxValue;
           ranges.push(itemRange);
@@ -153,7 +145,16 @@ export const FilterModal = ({
     setPriceMin("");
     setPriceMax("");
     onSelectSortFields(null);
-    setSelectedRangeFilters(null);
+
+    const defaultRanges = rangeFilters.reduce((acc: any, current: any) => {
+      acc[current.id] = {
+        minValue: "",
+        maxValue: ""
+      }
+
+      return acc
+    }, {});
+    setSelectedRangeFilters(defaultRanges);
   }
 
   const renderModalHeader = () => {

@@ -24,6 +24,21 @@
   row-gap: 16px;
 }
 
+.rangesContainer {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 12px;
+}
+
+.formFieldShort {
+  max-width: 214px;
+  width: 100%;
+  @include media-max($sm) {
+    max-width: unset;
+  }
+}
+
 .formField {
   display: flex;
   flex-direction: column;
@@ -50,6 +65,12 @@
     min-height: 200px;
     white-space: pre-line;
   }
+}
+
+.chipsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .imagesError {

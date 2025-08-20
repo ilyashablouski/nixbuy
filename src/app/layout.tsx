@@ -7,6 +7,7 @@ import { Wrapper } from './wrapper';
 import { exo2, roboto } from '@/assets/fonts/fonts';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { MobileNav } from '@/components/Header/components/MobileNav';
 import YandexMetrikaContainer from '@/components/YandexMetrika';
 import StoreProvider from '@/store/components/StoreProvider/StoreProvider';
 
@@ -33,6 +34,8 @@ export default function RootLayout({
             <Header />
             {children}
             <Footer />
+
+            <MobileNav />
           </Wrapper>
         </StoreProvider>
         <ToastContainer

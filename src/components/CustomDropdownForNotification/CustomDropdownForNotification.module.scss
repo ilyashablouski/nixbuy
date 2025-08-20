@@ -15,7 +15,7 @@
 
   display: flex;
   justify-content: center;
-  align-items:center;
+  align-items: center;
 
   border: none;
   border-radius: 40px;
@@ -26,16 +26,15 @@
 
 .wrapperDropdownListNotification {
   position: absolute;
-
   top: 49px;
   right: 0;
-  
+
   max-height: 400px;
   max-width: 340px;
-  
+
   height: fit-content;
   width: 340px;
-  
+
   padding: 16px;
 
   border-radius: 16px;

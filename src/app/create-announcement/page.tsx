@@ -20,6 +20,7 @@ import { Uploader } from '@/components/DragAndDropUploader/Uploader';
 import { FilterChip } from '@/components/FilterChip';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectAnnouncementData, setAnnouncementData } from '@/store/slices/announcement/announcementSlice';
+import { selectCommissionPercent } from '@/store/slices/platform/platform';
 
 export default function CreateAnnouncement() {
   const router = useRouter();
@@ -35,6 +36,7 @@ export default function CreateAnnouncement() {
   const [filters, setFilters] = useState<IFilter[]>([]);
 
   const announcementData = useAppSelector(selectAnnouncementData);
+  const commissionPercent = useAppSelector(selectCommissionPercent);
 
   const formik = useFormik({
     initialValues: {
@@ -70,7 +72,7 @@ export default function CreateAnnouncement() {
         filterValues,
         files: data.images,
       };
-      
+
       dispatch(setAnnouncementData(formData));
       router.push('/create-announcement/plan');
     },
@@ -356,7 +358,8 @@ export default function CreateAnnouncement() {
             />
             {isPriceTyped && (
               <CustomParagraph as="b3" className={styles.fieldSubtitle}>
-                Цена для покупателей <span>{getPriceWithTax(formik.values.price)}&nbsp;₽</span>
+                Цена для покупателей{' '}
+                <span>{getPriceWithTax(formik.values.price, commissionPercent)}&nbsp;₽</span>
               </CustomParagraph>
             )}
           </div>

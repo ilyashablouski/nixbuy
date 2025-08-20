@@ -30,6 +30,8 @@ import { Uploader } from '@/components/DragAndDropUploader/Uploader';
 import { FilterChip } from '@/components/FilterChip';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import useAuthStore from '@/hooks/useAuthStore';
+import { useAppSelector } from '@/store/hooks/hooks';
+import { selectCommissionPercent } from '@/store/slices/platform/platform';
 
 import styles from '@/app/create-announcement/CreateAnnouncement.module.scss';
 
@@ -40,6 +42,7 @@ interface IProps {
 export default function EditAnnouncement({ params }: IProps) {
   const router = useRouter();
   const { isAuth, isAuthInitialized, user, setLogout } = useAuthStore();
+  const commissionPercent = useAppSelector(selectCommissionPercent);
 
   const [categories, setCategories] = useState<Pick<ICategory, 'id' | 'title' | 'url'>[]>([]);
   const [filters, setFilters] = useState<IFilter[]>([]);
@@ -202,7 +205,7 @@ export default function EditAnnouncement({ params }: IProps) {
         name: infoData.title,
         category: infoData.category?.title || '',
         filter: infoData.filter?.title || '',
-        price: String(infoData.price),
+        price: String(infoData.sellerAmount),
         description: infoData.description,
         customFields: infoData.customFields,
         filterValues,
@@ -470,7 +473,8 @@ export default function EditAnnouncement({ params }: IProps) {
             />
             {isPriceTyped && (
               <CustomParagraph as="b3" className={styles.fieldSubtitle}>
-                Цена для покупателей <span>{getPriceWithTax(formik.values.price)}&nbsp;₽</span>
+                Цена для покупателей{' '}
+                <span>{getPriceWithTax(formik.values.price, commissionPercent)}&nbsp;₽</span>
               </CustomParagraph>
             )}
           </div>

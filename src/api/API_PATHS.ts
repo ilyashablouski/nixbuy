@@ -69,9 +69,12 @@ export const API_PATHS = {
   products: {
     get: (type: GetMyProductEnum) => `/v1/api/products/my-products/${type}`,
     getSales: '/v1/api/products/my-products/my_sales',
-    getPurchases: '/v1/api/products/my-products/my_purchases'
+    getPurchases: '/v1/api/products/my-products/my_purchases',
   },
   reviews: {
-    create: '/v1/api/reviews'
-  }
+    create: '/v1/api/reviews',
+  },
+  platform: {
+    getCommissionPercent: '/v1/platform/constants',
+  },
 };

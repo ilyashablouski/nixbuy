@@ -5,6 +5,7 @@
   box-sizing: border-box;
   position: relative;
   background-color: $bg-background;
+  z-index: 100;
 
   .messages_list {
     flex: 1;
@@ -43,7 +44,8 @@
   }
 
   @media (max-width: 768px) {
-    height: 100vh; // Полная высота экрана
+    height: 98vh;
+    height: 100dvh;
 
     .chat_header {
       position: fixed;

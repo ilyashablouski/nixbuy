@@ -10,6 +10,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import { selectChats } from '@/store/slices/chat/chatListSlice';
+import { selectIsMobileProductChatOpened } from '@/store/slices/chat/chatSlice';
 
 import CatalogIcon from '@/assets/icons/CatalogIcon.svg';
 import ChatIcon from '@/assets/icons/ChatsIcon.svg';
@@ -20,6 +21,7 @@ export const MobileNav = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const isAuth = useAppSelector(selectIsUserAuth);
+  const isMobileProductChatOpened = useAppSelector(selectIsMobileProductChatOpened);
 
   const chats = useAppSelector(selectChats);
   const hasUnreadCount = chats.some((chat) => chat.unreadCount && chat.unreadCount > 0);
@@ -32,8 +34,10 @@ export const MobileNav = () => {
     }
   };
 
+  const navClassName = `${styles.root} ${isMobileProductChatOpened ? styles.hideOnMobileChat : ''}`;
+
   return (
-    <nav className={`${styles.root}`}>
+    <nav className={navClassName}>
       <CustomLink href="#" className={styles.link}>
         <CatalogIcon />
         Каталог

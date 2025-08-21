@@ -174,8 +174,11 @@ export default function EditAnnouncement({ params }: IProps) {
 
   const getInfo = async () => {
     try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
       const { id } = await params;
-      const data = await getAnnouncementInfo(id);
+      const data = await getAnnouncementInfo(id, accessToken);
       const infoData: IAnnouncementInfo = data.data.data;
 
       ownerId.current = infoData.owner.id;

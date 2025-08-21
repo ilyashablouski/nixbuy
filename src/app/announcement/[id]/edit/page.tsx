@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 
 import { getCategoryInfo, getMainSearchCategories, getServerToken, getSubcategoryFilters } from '@/api';
 import { editAnnouncement, getAnnouncementInfo } from '@/api/announcement/announcement';
+import { addInventoryItems, addEmptyInventoryItems, clearProductInventory, getProductInventory } from '@/api/products/inventory';
 import {
   IAnnouncementInfo,
   IAnnouncementSubcategoryFilters,
@@ -21,6 +22,7 @@ import {
 import { getPriceWithTax } from '@/app/finances/utils';
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';
+import { CustomCheckbox } from '@/components/CustomCheckbox/CustomCheckbox';
 import { CustomInput } from '@/components/CustomInput';
 import { CustomParagraph } from '@/components/CustomParagraph';
 import { CustomSelect } from '@/components/CustomSelect';
@@ -71,6 +73,10 @@ export default function EditAnnouncement({ params }: IProps) {
         ranges: []
       },
       description: '',
+      postPurchaseMessage: '',
+      autoDelivery: false,
+      inventory: [],
+      stockQuantity: 0,
     },
     validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
     onSubmit: async (data: IEditAnnouncementForm) => {
@@ -93,9 +99,13 @@ export default function EditAnnouncement({ params }: IProps) {
         categoryId: categoryItem?.id,
         customFields: data.customFields,
         filterValues,
+        postPurchaseMessage: data.postPurchaseMessage,
+        autoDelivery: data.autoDelivery,
+        inventory: data.inventory,
+        stockQuantity: data.stockQuantity,
       };
 
-      submitForm(formData);
+      await submitForm(formData);
     },
   });
 
@@ -164,7 +174,20 @@ export default function EditAnnouncement({ params }: IProps) {
       } = await getServerToken();
 
       const { data } = await editAnnouncement(formData, accessToken);
-      router.push(`/announcement/${data.data.product.id}`);
+      const productId = data.data.product.id;
+
+      if (formData.autoDelivery && formData.inventory && formData.inventory.length > 0) {
+        await clearProductInventory(productId, accessToken);
+        const validInventoryItems = formData.inventory.filter(item => item.trim() !== '');
+        if (validInventoryItems.length > 0) {
+          await addInventoryItems(productId, validInventoryItems, accessToken);
+        }
+      } else if (!formData.autoDelivery && formData.stockQuantity && formData.stockQuantity > 0) {
+        await clearProductInventory(productId, accessToken);
+        await addEmptyInventoryItems(productId, formData.stockQuantity, accessToken);
+      }
+
+      router.push(`/announcement/${productId}`);
       toast.success(RESPONSE_MESSAGES.announcementEdited);
     } catch (e) {
       toast.error(RESPONSE_MESSAGES.unknownError);
@@ -203,6 +226,13 @@ export default function EditAnnouncement({ params }: IProps) {
         }))
       }
 
+      const inventoryData = await getProductInventory(infoData.id, { includeUsed: false }, accessToken);
+      const availableInventory = inventoryData.data.data.items;
+      
+      const hasAutoDelivery = availableInventory.some(item => item.data && item.data.trim() !== '');
+      const inventoryItems = hasAutoDelivery ? availableInventory.map(item => item.data || '') : [];
+      const stockQuantity = hasAutoDelivery ? 0 : availableInventory.length;
+
       const editedAnnouncementData = {
         images: files,
         name: infoData.title,
@@ -212,6 +242,10 @@ export default function EditAnnouncement({ params }: IProps) {
         description: infoData.description,
         customFields: infoData.customFields,
         filterValues,
+        postPurchaseMessage: infoData.postPurchaseMessage || '',
+        autoDelivery: hasAutoDelivery,
+        inventory: inventoryItems,
+        stockQuantity: stockQuantity,
       };
 
       setEditAnnouncementData(editedAnnouncementData);
@@ -369,6 +403,7 @@ export default function EditAnnouncement({ params }: IProps) {
                     formik.setFieldValue(`filterValues["ranges"][${index}]`, item);
                   }}
                   className={styles.fieldInput}
+                  autoComplete="off"
                 />
               </div>
             ))}
@@ -408,6 +443,7 @@ export default function EditAnnouncement({ params }: IProps) {
               isError={!!formik.errors.name}
               onChange={formik.handleChange}
               className={styles.fieldInput}
+              autoComplete="off"
             />
           </div>
           <div className={styles.formField}>
@@ -473,6 +509,7 @@ export default function EditAnnouncement({ params }: IProps) {
                 formik.setFieldValue('price', res.target.value);
               }}
               className={styles.fieldInput}
+              autoComplete="off"
             />
             {isPriceTyped && (
               <CustomParagraph as="b3" className={styles.fieldSubtitle}>
@@ -496,6 +533,105 @@ export default function EditAnnouncement({ params }: IProps) {
               className={styles.fieldTextarea}
             />
           </div>
+          <div className={styles.formField}>
+            <CustomParagraph as="b2" className={styles.fieldTitle}>
+              Сообщение покупателю после оплаты товара
+            </CustomParagraph>
+            <CustomTextarea
+              id="postPurchaseMessage"
+              name="postPurchaseMessage"
+              placeholder="Введите сообщение для покупателя"
+              value={formik.values.postPurchaseMessage}
+              onChange={formik.handleChange}
+              className={styles.fieldTextarea}
+            />
+            <CustomParagraph as="b3" className={styles.fieldSubtitle}>
+              Это сообщение будет автоматически отправлено покупателю после оплаты. Заполнять не обязательно
+            </CustomParagraph>
+          </div>
+          <div className={styles.formField}>
+            <CustomCheckbox
+              id="autoDelivery"
+              name="autoDelivery"
+              checked={formik.values.autoDelivery}
+              onChange={formik.handleChange}
+            >
+              Автоматическая выдача
+            </CustomCheckbox>
+          </div>
+          {formik.values.autoDelivery ? (
+            <div className={styles.formField}>
+              <CustomParagraph as="b2" className={styles.fieldTitle}>
+                Список товаров для выдачи
+              </CustomParagraph>
+              <CustomParagraph as="b3" className={styles.fieldSubtitle}>
+                Каждая выдача — отдельный товар. После продажи удаляется, наличие уменьшается.
+              </CustomParagraph>
+              <div className={styles.inventoryList}>
+                {formik.values.inventory.map((item, index) => (
+                  <div key={index} className={styles.inventoryItem}>
+                    <div className={styles.inventoryInputWrapper}>
+                      <CustomInput
+                        placeholder="Введите данные для выдачи"
+                        value={item}
+                        onChange={(e) => {
+                          const newInventory = [...formik.values.inventory];
+                          newInventory[index] = e.target.value;
+                          formik.setFieldValue('inventory', newInventory);
+                        }}
+                        className={styles.inventoryInput}
+                        autoComplete="off"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newInventory = formik.values.inventory.filter((_, i) => i !== index);
+                          formik.setFieldValue('inventory', newInventory);
+                        }}
+                        className={styles.removeBtn}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <CustomButton
+                type="button"
+                theme="outline2"
+                onClick={() => {
+                  const newInventory = [...formik.values.inventory, ''];
+                  formik.setFieldValue('inventory', newInventory);
+                }}
+                className={styles.addInventoryBtn}
+              >
+                + Добавить товар
+              </CustomButton>
+            </div>
+          ) : (
+            <div className={styles.formField}>
+              <CustomParagraph as="b2" className={styles.fieldTitle}>
+                Наличие товара
+              </CustomParagraph>
+              <CustomInput
+                id="stockQuantity"
+                name="stockQuantity"
+                placeholder="Количество"
+                theme="valueMoney"
+                nameMoney="шт."
+                type="number"
+                min={0}
+                max="50"
+                value={formik.values.stockQuantity === 0 ? '' : String(formik.values.stockQuantity)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  formik.setFieldValue('stockQuantity', value === '' ? 0 : Number(value));
+                }}
+                className={styles.fieldInput}
+                autoComplete="off"
+              />
+            </div>
+          )}
           <div className={styles.formButtons}>
             <CustomButton
               type="reset"

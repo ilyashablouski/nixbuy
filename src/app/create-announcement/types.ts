@@ -70,6 +70,10 @@ export interface IAnnouncementForm {
   filterValues: IAnnouncementSubcategoryFilters;
   price: string;
   description: string;
+  postPurchaseMessage: string;
+  autoDelivery: boolean;
+  inventory: string[];
+  stockQuantity: number;
 }
 
 export interface IEditAnnouncementForm {
@@ -81,6 +85,10 @@ export interface IEditAnnouncementForm {
   filterValues?: IAnnouncementSubcategoryFilters;
   price: string;
   description: string;
+  postPurchaseMessage: string;
+  autoDelivery: boolean;
+  inventory: string[];
+  stockQuantity: number;
 }
 
 export interface IEditAnnouncement {
@@ -93,6 +101,10 @@ export interface IEditAnnouncement {
   categoryId?: number;
   customFields: ICustomField[];
   filterValues: IAnnouncementSubcategoryFilters;
+  postPurchaseMessage?: string;
+  autoDelivery?: boolean;
+  inventory?: string[];
+  stockQuantity?: number;
 }
 
 export interface ICreateAnnouncement {
@@ -105,6 +117,10 @@ export interface ICreateAnnouncement {
   customFields: IAnnouncementCustom[];
   filterValues: IAnnouncementSubcategoryFilters;
   files: File[];
+  postPurchaseMessage?: string;
+  autoDelivery?: boolean;
+  inventory?: string[];
+  stockQuantity?: number;
 }
 
 export interface IFilteredAnnouncement {
@@ -216,6 +232,10 @@ export interface IAnnouncementInfo {
   title: string;
   canEdit: boolean | null;
   canBuy: boolean | null;
+  postPurchaseMessage?: string;
+  autoDelivery?: boolean;
+  inventory?: string[];
+  stockQuantity?: number;
 }
 
 export interface IAnnouncementsParams {

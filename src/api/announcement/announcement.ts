@@ -63,6 +63,10 @@ export const createAnnouncement = (
     formData.append('files', file);
   });
 
+  if (data.postPurchaseMessage) {
+    formData.append('postPurchaseMessage', data.postPurchaseMessage);
+  }
+
   const url = isFree ? API_PATHS.announcement.createFree : API_PATHS.announcement.createPaid;
 
   return request({
@@ -79,7 +83,7 @@ export const createAnnouncement = (
 export const createPaidAnnouncement = (
   data: ICreateAnnouncement,
   signal?: AbortSignal,
-): Promise<AxiosResponse<any>> => {
+): Promise<AxiosResponse> => {
   return request({
     method: 'POST',
     url: API_PATHS.announcement.createPaid,
@@ -134,6 +138,10 @@ export const editAnnouncement = (
   data.files.forEach((file) => {
     formData.append('files', file);
   });
+
+  if (data.postPurchaseMessage) {
+    formData.append('postPurchaseMessage', data.postPurchaseMessage);
+  }
 
   formData.append('replaceAllImages', 'true');
 

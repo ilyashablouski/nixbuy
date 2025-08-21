@@ -8,6 +8,9 @@ import { getServerToken } from '@/api';
 import { getMyPurchases, getMySales } from '@/api/products/products';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useChatLogic } from '@/hooks/chat';
+import useWindowWidth from '@/hooks/useWindowWidth';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setIsMobileProductChatOpened } from '@/store/slices/chat/chatSlice';
 
 interface IProps {
   params: Promise<{ slug: string }>;
@@ -25,6 +28,8 @@ export default function Chat({ params }: IProps) {
     noSearchResults,
   } = useChatLogic();
   const router = useRouterNav();
+  const dispatch = useAppDispatch();
+  const windowWidth = useWindowWidth();
 
   const [mySales, setMySales] = useState<any>(null);
   const [myPurchases, setMyPurchases] = useState<any>(null);
@@ -39,6 +44,15 @@ export default function Chat({ params }: IProps) {
   useEffect(() => {
     getSlug();
   }, []);
+
+  useEffect(() => {
+    if (activeChatId && windowWidth && windowWidth < 768) {
+      dispatch(setIsMobileProductChatOpened(true));
+    }
+    return () => {
+      dispatch(setIsMobileProductChatOpened(false));
+    };
+  }, [activeChatId, windowWidth]);
 
   useEffect(() => {
     getSalesInfo();

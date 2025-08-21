@@ -8,7 +8,7 @@ import styles from './FillBalanceForm.module.scss';
 import { domainURL, getServerToken } from '@/api';
 import { getPaymentMethods, topUpWallet } from '@/app/api/payment/payment';
 import { IPaymentMethods, TPayMethods } from '@/app/finances/types';
-import { getFinalPrice } from '@/app/finances/utils';
+import { getPriceWithTax } from '@/app/finances/utils';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomInput } from '@/components/CustomInput';
 import { CustomParagraph } from '@/components/CustomParagraph';
@@ -16,10 +16,10 @@ import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import { ExtraPriceEnum } from '@/components/Payment/types/extra-prices';
 import { RadioLabel } from '@/components/RadioLabel';
-import { SERVICE_COMMISSION } from '@/constants/consts';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { currentTotalPrice, selectCurrentProduct } from '@/store/slices/payments/paymentsSlice';
+import { selectCommissionPercent } from '@/store/slices/platform/platform';
 import { authedUser } from '@/store/slices/user/userSlice';
 import { ErrorResponse } from '@/types/auth/auth';
 
@@ -29,6 +29,8 @@ const FillBalanceForm = () => {
   const user = useAppSelector(authedUser);
   const totalPrice = useAppSelector(currentTotalPrice);
   const currentProduct = useAppSelector(selectCurrentProduct);
+  const commissionPercent = useAppSelector(selectCommissionPercent);
+
   const topUpSum = totalPrice - user!.balance;
   const isMoreThenMinPrice = topUpSum >= ExtraPriceEnum.minTopUp;
 
@@ -38,7 +40,7 @@ const FillBalanceForm = () => {
   const [payMethod, setPayMethod] = useState<TPayMethods | null>(null);
   const [fillMethods, setFillMethods] = useState<IPaymentMethods[]>([]);
 
-  const finalPrice = getFinalPrice(price, SERVICE_COMMISSION);
+  const finalPrice = getPriceWithTax(price, commissionPercent);
 
   useEffect(() => {
     const getMethods = async () => {

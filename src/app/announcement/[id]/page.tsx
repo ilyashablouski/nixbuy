@@ -204,8 +204,11 @@ export default function Announcement({ params }: IProps) {
 
   const getInfo = async () => {
     try {
+      const {
+        data: { accessToken },
+      } = await getServerToken();
       const { id } = await params;
-      const data = await getAnnouncementInfo(id);
+      const data = await getAnnouncementInfo(id, accessToken);
       dispatch(setCurrentProduct(data.data.data));
     } catch (e) {
       console.log(e);
@@ -350,10 +353,10 @@ export default function Announcement({ params }: IProps) {
 
     const handleNewMessage = (payload: any) => {
       console.log('[ANNOUNCEMENT] Received message payload:', payload);
-      
+
       // Handle both structures for chat ID
       const chatId = payload.data?.chat?.id || payload.data?.chatId;
-      
+
       if (payload.ok && chatId) {
         console.log('[ANNOUNCEMENT] Emitting GetChat for chatId:', chatId);
         socket.emit(SubscribeEventEnum.GetChat, { chatId });

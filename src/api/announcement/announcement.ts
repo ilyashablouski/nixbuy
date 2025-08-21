@@ -64,7 +64,7 @@ export const createAnnouncement = (
   });
 
   if (data.postPurchaseMessage) {
-    formData.append('postPurchaseMessage', data.postPurchaseMessage);
+    formData.append('postPaymentMessage', data.postPurchaseMessage);
   }
 
   const url = isFree ? API_PATHS.announcement.createFree : API_PATHS.announcement.createPaid;
@@ -140,7 +140,7 @@ export const editAnnouncement = (
   });
 
   if (data.postPurchaseMessage) {
-    formData.append('postPurchaseMessage', data.postPurchaseMessage);
+    formData.append('postPaymentMessage', data.postPurchaseMessage);
   }
 
   formData.append('replaceAllImages', 'true');

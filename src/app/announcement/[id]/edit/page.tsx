@@ -242,7 +242,7 @@ export default function EditAnnouncement({ params }: IProps) {
         description: infoData.description,
         customFields: infoData.customFields,
         filterValues,
-        postPurchaseMessage: infoData.postPurchaseMessage || '',
+        postPurchaseMessage: infoData.postPaymentMessage || '',
         autoDelivery: hasAutoDelivery,
         inventory: inventoryItems,
         stockQuantity: stockQuantity,

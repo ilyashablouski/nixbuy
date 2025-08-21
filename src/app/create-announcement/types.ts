@@ -232,7 +232,7 @@ export interface IAnnouncementInfo {
   title: string;
   canEdit: boolean | null;
   canBuy: boolean | null;
-  postPurchaseMessage?: string;
+  postPaymentMessage?: string;
   autoDelivery?: boolean;
   inventory?: string[];
   stockQuantity?: number;

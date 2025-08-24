@@ -1,9 +1,11 @@
-import path from "path";
+import path from 'path';
 
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
+
+const IMAGES_REMOTE_HOST = process.env.NEXT_IMAGES_REMOTE_HOST || 'dev-api.nixbuy.com'; // remote image host
 
 const nextConfig: NextConfig = {
-  output: 'standalone', // Добавлено для сборки standalone
+  output: 'standalone', // Enable standalone build
   reactStrictMode: false,
 
   sassOptions: {
@@ -12,15 +14,16 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    domains: ['placehold.co'], // временно
-    dangerouslyAllowSVG: true,  // временно
-    remotePatterns: [{
-      protocol: 'https',
-      hostname: 'lh3.googleusercontent.com',
-    },
+    domains: ['placehold.co'], // temporary
+    dangerouslyAllowSVG: true, // temporary
+    remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'dev-api.nixbuy.com',
+        hostname: 'lh3.googleusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: IMAGES_REMOTE_HOST,
         port: '',
         pathname: '/**',
       },

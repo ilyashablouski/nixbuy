@@ -12,7 +12,6 @@ import { getMyPurchases, getMySales } from '@/api/products/products';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
 import { MessageTypeEnum } from '@/app/chat/types';
-import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { SocketContext } from '@/app/wrapper';
 import CircularSpinner from '@/components/CircularSpinner';
 import { CustomButton } from '@/components/CustomButton';
@@ -190,15 +189,6 @@ export default function Announcement({ params }: IProps) {
   }, [currentChatId, socket]);
 
   useEffect(() => {
-    const fetchUserID = async () => {
-      try {
-        const id = await getCurrentUserId();
-        setUserID(String(id));
-      } catch {
-        setUserID(null);
-      }
-    };
-    fetchUserID();
     getInfo();
   }, []);
 
@@ -215,6 +205,7 @@ export default function Announcement({ params }: IProps) {
       const { id } = await params;
       const data = await getAnnouncementInfo(id);
       dispatch(setCurrentProduct(data.data.data));
+      setUserID(String(data.data.data.ownerId));
     } catch (e) {
       console.log(e);
     } finally {

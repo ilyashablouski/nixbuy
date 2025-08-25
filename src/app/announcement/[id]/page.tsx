@@ -19,7 +19,6 @@ import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import SellerCard from '@/components/SellerCard';
-import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useChatLogic, useHandleCreateChat, useSendMessage } from '@/hooks/chat';
 import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';

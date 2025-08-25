@@ -1,5 +1,5 @@
-import { Skeleton } from '@/components/Skeleton';
 import styles from '../Announcement.module.scss';
+import { Skeleton } from '@/components/Skeleton';
 
 export const AnnouncementSkeleton = () => {
   return (
@@ -19,15 +19,21 @@ export const AnnouncementSkeleton = () => {
           {/* Content skeleton */}
           <div>
             {/* Title */}
-            <Skeleton height="32px" width="70%" style={{ marginBottom: '24px' }} />
+            <div style={{ marginBottom: '24px' }}>
+              <Skeleton height="32px" width="70%" />
+            </div>
             
             {/* Description */}
             <div className={styles.description}>
               <div className={styles.label}>
                 <Skeleton height="20px" width="80px" />
               </div>
-              <Skeleton height="16px" width="100%" style={{ marginBottom: '8px' }} />
-              <Skeleton height="16px" width="85%" style={{ marginBottom: '8px' }} />
+              <div style={{ marginBottom: '8px' }}>
+                <Skeleton height="16px" width="100%" />
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <Skeleton height="16px" width="85%" />
+              </div>
               <Skeleton height="16px" width="60%" />
             </div>
             
@@ -36,7 +42,9 @@ export const AnnouncementSkeleton = () => {
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className={styles.categoryItem}>
                   <Skeleton height="24px" width="80px" borderRadius="8px" />
-                  <Skeleton height="16px" width="60px" style={{ marginTop: '8px' }} />
+                  <div style={{ marginTop: '8px' }}>
+                    <Skeleton height="16px" width="60px" />
+                  </div>
                 </div>
               ))}
             </div>
@@ -50,7 +58,9 @@ export const AnnouncementSkeleton = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
               <Skeleton width="48px" height="48px" borderRadius="50%" />
               <div>
-                <Skeleton height="16px" width="120px" style={{ marginBottom: '4px' }} />
+                <div style={{ marginBottom: '4px' }}>
+                  <Skeleton height="16px" width="120px" />
+                </div>
                 <Skeleton height="14px" width="80px" />
               </div>
             </div>

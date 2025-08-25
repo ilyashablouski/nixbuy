@@ -75,7 +75,6 @@ export const AnnouncementsList = ({ params }: AnnouncementsListProps) => {
     };
   }, [params, dispatch]);
 
-
   if (isLoading) {
     return <AnnouncementListSkeleton />;
   }

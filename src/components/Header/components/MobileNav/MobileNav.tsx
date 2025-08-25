@@ -38,7 +38,7 @@ export const MobileNav = () => {
 
   return (
     <nav className={navClassName}>
-      <CustomLink href="#" className={styles.link}>
+      <CustomLink href="/" className={styles.link}>
         <CatalogIcon />
         Каталог
       </CustomLink>

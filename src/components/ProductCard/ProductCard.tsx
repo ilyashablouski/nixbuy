@@ -32,7 +32,14 @@ export const ProductCard: FC<ProductCardProps> = ({
   return (
     <div className={styles.card} onClick={onClickCard} style={onClickCard ? { cursor: 'pointer' } : {}}>
       <div className={styles.card__img}>
-        <Image src={imgUrl} alt={title} fill style={{ objectFit: 'cover', borderRadius: '12px' }} />
+        <Image 
+          src={imgUrl} 
+          alt={title} 
+          fill 
+          style={{ objectFit: 'cover', borderRadius: '12px' }} 
+          placeholder="blur"
+          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R4DW9TUdQGHzqA="
+        />
       </div>
 
       <div className={styles.card__content}>

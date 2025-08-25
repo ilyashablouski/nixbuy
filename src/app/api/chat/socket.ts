@@ -1,22 +1,23 @@
 import { io, Socket } from 'socket.io-client';
 
-import { getServerToken, refreshAccessToken } from '@/api/token/token';
+import { refreshAccessToken } from '@/api/token/token';
+import { getDeferredServerToken } from '@/utils/deferredTokenRequest';
 
 let socket: Socket | null = null;
 
 export const initializeSocket = async () => {
   try {
     console.log('[SOCKET] Initializing socket...');
-    const tokenResponse = await getServerToken();
+    const tokenResponse = await getDeferredServerToken(200);
     let token = tokenResponse?.data?.accessToken;
 
     console.log('[SOCKET] Token response:', {
       hasAccessToken: !!tokenResponse?.data?.accessToken,
-      hasRefreshToken: !!tokenResponse?.data?.refreshToken,
+      hasRefreshToken: !!(tokenResponse?.data as any)?.refreshToken,
     });
 
     if (!token) {
-      const refreshToken = tokenResponse?.data?.refreshToken;
+      const refreshToken = (tokenResponse?.data as any)?.refreshToken;
       if (refreshToken) {
         console.log('[SOCKET] Attempting to refresh access token...');
         const resRefreshAccessToken = await refreshAccessToken(refreshToken);

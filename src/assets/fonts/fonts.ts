@@ -18,7 +18,9 @@ export const roboto = localFont({
     },
     ],
     display: 'swap',
-    variable: '--font-roboto'
+    variable: '--font-roboto',
+    preload: true,
+    fallback: ['system-ui', 'arial']
 })
 
 export const exo2 = localFont({
@@ -39,5 +41,7 @@ export const exo2 = localFont({
     },
     ],
     display: 'swap',
-    variable: '--font-exo2'
+    variable: '--font-exo2',
+    preload: true,
+    fallback: ['system-ui', 'arial']
 })

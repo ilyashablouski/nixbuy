@@ -15,30 +15,45 @@ const useSocketInit = () => {
     let socket: Socket | null = null;
 
     const initialize = async () => {
-      await initializeSocket();
-      socket = getSocket();
-
-      if (!socket || !isAuth) {
+      // Только инициализируем socket если пользователь авторизован
+      if (!isAuth) {
+        setSocketObj(null);
         return;
       }
 
-      setSocketObj(socket);
+      try {
+        await initializeSocket();
+        socket = getSocket();
 
-      socket.on('connect', () => {
-        if (socket) {
-          console.log('[SOCKET-INIT] Socket connected, joining rooms...');
-          socket.emit(SubscribeEventEnum.JoinRooms);
-          
-          socket.on(EmitEventEnum.JoinedRooms, (data) => {
-            console.log('[SOCKET-INIT] Successfully joined rooms:', data);
-          });
+        if (!socket) {
+          return;
         }
-      });
+
+        setSocketObj(socket);
+
+        socket.on('connect', () => {
+          if (socket) {
+            console.log('[SOCKET-INIT] Socket connected, joining rooms...');
+            socket.emit(SubscribeEventEnum.JoinRooms);
+            
+            socket.on(EmitEventEnum.JoinedRooms, (data) => {
+              console.log('[SOCKET-INIT] Successfully joined rooms:', data);
+            });
+          }
+        });
+      } catch (error) {
+        console.error('Ошибка инициализации сокета:', error);
+        setSocketObj(null);
+      }
     };
 
-    initialize().catch((error) => console.error('Ошибка инициализации:', error));
+    // Добавляем небольшую задержку чтобы не блокировать первый рендер
+    const timeoutId = setTimeout(() => {
+      initialize();
+    }, 100);
 
     return () => {
+      clearTimeout(timeoutId);
       if (socket) {
         // socket.off('connect');
         // socket.off(SubscribeEventEnum.JoinRooms);

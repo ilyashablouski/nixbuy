@@ -56,6 +56,39 @@
   gap: 24px;
 }
 
+.skeletonCard {
+  width: 264px;
+  min-height: 280px;
+  padding: 16px;
+  
+  @include media-max($lg) {
+    width: calc(50% - 12px);
+  }
+  
+  @include media-max($sm) {
+    width: 100%;
+  }
+}
+
+.loadingSkeleton {
+  width: 100%;
+  
+  > div {
+    background: linear-gradient(90deg, $bg-disable 25%, $bg-note 50%, $bg-disable 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+  }
+  
+  @keyframes loading {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+}
+
 .empty {
   font-size: 18px;
   line-height: 28px;

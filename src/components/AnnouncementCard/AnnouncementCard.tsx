@@ -27,7 +27,16 @@ export const AnnouncementCard = ({ data, onClickCard }: IProps) => {
       onClick={onClickCard}
     >
       <div className={styles.cardImageWrapper}>
-        <Image src={image} alt="Превью" width={200} height={134} className={styles.cardImage} />
+        <Image 
+          src={image} 
+          alt="Превью" 
+          width={200} 
+          height={134} 
+          className={styles.cardImage}
+          style={{ objectFit: 'cover' }}
+          placeholder="blur"
+          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R4DW9TUdQGHzqA="
+        />
         {isPinned && <PinVipIcon className={styles.cardPinIcon} />}
       </div>
 

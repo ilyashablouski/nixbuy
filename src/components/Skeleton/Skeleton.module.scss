@@ -1,0 +1,15 @@
+.skeleton {
+  background: linear-gradient(90deg, $bg-disable 25%, $bg-note 50%, $bg-disable 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  display: block;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

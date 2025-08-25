@@ -6,6 +6,7 @@ import { SyntheticEvent, useContext, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './Announcement.module.scss';
+import { AnnouncementSkeleton } from './components/AnnouncementSkeleton';
 import { getServerToken } from '@/api';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { getMyPurchases, getMySales } from '@/api/products/products';
@@ -109,6 +110,8 @@ export default function Announcement({ params }: IProps) {
   const user = useAppSelector(authedUser);
   const router = useRouter();
   const product = useAppSelector(selectCurrentProduct);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const fullImage = useRef<HTMLImageElement | null>(null);
 
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
@@ -186,10 +189,13 @@ export default function Announcement({ params }: IProps) {
       try {
         const id = await getCurrentUserId();
         setUserID(String(id));
-      } catch {
+      } catch (e) {
+        console.warn('Failed to get user ID (non-critical):', e);
         setUserID(null);
       }
     };
+    
+    // Запускаем обе операции параллельно
     fetchUserID();
     getInfo();
   }, []);
@@ -204,14 +210,38 @@ export default function Announcement({ params }: IProps) {
 
   const getInfo = async () => {
     try {
-      const {
-        data: { accessToken },
-      } = await getServerToken();
+      setIsLoading(true);
+      setError(null);
+      
       const { id } = await params;
-      const data = await getAnnouncementInfo(id, accessToken);
-      dispatch(setCurrentProduct(data.data.data));
-    } catch (e) {
-      console.log(e);
+      
+      try {
+        // Пытаемся получить токен
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+        const data = await getAnnouncementInfo(id, accessToken);
+        dispatch(setCurrentProduct(data.data.data));
+      } catch (tokenError: any) {
+        // Если ошибка 401 или проблемы с токеном, пробуем получить данные без токена
+        if (tokenError?.response?.status === 401 || tokenError?.message?.includes('token')) {
+          console.warn('Token error, trying to fetch product without auth:', tokenError);
+          try {
+            const data = await getAnnouncementInfo(id, ''); // Пустой токен
+            dispatch(setCurrentProduct(data.data.data));
+          } catch (noAuthError) {
+            console.error('Failed to fetch product without auth:', noAuthError);
+            setError('Не удалось загрузить информацию о товаре');
+          }
+        } else {
+          throw tokenError;
+        }
+      }
+    } catch (e: any) {
+      console.error('Error fetching product info:', e);
+      setError('Произошла ошибка при загрузке товара');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -238,8 +268,11 @@ export default function Announcement({ params }: IProps) {
       }
 
       setMySales(sales);
-    } catch (e) {
-      console.error(RESPONSE_MESSAGES.unknownError, e);
+    } catch (e: any) {
+      console.warn('Error fetching sales info (non-critical):', e);
+      // Не блокируем UI при ошибке получения информации о продажах
+      dispatch(setIsPurchaseProcess(false));
+      dispatch(setEndDateTimeFromServer(null));
     }
   }
 
@@ -264,8 +297,11 @@ export default function Announcement({ params }: IProps) {
       } else {
         dispatch(setEndDateTimeFromServer(null));
       }
-    } catch (e) {
-      console.error(RESPONSE_MESSAGES.unknownError, e);
+    } catch (e: any) {
+      console.warn('Error fetching purchases info (non-critical):', e);
+      // Не блокируем UI при ошибке получения информации о покупках
+      dispatch(setIsPurchaseProcess(false));
+      dispatch(setEndDateTimeFromServer(null));
     }
   }
 
@@ -450,8 +486,44 @@ export default function Announcement({ params }: IProps) {
 
   const isChatShown = userID && (isUserOwner && chatOwnerWithCustomer || !isUserOwner);
 
+  if (isLoading) {
+    return <AnnouncementSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <main>
+        <div className={styles.container}>
+          <div className={styles.content}>
+            <div style={{ textAlign: 'center', padding: '60px 20px', color: 'white' }}>
+              <h2 style={{ color: '#ff6b6b', marginBottom: '16px' }}>Ошибка загрузки</h2>
+              <p style={{ marginBottom: '24px', color: 'rgba(255, 255, 255, 0.8)' }}>{error}</p>
+              <button 
+                onClick={() => {
+                  setError(null);
+                  getInfo();
+                }}
+                style={{
+                  background: '#007bff',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontSize: '14px'
+                }}
+              >
+                Попробовать снова
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   if (!product) {
-    return;
+    return <AnnouncementSkeleton />;
   }
 
   return (

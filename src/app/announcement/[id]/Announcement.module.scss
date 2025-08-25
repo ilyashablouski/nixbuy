@@ -5,6 +5,19 @@
   width: 100%;
   margin: 0 auto;
   gap: 24px;
+  opacity: 0;
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .content {
@@ -30,10 +43,23 @@
   background-color: $bg-overlay-1;
   border-radius: 16px;
   overflow: hidden;
+  opacity: 0;
+  animation: slideInRight 0.4s ease-out 0.2s forwards;
 
   @include media-max(1176px) {
     width: 400px;
     height: 700px;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
@@ -68,13 +94,21 @@
 }
 
 .gallery {
+  opacity: 0;
+  animation: fadeInUp 0.4s ease-out 0.1s forwards;
+  
   & .galleryMain {
     width: 100%;
-    max-height: 200px;
+    height: 200px; // Фиксированная высота предотвращает скачки
     max-width: 676px;
     object-fit: cover;
     border-radius: 16px;
     cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+    
+    &:hover {
+      transform: scale(1.02);
+    }
   }
 
   & .galleryOthers {
@@ -93,7 +127,24 @@
       border-radius: 8px;
       object-fit: cover;
       cursor: pointer;
+      transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
+      
+      &:hover {
+        transform: scale(1.05);
+        opacity: 0.8;
+      }
     }
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -129,10 +180,13 @@
 
 .description {
   margin: 24px 0;
+  opacity: 0;
+  animation: fadeInUp 0.4s ease-out 0.2s forwards;
 
   & .descriptionText {
     color: $text-secondary;
     white-space: pre-line;
+    line-height: 1.6;
   }
 }
 
@@ -141,6 +195,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 32px;
+  opacity: 0;
+  animation: fadeInUp 0.4s ease-out 0.3s forwards;
 
   & .categoryItem {
     display: flex;
@@ -173,6 +229,8 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+  opacity: 0;
+  animation: fadeInUp 0.4s ease-out 0.4s forwards;
 
   & .footerPrice {
     width: fit-content;
@@ -206,6 +264,17 @@
 }
 
 .btn {
+  transition: all 0.2s ease-in-out;
+  
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+  
   @include media-max(520px - 0.2) {
     justify-content: center;
   }

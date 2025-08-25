@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { MouseEventHandler } from 'react';
 
 import styles from './AnnouncementCard.module.scss';
+import { AnimatedLink } from '../AnimatedLink';
 import { CustomButton } from '../CustomButton';
 import { IFilteredAnnouncement } from '@/app/create-announcement/types';
 
@@ -11,20 +12,20 @@ import StarIcon from '@/assets/icons/StarIcon.svg';
 
 interface IProps {
   data: IFilteredAnnouncement;
-  onClickCard: MouseEventHandler<HTMLDivElement>;
+  onClickCard?: MouseEventHandler<HTMLDivElement>;
 }
 
 export const AnnouncementCard = ({ data, onClickCard }: IProps) => {
   // TODO: здесь д.б. главное изображение
   const image = data && data.image.split(',')[0];
   const { isPinned, isHighlighted } = data;
-  return (
+  
+  const cardContent = (
     <div
       className={classNames(styles.card, {
         [styles.cardPinned]: isPinned,
         [styles.cardHighlighted]: isHighlighted,
       })}
-      onClick={onClickCard}
     >
       <div className={styles.cardImageWrapper}>
         <Image 
@@ -66,5 +67,21 @@ export const AnnouncementCard = ({ data, onClickCard }: IProps) => {
         </CustomButton>
       </div>
     </div>
+  );
+
+  // Если есть кастомный обработчик клика, используем его
+  if (onClickCard) {
+    return (
+      <div onClick={onClickCard} style={{ cursor: 'pointer' }}>
+        {cardContent}
+      </div>
+    );
+  }
+
+  // Иначе используем AnimatedLink для плавной навигации
+  return (
+    <AnimatedLink href={`/announcement/${data.id}`}>
+      {cardContent}
+    </AnimatedLink>
   );
 };

@@ -1,5 +1,4 @@
 'use client';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { AnnouncementListSkeleton } from './AnnouncementListSkeleton';
@@ -19,7 +18,6 @@ interface AnnouncementsListProps {
 
 export const AnnouncementsList = ({ params }: AnnouncementsListProps) => {
   const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
   const dispatch = useAppDispatch();
   const filteredAnnouncements = useAppSelector(selectFilteredAnnouncements);
 
@@ -77,9 +75,6 @@ export const AnnouncementsList = ({ params }: AnnouncementsListProps) => {
     };
   }, [params, dispatch]);
 
-  const handleGoAnnouncement = (id: number) => {
-    router.push(`/announcement/${id}`);
-  };
 
   if (isLoading) {
     return <AnnouncementListSkeleton />;
@@ -95,7 +90,6 @@ export const AnnouncementsList = ({ params }: AnnouncementsListProps) => {
         <AnnouncementCard
           key={announcement.id}
           data={announcement}
-          onClickCard={() => handleGoAnnouncement(announcement.id)}
         />
       ))}
     </div>

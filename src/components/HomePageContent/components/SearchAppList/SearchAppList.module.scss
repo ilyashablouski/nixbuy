@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 29.6px 28px;
-  justify-content: space-between;
+  justify-content: flex-start; // Элементы всегда прижаты к левому краю
 
   @include media-max($md) {
     gap: 16px 20px;
@@ -13,44 +13,66 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-
     width: 80px;
     height: 108px;
+    opacity: 0;
+    animation: fadeInUp 0.4s ease-out forwards;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      transform: translateY(-5px) scale(1.05);
+      .img {
+        transform: scale(1.1);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+      .title {
+        color: #007bff;
+      }
+    }
+
+    &:active {
+      transform: translateY(-2px) scale(1.02);
+    }
 
     @include media-max($md) {
       width: 66px;
       height: 90px;
     }
 
-    &:last-child {
-      margin-right: auto;
-    }
-
     & .title {
       max-width: 80px;
-
       text-align: center;
       text-overflow: ellipsis;
-
       white-space: nowrap;
-
       overflow: hidden;
+      transition: color 0.3s ease;
 
       @include media-max($md) {
         max-width: 66px;
-
         font-size: 12px;
         line-height: 16px;
       }
     }
   }
 
-  .img {
+  & .img {
     border-radius: 16px;
-
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
     @include media-max($md) {
       width: 66px;
       height: 66px;
     }
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

@@ -94,12 +94,19 @@ export const SearchBlock: FC<IProps> = ({ categoriesList }) => {
           </form>
 
           {isLoading && (
-            <div style={{ textAlign: 'center' }}>
+            <div style={{ 
+              textAlign: 'center', 
+              opacity: 0,
+              animation: 'fadeIn 0.3s ease-out forwards',
+              padding: '20px'
+            }}>
               <CircularSpinner width={50} height={50} />
             </div>
           )}
 
-          {categoriesList && !isLoading && <SearchAppList categoriesList={searchList ?? categoriesList} />}
+          {categoriesList && !isLoading && (
+            <SearchAppList categoriesList={searchList ?? categoriesList} />
+          )}
         </>
       </WidthWrapper>
     </section>

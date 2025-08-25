@@ -31,7 +31,10 @@ export const ReviewModal = ({ onClose, productId }: IProps) => {
   useEffect(() => {
     const getProduct = async () => {
       try {
-        const { data } = await getAnnouncementInfo(`${productId}`);
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+        const { data } = await getAnnouncementInfo(`${productId}`, accessToken);
         setProductTitle(data.data.title);
       } catch (e) {
         console.error(e);

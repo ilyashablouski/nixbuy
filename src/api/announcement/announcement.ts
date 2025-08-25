@@ -156,11 +156,18 @@ export const editAnnouncement = (
   });
 };
 
-export const getAnnouncementInfo = (id: string, signal?: AbortSignal): Promise<AxiosResponse> => {
+export const getAnnouncementInfo = (
+  id: string,
+  accessToken?: string,
+  signal?: AbortSignal,
+): Promise<AxiosResponse> => {
   return request({
     method: 'GET',
     url: API_PATHS.announcement.getById(id),
     signal,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
   });
 };
 

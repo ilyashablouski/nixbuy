@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import styles from './PaidSuccessfullyForm.module.scss';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
+import { getServerToken } from '@/api/token/token';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import ProductCardHoriz from '@/components/ProductCardHoriz';
@@ -29,7 +30,10 @@ const PaidSuccessfullyForm = () => {
   useEffect(() => {
     const fetchProductInfo = async () => {
       try {
-        const data = await getAnnouncementInfo(String(product?.id));
+        const {
+          data: { accessToken },
+        } = await getServerToken();
+        const data = await getAnnouncementInfo(String(product?.id), accessToken);
         dispatch(setCurrentProduct(data.data.data));
       } catch (e) {
         console.log(e);

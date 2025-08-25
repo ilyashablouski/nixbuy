@@ -1,36 +1,32 @@
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Rating as RatingComponent } from 'react-simple-star-rating'
-import { toast } from "react-toastify";
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Rating as RatingComponent } from 'react-simple-star-rating';
+import { toast } from 'react-toastify';
 
-import styles from "./ReviewModal.module.scss";
-import { CustomParagraph } from "../CustomParagraph";
-import { CustomTextarea } from "../CustomTextarea";
-import { getServerToken } from "@/api";
-import { getAnnouncementInfo } from "@/api/announcement/announcement";
-import { leaveReview } from "@/api/reviews/reviews";
-import { CustomButton } from "@/components/CustomButton";
-import { CustomTitle } from "@/components/CustomTitle";
-import { RESPONSE_MESSAGES } from "@/constants/RESPONSE_MESSAGES";
-import useWindowWidth from "@/hooks/useWindowWidth";
+import styles from './ReviewModal.module.scss';
+import { CustomParagraph } from '../CustomParagraph';
+import { CustomTextarea } from '../CustomTextarea';
+import { getServerToken } from '@/api';
+import { getAnnouncementInfo } from '@/api/announcement/announcement';
+import { leaveReview } from '@/api/reviews/reviews';
+import { CustomButton } from '@/components/CustomButton';
+import { CustomTitle } from '@/components/CustomTitle';
+import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import useWindowWidth from '@/hooks/useWindowWidth';
 
-import CloseIcon from "@/assets/icons/CloseIcon.svg";
-import LogoIcon from "@/assets/icons/LogoIcon.svg";
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
+import LogoIcon from '@/assets/icons/LogoIcon.svg';
 
 interface IProps {
   onClose: () => void;
   productId: number;
 }
 
-export const ReviewModal = ({
-  onClose,
-  productId,
-}: IProps) => {
-
+export const ReviewModal = ({ onClose, productId }: IProps) => {
   const windowWidth = useWindowWidth();
   const [productTitle, setProductTitle] = useState<string | null>(null);
-  const [reviewDescription, setReviewDescription] = useState<string>("");
-  const [rating, setRating] = useState(0)
+  const [reviewDescription, setReviewDescription] = useState<string>('');
+  const [rating, setRating] = useState(0);
 
   useEffect(() => {
     const getProduct = async () => {
@@ -41,16 +37,16 @@ export const ReviewModal = ({
         const { data } = await getAnnouncementInfo(`${productId}`, accessToken);
         setProductTitle(data.data.title);
       } catch (e) {
-        console.error(e)
+        console.error(e);
       }
-    }
+    };
 
     getProduct();
   }, []);
 
   const handleRating = (rate: number) => {
-    setRating(rate)
-  }
+    setRating(rate);
+  };
 
   const handleLeaveReview = async () => {
     try {
@@ -61,8 +57,8 @@ export const ReviewModal = ({
       const reviewData = {
         productId,
         text: reviewDescription,
-        starsCount: rating
-      }
+        starsCount: rating,
+      };
 
       await leaveReview(reviewData, accessToken);
       toast.success(RESPONSE_MESSAGES.reviewGet);
@@ -71,20 +67,16 @@ export const ReviewModal = ({
       toast.error(RESPONSE_MESSAGES.unknownError);
       console.error(RESPONSE_MESSAGES.unknownError, e);
     }
-  }
+  };
 
   const renderModalHeader = () => {
     if (windowWidth) {
       if (windowWidth > 768 - 0.2) {
         return (
-          <CustomButton
-            theme="imageOutline"
-            className={styles.closeBtn}
-            onClick={onClose}
-          >
+          <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={onClose}>
             <CloseIcon className={styles.closeIcon} />
           </CustomButton>
-        )
+        );
       }
 
       return (
@@ -92,17 +84,13 @@ export const ReviewModal = ({
           <Link href="/" className={styles.logoLink}>
             <LogoIcon className={styles.logo} />
           </Link>
-          <CustomButton
-            theme="imageOutline"
-            className={styles.closeBtn}
-            onClick={onClose}
-          >
+          <CustomButton theme="imageOutline" className={styles.closeBtn} onClick={onClose}>
             <CloseIcon className={styles.closeIcon} />
           </CustomButton>
         </div>
-      )
+      );
     }
-  }
+  };
 
   return (
     <div className={styles.root}>
@@ -117,9 +105,7 @@ export const ReviewModal = ({
               Оцените товар
             </CustomParagraph>
             <div>
-              <RatingComponent
-                onClick={handleRating}
-              />
+              <RatingComponent onClick={handleRating} />
             </div>
           </div>
           <div className={styles.formField}>
@@ -137,12 +123,7 @@ export const ReviewModal = ({
           </div>
         </div>
         <div className={styles.modalFooter}>
-          <CustomButton
-            type="reset"
-            theme="outline2"
-            className={styles.submitBtn}
-            onClick={onClose}
-          >
+          <CustomButton type="reset" theme="outline2" className={styles.submitBtn} onClick={onClose}>
             Отмена
           </CustomButton>
           <CustomButton
@@ -157,5 +138,5 @@ export const ReviewModal = ({
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

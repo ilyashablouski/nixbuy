@@ -14,6 +14,7 @@ import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForA
 import { MessageTypeEnum } from '@/app/chat/types';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { SocketContext } from '@/app/wrapper';
+import CircularSpinner from '@/components/CircularSpinner';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
@@ -24,7 +25,13 @@ import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
-import { selectCurrentChatId, selectIsMobileProductChatOpened, setCurrentChatId, setIsDisputeStarted, setIsMobileProductChatOpened } from '@/store/slices/chat/chatSlice';
+import {
+  selectCurrentChatId,
+  selectIsMobileProductChatOpened,
+  setCurrentChatId,
+  setIsDisputeStarted,
+  setIsMobileProductChatOpened,
+} from '@/store/slices/chat/chatSlice';
 import {
   selectCurrentProduct,
   selectEndDateTimeFromServer,
@@ -129,6 +136,7 @@ export default function Announcement({ params }: IProps) {
   const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
 
   const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const { startHeartbeat, stopHeartbeat } = useChatLogic();
   const handleCreateChat = useHandleCreateChat(userID, productId);
@@ -178,7 +186,7 @@ export default function Announcement({ params }: IProps) {
         socket.emit(EmitEventEnum.DeactivateChat, { chatId: currentChatId });
         dispatch(setIsDisputeStarted(false));
       }
-    }
+    };
   }, [currentChatId, socket]);
 
   useEffect(() => {
@@ -204,14 +212,13 @@ export default function Announcement({ params }: IProps) {
 
   const getInfo = async () => {
     try {
-      const {
-        data: { accessToken },
-      } = await getServerToken();
       const { id } = await params;
-      const data = await getAnnouncementInfo(id, accessToken);
+      const data = await getAnnouncementInfo(id);
       dispatch(setCurrentProduct(data.data.data));
     } catch (e) {
       console.log(e);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -230,7 +237,7 @@ export default function Announcement({ params }: IProps) {
         dispatch(setIsPurchaseProcess(false));
       }
 
-      if (currentSale && currentSale.confirmation?.type === "in_progress") {
+      if (currentSale && currentSale.confirmation?.type === 'in_progress') {
         const endDate = currentSale.confirmation?.endDate;
         dispatch(setEndDateTimeFromServer(endDate));
       } else {
@@ -241,7 +248,7 @@ export default function Announcement({ params }: IProps) {
     } catch (e) {
       console.error(RESPONSE_MESSAGES.unknownError, e);
     }
-  }
+  };
 
   const getPurchasesInfo = async () => {
     try {
@@ -258,7 +265,7 @@ export default function Announcement({ params }: IProps) {
         dispatch(setIsPurchaseProcess(false));
       }
 
-      if (currentPurchase && currentPurchase.confirmation?.type === "in_progress") {
+      if (currentPurchase && currentPurchase.confirmation?.type === 'in_progress') {
         const endDate = currentPurchase.confirmation?.endDate;
         dispatch(setEndDateTimeFromServer(endDate));
       } else {
@@ -267,7 +274,7 @@ export default function Announcement({ params }: IProps) {
     } catch (e) {
       console.error(RESPONSE_MESSAGES.unknownError, e);
     }
-  }
+  };
 
   useEffect(() => {
     if (!userID || !product) {
@@ -286,18 +293,16 @@ export default function Announcement({ params }: IProps) {
         const isPurchaseProcess = salesItem && salesItem.id === product.id && salesItem.confirmation;
         // нужен для отображения чата с покупателем у продавца на страниц объявления,
         // отображается только в том случае, если начался процесс покупки
-        const chatOwnerWithCustomer = payload.data.find(
-          (chat: Chat) => {
-            const isChatExists = chat.product && Number(chat.product.id) === product.id;
-            return isChatExists && isPurchaseProcess;
-          },
-        );
+        const chatOwnerWithCustomer = payload.data.find((chat: Chat) => {
+          const isChatExists = chat.product && Number(chat.product.id) === product.id;
+          return isChatExists && isPurchaseProcess;
+        });
 
         const currentChat = payload.data.find(
           (chat: Chat) => chat.product && Number(chat.product.id) === product.id,
         );
 
-        // если чат существует и начат процесс покупки (будет использован для владельца продукта) 
+        // если чат существует и начат процесс покупки (будет использован для владельца продукта)
         if (chatOwnerWithCustomer) {
           setСhatOwnerWithCustomer(chatOwnerWithCustomer);
         } else {
@@ -367,7 +372,7 @@ export default function Announcement({ params }: IProps) {
 
     const handleDisputeUpdate = () => {
       socket.emit(SubscribeEventEnum.GetChat, { chatId: currentChatId });
-    }
+    };
 
     socket.on(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
     socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
@@ -448,17 +453,21 @@ export default function Announcement({ params }: IProps) {
     );
   };
 
-  const isChatShown = userID && (isUserOwner && chatOwnerWithCustomer || !isUserOwner);
+  const isChatShown = userID && ((isUserOwner && chatOwnerWithCustomer) || !isUserOwner);
 
-  if (!product) {
-    return;
+  if (isLoading) {
+    return (
+      <div style={{ marginTop: '100px', textAlign: 'center' }}>
+        <CircularSpinner width={100} height={100} />
+      </div>
+    );
   }
 
   return (
     <main>
       <div className={styles.container}>
         <div className={styles.content}>
-          {!!images!.length && (
+          {images && !!images.length && (
             <div className={styles.gallery}>
               <Image
                 src={images![0]}
@@ -489,15 +498,15 @@ export default function Announcement({ params }: IProps) {
           )}
           <div>
             <CustomTitle as="h2" className={styles.pageTitle}>
-              {product.title}
+              {product?.title}
             </CustomTitle>
             <div className={styles.description}>
               <div className={styles.label}>Описание</div>
-              <p className={styles.descriptionText}>{product.description}</p>
+              <p className={styles.descriptionText}>{product?.description}</p>
             </div>
-            {!!product.filterValues?.length && (
+            {!!product?.filterValues?.length && (
               <div className={styles.categoriesList}>
-                {product.filterValues.map((field) => (
+                {product?.filterValues.map((field) => (
                   <div key={field.id} className={styles.categoryItem}>
                     <div className={styles.categoryName}>{field.categoryFilter.name}</div>
                     <div className={styles.categoryValue}>{field.stringValue || field.numberValue}</div>
@@ -507,39 +516,48 @@ export default function Announcement({ params }: IProps) {
             )}
 
             <div className={styles.label}>Продавец</div>
-            <SellerCard owner={product.owner} />
+            {product?.owner && <SellerCard owner={product.owner} />}
           </div>
           <div className={styles.footer}>
-            <PayInfoLabel className={styles.footerPrice} sum={`${product.price}`} />
+            <PayInfoLabel className={styles.footerPrice} sum={`${product?.price}`} />
             {renderActionButton()}
             {renderChatButton()}
           </div>
         </div>
         {isChatShown && (
-          <div className={classNames(styles.chatContainer,
-            { [styles.chatContainerMobileOpened]: isMobileProductChatOpened },
-            { [styles.chatContainerMobileClosed]: !isMobileProductChatOpened }
-          )}>
-            <ChatMessagesForAnnouncements
-              chat={{
-                id: (currentChatId as string) || (newCreatedChatId as string),
-                name: isUserOwner ? chatOwnerWithCustomer?.customer.name || '' : product?.owner.name || '',
-                avatar: isUserOwner ? chatOwnerWithCustomer?.customer.avatar || '' : product?.owner.avatar || '',
-                messages,
-                customerId: Number(userID),
-                owner: {
-                  id: product?.owner.id,
-                  name: product?.owner.name,
-                  avatar: product?.owner.avatar || '',
-                  online: isUserOwner ? chatOwnerWithCustomer?.customer.online : product?.owner.online,
-                },
-                chatType: 'product_chat',
-              }}
-              onBack={() => dispatch(setIsMobileProductChatOpened(false))}
-              sendMessage={sendMessage}
-              timer={time}
-              isPurchaseProcess={isPurchaseProcess}
-            />
+          <div
+            className={classNames(
+              styles.chatContainer,
+              { [styles.chatContainerMobileOpened]: isMobileProductChatOpened },
+              { [styles.chatContainerMobileClosed]: !isMobileProductChatOpened },
+            )}
+          >
+            {product?.owner && (
+              <ChatMessagesForAnnouncements
+                chat={{
+                  id: (currentChatId as string) || (newCreatedChatId as string),
+                  name: isUserOwner
+                    ? chatOwnerWithCustomer?.customer.name || ''
+                    : product?.owner.name || '',
+                  avatar: isUserOwner
+                    ? chatOwnerWithCustomer?.customer.avatar || ''
+                    : product?.owner.avatar || '',
+                  messages,
+                  customerId: Number(userID),
+                  owner: {
+                    id: product?.owner.id,
+                    name: product?.owner.name,
+                    avatar: product?.owner.avatar || '',
+                    online: isUserOwner ? chatOwnerWithCustomer?.customer.online : product?.owner.online,
+                  },
+                  chatType: 'product_chat',
+                }}
+                onBack={() => dispatch(setIsMobileProductChatOpened(false))}
+                sendMessage={sendMessage}
+                timer={time}
+                isPurchaseProcess={isPurchaseProcess}
+              />
+            )}
           </div>
         )}
       </div>

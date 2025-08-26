@@ -7,8 +7,10 @@
   z-index: 5;
   @media (max-width: 768px) {
     /* Keep same stack on mobile */
-    height: 100vh;
-    height: 100dvh;
+    height: calc(100vh - 64px); // Учитываем высоту хедера
+    height: calc(100dvh - 64px);
+    margin-top: 64px; // Добавляем отступ от хедера
+    position: relative;
   }
 
   .input_area {
@@ -38,8 +40,8 @@
     }
 
     .chat_header {
-      position: fixed;
-      top: 64px;
+      position: sticky;
+      top: 0;
       left: 0;
       right: 0;
       z-index: 2;
@@ -50,11 +52,11 @@
 
     .messages_list {
       position: relative;
-      margin-top: 80px;
-      margin-bottom: calc(124px + env(safe-area-inset-bottom));
+      margin: 0 0 70px 0; // Убираем верхний отступ, так как хедер теперь sticky
       flex: 1;
-      padding: 0 10px;
+      padding: 10px;
       background: $bg-background;
+      overflow-y: auto;
     }
 
     .input_area {
@@ -62,12 +64,10 @@
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 2;
-      background: $bg-background; // Предполагаемый фон
-      height: 60px; // Примерная высота ChatInput + padding
-      /* Safe area for iOS */
-      padding-bottom: constant(safe-area-inset-bottom);
-      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 10;
+      background: $bg-background;
+      padding: 8px 16px 8px 16px;
+      border-top: 1px solid #444;
       box-sizing: border-box;
     }
   }
@@ -94,8 +94,8 @@
     }
 
     .messages_list {
-      margin-top: 84px;
-      margin-bottom: calc(120px + env(safe-area-inset-bottom));
+      margin: 0 0 70px 0; // Убираем верхний отступ
+      overflow-y: auto;
     }
 
     .input_area {
@@ -103,12 +103,10 @@
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 2;
-      background: $bg-background; // Предполагаемый фон
-      height: 60px; // Примерная высота ChatInput + padding
-      /* Safe area for iOS */
-      padding-bottom: constant(safe-area-inset-bottom);
-      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 10;
+      background: $bg-background;
+      padding: 8px 16px 8px 16px;
+      border-top: 1px solid #444;
       box-sizing: border-box;
     }
 

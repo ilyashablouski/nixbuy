@@ -44,13 +44,12 @@
   }
 
   @media (max-width: 768px) {
-    /* Keep same stack on mobile */
-    height: 100vh;
+    height: 98vh;
     height: 100dvh;
 
     .chat_header {
       position: fixed;
-      top: 64px;
+      top: 50px;
       left: 0;
       right: 0;
       z-index: 1;
@@ -64,32 +63,29 @@
 
     .messages_list {
       position: relative;
-      margin-top: 80px;
-      margin-bottom: calc(124px + env(safe-area-inset-bottom));
+      margin-top: 130px;
+      margin-bottom: 123px;
+      border-left: none;
+      border-right: none;
     }
 
     .input_area {
       position: fixed;
-      bottom: 0;
+      top: 85%;
       left: 0;
       right: 0;
-      z-index: 2;
-      background: $bg-background;
-      height: 60px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.05);
+      height: 48px;
       box-sizing: border-box;
-      gap: 0.25rem;
-      /* Safe area for iOS */
-      padding-bottom: constant(safe-area-inset-bottom);
-      padding-bottom: env(safe-area-inset-bottom);
+      display: flex;
+      align-items: center;
+      padding: 8px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
-  }
 
-  @media (width: 768px) {
-    height: 556px;
-    padding: 0;
-
-    .messages_list {
-      padding: 0;
+    .inputChatWithBorder {
+      border: none;
     }
   }
 
@@ -107,6 +103,8 @@
 
     .messages_list {
       padding: 18px 10px 0;
+      border-left: none;
+      border-right: none;
     }
 
     .input_area {

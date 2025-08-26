@@ -8,8 +8,6 @@ import { useEffect, useState } from 'react';
 import styles from './CreateAnnouncement.module.scss';
 import { IAnnouncementForm, ICategoryItem, ICreateAnnouncement, IFilter, ISubcategoryFilter } from './types';
 import { getCategoryInfo, getMainSearchCategories, getServerToken, getSubcategoryFilters } from '@/api';
-import { createAnnouncement } from '@/api/announcement/announcement';
-import { addInventoryItems, addEmptyInventoryItems } from '@/api/products/inventory';
 import { getPriceWithTax } from '@/app/finances/utils';
 import { CREATE_ANNOUNCEMENT_FORM_SCHEMES } from '@/components/Auth/constants/FORM_SCHEMES';
 import { CustomButton } from '@/components/CustomButton';

@@ -9,6 +9,7 @@ import styles from './Plan.module.scss';
 import { IPlanOption, IPlanPrice } from '../types';
 import { getServerToken } from '@/api';
 import { createAnnouncement } from '@/api/announcement/announcement';
+import { addInventoryItems, addEmptyInventoryItems } from '@/api/products/inventory';
 import { getPricing } from '@/api/pricing/pricing';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
@@ -73,7 +74,19 @@ export default function Plan() {
 
       const { data } = await createAnnouncement(announcementData!, true, accessToken);
       const productId = data?.data?.product?.id;
+      
       if (productId) {
+        // Add inventory items
+        if (announcementData!.autoDelivery && announcementData!.inventory && announcementData!.inventory.length > 0) {
+          const validInventoryItems = announcementData!.inventory.filter(item => item.trim() !== '');
+          if (validInventoryItems.length > 0) {
+            await addInventoryItems(productId, validInventoryItems, accessToken);
+          }
+        } else if (!announcementData!.autoDelivery) {
+          const quantity = announcementData!.stockQuantity || 1;
+          await addEmptyInventoryItems(productId, quantity, accessToken);
+        }
+
         dispatch(setAnnouncementData(null));
         router.push(`/announcement/${productId}`);
         toast.success(RESPONSE_MESSAGES.announcementCreated);

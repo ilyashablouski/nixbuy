@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 29.6px 28px;
-  justify-content: flex-start; // Элементы всегда прижаты к левому краю
+  justify-content: center; // Центрирование элементов
 
   @include media-max($md) {
     gap: 16px 20px;

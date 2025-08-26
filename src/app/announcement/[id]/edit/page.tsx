@@ -187,9 +187,10 @@ export default function EditAnnouncement({ params }: IProps) {
         if (validInventoryItems.length > 0) {
           await addInventoryItems(productId, validInventoryItems, accessToken);
         }
-      } else if (!formData.autoDelivery && formData.stockQuantity && formData.stockQuantity > 0) {
+      } else if (!formData.autoDelivery) {
         await clearProductInventory(productId, accessToken);
-        await addEmptyInventoryItems(productId, formData.stockQuantity, accessToken);
+        const quantity = formData.stockQuantity || 1;
+        await addEmptyInventoryItems(productId, quantity, accessToken);
       }
 
       router.push(`/announcement/${productId}`);

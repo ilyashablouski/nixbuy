@@ -85,25 +85,10 @@ export default function CreateAnnouncement() {
       };
 
       try {
-        const {
-          data: { accessToken },
-        } = await getServerToken();
-
-        const response = await createAnnouncement(formData, true, accessToken);
-        const productId = response.data.data.product.id;
-
-        if (formData.autoDelivery && formData.inventory && formData.inventory.length > 0) {
-          const validInventoryItems = formData.inventory.filter(item => item.trim() !== '');
-          if (validInventoryItems.length > 0) {
-            await addInventoryItems(productId, validInventoryItems, accessToken);
-          }
-        } else if (!formData.autoDelivery && formData.stockQuantity && formData.stockQuantity > 0) {
-          await addEmptyInventoryItems(productId, formData.stockQuantity, accessToken);
-        }
-
-        router.push(`/announcement/${productId}`);
+        dispatch(setAnnouncementData(formData));
+        router.push('/create-announcement/plan');
       } catch (error) {
-        console.error('Error creating announcement or inventory:', error);
+        console.error('Error preparing announcement data:', error);
         dispatch(setAnnouncementData(formData));
         router.push('/create-announcement/plan');
       }

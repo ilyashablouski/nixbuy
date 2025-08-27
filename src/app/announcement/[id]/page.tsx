@@ -16,6 +16,8 @@ import { MessageTypeEnum } from '@/app/chat/types';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { SocketContext } from '@/app/wrapper';
 import { CustomButton } from '@/components/CustomButton';
+import { CustomCaption } from '@/components/CustomCaption';
+import { CustomParagraph } from '@/components/CustomParagraph';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import SellerCard from '@/components/SellerCard';
@@ -199,7 +201,7 @@ export default function Announcement({ params }: IProps) {
         setUserID(null);
       }
     };
-    
+
     // Запускаем обе операции параллельно
     fetchUserID();
     getInfo();
@@ -217,9 +219,9 @@ export default function Announcement({ params }: IProps) {
     try {
       setIsLoading(true);
       setError(null);
-      
+
       const { id } = await params;
-      
+
       try {
         // Пытаемся получить токен
         const {
@@ -503,7 +505,7 @@ export default function Announcement({ params }: IProps) {
             <div style={{ textAlign: 'center', padding: '60px 20px', color: 'white' }}>
               <h2 style={{ color: '#ff6b6b', marginBottom: '16px' }}>Ошибка загрузки</h2>
               <p style={{ marginBottom: '24px', color: 'rgba(255, 255, 255, 0.8)' }}>{error}</p>
-              <button 
+              <button
                 onClick={() => {
                   setError(null);
                   getInfo();
@@ -515,7 +517,7 @@ export default function Announcement({ params }: IProps) {
                   padding: '12px 24px',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  fontSize: '14px'
+                  fontSize: '14px',
                 }}
               >
                 Попробовать снова
@@ -569,15 +571,23 @@ export default function Announcement({ params }: IProps) {
               {product?.title}
             </CustomTitle>
             <div className={styles.description}>
-              <div className={styles.label}>Описание</div>
-              <p className={styles.descriptionText}>{product?.description}</p>
+              <CustomCaption as="c1" className={styles.label}>
+                Описание
+              </CustomCaption>
+              <CustomParagraph as="b2" className={styles.descriptionText}>
+                {product?.description}
+              </CustomParagraph>
             </div>
             {!!product?.filterValues?.length && (
               <div className={styles.categoriesList}>
                 {product?.filterValues.map((field) => (
                   <div key={field.id} className={styles.categoryItem}>
-                    <div className={styles.categoryName}>{field.categoryFilter.name}</div>
-                    <div className={styles.categoryValue}>{field.stringValue || field.numberValue}</div>
+                    <CustomCaption as="c1" className={styles.categoryName}>
+                      {field.categoryFilter.name}
+                    </CustomCaption>
+                    <CustomParagraph as="b2" className={styles.categoryValue}>
+                      {field.stringValue || field.numberValue}
+                    </CustomParagraph>
                   </div>
                 ))}
               </div>

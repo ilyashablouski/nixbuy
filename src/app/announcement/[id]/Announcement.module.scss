@@ -212,17 +212,25 @@
   & .categoryName {
     padding: 8px 12px;
     width: fit-content;
-    font-size: 14px;
     font-weight: 500;
     color: $text-primary;
     background-color: $bg-disable;
     border-radius: 8px;
+
+    @include media-max($md) {
+      padding: 4px 8px;
+      font-size: 12px !important;
+    }
   }
 
   & .categoryValue {
     padding-left: 8px;
     width: fit-content;
     color: $text-secondary;
+
+    @include media-max($md) {
+      font-size: 12px !important;
+    }
   }
 
   @include media-max($md) {

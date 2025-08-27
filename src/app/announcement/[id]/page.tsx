@@ -574,7 +574,7 @@ export default function Announcement({ params }: IProps) {
               <CustomCaption as="c1" className={styles.label}>
                 Описание
               </CustomCaption>
-              <CustomParagraph as="b2" className={styles.descriptionText}>
+              <CustomParagraph as="b1" className={styles.descriptionText}>
                 {product?.description}
               </CustomParagraph>
             </div>
@@ -585,7 +585,7 @@ export default function Announcement({ params }: IProps) {
                     <CustomCaption as="c1" className={styles.categoryName}>
                       {field.categoryFilter.name}
                     </CustomCaption>
-                    <CustomParagraph as="b2" className={styles.categoryValue}>
+                    <CustomParagraph as="b1" className={styles.categoryValue}>
                       {field.stringValue || field.numberValue}
                     </CustomParagraph>
                   </div>

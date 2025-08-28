@@ -1,54 +1,54 @@
 .chip {
-	width: fit-content;
-	display: flex;
-	align-items: center;
-	column-gap: 4px;
-	background-color: $bg-disable;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  column-gap: 4px;
+  background-color: $bg-disable;
   white-space: nowrap;
-	cursor: pointer;
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-	transform: translateY(0);
-	
-	&:hover {
-		background-color: rgba($text-primary, 0.1);
-		transform: translateY(-2px);
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-		
-		.chipTitle {
-			color: $buttons-primary-default;
-		}
-		
-		.settingsIcon path {
-			stroke: $buttons-primary-default;
-		}
-	}
-	
-	&:active {
-		transform: translateY(0) scale(0.98);
-		transition: all 0.1s ease-out;
-	}
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(0);
+
+  &:hover {
+    background-color: rgba($text-primary, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+    .chipTitle {
+      color: $buttons-primary-default;
+    }
+
+    .settingsIcon path {
+      stroke: $buttons-primary-default;
+    }
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
+    transition: all 0.1s ease-out;
+  }
 }
 
 .chipTitle {
-	margin: 0;
+  margin: 0;
   color: $text-primary;
-	transition: color 0.3s ease;
+  transition: color 0.3s ease;
 }
 
 .settingsIcon {
-	width: 24px;
-	height: 24px;
-	transition: transform 0.3s ease;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.3s ease;
 
   & path {
     stroke: $text-primary;
-		stroke-opacity: 1;
-		transition: stroke 0.3s ease;
+    stroke-opacity: 1;
+    transition: stroke 0.3s ease;
   }
-	
-	.chip:hover & {
-		transform: rotate(90deg);
-	}
+
+  .chip:hover & {
+    transform: rotate(90deg);
+  }
 }
 
 .closeIcon {
@@ -58,8 +58,8 @@
 }
 
 .rounded {
-	padding: 10px 16px;
-	border-radius: 64px;
+  padding: 8px 12px;
+  border-radius: 8px;
 
   & .chipTitle {
     font-weight: 500;
@@ -78,40 +78,40 @@
 
 .light {
   background-color: $text-primary;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
   & .chipTitle {
-		color: $text-primary-inv;
-	}
+    color: $text-primary-inv;
+  }
 
-	& .settingsIcon path {
-		stroke: $text-primary-inv;
-		stroke-opacity: 1;
-	}
+  & .settingsIcon path {
+    stroke: $text-primary-inv;
+    stroke-opacity: 1;
+  }
 
   & .closeIcon path {
     fill: $text-primary-inv;
-		stroke: $text-primary-inv;
+    stroke: $text-primary-inv;
   }
-	
-	&:hover {
-		background-color: $buttons-primary-hover;
-		transform: translateY(-3px);
-		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-		
-		.chipTitle {
-			color: $text-primary-inv;
-		}
-		
-		.settingsIcon path {
-			stroke: $text-primary-inv;
-		}
-	}
+
+  &:hover {
+    background-color: $buttons-primary-hover;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+
+    .chipTitle {
+      color: $text-primary-inv;
+    }
+
+    .settingsIcon path {
+      stroke: $text-primary-inv;
+    }
+  }
 }
 
 @include media-max($md) {
-	.chipTitle {
-		font-size: 14px;
+  .chipTitle {
+    font-size: 14px;
     line-height: 20px;
-	}
+  }
 }

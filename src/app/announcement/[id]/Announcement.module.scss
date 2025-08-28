@@ -100,7 +100,7 @@
 .gallery {
   opacity: 0;
   animation: fadeInUp 0.4s ease-out 0.1s forwards;
-  
+
   & .galleryMain {
     width: 100%;
     height: 200px; // Фиксированная высота предотвращает скачки
@@ -109,7 +109,7 @@
     border-radius: 16px;
     cursor: pointer;
     transition: transform 0.2s ease-in-out;
-    
+
     &:hover {
       transform: scale(1.02);
     }
@@ -132,7 +132,7 @@
       object-fit: cover;
       cursor: pointer;
       transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
-      
+
       &:hover {
         transform: scale(1.05);
         opacity: 0.8;
@@ -188,6 +188,7 @@
   animation: fadeInUp 0.4s ease-out 0.2s forwards;
 
   & .descriptionText {
+    margin-top: 16px;
     color: $text-secondary;
     white-space: pre-line;
     line-height: 1.6;
@@ -209,19 +210,27 @@
   }
 
   & .categoryName {
-    padding: 4px 8px;
+    padding: 8px 12px;
     width: fit-content;
-    font-size: 12px;
     font-weight: 500;
     color: $text-primary;
     background-color: $bg-disable;
     border-radius: 8px;
+
+    @include media-max($md) {
+      padding: 4px 8px;
+      font-size: 12px !important;
+    }
   }
 
   & .categoryValue {
+    padding-left: 8px;
     width: fit-content;
-    font-size: 12px;
     color: $text-secondary;
+
+    @include media-max($md) {
+      font-size: 12px !important;
+    }
   }
 
   @include media-max($md) {
@@ -269,16 +278,16 @@
 
 .btn {
   transition: all 0.2s ease-in-out;
-  
+
   &:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
-  
+
   &:active {
     transform: translateY(0);
   }
-  
+
   @include media-max(520px - 0.2) {
     justify-content: center;
   }

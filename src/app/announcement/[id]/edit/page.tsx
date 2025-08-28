@@ -161,7 +161,15 @@ export default function EditAnnouncement({ params }: IProps) {
 
   useEffect(() => {
     if (editAnnouncementData && categories) {
-      setForm();
+      // Ensure all form fields are set properly
+      Object.keys(editAnnouncementData).forEach((key) => {
+        formik.setFieldValue(key, editAnnouncementData[key as keyof typeof editAnnouncementData]);
+      });
+
+      if (editAnnouncementData?.filterValues?.button?.stringValue) {
+        setChosenSubcategoryBtn(editAnnouncementData.filterValues.button.stringValue);
+      }
+
       getSubcategories(editAnnouncementData.category);
     }
   }, [categories, editAnnouncementData]);
@@ -270,14 +278,6 @@ export default function EditAnnouncement({ params }: IProps) {
     });
 
     return Promise.all(files).then((res) => res);
-  };
-
-  const setForm = () => {
-    if (editAnnouncementData) {
-      formik.setFieldValue('images', editAnnouncementData.images);
-      formik.setValues(editAnnouncementData);
-      setChosenSubcategoryBtn(editAnnouncementData!.filterValues!.button!.stringValue!);
-    }
   };
 
   const getCategories = async () => {

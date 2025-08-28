@@ -67,6 +67,10 @@ export const createAnnouncement = (
     formData.append('postPaymentMessage', data.postPurchaseMessage);
   }
 
+  if (data.autoDelivery !== undefined) {
+    formData.append('autoDelivery', String(data.autoDelivery));
+  }
+
   const url = isFree ? API_PATHS.announcement.createFree : API_PATHS.announcement.createPaid;
 
   return request({
@@ -143,6 +147,9 @@ export const editAnnouncement = (
     formData.append('postPaymentMessage', data.postPurchaseMessage);
   }
 
+  if (data.autoDelivery !== undefined) {
+    formData.append('autoDelivery', String(data.autoDelivery));
+  }
   formData.append('replaceAllImages', 'true');
 
   return request({

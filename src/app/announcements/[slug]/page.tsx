@@ -12,7 +12,6 @@ import {
   IFilter,
   ISubcategoryFilter,
 } from '@/app/create-announcement/types';
-import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { FilterChip } from '@/components/FilterChip';
 import { Portal } from '@/components/Portal';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
@@ -31,8 +30,9 @@ export default function Announcements({ params }: IProps) {
   const [filterModalOpened, setIsFilterModalOpened] = useState<boolean>(false);
   const [selectedSortFields, setSelectedSortFields] = useState<any[]>([]);
 
-  const [buttonFilter, setButtonFilter] = useState<ISubcategoryFilter | null>(null);
+  const [buttonFilters, setButtonFilters] = useState<ISubcategoryFilter[]>([]);
   const [rangeFilters, setRangeFilters] = useState<ISubcategoryFilter[]>([]);
+  const [allFilters, setAllFilters] = useState<ISubcategoryFilter[]>([]);
 
   const filterParams = useAppSelector(selectFilterParams);
   const dispatch = useAppDispatch();
@@ -71,16 +71,16 @@ export default function Announcements({ params }: IProps) {
         // Добавляем небольшую задержку чтобы не блокировать рендеринг
         await new Promise(resolve => setTimeout(resolve, 50));
         
-        const {
-          data: { accessToken },
-        } = await getServerToken();
+        const { data } = await getSubcategoryFilters(categoryData!.id, activeChip.id);
 
-        const { data } = await getSubcategoryFilters(categoryData!.id, activeChip.id, accessToken);
+        // Сортируем все фильтры по sortOrder
+        const sortedFilters = data.sort((a, b) => a.sortOrder - b.sortOrder);
+        
+        const buttons = sortedFilters.filter((item) => item.type === "button");
+        const ranges = sortedFilters.filter((item) => item.type === "range");
 
-        const button = data.filter((item) => item.type === "button");
-        const ranges = data.filter((item) => item.type === "range");
-
-        setButtonFilter(button[0]);
+        setAllFilters(sortedFilters);
+        setButtonFilters(buttons);
         setRangeFilters(ranges);
 
       } catch (e) {
@@ -88,8 +88,12 @@ export default function Announcements({ params }: IProps) {
       }
     };
 
-    if (categoryData && categoryData.id && activeChip.id) {
+    if (categoryData && categoryData.id && activeChip.id !== undefined) {
       getAllFilters()
+    } else {
+      setAllFilters([]);
+      setButtonFilters([]);
+      setRangeFilters([]);
     }
   }, [activeChip, categoryData]);
 
@@ -231,18 +235,15 @@ export default function Announcements({ params }: IProps) {
       </div>
       {filterModalOpened && (
         <Portal>
-          <BackgroundSubstrate className={styles.modalBg}>
-            <FilterModal
-              filterName={activeChip.title}
-              filterId={activeChip.id}
-              categoryId={categoryData.id}
-              buttonFilter={buttonFilter}
-              rangeFilters={rangeFilters}
-              onSelectSortFields={onSelectSortFields}
-              selectedSortFields={selectedSortFields}
-              onClose={() => setIsFilterModalOpened(false)}
-            />
-          </BackgroundSubstrate>
+          <FilterModal
+            filterName={activeChip.title}
+            filterId={activeChip.id}
+            categoryId={categoryData.id}
+            allFilters={allFilters}
+            onSelectSortFields={onSelectSortFields}
+            selectedSortFields={selectedSortFields}
+            onClose={() => setIsFilterModalOpened(false)}
+          />
         </Portal>
       )}
     </main>

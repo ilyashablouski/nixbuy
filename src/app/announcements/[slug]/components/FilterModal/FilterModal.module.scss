@@ -1,20 +1,72 @@
 .root {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	padding: 20px;
+
+	background: rgba(0, 0, 0, 0.5);
+	backdrop-filter: blur(4px);
+
+	z-index: 1000;
+
+	// Анимация появления
+	animation: fadeIn 0.3s ease-out;
+
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	// Для мобильной версии убираем центрирование
+	@include media-max($md) {
+		align-items: flex-end;
+		padding: 0;
+	}
+}
+
+.modal {
 	position: relative;
 
-	max-height: 96%;
+	max-height: 90vh;
 	max-width: 520px;
+	min-height: 400px;
 
 	display: flex;
 	flex-direction: column;
 
 	width: 100%;
 
-	padding: 80px;
+	padding: 60px;
 
 	border-radius: 24px;
 	border: 1px solid $extra-border;
 
 	background: $bg-background;
+
+	// Анимация появления модалки
+	animation: slideUp 0.3s ease-out;
+
+	@keyframes slideUp {
+		from {
+			opacity: 0;
+			transform: translateY(20px) scale(0.95);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
 
 	&::-webkit-scrollbar-track {
 		margin: 20px;
@@ -32,7 +84,7 @@
 	}
 
 	@include media-max($md) {
-		max-height: 100%;
+		max-height: 100vh;
 		max-width: none;
 
 		height: 100%;
@@ -44,6 +96,20 @@
 
 		border-radius: 0;
 		border: none;
+
+		// Мобильная анимация снизу вверх
+		animation: slideUpMobile 0.3s ease-out;
+
+		@keyframes slideUpMobile {
+			from {
+				opacity: 0;
+				transform: translateY(100%);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
 	}
 }
 
@@ -79,14 +145,15 @@
 }
 
 .filterFields {
-  max-height: 350px;
+  max-height: 65vh;
   overflow: auto;
   padding-right: 8px;
+  padding-bottom: 20px;
 
   margin-top: 24px;
   display: flex;
   flex-direction: column;
-  row-gap: 24px;
+  row-gap: 20px;
 }
 
 .rangeFields {
@@ -127,21 +194,26 @@
 
 .chips {
   margin-top: 12px;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-
-  @include media-max(420px) {
-    display: flex;
-    flex-wrap: wrap;
-  }
+  justify-content: center;
 
   & .chipItem {
-    width: 100%;
+    flex: 0 0 calc(40% - 6px);
     justify-content: center;
+    min-width: 140px;
+    max-width: 200px;
+
+    @include media-max(580px) {
+      flex: 0 0 calc(45% - 6px);
+      min-width: 120px;
+    }
 
     @include media-max(420px) {
-      width: fit-content;
+      flex: 0 0 calc(80% - 6px);
+      min-width: 140px;
+      max-width: none;
     }
   }
 }
@@ -165,6 +237,28 @@
 		& .applyBtn,
 		.submitBtn {
 			justify-content: center;
+		}
+	}
+}
+
+.skeleton {
+	display: inline-block;
+	width: 20px;
+	height: 1em;
+	background: linear-gradient(90deg, 
+		transparent 25%, 
+		rgba(255, 255, 255, 0.2) 50%, 
+		transparent 75%);
+	background-size: 200% 100%;
+	animation: shimmer 1.5s infinite;
+	border-radius: 4px;
+
+	@keyframes shimmer {
+		0% {
+			background-position: -200% 0;
+		}
+		100% {
+			background-position: 200% 0;
 		}
 	}
 }

@@ -21,8 +21,7 @@ interface IProps {
   filterName: string;
   filterId: number;
   categoryId: number;
-  buttonFilter: ISubcategoryFilter | null;
-  rangeFilters: ISubcategoryFilter[] | [];
+  allFilters: ISubcategoryFilter[];
   selectedSortFields: any[] | [];
   onSelectSortFields: (option: any) => void;
 }
@@ -63,24 +62,56 @@ export const FilterModal = ({
   filterName,
   filterId,
   categoryId,
-  buttonFilter,
-  rangeFilters,
+  allFilters,
   selectedSortFields,
   onSelectSortFields,
 }: IProps) => {
   const filterParams = useAppSelector(selectFilterParams);
+  
+  // Разделяем фильтры по типам из отсортированного массива
+  const buttonFilters = allFilters.filter(filter => filter.type === "button");
+  const rangeFilters = allFilters.filter(filter => filter.type === "range");
 
   const [priceMin, setPriceMin] = useState<string>(() => getPrice(filterParams?.valueFrom));
   const [priceMax, setPriceMax] = useState<string>(() => getPrice(filterParams?.valueTo));
 
   const [selectedRangeFilters, setSelectedRangeFilters] = useState<any>(() => getSelectedRanges(filterParams?.filterCriteria, rangeFilters));
+  const [rangeErrors, setRangeErrors] = useState<{[key: string]: boolean}>({});
+  const [priceError, setPriceError] = useState<boolean>(false);
 
   const [dataCount, setDataCount] = useState<number>(0);
+  const [isLoadingCount, setIsLoadingCount] = useState<boolean>(false);
 
   const timeoutId = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const windowWidth = useWindowWidth();
   const dispatch = useAppDispatch();
+
+  // Функция валидации range полей
+  const validateRangeField = (filterId: string, minValue: string, maxValue: string) => {
+    const min = parseFloat(minValue);
+    const max = parseFloat(maxValue);
+    
+    const hasError = minValue && maxValue && !isNaN(min) && !isNaN(max) && min > max;
+    
+    setRangeErrors(prev => ({
+      ...prev,
+      [filterId]: hasError
+    }));
+    
+    return !hasError;
+  };
+
+  // Функция валидации цены
+  const validatePriceFields = (minPrice: string, maxPrice: string) => {
+    const min = parseFloat(minPrice);
+    const max = parseFloat(maxPrice);
+    
+    const hasError = minPrice && maxPrice && !isNaN(min) && !isNaN(max) && min > max;
+    setPriceError(hasError);
+    
+    return !hasError;
+  };
 
   const debounce = (func: () => void, delay: number) => {
     return function () {
@@ -132,12 +163,15 @@ export const FilterModal = ({
 
   const filterAnnouncements = async (params: IAnnouncementsParams) => {
     try {
+      setIsLoadingCount(true);
       const data = await getAnnouncements(params);
       const filteredData = data.data.data;
       setDataCount(filteredData.length);
       dispatch(setFilteredAnnouncements(filteredData));
     } catch (e) {
       console.log(e);
+    } finally {
+      setIsLoadingCount(false);
     }
   };
 
@@ -156,6 +190,12 @@ export const FilterModal = ({
     }, {});
     setSelectedRangeFilters(defaultRanges);
   }
+
+  const handleBackgroundClick = (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  };
 
   const renderModalHeader = () => {
     if (windowWidth) {
@@ -189,79 +229,120 @@ export const FilterModal = ({
   }
 
   return (
-    <div className={styles.root}>
-      {renderModalHeader()}
-      <div>
+    <div className={styles.root} onClick={handleBackgroundClick}>
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        {renderModalHeader()}
+        <div>
         <CustomTitle as="h4" className={styles.modalTitle}>
           {filterName}
         </CustomTitle>
         <div className={styles.filterFields}>
-          {buttonFilter && !!buttonFilter.options?.length && (
-            <div className={styles.fieldsContainer}>
-              <CustomParagraph as="b2" className={styles.fieldTitle}>
-                {buttonFilter.name}
-              </CustomParagraph>
-              <div className={styles.chips}>
-                {buttonFilter.options.map((field) => (
-                  <FilterChip
-                    key={field}
-                    title={field}
-                    type="square"
-                    onClickFilter={() => onSelectSortFields({ categoryFilterId: buttonFilter.id, stringValue: field })}
-                    isActive={!!selectedSortFields.find((item) => item.stringValue === field)}
-                    className={styles.chipItem}
+          {allFilters.map((filter) => (
+            filter.type === "button" ? (
+              <div key={filter.id} className={styles.fieldsContainer}>
+                <CustomParagraph as="b2" className={styles.fieldTitle}>
+                  {filter.name}
+                </CustomParagraph>
+                {filter.options?.length ? (
+                  <div className={styles.chips}>
+                    {filter.options.map((field) => (
+                      <FilterChip
+                        key={`${filter.id}-${field}`}
+                        title={field}
+                        type="square"
+                        onClickFilter={() => onSelectSortFields({ categoryFilterId: filter.id, stringValue: field })}
+                        isActive={!!selectedSortFields.find((item) => item.stringValue === field)}
+                        className={styles.chipItem}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <CustomInput
+                    id={`button-filter-${filter.id}`}
+                    name={`buttonFilter${filter.id}`}
+                    theme="valueMoney"
+                    placeholder={`Введите ${filter.name.toLowerCase()}`}
+                    type="text"
+                    autoComplete="off"
+                    onChange={(e) => {
+                      if (e.target.value.trim()) {
+                        onSelectSortFields({ 
+                          categoryFilterId: filter.id, 
+                          stringValue: e.target.value.trim() 
+                        });
+                      }
+                    }}
+                    className={styles.fieldInput}
                   />
-                ))}
+                )}
               </div>
-
-            </div>
-          )}
-          {!!rangeFilters.length && rangeFilters.map((range) => (
-            <div key={range.id} className={styles.rangeFields}>
-              <CustomParagraph as="b2" className={styles.fieldTitle}>
-                {range.name}
-              </CustomParagraph>
-              <div className={styles.fields}>
-                <CustomInput
-                  id="rangeMin"
-                  name="rangeMin"
-                  theme="valueMoney"
-                  placeholder={`от ${range.minValue}`}
-                  type="number"
-                  autoComplete="off"
-                  min={range.minValue!}
-                  max={String(range.maxValue!)}
-                  value={selectedRangeFilters[range.id]?.minValue}
-                  onChange={(e) => setSelectedRangeFilters({
-                    ...selectedRangeFilters,
-                    [range.id]: {
-                      minValue: e.target.value,
-                      maxValue: selectedRangeFilters[range.id]?.maxValue || ""
-                    }
-                  })}
-                  className={styles.fieldInput}
-                />
-                <CustomInput
-                  id="rangeMax"
-                  name="rangeMax"
-                  theme="valueMoney"
-                  placeholder={`до ${range.maxValue}`}
-                  type="number"
-                  autoComplete="off"
-                  min={range.minValue!}
-                  max={String(range.maxValue!)}
-                  value={selectedRangeFilters[range.id]?.maxValue}
-                  onChange={(e) => setSelectedRangeFilters({
-                    ...selectedRangeFilters,
-                    [range.id]: {
-                      maxValue: e.target.value,
-                      minValue: selectedRangeFilters[range.id]?.minValue || ""
-                    }
-                  })}
-                  className={styles.fieldInput}
-                />
+            ) : (
+              <div key={filter.id} className={styles.rangeFields}>
+                <CustomParagraph as="b2" className={styles.fieldTitle}>
+                  {filter.name}
+                </CustomParagraph>
+                <div className={styles.fields}>
+                  <CustomInput
+                    id={`rangeMin-${filter.id}`}
+                    name={`rangeMin${filter.id}`}
+                    theme="valueMoney"
+                    placeholder={`от ${filter.minValue}`}
+                    type="number"
+                    autoComplete="off"
+                    min={filter.minValue!}
+                    max={String(filter.maxValue!)}
+                    value={selectedRangeFilters[filter.id]?.minValue}
+                    onChange={(e) => {
+                      const newMinValue = e.target.value;
+                      const currentMaxValue = selectedRangeFilters[filter.id]?.maxValue || "";
+                      
+                      setSelectedRangeFilters({
+                        ...selectedRangeFilters,
+                        [filter.id]: {
+                          minValue: newMinValue,
+                          maxValue: currentMaxValue
+                        }
+                      });
+                      
+                      // Валидация
+                      validateRangeField(filter.id.toString(), newMinValue, currentMaxValue);
+                    }}
+                    className={styles.fieldInput}
+                    nameMoney={filter.unit}
+                    isError={rangeErrors[filter.id.toString()]}
+                  />
+                  <CustomInput
+                    id={`rangeMax-${filter.id}`}
+                    name={`rangeMax${filter.id}`}
+                    theme="valueMoney"
+                    placeholder={`до ${filter.maxValue}`}
+                    type="number"
+                    autoComplete="off"
+                    min={filter.minValue!}
+                    max={String(filter.maxValue!)}
+                    value={selectedRangeFilters[filter.id]?.maxValue}
+                    onChange={(e) => {
+                      const newMaxValue = e.target.value;
+                      const currentMinValue = selectedRangeFilters[filter.id]?.minValue || "";
+                      
+                      setSelectedRangeFilters({
+                        ...selectedRangeFilters,
+                        [filter.id]: {
+                          maxValue: newMaxValue,
+                          minValue: currentMinValue
+                        }
+                      });
+                      
+                      // Валидация
+                      validateRangeField(filter.id.toString(), currentMinValue, newMaxValue);
+                    }}
+                    className={styles.fieldInput}
+                    nameMoney={filter.unit}
+                    isError={rangeErrors[filter.id.toString()]}
+                  />
+                </div>
               </div>
-            </div>
+            )
           ))}
           <div className={styles.rangeFields}>
             <CustomParagraph as="b2" className={styles.fieldTitle}>
@@ -277,8 +358,13 @@ export const FilterModal = ({
                 autoComplete="off"
                 min={0}
                 value={priceMin}
-                onChange={(e) => setPriceMin(e.target.value)}
+                onChange={(e) => {
+                  const newMinPrice = e.target.value;
+                  setPriceMin(newMinPrice);
+                  validatePriceFields(newMinPrice, priceMax);
+                }}
                 className={styles.fieldInput}
+                isError={priceError}
               />
               <CustomInput
                 id="priceMax"
@@ -289,8 +375,13 @@ export const FilterModal = ({
                 autoComplete="off"
                 min={0}
                 value={priceMax}
-                onChange={(e) => setPriceMax(e.target.value)}
+                onChange={(e) => {
+                  const newMaxPrice = e.target.value;
+                  setPriceMax(newMaxPrice);
+                  validatePriceFields(priceMin, newMaxPrice);
+                }}
                 className={styles.fieldInput}
+                isError={priceError}
               />
             </div>
           </div>
@@ -310,8 +401,11 @@ export const FilterModal = ({
             className={styles.applyBtn}
             onClick={onClose}
           >
-            Показать {dataCount} товаров
+            Показать {isLoadingCount ? (
+              <span className={styles.skeleton}>...</span>
+            ) : dataCount} товаров
           </CustomButton>
+        </div>
         </div>
       </div>
     </div>

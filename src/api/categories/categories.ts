@@ -21,13 +21,18 @@ export const getCategoryInfo = (url: string, signal?: AbortSignal): Promise<Axio
   })
 }
 
-export const getSubcategoryFilters = (categoryId: number, filterId: number, accessToken: string, signal?: AbortSignal): Promise<AxiosResponse<ISubcategoryFilter[]>> => {
-  return request({
+export const getSubcategoryFilters = (categoryId: number, filterId: number, accessToken?: string, signal?: AbortSignal): Promise<AxiosResponse<ISubcategoryFilter[]>> => {
+  const config: any = {
     method: 'GET',
     url: API_PATHS.getSubcategoryFilters(categoryId, filterId),
-    signal,
-    headers: {
+    signal
+  }
+
+  if (accessToken) {
+    config.headers = {
       Authorization: `Bearer ${accessToken}`
     }
-  })
+  }
+
+  return request(config)
 }

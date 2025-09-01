@@ -69,7 +69,6 @@ export const FilterModal = ({
   const filterParams = useAppSelector(selectFilterParams);
   
   // Разделяем фильтры по типам из отсортированного массива
-  const buttonFilters = allFilters.filter(filter => filter.type === "button");
   const rangeFilters = allFilters.filter(filter => filter.type === "range");
 
   const [priceMin, setPriceMin] = useState<string>(() => getPrice(filterParams?.valueFrom));
@@ -78,6 +77,7 @@ export const FilterModal = ({
   const [selectedRangeFilters, setSelectedRangeFilters] = useState<any>(() => getSelectedRanges(filterParams?.filterCriteria, rangeFilters));
   const [rangeErrors, setRangeErrors] = useState<{[key: string]: boolean}>({});
   const [priceError, setPriceError] = useState<boolean>(false);
+  const [buttonInputValues, setButtonInputValues] = useState<{[key: string]: string}>({});
 
   const [dataCount, setDataCount] = useState<number>(0);
   const [isLoadingCount, setIsLoadingCount] = useState<boolean>(false);
@@ -97,7 +97,7 @@ export const FilterModal = ({
     setRangeErrors(prev => ({
       ...prev,
       [filterId]: hasError
-    }));
+    } as {[key: string]: boolean}));
     
     return !hasError;
   };
@@ -107,7 +107,7 @@ export const FilterModal = ({
     const min = parseFloat(minPrice);
     const max = parseFloat(maxPrice);
     
-    const hasError = minPrice && maxPrice && !isNaN(min) && !isNaN(max) && min > max;
+    const hasError = Boolean(minPrice && maxPrice && !isNaN(min) && !isNaN(max) && min > max);
     setPriceError(hasError);
     
     return !hasError;
@@ -179,6 +179,7 @@ export const FilterModal = ({
     setPriceMin("");
     setPriceMax("");
     onSelectSortFields(null);
+    setButtonInputValues({});
 
     const defaultRanges = rangeFilters.reduce((acc: any, current: any) => {
       acc[current.id] = {
@@ -264,11 +265,18 @@ export const FilterModal = ({
                     placeholder={`Введите ${filter.name.toLowerCase()}`}
                     type="text"
                     autoComplete="off"
+                    value={buttonInputValues[filter.id] || ""}
                     onChange={(e) => {
-                      if (e.target.value.trim()) {
+                      const value = e.target.value;
+                      setButtonInputValues(prev => ({
+                        ...prev,
+                        [filter.id]: value
+                      }));
+                      
+                      if (value.trim()) {
                         onSelectSortFields({ 
                           categoryFilterId: filter.id, 
-                          stringValue: e.target.value.trim() 
+                          stringValue: value.trim() 
                         });
                       }
                     }}
@@ -308,7 +316,7 @@ export const FilterModal = ({
                       validateRangeField(filter.id.toString(), newMinValue, currentMaxValue);
                     }}
                     className={styles.fieldInput}
-                    nameMoney={filter.unit}
+                    nameMoney={filter.unit || undefined}
                     isError={rangeErrors[filter.id.toString()]}
                   />
                   <CustomInput
@@ -337,7 +345,7 @@ export const FilterModal = ({
                       validateRangeField(filter.id.toString(), currentMinValue, newMaxValue);
                     }}
                     className={styles.fieldInput}
-                    nameMoney={filter.unit}
+                    nameMoney={filter.unit || undefined}
                     isError={rangeErrors[filter.id.toString()]}
                   />
                 </div>

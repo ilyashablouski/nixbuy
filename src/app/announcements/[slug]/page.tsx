@@ -5,7 +5,7 @@ import styles from './Announcements.module.scss';
 import { AnnouncementsList } from './components/AnnouncementsList';
 import { CategoryHeader } from './components/CategoryHeader';
 import { FilterModal } from './components/FilterModal';
-import { getCategoryInfo, getServerToken, getSubcategoryFilters } from '@/api';
+import { getCategoryInfo, getSubcategoryFilters } from '@/api';
 import {
   IAnnouncementsParams,
   ICategory,
@@ -28,10 +28,8 @@ export default function Announcements({ params }: IProps) {
   const [categoryData, setCategoryData] = useState<ICategory | null>(null);
   const [activeChip, setActiveChip] = useState<IFilter>({ id: 0, title: 'Все' });
   const [filterModalOpened, setIsFilterModalOpened] = useState<boolean>(false);
-  const [selectedSortFields, setSelectedSortFields] = useState<any[]>([]);
+  const [selectedSortFields, setSelectedSortFields] = useState<Array<{categoryFilterId: number, stringValue: string}>>([]);
 
-  const [buttonFilters, setButtonFilters] = useState<ISubcategoryFilter[]>([]);
-  const [rangeFilters, setRangeFilters] = useState<ISubcategoryFilter[]>([]);
   const [allFilters, setAllFilters] = useState<ISubcategoryFilter[]>([]);
 
   const filterParams = useAppSelector(selectFilterParams);
@@ -74,14 +72,9 @@ export default function Announcements({ params }: IProps) {
         const { data } = await getSubcategoryFilters(categoryData!.id, activeChip.id);
 
         // Сортируем все фильтры по sortOrder
-        const sortedFilters = data.sort((a, b) => a.sortOrder - b.sortOrder);
+        const sortedFilters = data.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
         
-        const buttons = sortedFilters.filter((item) => item.type === "button");
-        const ranges = sortedFilters.filter((item) => item.type === "range");
-
         setAllFilters(sortedFilters);
-        setButtonFilters(buttons);
-        setRangeFilters(ranges);
 
       } catch (e) {
         console.log(e);
@@ -92,8 +85,6 @@ export default function Announcements({ params }: IProps) {
       getAllFilters()
     } else {
       setAllFilters([]);
-      setButtonFilters([]);
-      setRangeFilters([]);
     }
   }, [activeChip, categoryData]);
 

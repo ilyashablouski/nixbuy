@@ -56,6 +56,15 @@ export const chatSlice = createSlice({
           name: '',
           avatar: '',
           online: false,
+          // Новая архитектура - добавляем обязательные поля
+          otherParticipantId: 0,
+          otherParticipant: {
+            id: 0,
+            name: '',
+            nameShort: '',
+            online: false,
+            avatar: null,
+          },
         };
       }
 
@@ -82,7 +91,15 @@ export const chatSlice = createSlice({
           avatar: '',
           online: false,
           chatType: 'default',
-          customerId,
+          // Новая архитектура
+          otherParticipantId: customerId,
+          otherParticipant: {
+            id: customerId,
+            name: '',
+            nameShort: '',
+            online: false,
+            avatar: null,
+          },
         };
       }
       state.chats[chatId] = {

@@ -39,7 +39,7 @@ const SellerCard: FC<ISellerCardProps> = ({ owner, isChatButton, sellerId }) => 
       dispatch(setIsAuthPortal(true));
     }
 
-    const searchedChat = chats.find((chat) => !chat.productId && chat.customerId === sellerId!);
+    const searchedChat = chats.find((chat) => chat.otherParticipantId === sellerId!);
 
     if (searchedChat) {
       router.push(`/chat/${searchedChat.id}`)

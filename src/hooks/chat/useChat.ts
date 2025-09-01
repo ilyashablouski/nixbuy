@@ -1,4 +1,6 @@
 import { useEffect, useCallback } from 'react';
+
+import { useChatManager } from './useChatManager';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import {
   setCurrentChat,
@@ -6,7 +8,6 @@ import {
   selectChatWithStatus,
   selectChatMessages,
 } from '@/store/slices/chat/newChatSlice';
-import { useChatManager } from './useChatManager';
 
 /**
  * Хук для работы с конкретным чатом

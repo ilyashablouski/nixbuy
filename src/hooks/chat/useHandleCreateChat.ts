@@ -79,6 +79,15 @@ const useHandleCreateChat = (userID: string | null, productId: number | null) =>
             messages: [message],
             customerId: user.id,
             chatType: chatType || 'product_chat',
+            // Новая архитектура
+            otherParticipantId: user.id,
+            otherParticipant: {
+              id: user.id,
+              name: user.name,
+              nameShort: user.name.split(' ')[0],
+              online: true,
+              avatar: user.avatar,
+            },
           };
           dispatch(addChat(newChat));
           dispatch(

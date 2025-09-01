@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { Socket } from 'socket.io-client';
 
-import { SubscribeEventEnum, EmitEventEnum } from '@/app/api/chat/events';
 import { initializeSocket, getSocket } from '@/app/api/chat/socket';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';

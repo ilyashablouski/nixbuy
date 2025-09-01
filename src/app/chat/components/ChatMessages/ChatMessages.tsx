@@ -1,6 +1,5 @@
 'use client';
 import React, { useContext, useEffect, useMemo, useRef } from 'react';
-import { toast } from 'react-toastify';
 
 import styles from './ChatMessages.module.scss';
 import ChatHeader from '../ChatHeader/ChatHeader';
@@ -8,13 +7,13 @@ import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
 import MessagesSkeleton from '../MessagesSkeleton';
-import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
+import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
 import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectChats, selectChatById, setActiveChat } from '@/store/slices/chat/chatListSlice';
+import { selectChatById, setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { addMessage, selectMessagesByChatId, setMessages } from '@/store/slices/chat/chatSlice';
 import {
   addMessageToSupportChat,
@@ -45,43 +44,19 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   const normalMessages = useAppSelector(selectMessagesByChatId(activeChatId));
   const dispatch = useAppDispatch();
   
+  // Подписываемся на статусы пользователей из newChatSlice
+  const userStatuses = useAppSelector((state) => state.newChat?.userStatuses || {});
+  const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
+  const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
+  
   // Определяем, нужна ли загрузка (только если сообщений нет в кеше)
   const hasMessages = normalMessages.length > 0;
   const [isLoadingMessages, setIsLoadingMessages] = React.useState(!hasMessages);
-  
-  // Обновляем ref при изменении activeChatId
-  useEffect(() => {
-    currentChatIdRef.current = activeChatId;
-    // При смене чата показываем скелетон если нет кешированных сообщений
-    setIsLoadingMessages(!hasMessages);
-  }, [activeChatId, hasMessages]);
-  
-  // Отслеживаем изменения количества сообщений чтобы скрыть скелетон
-  useEffect(() => {
-    if (normalMessages.length > 0) {
-      setIsLoadingMessages(false);
-    }
-  }, [normalMessages.length]);
-  
-  
-  // Если чат не найден, не рендерим ничего
-  if (!chat) {
-    return null;
-  }
-  
-  // Подписываемся на статусы пользователей из newChatSlice
-  const userStatuses = useAppSelector((state) => state.newChat?.userStatuses || {});
 
-  const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
+  const isSupport = chat?.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
 
-  const chats = useAppSelector(selectChats);
-
-  const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
-  const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
-
   const { time } = usePurchaseTimers(endDateTimeFromServer);
-
   const containerRef = useChatAutoScroll(messages.length);
 
   // Определяем ID собеседника из новой архитектуры
@@ -97,12 +72,26 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
     
     // Используем только новую архитектуру
     return {
-      name: chat?.otherParticipant?.name || 'Неизвестный пользователь',
-      avatar: chat?.otherParticipant?.avatar || '',
+      ...chat,
       online: isOnline,
     };
-  }, [isSupport, supportChat, isOnline, chat]);
+  }, [chat, isSupport, supportChat, isOnline]);
+  
+  // Обновляем ref при изменении activeChatId
+  useEffect(() => {
+    currentChatIdRef.current = activeChatId;
+    // При смене чата показываем скелетон если нет кешированных сообщений
+    setIsLoadingMessages(!hasMessages);
+  }, [activeChatId, hasMessages]);
+  
+  // Отслеживаем изменения количества сообщений чтобы скрыть скелетон
+  useEffect(() => {
+    if (normalMessages.length > 0) {
+      setIsLoadingMessages(false);
+    }
+  }, [normalMessages.length]);
 
+  // WebSocket обработчики и другие эффекты
   useEffect(() => {
     dispatch(setActiveChat(activeChatId));
 
@@ -207,6 +196,11 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
     dispatch(setIsPurchaseProcess(false));
     dispatch(setEndDateTimeFromServer(null));
   }, [dispatch]);
+
+  // Если чат не найден, не рендерим ничего
+  if (!chat) {
+    return null;
+  }
 
   if (!user?.id) {
     return null;

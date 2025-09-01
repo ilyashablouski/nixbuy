@@ -1,15 +1,30 @@
 import { createSlice, PayloadAction, createEntityAdapter, createSelector } from '@reduxjs/toolkit';
-import { ChatMessage, Chat, UserStatus } from '@/services/chat/WebSocketService';
+
+import { Message } from '@/app/chat/types';
+import { Chat, UserStatus, ChatMessage } from '@/services/chat/WebSocketService';
+
+// Helper для конвертации Message в ChatMessage
+const messageToWebSocketMessage = (message: Message): ChatMessage => ({
+  id: message.id,
+  chatId: message.chatId,
+  senderId: message.senderId,
+  text: message.text,
+  messageType: (message.messageType as 'user' | 'system' | 'file') || 'user',
+  createdAt: message.createdAt,
+  sender: {
+    id: parseInt(message.senderId),
+    name: message.nameShort || '',
+    avatar: undefined,
+  }
+});
 
 // Нормализованная структура для чатов
 const chatsAdapter = createEntityAdapter<Chat>({
-  selectId: (chat) => chat.id,
   sortComparer: (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
 });
 
 // Нормализованная структура для сообщений
-const messagesAdapter = createEntityAdapter<ChatMessage>({
-  selectId: (message) => message.id,
+const messagesAdapter = createEntityAdapter<Message>({
   sortComparer: (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
 });
 
@@ -92,7 +107,7 @@ export const newChatSlice = createSlice({
     },
 
     // Сообщения
-    setChatMessages: (state, action: PayloadAction<{ chatId: string; messages: ChatMessage[] }>) => {
+    setChatMessages: (state, action: PayloadAction<{ chatId: string; messages: Message[] }>) => {
       const { chatId, messages } = action.payload;
       
       // Добавляем сообщения
@@ -105,7 +120,7 @@ export const newChatSlice = createSlice({
       state.isLoading = false;
     },
 
-    addMessage: (state, action: PayloadAction<ChatMessage>) => {
+    addMessage: (state, action: PayloadAction<Message>) => {
       const message = action.payload;
       
       // Добавляем сообщение
@@ -123,7 +138,7 @@ export const newChatSlice = createSlice({
         chatsAdapter.updateOne(state.chats, {
           id: message.chatId,
           changes: {
-            lastMessage: message,
+            lastMessage: messageToWebSocketMessage(message),
             updatedAt: message.createdAt,
             // Увеличиваем счетчик только если сообщение не от текущего пользователя
             // TODO: получать currentUserId из контекста
@@ -269,7 +284,7 @@ export const selectChatMessages = (chatId: string) => createSelector(
   selectAllMessages,
   (state, allMessages) => {
     const messageIds = state.chatMessages[chatId] || [];
-    return messageIds.map(id => allMessages.find(m => m.id === id)).filter(Boolean) as ChatMessage[];
+    return messageIds.map((id: string) => allMessages.find(m => m.id === id)).filter(Boolean) as Message[];
   }
 );
 
@@ -306,12 +321,12 @@ export const selectCurrentChatWithMessages = createSelector(
     if (!chat) return null;
     
     const messageIds = state.chatMessages[currentChatId] || [];
-    const messages = messageIds.map(id => allMessages.find(m => m.id === id)).filter(Boolean) as ChatMessage[];
+    const messages = messageIds.map((id: string) => allMessages.find(m => m.id === id)).filter(Boolean) as Message[];
     
     return {
       chat: {
         ...chat,
-        participants: chat.participants?.map(p => ({
+        participants: chat.participants?.map((p: any) => ({
           ...p,
           user: {
             ...p.user,

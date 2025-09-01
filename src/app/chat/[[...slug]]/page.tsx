@@ -1,6 +1,6 @@
 'use client';
 import { useRouter as useRouterNav } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import styles from '../Chat.module.scss';
 import { ChatList, ChatListSkeleton, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from '../components';
@@ -21,7 +21,6 @@ export default function Chat({ params }: IProps) {
     activeChatId,
     setActiveChatId,
     allChats,
-    activeChat,
     noChatsAtAll,
     noSearchResults,
     isLoadingChats,

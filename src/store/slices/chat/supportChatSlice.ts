@@ -13,6 +13,15 @@ const initialState: ChatType = {
   avatar: '',
   chatType: SUPPORT_CHAT_TYPE,
   messages: [],
+  // Новая архитектура - добавляем обязательные поля
+  otherParticipantId: 0,
+  otherParticipant: {
+    id: 0,
+    name: 'Поддержка',
+    nameShort: 'Поддержка',
+    online: true,
+    avatar: null,
+  },
 };
 
 export const supportChatSlice = createSlice({

@@ -3,7 +3,6 @@ import classNames from 'classnames';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { SyntheticEvent, useContext, useEffect, useRef, useState } from 'react';
-import { toast } from 'react-toastify';
 
 import styles from './Announcement.module.scss';
 import { AnnouncementSkeleton } from './components/AnnouncementSkeleton';
@@ -34,8 +33,6 @@ import {
 } from '@/store/slices/chat/chatSlice';
 import {
   selectCurrentProduct,
-  selectEndDateTimeFromServer,
-  selectIsPurchaseProcess,
   setCurrentProduct,
   setEndDateTimeFromServer,
   setIsPaymentPortal,
@@ -71,7 +68,6 @@ interface IProps {
   params: Promise<{ id: string }>;
 }
 
-
 export default function Announcement({ params }: IProps) {
   const dispatch = useAppDispatch();
   const socket = useContext(SocketContext);
@@ -87,7 +83,6 @@ export default function Announcement({ params }: IProps) {
   const [userID, setUserID] = useState<string | null>(null);
   const isMobileProductChatOpened = useAppSelector(selectIsMobileProductChatOpened);
 
-
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
 
@@ -95,8 +90,6 @@ export default function Announcement({ params }: IProps) {
   const [chatOwnerWithCustomer, setСhatOwnerWithCustomer] = useState<any>(null);
 
   const [mySales, setMySales] = useState<any>(null);
-
-  const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
 
   const { startHeartbeat, stopHeartbeat } = useChatLogic();
   const { getOrCreateChatWithUser, isConnected } = useChatManager();

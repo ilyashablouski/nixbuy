@@ -1,5 +1,5 @@
-import { Socket } from 'socket.io-client';
 import { EventEmitter } from 'events';
+import { Socket } from 'socket.io-client';
 
 // Типы событий
 export interface ChatMessage {

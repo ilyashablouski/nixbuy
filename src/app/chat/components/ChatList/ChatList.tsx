@@ -8,6 +8,7 @@ import { SocketContext } from '@/app/wrapper';
 import { useChatLogic } from '@/hooks/chat';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsDisputeStarted, setMessages } from '@/store/slices/chat/chatSlice';
+import { authedUser } from '@/store/slices/user/userSlice';
 
 import type { ChatListProps, ChatType } from '../../types';
 
@@ -18,7 +19,8 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => {
   
   // Подписываемся на статусы пользователей из newChatSlice
   const userStatuses = useAppSelector((state) => state.newChat?.userStatuses || {});
-  const currentUserId = useAppSelector((state) => state.user?.id);
+  const user = useAppSelector(authedUser);
+  const currentUserId = user?.id;
 
   // Чаты уже приходят отсортированными из useChatLogic
 

@@ -1,21 +1,20 @@
 import { useEffect, useCallback, useContext } from 'react';
-import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+
 import { SocketContext } from '@/app/wrapper';
 import { chatWebSocketService } from '@/services/chat/WebSocketService';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 import {
   setConnectionStatus,
   setLoading,
-  setChats,
   addChat,
   setChatMessages,
-  addMessage,
   setUserStatus,
   selectAllChats,
   selectIsConnected,
   selectCurrentChatId,
   selectTotalUnreadCount,
 } from '@/store/slices/chat/newChatSlice';
-import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
 
 /**
  * Главный хук для управления чатами
@@ -39,16 +38,6 @@ export const useChatManager = () => {
   /**
    * Инициализация WebSocket сервиса
    */
-  const initializeWebSocketService = useCallback(async () => {
-    if (!socket || !isAuth) return;
-
-    try {
-      await chatWebSocketService.initialize(socket);
-      console.log('[ChatManager] WebSocket service initialized');
-    } catch (error) {
-      console.error('[ChatManager] Failed to initialize WebSocket service:', error);
-    }
-  }, [socket, isAuth]);
 
   /**
    * Настройка слушателей событий для нового WebSocket сервиса

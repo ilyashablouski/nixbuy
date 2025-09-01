@@ -3,10 +3,8 @@ import { useRouter as useRouterNav } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import styles from '../Chat.module.scss';
-import { ChatList, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from '../components';
-import { getServerToken } from '@/api';
-import { getMyPurchases, getMySales } from '@/api/products/products';
-import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
+import { ChatList, ChatListSkeleton, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from '../components';
+// Убираем ненужные импорты для продаж/покупок
 import { useChatLogic } from '@/hooks/chat';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch } from '@/store/hooks/hooks';
@@ -26,13 +24,13 @@ export default function Chat({ params }: IProps) {
     activeChat,
     noChatsAtAll,
     noSearchResults,
+    isLoadingChats,
   } = useChatLogic();
   const router = useRouterNav();
   const dispatch = useAppDispatch();
   const windowWidth = useWindowWidth();
 
-  const [mySales, setMySales] = useState<any>(null);
-  const [myPurchases, setMyPurchases] = useState<any>(null);
+  // Убираем состояние для продаж/покупок - не нужно в новой архитектуре
 
   const getSlug = async () => {
     const { slug } = await params;
@@ -54,36 +52,7 @@ export default function Chat({ params }: IProps) {
     };
   }, [activeChatId, windowWidth]);
 
-  useEffect(() => {
-    getSalesInfo();
-    getPurchasesInfo();
-  }, []);
-
-  const getSalesInfo = async () => {
-    try {
-      const {
-        data: { accessToken },
-      } = await getServerToken();
-      const { data } = await getMySales(accessToken);
-      const sales = data.data;
-      setMySales(sales);
-    } catch (e) {
-      console.error(RESPONSE_MESSAGES.unknownError, e);
-    }
-  };
-
-  const getPurchasesInfo = async () => {
-    try {
-      const {
-        data: { accessToken },
-      } = await getServerToken();
-      const { data } = await getMyPurchases(accessToken);
-      const purchases = data.data;
-      setMyPurchases(purchases);
-    } catch (e) {
-      console.error(RESPONSE_MESSAGES.unknownError, e);
-    }
-  };
+  // Убираем загрузку продаж/покупок - не нужны в новой архитектуре
 
   const handleBackToChats = () => {
     setActiveChatId(null);
@@ -113,7 +82,9 @@ export default function Chat({ params }: IProps) {
               placeholder="Поиск"
               onChange={(e) => setInputValue(e.target.value)}
             />
-            {noSearchResults ? (
+            {isLoadingChats ? (
+              <ChatListSkeleton count={5} />
+            ) : noSearchResults ? (
               <div className={styles.no_results}>Чаты не найдены</div>
             ) : (
               <ChatList chats={allChats} activeChatId={activeChatId} onSelect={onSelect} />
@@ -121,12 +92,10 @@ export default function Chat({ params }: IProps) {
           </div>
 
           <div className={`${styles.chat_main} ${activeChatId ? styles.chat_main__active : ''}`}>
-            {activeChat ? (
+            {activeChatId ? (
               <ChatMessages
-                chat={activeChat}
+                activeChatId={activeChatId}
                 onBack={handleBackToChats}
-                mySales={mySales}
-                myPurchases={myPurchases}
               />
             ) : (
               <NotSelectedChat />

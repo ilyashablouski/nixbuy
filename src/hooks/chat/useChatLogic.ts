@@ -1,30 +1,38 @@
-import { useContext, useMemo, useRef, useState } from 'react';
+import React, { useContext, useMemo, useRef, useState } from 'react';
 
 import useDebouncedValue from './useDebounceValue';
 import { EmitEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useAppSelector } from '@/store/hooks/hooks';
-import { selectChats } from '@/store/slices/chat/chatListSlice';
+import { selectSortedChats } from '@/store/slices/chat/chatListSlice';
 
 const useChatLogic = () => {
   const [inputValue, setInputValue] = useState('');
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [isLoadingChats, setIsLoadingChats] = useState(true);
   const heartbeatInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const heartbeatDelay = 20000; // 20 секунд
 
   const socket = useContext(SocketContext);
-  const chats = useAppSelector(selectChats);
+  const sortedChats = useAppSelector(selectSortedChats);
   const debouncedSearch = useDebouncedValue(inputValue, 500);
+  
+  // Отслеживаем загрузку чатов
+  React.useEffect(() => {
+    if (sortedChats.length > 0) {
+      setIsLoadingChats(false);
+    }
+  }, [sortedChats]);
 
   const filteredChats = useMemo(() => {
-    return chats.filter((chat) =>
-      (chat.name || '').toLowerCase().includes(debouncedSearch.toLowerCase()),
+    return sortedChats.filter((chat) =>
+      (chat.otherParticipant?.name || chat.name || '').toLowerCase().includes(debouncedSearch.toLowerCase()),
     )
-  }, [chats, debouncedSearch])
+  }, [sortedChats, debouncedSearch])
 
-  const allChats = [...filteredChats];
+  const allChats = filteredChats;
   const activeChat = allChats.find((chat) => chat.id === activeChatId);
-  const noChatsAtAll = chats.length === 0;
+  const noChatsAtAll = sortedChats.length === 0;
   const noSearchResults = filteredChats.length === 0 && inputValue !== '';
 
   const startHeartbeat = (chatId?: string) => {
@@ -64,7 +72,8 @@ const useChatLogic = () => {
     noSearchResults,
     allChats,
     startHeartbeat,
-    stopHeartbeat
+    stopHeartbeat,
+    isLoadingChats
   };
 };
 

@@ -11,8 +11,7 @@ import { getServerToken } from '@/api';
 import { getAnnouncementInfo } from '@/api/announcement/announcement';
 import { getMyPurchases, getMySales } from '@/api/products/products';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
-import ChatMessagesForAnnouncements from '@/app/chat/components/ChatMessagesForAnnouncements/ChatMessagesForAnnouncements';
-import { MessageTypeEnum } from '@/app/chat/types';
+import { ChatMessages } from '@/app/chat/components';
 import { getCurrentUserId } from '@/app/chat/utils/getCurrentUserId';
 import { SocketContext } from '@/app/wrapper';
 import { CustomButton } from '@/components/CustomButton';
@@ -21,8 +20,8 @@ import { CustomParagraph } from '@/components/CustomParagraph';
 import { CustomTitle } from '@/components/CustomTitle';
 import { PayInfoLabel } from '@/components/PayInfoLabel';
 import SellerCard from '@/components/SellerCard';
-import { useChatLogic, useHandleCreateChat, useSendMessage } from '@/hooks/chat';
-import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
+import { useChatLogic } from '@/hooks/chat';
+import { useChatManager } from '@/hooks/chat/useChatManager';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setIsAuthPortal } from '@/store/slices/auth/authSlice';
 import { selectIsUserAuth } from '@/store/slices/auth/isUserAuthSlice';
@@ -53,19 +52,11 @@ interface User {
   avatar: string | null;
 }
 
-interface Message {
-  id: string;
-  senderId: string;
-  text: string;
-  createdAt: string;
-  chatId: string;
-}
-
 interface Chat {
   chatType: string;
   customer: User;
   id: string;
-  message: Message | null;
+  message: any;
   product: { id: string } | null;
   unreadCount: number;
 }
@@ -76,38 +67,10 @@ interface ChatsGetResponse {
   message?: string;
 }
 
-interface ChatData {
-  id: string;
-  product?: {
-    id: number;
-    title: string;
-  } | null;
-}
-
-interface ChatGetResponse {
-  ok: boolean;
-  data: {
-    chat: ChatData;
-    messages: Message[];
-    lastId: number;
-  };
-  message?: string;
-}
-
 interface IProps {
   params: Promise<{ id: string }>;
 }
 
-interface ChatCreatedPayload {
-  ok: boolean;
-  data: {
-    chat?: { id: string | number };
-    chatId?: string | number;
-    id?: string | number;
-    customerId?: number;
-  };
-  message?: string;
-}
 
 export default function Announcement({ params }: IProps) {
   const dispatch = useAppDispatch();
@@ -121,15 +84,12 @@ export default function Announcement({ params }: IProps) {
   const [error, setError] = useState<string | null>(null);
   const fullImage = useRef<HTMLImageElement | null>(null);
 
-  const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [userID, setUserID] = useState<string | null>(null);
   const isMobileProductChatOpened = useAppSelector(selectIsMobileProductChatOpened);
 
-  const [messages, setMessages] = useState<Message[]>([]);
 
   const images = product && product.image.split(',');
   const isUserOwner = user?.id === product?.owner.id;
-  const productId = product?.id ?? null;
 
   const currentChatId = useAppSelector(selectCurrentChatId);
   const [chatOwnerWithCustomer, setСhatOwnerWithCustomer] = useState<any>(null);
@@ -138,19 +98,8 @@ export default function Announcement({ params }: IProps) {
 
   const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
 
-  const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
-
   const { startHeartbeat, stopHeartbeat } = useChatLogic();
-  const handleCreateChat = useHandleCreateChat(userID, productId);
-
-  const { sendMessage, newCreatedChatId } = useSendMessage({
-    setPendingMessage,
-    product,
-    userID,
-    handleCreateChat,
-  });
-
-  const { time } = usePurchaseTimers(endDateTimeFromServer);
+  const { getOrCreateChatWithUser, isConnected } = useChatManager();
 
   const handleChatBtn = () => {
     if (!isAuth) {
@@ -179,7 +128,7 @@ export default function Announcement({ params }: IProps) {
     if (socket && currentChatId) {
       socket.emit(EmitEventEnum.ActivateChat, { chatId: currentChatId });
       startHeartbeat(currentChatId);
-      socket.emit(EmitEventEnum.GetChat, { chatId: currentChatId });
+      // Данные чата и сообщения уже загружены через новый API
     }
 
     return () => {
@@ -208,12 +157,12 @@ export default function Announcement({ params }: IProps) {
   }, []);
 
   useEffect(() => {
-    if (isUserOwner && !!productId) {
+    if (isUserOwner && product?.id) {
       getSalesInfo();
     } else {
       getPurchasesInfo();
     }
-  }, [isUserOwner, productId]);
+  }, [isUserOwner, product?.id]);
 
   const getInfo = async () => {
     try {
@@ -315,119 +264,50 @@ export default function Announcement({ params }: IProps) {
   };
 
   useEffect(() => {
-    if (!userID || !product) {
+    if (!userID || !product || !socket) {
       return;
     }
 
-    if (!socket) {
-      return;
+    // Используем новый API для создания/получения чатов
+    const targetUserId = isUserOwner ? null : product.owner.id;
+    
+    if (targetUserId && isConnected) {
+      getOrCreateChatWithUser(targetUserId);
+    } else if (targetUserId) {
+      socket.emit('chats:getOrCreateWithUser', { userId: targetUserId });
+    } else if (isUserOwner) {
+      socket.emit(SubscribeEventEnum.GetChats);
     }
 
-    socket.emit(SubscribeEventEnum.GetChats);
+    const handleGetOrCreateWithUser = (payload: any) => {
+      if (payload.ok && payload.data?.chat) {
+        dispatch(setCurrentChatId(payload.data.chat.id));
+      }
+    };
 
     const handleChatsResponse = (payload: ChatsGetResponse) => {
       if (payload.ok && payload.data) {
-        const salesItem = mySales && mySales.find((sales: any) => sales.id === product.id);
-        const isPurchaseProcess = salesItem && salesItem.id === product.id && salesItem.confirmation;
-        // нужен для отображения чата с покупателем у продавца на страниц объявления,
-        // отображается только в том случае, если начался процесс покупки
-        const chatOwnerWithCustomer = payload.data.find((chat: Chat) => {
-          const isChatExists = chat.product && Number(chat.product.id) === product.id;
-          return isChatExists && isPurchaseProcess;
-        });
-
-        const currentChat = payload.data.find(
-          (chat: Chat) => chat.product && Number(chat.product.id) === product.id,
-        );
-
-        // если чат существует и начат процесс покупки (будет использован для владельца продукта)
-        if (chatOwnerWithCustomer) {
-          setСhatOwnerWithCustomer(chatOwnerWithCustomer);
-        } else {
-          setСhatOwnerWithCustomer(null);
-        }
-
-        // если чат существует
-        if (currentChat) {
-          dispatch(setCurrentChatId(currentChat.id));
-        } else {
-          dispatch(setCurrentChatId(null));
-        }
-      } else {
-        toast.error('Не удалось получить список чатов: ' + (payload.message || 'Неизвестная ошибка'));
-      }
-    };
-
-    const handleChatCreated = (payload: ChatCreatedPayload) => {
-      if (payload.ok) {
-        const chatId = payload.data?.chat?.id || payload.data?.chatId || payload.data?.id;
-        if (chatId) {
-          dispatch(setCurrentChatId(String(chatId)));
-          socket.emit(SubscribeEventEnum.GetMessages, { chatId: String(chatId) });
-
-          if (pendingMessage) {
-            const messagePayload = {
-              chatId: String(chatId),
-              senderId: userID,
-              text: pendingMessage,
-              messageType: MessageTypeEnum.USER,
-            };
-            socket.emit(SubscribeEventEnum.CreateMessage, messagePayload);
-            setPendingMessage(null);
+        const salesItem = mySales?.find((sales: any) => sales.id === product.id);
+        const isPurchaseProcess = salesItem?.confirmation;
+        
+        if (isPurchaseProcess) {
+          const chatOwnerWithCustomer = payload.data.find((chat: Chat) => chat.customer);
+          if (chatOwnerWithCustomer) {
+            setСhatOwnerWithCustomer(chatOwnerWithCustomer);
+            dispatch(setCurrentChatId(chatOwnerWithCustomer.id));
           }
-        } else {
-          toast.error('Не удалось получить ID чата от сервера');
-        }
-      } else {
-        toast.error('Ошибка создания чата: ' + (payload?.message || 'Неизвестная ошибка'));
-      }
-    };
-
-    const handleChatData = (payload: ChatGetResponse) => {
-      if (payload.ok && payload.data.chat.id) {
-        dispatch(setCurrentChatId(String(payload.data.chat.id)));
-        setMessages(payload.data.messages);
-
-        if (isUserOwner) {
-          getSalesInfo();
         }
       }
     };
 
-    const handleNewMessage = (payload: any) => {
-      console.log('[ANNOUNCEMENT] Received message payload:', payload);
-
-      // Handle both structures for chat ID
-      const chatId = payload.data?.chat?.id || payload.data?.chatId;
-
-      if (payload.ok && chatId) {
-        console.log('[ANNOUNCEMENT] Emitting GetChat for chatId:', chatId);
-        socket.emit(SubscribeEventEnum.GetChat, { chatId });
-      } else {
-        console.warn('[ANNOUNCEMENT] Invalid message payload or missing chat ID:', payload);
-      }
-    };
-
-    const handleDisputeUpdate = () => {
-      socket.emit(SubscribeEventEnum.GetChat, { chatId: currentChatId });
-    };
-
-    socket.on(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
-    socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
-    socket.on(EmitEventEnum.NewMessage, handleNewMessage);
+    socket.on('chats:getOrCreateWithUser', handleGetOrCreateWithUser);
     socket.on(SubscribeEventEnum.GetChats, handleChatsResponse);
-    socket.on(EmitEventEnum.GetChat, handleChatData);
-    socket.on(EmitEventEnum.NewChatConversation, handleChatCreated);
 
     return () => {
-      socket.off(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
-      socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
-      socket.off(EmitEventEnum.NewMessage, handleNewMessage);
+      socket.off('chats:getOrCreateWithUser', handleGetOrCreateWithUser);
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
-      socket.off(EmitEventEnum.GetChat, handleChatData);
-      socket.off(EmitEventEnum.NewChatConversation, handleChatCreated);
     };
-  }, [userID, product, currentChatId, pendingMessage, socket, mySales]);
+  }, [userID, product, socket, mySales, isConnected, getOrCreateChatWithUser, isUserOwner, dispatch]);
 
   const onOpenFullImage = (e: SyntheticEvent<HTMLImageElement>) => {
     const imagePath = e.currentTarget.src;
@@ -610,30 +490,10 @@ export default function Announcement({ params }: IProps) {
               { [styles.chatContainerMobileClosed]: !isMobileProductChatOpened },
             )}
           >
-            {product?.owner && (
-              <ChatMessagesForAnnouncements
-                chat={{
-                  id: (currentChatId as string) || (newCreatedChatId as string),
-                  name: isUserOwner
-                    ? chatOwnerWithCustomer?.customer.name || ''
-                    : product?.owner.name || '',
-                  avatar: isUserOwner
-                    ? chatOwnerWithCustomer?.customer.avatar || ''
-                    : product?.owner.avatar || '',
-                  messages,
-                  customerId: Number(userID),
-                  owner: {
-                    id: product?.owner.id,
-                    name: product?.owner.name,
-                    avatar: product?.owner.avatar || '',
-                    online: isUserOwner ? chatOwnerWithCustomer?.customer.online : product?.owner.online,
-                  },
-                  chatType: 'product_chat',
-                }}
+            {currentChatId && (
+              <ChatMessages
+                activeChatId={currentChatId}
                 onBack={() => dispatch(setIsMobileProductChatOpened(false))}
-                sendMessage={sendMessage}
-                timer={time}
-                isPurchaseProcess={isPurchaseProcess}
               />
             )}
           </div>

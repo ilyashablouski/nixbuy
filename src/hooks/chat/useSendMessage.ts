@@ -66,7 +66,6 @@ const useSendMessage = ({
     if (file) {
       socket.emit(EmitEventEnum.CreateMessageWithFile, {
         chatId: currentChatId,
-        senderId: userID,
         text,
         messageType: file.type,
         file: file.file,
@@ -76,7 +75,6 @@ const useSendMessage = ({
     } else {
       socket.emit(SubscribeEventEnum.CreateMessage, {
         chatId: currentChatId,
-        senderId: userID,
         text,
         messageType: MessageTypeEnum.USER,
         productId: product?.id,

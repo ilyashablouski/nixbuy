@@ -5,6 +5,7 @@ import { recoveryPasswordSlice } from './slices/auth/recoveryPasswordSlice';
 import { chatListSlice } from './slices/chat/chatListSlice';
 import { chatSlice } from './slices/chat/chatSlice';
 import { supportChatSlice } from './slices/chat/supportChatSlice';
+import { newChatSlice } from './slices/chat/newChatSlice';
 import { notificationsSlice } from './slices/notifications/notificationsSlice';
 import { paymentsSlice } from './slices/payments/paymentsSlice';
 import { twoFactorAuthSlice } from '@/store/slices/auth/twoFactorAuthSlice';
@@ -22,6 +23,7 @@ export const rootReducer = {
   [chatSlice.name]: chatSlice.reducer,
   [chatListSlice.name]: chatListSlice.reducer,
   [supportChatSlice.name]: supportChatSlice.reducer,
+  [newChatSlice.name]: newChatSlice.reducer,
   [notificationsSlice.name]: notificationsSlice.reducer,
   [platformSlice.name]: platformSlice.reducer,
 };

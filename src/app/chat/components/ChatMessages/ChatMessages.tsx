@@ -1,5 +1,5 @@
 'use client';
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './ChatMessages.module.scss';
@@ -7,13 +7,14 @@ import ChatHeader from '../ChatHeader/ChatHeader';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import MessagesList from '../MesageList';
+import MessagesSkeleton from '../MessagesSkeleton';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
 import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
-import { selectChats, setActiveChat } from '@/store/slices/chat/chatListSlice';
+import { selectChats, selectChatById, setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { addMessage, selectMessagesByChatId, setMessages } from '@/store/slices/chat/chatSlice';
 import {
   addMessageToSupportChat,
@@ -28,16 +29,48 @@ import {
 } from '@/store/slices/payments/paymentsSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
-import type { ExtendedChatMessagesProps, GetMessagesPayload } from '../../types';
+import type { OptimizedChatMessagesProps, GetMessagesPayload } from '../../types';
 
-const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessagesProps) => {
+const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   const windowWidth = useWindowWidth();
   const user = useAppSelector(selectUser);
   const socket = useContext(SocketContext);
+  
+  // Ref для хранения актуального activeChatId (избегаем race conditions)
+  const currentChatIdRef = useRef(activeChatId);
 
+  // Получаем данные чата из Redux по ID
+  const chat = useAppSelector(selectChatById(activeChatId));
   const supportChat = useAppSelector(selectSupportChat);
-  const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
+  const normalMessages = useAppSelector(selectMessagesByChatId(activeChatId));
   const dispatch = useAppDispatch();
+  
+  // Определяем, нужна ли загрузка (только если сообщений нет в кеше)
+  const hasMessages = normalMessages.length > 0;
+  const [isLoadingMessages, setIsLoadingMessages] = React.useState(!hasMessages);
+  
+  // Обновляем ref при изменении activeChatId
+  useEffect(() => {
+    currentChatIdRef.current = activeChatId;
+    // При смене чата показываем скелетон если нет кешированных сообщений
+    setIsLoadingMessages(!hasMessages);
+  }, [activeChatId, hasMessages]);
+  
+  // Отслеживаем изменения количества сообщений чтобы скрыть скелетон
+  useEffect(() => {
+    if (normalMessages.length > 0) {
+      setIsLoadingMessages(false);
+    }
+  }, [normalMessages.length]);
+  
+  
+  // Если чат не найден, не рендерим ничего
+  if (!chat) {
+    return null;
+  }
+  
+  // Подписываемся на статусы пользователей из newChatSlice
+  const userStatuses = useAppSelector((state) => state.newChat?.userStatuses || {});
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
@@ -51,18 +84,27 @@ const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessag
 
   const containerRef = useChatAutoScroll(messages.length);
 
+  // Определяем ID собеседника из новой архитектуры
+  const otherUserId = chat?.otherParticipantId;
+  
+  // Получаем актуальный статус онлайн из Redux
+  const isOnline = otherUserId ? (userStatuses[otherUserId] ?? chat?.otherParticipant?.online ?? false) : false;
+
   const currentChat = useMemo(() => {
-    return isSupport
-      ? { ...supportChat, online: true, avatar: '' }
-      : chats.find((c) => c.id === chat.id) || {
-          name: '',
-          avatar: '',
-          online: false,
-        };
-  }, [isSupport, supportChat, chats, chat.id]);
+    if (isSupport) {
+      return { ...supportChat, online: true, avatar: '' };
+    }
+    
+    // Используем только новую архитектуру
+    return {
+      name: chat?.otherParticipant?.name || 'Неизвестный пользователь',
+      avatar: chat?.otherParticipant?.avatar || '',
+      online: isOnline,
+    };
+  }, [isSupport, supportChat, isOnline, chat]);
 
   useEffect(() => {
-    dispatch(setActiveChat(chat.id));
+    dispatch(setActiveChat(activeChatId));
 
     if (windowWidth && windowWidth <= 768) {
       document.body.style.overflow = 'hidden';
@@ -75,168 +117,96 @@ const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessag
       dispatch(setActiveChat(null));
       document.body.style.overflow = 'auto';
     };
-  }, [chat.id, dispatch, socket, windowWidth]);
+  }, [activeChatId, dispatch, windowWidth]);
 
   useEffect(() => {
-    if (!user?.id) {
-      toast.error('Пользователь не авторизован');
+    if (!user?.id || !socket || !activeChatId) {
       return;
     }
 
-    if (!socket) return;
-
-    console.log('[CHAT] Setting up socket listeners for chat:', chat.id);
-
     const handleNewMessage = (payload: any) => {
-      console.log('[CHAT] handleNewMessage called with payload:', payload);
-
-      // Handle both structures: payload.data.message (expected) or payload.data (actual)
       const message = payload.data?.message || payload.data;
 
       if (!payload?.ok || !message) {
-        console.error('[CHAT] Invalid message payload:', payload);
-        toast.error(payload?.message || 'Ошибка получения сообщения');
         return;
       }
 
-      console.log('[CHAT] Processing message:', message);
-      console.log('[CHAT] Current chat.id:', chat.id);
-      console.log('[CHAT] Message chatId:', message.chatId);
-      console.log('[CHAT] Chat IDs match:', message.chatId === chat.id);
-
-      if (message.chatId === chat.id) {
-        console.log('[CHAT] Message is for current chat, processing...');
+      // Проверяем что сообщение для текущего чата
+      if (message.chatId === currentChatIdRef.current) {
         if (isSupport) {
-          console.log('[CHAT] Adding message to support chat');
           dispatch(addMessageToSupportChat(message));
         } else {
-          console.log('[CHAT] Processing regular chat message');
-          console.log('[CHAT] chat.customerId:', chat.customerId, 'type:', typeof chat.customerId);
-          console.log(
-            '[CHAT] user.id:',
-            user.id,
-            'message.to:',
-            message.to,
-            'message.messageType:',
-            message.messageType,
-          );
-
-          if (typeof chat.customerId !== 'number') {
-            console.error('[CHAT] Missing customerId for chat');
-            toast.error('Отсутствует customerId для чата');
-            return;
-          } else if (message.messageType === 'system' && user.id !== Number(message.to)) {
-            console.log('[CHAT] Skipping system message not for this user');
-            // после подтверждения данных продавцом, рендерится сообщение покупателя.
-            // эта проверка не рендерит его
+          // Проверяем системные сообщения
+          if (message.messageType === 'system' && user.id !== Number(message.to)) {
             return;
           }
-
-          console.log('[CHAT] Dispatching addMessage with:', {
-            message,
-            userId: String(user.id),
-            customerId: chat.customerId,
-          });
 
           dispatch(
             addMessage({
               message,
               userId: String(user.id),
-              customerId: chat.customerId,
+              customerId: chat?.otherParticipantId || 0,
             }),
           );
-          console.log('[CHAT] Message dispatched successfully');
         }
-      } else {
-        console.log('[CHAT] Message is for different chat, ignoring');
+        
+        // Обновляем список чатов
+        socket.emit(SubscribeEventEnum.GetChats);
       }
-
-      socket.emit(SubscribeEventEnum.GetChat, { chatId: chat.id });
-      socket.emit(SubscribeEventEnum.GetChats);
     };
 
     const handleGetMessages = (payload: GetMessagesPayload) => {
       if (!payload?.ok || !Array.isArray(payload.data?.messages)) {
-        toast.error(payload?.message || 'Ошибка загрузки сообщений');
         return;
       }
 
+      const currentChatId = currentChatIdRef.current;
+
       if (isSupport) {
         dispatch(setSupportChatMessages(payload.data.messages));
-      } else {
-        if (typeof chat.customerId !== 'number') {
-          toast.error('Отсутствует customerId для чата');
-          return;
+        setIsLoadingMessages(false);
+      } else if (chat && chat.id === currentChatId) {
+        const participantId = chat.otherParticipantId;
+        
+        if (typeof participantId === 'number') {
+          dispatch(
+            setMessages({
+              chatId: currentChatId,
+              messages: payload.data.messages,
+              userId: String(user.id),
+              customerId: participantId,
+            }),
+          );
+          setIsLoadingMessages(false);
         }
-        dispatch(
-          setMessages({
-            chatId: chat.id,
-            messages: payload.data.messages,
-            userId: String(user.id),
-            customerId: chat.customerId,
-          }),
-        );
       }
     };
 
-    const handleDisputeUpdate = () => {
-      socket.emit(SubscribeEventEnum.GetChat, { chatId: chat.id });
-    };
-
-    // Debug: Add a specific listener to see ALL message:new events
-    socket.on('message:new', (data) => {
-      console.log('[CHAT] RAW message:new event received:', data);
+    // Основной слушатель для новых сообщений через onAny (единственный рабочий способ)
+    socket.onAny((eventName, ...args) => {
+      if (eventName === 'message:new') {
+        handleNewMessage(args[0]);
+      }
     });
-
-    socket.on(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
-    socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
-    socket.on(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
-    socket.on(EmitEventEnum.NewMessage, handleNewMessage);
+    
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
 
-    console.log('[CHAT] Socket listeners registered, emitting GetMessages for chat:', chat.id);
-    socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
+    // Загружаем сообщения
+    socket.emit(SubscribeEventEnum.GetMessages, { chatId: activeChatId });
 
     return () => {
-      socket.off('message:new');
-      socket.off(SubscribeEventEnum.DisputeInitiated, handleDisputeUpdate);
-      socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
-      socket.off(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
-      socket.off(EmitEventEnum.NewMessage, handleNewMessage);
-      socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
+      socket.off(SubscribeEventEnum.GetMessages);
+      if (socket.offAny) {
+        socket.offAny();
+      }
     };
-  }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
+  }, [activeChatId, user?.id, socket, chat?.id, isSupport, dispatch]);
 
+  // Убираем логику покупок/продаж - не нужна в новой архитектуре participant-based
   useEffect(() => {
-    const currentSale = mySales?.find((sale: any) => sale.id === chat.productId);
-    const currentPurchase = myPurchases?.find((purchase: any) => purchase.id === chat.productId);
-
-    const setPurchaseProcess = () => {
-      if (
-        (currentPurchase && !!currentPurchase.confirmation) ||
-        (currentSale && !!currentSale.confirmation)
-      ) {
-        dispatch(setIsPurchaseProcess(true));
-      } else {
-        dispatch(setIsPurchaseProcess(false));
-      }
-    };
-
-    const setTimer = () => {
-      if (
-        (currentSale && currentSale?.confirmation?.type === 'in_progress') ||
-        (currentPurchase && currentPurchase?.confirmation?.type === 'in_progress')
-      ) {
-        const endDate = currentSale?.confirmation?.endDate || currentPurchase?.confirmation?.endDate;
-        dispatch(setEndDateTimeFromServer(endDate));
-      } else {
-        dispatch(setEndDateTimeFromServer(null));
-      }
-    };
-
-    setPurchaseProcess();
-    setTimer();
-  }, [chat.productId, myPurchases, mySales]);
+    dispatch(setIsPurchaseProcess(false));
+    dispatch(setEndDateTimeFromServer(null));
+  }, [dispatch]);
 
   if (!user?.id) {
     return null;
@@ -255,10 +225,19 @@ const ChatMessages = ({ chat, onBack, mySales, myPurchases }: ExtendedChatMessag
         />
       </div>
       <div className={styles.messages_list}>
-        <MessagesList chatId={chat.id} messages={messages} containerRef={containerRef} />
+        {isLoadingMessages && normalMessages.length === 0 ? (
+          <MessagesSkeleton count={6} />
+        ) : (
+          <MessagesList 
+            chatId={activeChatId} 
+            messages={messages} 
+            currentUserId={String(user.id)}
+            containerRef={containerRef} 
+          />
+        )}
       </div>
       <div className={styles.input_area}>
-        <ChatInput chatId={chat.id} senderId={String(user.id)} chatType={chat.chatType} />
+        <ChatInput chatId={activeChatId} senderId={String(user.id)} chatType={chat?.chatType} />
       </div>
     </div>
   );

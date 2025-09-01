@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction, createSelector } from '@reduxjs/toolkit';
 
 import { ChatType } from '@/app/chat/types';
 
@@ -46,5 +46,25 @@ export const { addChat, setChats, updateChatOnline, setActiveChat } = chatListSl
 export const selectActiveChatId = (state: { chatList: ChatListState }) => state.chatList.activeChatId;
 
 export const selectChats = (state: RootState) => state.chatList.chats;
+
+export const selectChatById = (chatId: string) => (state: RootState) => 
+  state.chatList.chats.find(chat => chat.id === chatId);
+
+// Мемоизированный селектор для отсортированных чатов  
+export const selectSortedChats = createSelector(
+  [selectChats],
+  (chats) => {
+    return [...chats].sort((a, b) => {
+      // Поддержка всегда вверху
+      if (a.chatType === 'support') return -1;
+      if (b.chatType === 'support') return 1;
+      
+      // Сортировка по времени последнего сообщения
+      const lastA = a.messages?.length ? new Date(a.messages[a.messages.length - 1].createdAt).getTime() : 0;
+      const lastB = b.messages?.length ? new Date(b.messages[b.messages.length - 1].createdAt).getTime() : 0;
+      return lastB - lastA;
+    });
+  }
+);
 
 export default chatListSlice.reducer;

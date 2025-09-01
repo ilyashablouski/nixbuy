@@ -1,0 +1,101 @@
+@keyframes shimmer {
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
+}
+
+.messagesList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.messageSkeleton {
+  display: flex;
+  
+  &.own {
+    justify-content: flex-end;
+    
+    .messageContent {
+      background: linear-gradient(90deg, rgba(64, 123, 255, 0.1) 25%, rgba(64, 123, 255, 0.2) 50%, rgba(64, 123, 255, 0.1) 75%);
+      border-radius: 18px 18px 4px 18px;
+    }
+  }
+  
+  &.other {
+    justify-content: flex-start;
+    
+    .messageContent {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+      border-radius: 18px 18px 18px 4px;
+    }
+  }
+  
+  .messageContent {
+    max-width: 70%;
+    padding: 12px 16px;
+    background-size: 468px 104px;
+    animation: shimmer 1.2s ease-in-out infinite;
+    
+    .textSkeleton {
+      height: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      
+      &:last-of-type {
+        margin-bottom: 12px;
+      }
+    }
+    
+    .timeSkeleton {
+      height: 12px;
+      width: 60px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+    }
+  }
+}
+
+// Добавим разные задержки анимации для более естественного вида
+.messageSkeleton:nth-child(1) {
+  .messageContent {
+    animation-delay: 0s;
+  }
+}
+
+.messageSkeleton:nth-child(2) {
+  .messageContent {
+    animation-delay: 0.1s;
+  }
+}
+
+.messageSkeleton:nth-child(3) {
+  .messageContent {
+    animation-delay: 0.2s;
+  }
+}
+
+.messageSkeleton:nth-child(4) {
+  .messageContent {
+    animation-delay: 0.3s;
+  }
+}
+
+.messageSkeleton:nth-child(5) {
+  .messageContent {
+    animation-delay: 0.4s;
+  }
+}
+
+.messageSkeleton:nth-child(6) {
+  .messageContent {
+    animation-delay: 0.5s;
+  }
+}

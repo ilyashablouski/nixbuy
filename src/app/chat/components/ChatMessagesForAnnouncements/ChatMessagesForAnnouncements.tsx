@@ -10,6 +10,8 @@ import MessagesList from '../MesageList';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
+import { useChat } from '@/hooks/chat/useChat';
+import { useChatManager } from '@/hooks/chat/useChatManager';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { addMessage, selectMessagesByChatId, setMessages } from '@/store/slices/chat/chatSlice';
@@ -34,16 +36,37 @@ const ChatMessagesForAnnouncements = ({
   const user = useAppSelector(selectUser);
   const socket = useContext(SocketContext);
 
+  // Используем новые хуки для управления чатом
+  const { isConnected } = useChatManager();
+  const { 
+    chat: currentChat, 
+    messages, 
+    otherParticipant,
+    sendMessage: newSendMessage,
+    isActive,
+    hasMessages 
+  } = useChat(chat?.id || null);
+
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(chat.id));
   const dispatch = useAppDispatch();
+  
+  // Подписываемся на статусы пользователей из newChatSlice
+  const userStatuses = useAppSelector((state) => state.newChat?.userStatuses || {});
 
   const isSupport = chat.chatType === SUPPORT_CHAT_TYPE;
-  const messages = isSupport ? supportChat.messages : normalMessages;
+  const displayMessages = isSupport ? supportChat.messages : (messages.length > 0 ? messages : normalMessages);
 
-  const containerRef = useChatAutoScroll(messages.length);
+  const containerRef = useChatAutoScroll(displayMessages.length);
 
-  const currentChat = isSupport ? { ...supportChat, online: true, avatar: '' } : chat;
+  // Определяем ID собеседника
+  const otherUserId = chat?.otherParticipantId || 
+    (chat?.owner && chat.owner.id !== user?.id ? chat.owner.id : chat?.customer?.id);
+  
+  // Получаем актуальный статус онлайн из Redux
+  const isOnline = otherUserId ? (userStatuses[otherUserId] ?? chat?.otherParticipant?.online ?? false) : false;
+  
+  const chatForHeader = isSupport ? { ...supportChat, online: true, avatar: '' } : chat;
 
   useEffect(() => {
     dispatch(setActiveChat(chat.id));
@@ -84,6 +107,16 @@ const ChatMessagesForAnnouncements = ({
         return;
       }
 
+      console.log('[ChatMessagesForAnnouncements] New message received:', {
+        rawSenderId: message.senderId,
+        rawFrom: message.from,
+        currentUserId: user?.id,
+        messageText: message.text?.substring(0, 50),
+        comparison: `senderId=${message.senderId} vs currentUser=${user?.id}`,
+        isSame: String(message.senderId) === String(user?.id),
+        fullPayload: payload
+      });
+
       if (message.chatId === chat.id) {
         if (isSupport) {
           dispatch(addMessageToSupportChat(message));
@@ -95,6 +128,7 @@ const ChatMessagesForAnnouncements = ({
           if (message.messageType === 'system' && user.id !== Number(message.to)) {
             return;
           }
+          // Просто передаем сообщение как есть, не меняя senderId
           dispatch(
             addMessage({
               message,
@@ -110,17 +144,28 @@ const ChatMessagesForAnnouncements = ({
       socket.emit(SubscribeEventEnum.GetChats);
     };
 
+    // Слушатель для новых сообщений через onAny (как в основном чате)
+    socket.onAny((eventName, ...args) => {
+      if (eventName === 'message:new') {
+        handleNewMessage(args[0]);
+      }
+    });
+
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
     socket.on(SubscribeEventEnum.CreateMessage, handleNewMessage);
     socket.on(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
     socket.on(EmitEventEnum.NewMessage, handleNewMessage);
-    socket.emit(SubscribeEventEnum.GetMessages, { chatId: chat.id });
+    
+    // Не запрашиваем сообщения здесь, они загружаются в page.tsx
 
     return () => {
       socket.off(SubscribeEventEnum.GetMessages, handleGetMessages);
       socket.off(SubscribeEventEnum.CreateMessage, handleNewMessage);
       socket.off(EmitEventEnum.CreateMessageWithFile, handleNewMessage);
       socket.off(EmitEventEnum.NewMessage, handleNewMessage);
+      if (socket.offAny) {
+        socket.offAny();
+      }
     };
   }, [chat.id, chat.customerId, dispatch, isSupport, user?.id, socket]);
 
@@ -128,13 +173,26 @@ const ChatMessagesForAnnouncements = ({
     return null;
   }
 
+  // Функция для отправки сообщений - используем новый хук если доступен
+  const handleSendMessage = (text: string | null, file?: { file: any; type: MessageTypeEnum }) => {
+    if (!text?.trim()) return;
+    
+    // Если новый чат активен, используем новый API
+    if (isActive && newSendMessage) {
+      newSendMessage(text.trim());
+    } else {
+      // Иначе используем старый метод
+      sendMessage(text, file);
+    }
+  };
+
   return (
     <div className={styles.chat}>
       <div className={styles.chat_header}>
         <ChatHeader
-          chatName={currentChat?.name || ''}
-          avatar={currentChat?.avatar || ''}
-          online={currentChat.owner?.online ?? false}
+          chatName={chatForHeader?.name || (otherParticipant?.user?.name) || chat?.otherParticipant?.name || ''}
+          avatar={chatForHeader?.avatar || (otherParticipant?.user?.avatar) || chat?.otherParticipant?.avatar || ''}
+          online={isSupport ? true : isOnline}
           onBack={onBack}
           className={styles.chatHeaderWithRadius}
           timer={timer}
@@ -142,13 +200,17 @@ const ChatMessagesForAnnouncements = ({
         />
       </div>
       <div className={styles.messages_list}>
-        {messages.length === 0 ? (
+        {!isConnected && (
+          <div className={styles.no_messages}>Подключение к чату...</div>
+        )}
+        {isConnected && displayMessages.length === 0 ? (
           <div className={styles.no_messages}>Напишите продавцу, чтобы начать диалог</div>
         ) : (
           <MessagesList
             chatId={chat.id}
-            messages={messages}
+            messages={displayMessages}
             ownerId={chat.owner ? String(chat.owner.id) : ''}
+            currentUserId={String(user.id)}
             containerRef={containerRef}
           />
         )}
@@ -157,7 +219,7 @@ const ChatMessagesForAnnouncements = ({
         <ChatInput
           chatId={chat.id}
           senderId={String(user.id)}
-          sendMessage={sendMessage}
+          sendMessage={handleSendMessage}
           className={styles.inputChatWithBorder}
           chatType={chat.chatType}
         />

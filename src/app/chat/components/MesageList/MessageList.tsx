@@ -32,7 +32,7 @@ import {
 import type { Message, MessageActionData, MessagesListProps } from '../../types';
 
 const MessagesList = memo(
-  ({ messages, chatId, containerRef }: MessagesListProps) => {
+  ({ messages, chatId, containerRef, currentUserId }: MessagesListProps) => {
     const socket = useContext(SocketContext);
     const [reviewOpened, setReviewOpened] = useState(false);
     const [reviewProductId, setReviewProductId] = useState(0);
@@ -42,16 +42,22 @@ const MessagesList = memo(
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-      const fetchUserID = async () => {
-        try {
-          const id = await getCurrentUserId();
-          setUserID(String(id));
-        } catch {
-          setUserID(null);
-        }
-      };
-      fetchUserID();
-    }, []);
+      if (currentUserId) {
+        // Используем переданный currentUserId если он есть
+        setUserID(currentUserId);
+      } else {
+        // Иначе получаем асинхронно
+        const fetchUserID = async () => {
+          try {
+            const id = await getCurrentUserId();
+            setUserID(String(id));
+          } catch {
+            setUserID(null);
+          }
+        };
+        fetchUserID();
+      }
+    }, [currentUserId]);
 
     if (!userID) {
       return null;
@@ -211,6 +217,16 @@ const MessagesList = memo(
           .map((msg, index) => {
             const isOwnMessage = String(msg.senderId) === String(userID);
             const isSystemMessage = msg.messageType === MessageTypeEnum.SYSTEM;
+            
+            // Debug logging для первого сообщения
+            if (index === 0) {
+              console.log('[MessageList] Message side check:', {
+                msgSenderId: msg.senderId,
+                userID: userID,
+                isOwnMessage: isOwnMessage,
+                comparison: `"${String(msg.senderId)}" === "${String(userID)}"`
+              });
+            }
 
             return (
               <div

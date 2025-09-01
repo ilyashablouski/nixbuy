@@ -33,12 +33,13 @@ const useSocketInit = () => {
 
         socket.on('connect', () => {
           if (socket) {
-            console.log('[SOCKET-INIT] Socket connected, joining rooms...');
-            socket.emit(SubscribeEventEnum.JoinRooms);
+            console.log('[SOCKET-INIT] Socket connected - rooms are joined automatically by websocket.gateway.ts');
+            // JoinRooms is now handled automatically by websocket.gateway.ts on connection
+            // socket.emit(SubscribeEventEnum.JoinRooms);
             
-            socket.on(EmitEventEnum.JoinedRooms, (data) => {
-              console.log('[SOCKET-INIT] Successfully joined rooms:', data);
-            });
+            // socket.on(EmitEventEnum.JoinedRooms, (data) => {
+            //   console.log('[SOCKET-INIT] Successfully joined rooms:', data);
+            // });
           }
         });
       } catch (error) {

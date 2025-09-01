@@ -24,13 +24,14 @@ export interface ChatType {
   messages: Message[];
   chatType?: string;
   unreadCount?: number;
-  customerId?: number;
-  productId?: number | null;
-  owner?: {
+  // New architecture fields
+  otherParticipantId: number;
+  otherParticipant: {
     id: number;
     name: string;
-    avatar: string;
+    nameShort: string;
     online: boolean;
+    avatar?: string | null;
   };
   timer?: number | null;
   timerDuration?: number;
@@ -96,6 +97,7 @@ export interface MessagesListProps {
   chatId: string;
   messages: Message[];
   ownerId?: string;
+  currentUserId?: string;
   containerRef?: RefObject<HTMLDivElement | null>;
 }
 
@@ -173,5 +175,10 @@ export interface GetMessagesPayload {
 }
 
 export interface ExtendedChatMessagesProps extends ChatMessagesProps {
+  onBack: () => void;
+}
+
+export interface OptimizedChatMessagesProps {
+  activeChatId: string;
   onBack: () => void;
 }

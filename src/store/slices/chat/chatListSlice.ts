@@ -38,10 +38,20 @@ export const chatListSlice = createSlice({
     setActiveChat: (state, action: PayloadAction<string | null>) => {
       state.activeChatId = action.payload;
     },
+    incrementUnreadCount: (state, action: PayloadAction<{ chatId: string; senderId: string; currentUserId: string }>) => {
+      const { chatId, senderId, currentUserId } = action.payload;
+      // Увеличиваем счетчик только если сообщение не от текущего пользователя
+      if (senderId !== currentUserId) {
+        const chat = state.chats.find((c) => c.id === chatId);
+        if (chat) {
+          chat.unreadCount = (chat.unreadCount || 0) + 1;
+        }
+      }
+    },
   },
 });
 
-export const { addChat, setChats, updateChatOnline, setActiveChat } = chatListSlice.actions;
+export const { addChat, setChats, updateChatOnline, setActiveChat, incrementUnreadCount } = chatListSlice.actions;
 
 export const selectActiveChatId = (state: { chatList: ChatListState }) => state.chatList.activeChatId;
 

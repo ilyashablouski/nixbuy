@@ -1,0 +1,191 @@
+import { useContext, useEffect } from 'react';
+
+import { SubscribeEventEnum, EmitEventEnum } from '@/app/api/chat/events';
+import { ChatType, Message } from '@/app/chat/types';
+import { SocketContext } from '@/app/wrapper';
+import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
+import { selectChats, setChats, updateChatOnline, incrementUnreadCount } from '@/store/slices/chat/chatListSlice';
+import { addMessage } from '@/store/slices/chat/chatSlice';
+import { authedUser } from '@/store/slices/user/userSlice';
+
+interface GetChatsPayload {
+  ok: boolean;
+  data: {
+    id: string;
+    chatType: string;
+    unreadCount: number;
+    otherParticipantId: number;
+    otherParticipant: {
+      id: number;
+      name: string;
+      nameShort: string;
+      avatar?: string;
+      online: boolean;
+    };
+    message: Message;
+  }[];
+  message?: string;
+}
+
+interface ChangeOnlinePayload {
+  ok: boolean;
+  data: {
+    id: number;
+    online: boolean;
+  };
+  message?: string;
+}
+
+interface NewMessagePayload {
+  ok: boolean;
+  data: {
+    id: number;
+    text: string;
+    fileName?: string;
+    fileUrl?: string;
+    senderId: number;
+    chatId: string;
+    createdAt: string;
+    read: boolean;
+    isPressed: boolean;
+  };
+  message?: string;
+}
+
+const useChatSocketHandlers = () => {
+  const socket = useContext(SocketContext);
+  const dispatch = useAppDispatch();
+  const chats = useAppSelector(selectChats);
+  const user = useAppSelector(authedUser);
+  const currentUserId = user?.id;
+
+  useEffect(() => {
+    if (!socket || !currentUserId) {
+      console.log('[SOCKET-HANDLERS] ⚠️ Socket or user not available');
+      return;
+    }
+
+    console.log('[SOCKET-HANDLERS] 🔌 Initializing chat socket handlers');
+
+    const handleConnect = () => {
+      console.log('[SOCKET-HANDLERS] ✅ Socket connected, requesting chats');
+      socket.emit(SubscribeEventEnum.GetChats);
+    };
+
+    const handleGetChats = (payload: GetChatsPayload) => {
+      console.log('[SOCKET-HANDLERS] 📥 GetChats received:', payload);
+      
+      if (!payload?.ok || !payload.data) {
+        console.error('[SOCKET-HANDLERS] ❌ Error getting chats:', payload?.message);
+        return;
+      }
+
+      const chats: ChatType[] = payload.data.map((chat) => ({
+        id: chat.id,
+        chatType: chat.chatType,
+        unreadCount: chat.unreadCount,
+        otherParticipantId: chat.otherParticipantId,
+        otherParticipant: chat.otherParticipant,
+        name: chat.otherParticipant?.name || '',
+        avatar: chat.otherParticipant?.avatar || '',
+        online: chat.otherParticipant?.online || false,
+        messages: chat.message ? [chat.message] : [],
+      }));
+
+      console.log('[SOCKET-HANDLERS] 📝 Setting chats in store:', chats);
+      dispatch(setChats(chats));
+    };
+
+    const handleChangeOnline = (payload: ChangeOnlinePayload) => {
+      console.log('[SOCKET-HANDLERS] 🔄 ChangeOnline received:', payload);
+      
+      if (!payload?.ok || !payload.data) {
+        console.error('[SOCKET-HANDLERS] ❌ Error changing online status:', payload?.message);
+        return;
+      }
+
+      const { id, online } = payload.data;
+      console.log('[SOCKET-HANDLERS] 🔍 Updating online status for user:', id, 'online:', online);
+      
+      const chat = chats.find((c) => c.otherParticipantId === id);
+      
+      if (chat) {
+        console.log('[SOCKET-HANDLERS] ✅ Updating chat online status:', chat.id);
+        dispatch(updateChatOnline({
+          id: chat.id,
+          online,
+        }));
+      } else {
+        console.log('[SOCKET-HANDLERS] ❌ Chat not found for user:', id);
+      }
+    };
+
+    const handleNewMessage = (payload: NewMessagePayload) => {
+      console.log('[SOCKET-HANDLERS] 💬 NewMessage received:', payload);
+      
+      if (!payload?.ok || !payload.data) {
+        console.error('[SOCKET-HANDLERS] ❌ Error receiving new message:', payload?.message);
+        return;
+      }
+
+      const messageData = payload.data;
+      
+      // Transform backend message format to frontend format
+      const message: Message = {
+        id: String(messageData.id),
+        text: messageData.text,
+        fileName: messageData.fileName,
+        fileUrl: messageData.fileUrl,
+        senderId: String(messageData.senderId),
+        chatId: messageData.chatId,
+        createdAt: messageData.createdAt,
+        read: messageData.read,
+        isPressed: messageData.isPressed,
+      };
+
+      console.log('[SOCKET-HANDLERS] 📝 Adding message to store:', message);
+      
+      // Add message to chat
+      dispatch(addMessage({
+        message,
+        userId: String(currentUserId),
+        customerId: messageData.senderId,
+      }));
+
+      // Immediately increment unread count if message is not from current user
+      console.log('[SOCKET-HANDLERS] 🔢 Updating unread count for chat:', messageData.chatId);
+      dispatch(incrementUnreadCount({
+        chatId: messageData.chatId,
+        senderId: String(messageData.senderId),
+        currentUserId: String(currentUserId),
+      }));
+
+      // Refresh chat list to update last message and get accurate unread counts from server
+      console.log('[SOCKET-HANDLERS] 🔄 Refreshing chat list');
+      socket.emit(SubscribeEventEnum.GetChats);
+    };
+
+    // Set up socket event listeners
+    socket.on('connect', handleConnect);
+    socket.on(SubscribeEventEnum.GetChats, handleGetChats);
+    socket.on(EmitEventEnum.ChangeOnline, handleChangeOnline);
+    socket.on(EmitEventEnum.NewMessage, handleNewMessage);
+
+    // If already connected, request chats immediately
+    if (socket.connected) {
+      console.log('[SOCKET-HANDLERS] 🔄 Already connected, requesting chats');
+      socket.emit(SubscribeEventEnum.GetChats);
+    }
+
+    // Cleanup function
+    return () => {
+      console.log('[SOCKET-HANDLERS] 🧹 Cleaning up socket handlers');
+      socket.off('connect', handleConnect);
+      socket.off(SubscribeEventEnum.GetChats, handleGetChats);
+      socket.off(EmitEventEnum.ChangeOnline, handleChangeOnline);
+      socket.off(EmitEventEnum.NewMessage, handleNewMessage);
+    };
+  }, [socket, currentUserId, chats, dispatch]);
+};
+
+export default useChatSocketHandlers;

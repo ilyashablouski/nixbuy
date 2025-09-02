@@ -1,6 +1,6 @@
 "use client"
 
-import { useChatsInit } from "@/hooks/chat";
+import { useChatSocketHandlers } from "@/hooks/chat";
 import { useNotificationsInit } from "@/hooks/useNotificationsInit";
 
 interface IProps {
@@ -9,7 +9,7 @@ interface IProps {
 
 export const SocketInitWrap = ({ children }: IProps) => {
   useNotificationsInit();
-  useChatsInit();
+  useChatSocketHandlers();
 
   return (
     <>

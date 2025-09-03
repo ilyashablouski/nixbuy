@@ -24,6 +24,7 @@ export default function Plan() {
   const [plan, setPlan] = useState<IPlanOption>({ title: "free", price: 0, id: 0 });
   const [prices, setPrices] = useState<IPlanPrice[] | []>([]);
   const [isBalanceOpened, setIsBalanceOpened] = useState<boolean>(false);
+  const [isCreating, setIsCreating] = useState<boolean>(false);
   const router = useRouter();
   const dispatch = useAppDispatch();
 
@@ -38,6 +39,8 @@ export default function Plan() {
   }
 
   const handleApply = () => {
+    if (isCreating) return;
+    
     dispatch(setChosenPlan(plan));
 
     if (plan.title === "free") {
@@ -67,6 +70,9 @@ export default function Plan() {
   }
 
   const onCreateFreeAnnouncement = async () => {
+    if (isCreating) return;
+    setIsCreating(true);
+    
     try {
       const {
         data: { accessToken },
@@ -95,6 +101,8 @@ export default function Plan() {
       const message = e.response.data.message || RESPONSE_MESSAGES.unknownError;
       toast.error(message);
       console.error(message, e);
+    } finally {
+      setIsCreating(false);
     }
   }
 
@@ -149,6 +157,7 @@ export default function Plan() {
               theme="outline2"
               onClick={() => router.back()}
               className={styles.btn}
+              isDisabled={isCreating}
             >
               Назад
             </CustomButton>
@@ -156,9 +165,10 @@ export default function Plan() {
               type="button"
               theme="tertiary"
               onClick={handleApply}
+              isDisabled={isCreating}
               className={styles.btn}
             >
-              {getApplyBtnText()}
+              {isCreating ? 'Создание...' : getApplyBtnText()}
             </CustomButton>
           </div>
           {isBalanceOpened && (

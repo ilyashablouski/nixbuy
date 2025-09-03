@@ -28,6 +28,7 @@ export default function CreateAnnouncement() {
   const dispatch = useAppDispatch();
   const [categories, setCategories] = useState<ICategoryItem[]>([]);
   const [currentCategory, setCurrentCategory] = useState<ICategoryItem | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [subcategoryButtons, setSubcategoryButtons] = useState<ISubcategoryFilter | null>(null);
   const [chosenSubcategoryBtn, setChosenSubcategoryBtn] = useState<string | null>(null);
@@ -59,6 +60,9 @@ export default function CreateAnnouncement() {
     },
     validationSchema: CREATE_ANNOUNCEMENT_FORM_SCHEMES,
     onSubmit: async (data: IAnnouncementForm) => {
+      if (isSubmitting) return;
+      
+      setIsSubmitting(true);
       const categoryItem = categories.find((cat) => cat.title === data.category);
       const filterItem = filters.find((filter) => filter.title === data.filter);
 
@@ -87,8 +91,7 @@ export default function CreateAnnouncement() {
         router.push('/create-announcement/plan');
       } catch (error) {
         console.error('Error preparing announcement data:', error);
-        dispatch(setAnnouncementData(formData));
-        router.push('/create-announcement/plan');
+        setIsSubmitting(false);
       }
     },
   });
@@ -505,16 +508,17 @@ export default function CreateAnnouncement() {
               theme="outline2"
               className={styles.submitBtn}
               onClick={() => router.back()}
+              isDisabled={isSubmitting}
             >
               Отмена
             </CustomButton>
             <CustomButton
               type="submit"
               theme="tertiary"
-              isDisabled={!formik.isValid || !formik.dirty}
+              isDisabled={!formik.isValid || !formik.dirty || isSubmitting}
               className={styles.submitBtn}
             >
-              Продолжить
+              {isSubmitting ? 'Загрузка...' : 'Продолжить'}
             </CustomButton>
           </div>
         </form>

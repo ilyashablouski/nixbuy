@@ -1,7 +1,8 @@
 import React from 'react';
+
+import styles from './Timer.module.scss';
 import { useTimer } from '../../hooks/useTimer';
 import { SystemMessageActionEnum } from '../../types';
-import styles from './Timer.module.scss';
 
 interface TimerProps {
   deadline?: string;

@@ -8,6 +8,7 @@ import { ReadIcon, UnReadIcon } from '../../icons';
 import { MessageTypeEnum, SystemMessageActionEnum } from '../../types';
 import { downloadFile } from '../../utils/prepareFiles';
 import { TWO_DIGIT } from '../constants';
+import { Timer } from '../Timer/Timer';
 import { getServerToken } from '@/api';
 import {
   confirmAnnouncementPayment,
@@ -22,7 +23,6 @@ import { CustomButton } from '@/components/CustomButton';
 import { FileMessage } from '@/components/FileMessage/FileMessage';
 import { Portal } from '@/components/Portal';
 import { ReviewModal } from '@/components/ReviewModal';
-import { Timer } from '../Timer/Timer';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import {
@@ -91,11 +91,20 @@ const MessagesList = memo(
         );
       } else if (messageType === MessageTypeEnum.VOICE) {
         return <AudioPlayer audioSrc={message.fileUrl!} recordingTime={message.duration!} />;
-      } else {
+      } else if (messageType === MessageTypeEnum.FILE) {
         return (
           <FileMessage
-            messageType={messageType as any}
+            messageType={MessageTypeEnum.FILE}
             fileName={fileName!}
+            onClick={() => downloadFile(fileUrl!, fileName!)}
+          />
+        );
+      } else {
+        // Fallback для неизвестных типов файлов
+        return (
+          <FileMessage
+            messageType={MessageTypeEnum.FILE}
+            fileName={fileName || 'Файл'}
             onClick={() => downloadFile(fileUrl!, fileName!)}
           />
         );

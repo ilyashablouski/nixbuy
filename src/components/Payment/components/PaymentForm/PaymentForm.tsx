@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent } from 'react';
+import { ChangeEvent, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import styles from './PaymentForm.module.scss';
@@ -24,6 +24,7 @@ import commonStyles from '@/components/Payment/payments-modals.module.scss';
 const PaymentForm = () => {
   const dispatch = useAppDispatch();
   // const socket = useContext(SocketContext);
+  const [isPaymentLoading, setIsPaymentLoading] = useState(false);
 
   const user = useAppSelector(authedUser);
   const totalPrice = useAppSelector(currentTotalPrice);
@@ -55,7 +56,10 @@ const PaymentForm = () => {
   };
 
   const handlePay = async () => {
+    if (isPaymentLoading) return; // Предотвращаем множественные нажатия
+    
     try {
+      setIsPaymentLoading(true);
       const {
         data: { accessToken },
       } = await getServerToken();
@@ -67,6 +71,8 @@ const PaymentForm = () => {
     } catch (e) {
       toast.error(RESPONSE_MESSAGES.unknownError);
       console.error(RESPONSE_MESSAGES.unknownError, e);
+    } finally {
+      setIsPaymentLoading(false);
     }
   };
 
@@ -127,8 +133,9 @@ const PaymentForm = () => {
             theme="tertiary"
             className={commonStyles.submitBtn}
             onClick={isEnoughMoney ? handlePay : handleFillBalance}
+            isDisabled={isPaymentLoading}
           >
-            {isEnoughMoney ? 'Оплатить' : 'Пополнить баланс'}
+            {isPaymentLoading ? 'Обработка...' : isEnoughMoney ? 'Оплатить' : 'Пополнить баланс'}
           </CustomButton>
         </div>
 

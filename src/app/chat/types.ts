@@ -60,6 +60,9 @@ export interface MessageActionData {
   productId: number;
   purchaseId: number;
   sellerId: number;
+  deadline?: string; // ISO string дата дедлайна
+  timerDurationHours?: number; // Длительность таймера в часах для CONFIRM_DATA
+  timerDurationDays?: number; // Длительность таймера в днях для CONFIRM_PAYMENT
 }
 
 export interface Message {

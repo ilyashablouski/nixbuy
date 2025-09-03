@@ -22,6 +22,7 @@ import { CustomButton } from '@/components/CustomButton';
 import { FileMessage } from '@/components/FileMessage/FileMessage';
 import { Portal } from '@/components/Portal';
 import { ReviewModal } from '@/components/ReviewModal';
+import { Timer } from '../Timer/Timer';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import {
@@ -108,15 +109,22 @@ const MessagesList = memo(
         message.actionType === SystemMessageActionEnum.CONFIRM_DATA
       ) {
         return (
-          <CustomButton
-            type="button"
-            theme="tertiary"
-            className={styles.confirmDataBtn}
-            isDisabled={isLoading || message.isPressed}
-            onClick={() => handleConfirmData(message.actionData!)}
-          >
-            {message.buttonText}
-          </CustomButton>
+          <div>
+            <Timer 
+              deadline={message.actionData.deadline}
+              actionType={message.actionType}
+              timerDurationHours={message.actionData.timerDurationHours}
+            />
+            <CustomButton
+              type="button"
+              theme="tertiary"
+              className={styles.confirmDataBtn}
+              isDisabled={isLoading || message.isPressed}
+              onClick={() => handleConfirmData(message.actionData!)}
+            >
+              {message.buttonText}
+            </CustomButton>
+          </div>
         );
       }
     };
@@ -128,15 +136,22 @@ const MessagesList = memo(
         message.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT
       ) {
         return (
-          <CustomButton
-            type="button"
-            theme="tertiary"
-            className={styles.confirmDataBtn}
-            isDisabled={isLoading || message.isPressed}
-            onClick={() => handleConfirmPayment(message.actionData!)}
-          >
-            {message.buttonText}
-          </CustomButton>
+          <div>
+            <Timer 
+              deadline={message.actionData.deadline}
+              actionType={message.actionType}
+              timerDurationDays={message.actionData.timerDurationDays}
+            />
+            <CustomButton
+              type="button"
+              theme="tertiary"
+              className={styles.confirmDataBtn}
+              isDisabled={isLoading || message.isPressed}
+              onClick={() => handleConfirmPayment(message.actionData!)}
+            >
+              {message.buttonText}
+            </CustomButton>
+          </div>
         );
       }
     };

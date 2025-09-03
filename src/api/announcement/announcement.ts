@@ -71,6 +71,15 @@ export const createAnnouncement = (
     formData.append('autoDeliveryEnabled', String(data.autoDelivery));
   }
 
+  // Добавляем данные инвентаря
+  if (data.inventory && data.inventory.length > 0) {
+    formData.append('deliveryData', data.inventory.join('\n'));
+  }
+  
+  if (data.stockQuantity !== undefined) {
+    formData.append('availableQuantity', String(data.stockQuantity));
+  }
+
   const url = isFree ? API_PATHS.announcement.createFree : API_PATHS.announcement.createPaid;
 
   return request({
@@ -86,14 +95,11 @@ export const createAnnouncement = (
 
 export const createPaidAnnouncement = (
   data: ICreateAnnouncement,
+  accessToken: string,
   signal?: AbortSignal,
 ): Promise<AxiosResponse> => {
-  return request({
-    method: 'POST',
-    url: API_PATHS.announcement.createPaid,
-    data,
-    signal,
-  });
+  // Используем ту же логику формирования FormData, что и в createAnnouncement
+  return createAnnouncement(data, false, accessToken, signal);
 };
 
 export const editAnnouncement = (
@@ -150,6 +156,16 @@ export const editAnnouncement = (
   if (data.autoDelivery !== undefined) {
     formData.append('autoDeliveryEnabled', String(data.autoDelivery));
   }
+  
+  // Добавляем данные инвентаря для редактирования
+  if (data.inventory && data.inventory.length > 0) {
+    formData.append('deliveryData', data.inventory.join('\n'));
+  }
+  
+  if (data.stockQuantity !== undefined) {
+    formData.append('availableQuantity', String(data.stockQuantity));
+  }
+  
   formData.append('replaceAllImages', 'true');
 
   return request({

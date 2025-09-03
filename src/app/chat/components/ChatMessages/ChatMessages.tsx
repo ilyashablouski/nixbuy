@@ -171,12 +171,12 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
       }
     };
 
-    // Основной слушатель для новых сообщений через onAny (единственный рабочий способ)
-    socket.onAny((eventName, ...args) => {
-      if (eventName === 'message:new') {
-        handleNewMessage(args[0]);
-      }
-    });
+    // Закомментировано - обработчик дублирует функционал из useChatSocketHandlers
+    // socket.onAny((eventName, ...args) => {
+    //   if (eventName === 'message:new') {
+    //     handleNewMessage(args[0]);
+    //   }
+    // });
     
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
 
@@ -185,9 +185,10 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
 
     return () => {
       socket.off(SubscribeEventEnum.GetMessages);
-      if (socket.offAny) {
-        socket.offAny();
-      }
+      // Закомментировано вместе с onAny выше
+      // if (socket.offAny) {
+      //   socket.offAny();
+      // }
     };
   }, [activeChatId, user?.id, socket, chat?.id, isSupport, dispatch]);
 

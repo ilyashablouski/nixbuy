@@ -74,6 +74,7 @@
     display: flex;
     gap: 5px;
     flex-wrap: wrap;
+    align-items: center;
     margin: 8px 0 12px;
 
     .system_label {
@@ -83,6 +84,8 @@
       padding: 4px 8px;
       background-color: #ddc1ff;
       border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
     }
   }
 

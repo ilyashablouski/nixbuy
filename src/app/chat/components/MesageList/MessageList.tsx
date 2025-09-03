@@ -118,22 +118,15 @@ const MessagesList = memo(
         message.actionType === SystemMessageActionEnum.CONFIRM_DATA
       ) {
         return (
-          <div>
-            <Timer 
-              deadline={message.actionData.deadline}
-              actionType={message.actionType}
-              timerDurationHours={message.actionData.timerDurationHours}
-            />
-            <CustomButton
-              type="button"
-              theme="tertiary"
-              className={styles.confirmDataBtn}
-              isDisabled={isLoading || message.isPressed}
-              onClick={() => handleConfirmData(message.actionData!)}
-            >
-              {message.buttonText}
-            </CustomButton>
-          </div>
+          <CustomButton
+            type="button"
+            theme="tertiary"
+            className={styles.confirmDataBtn}
+            isDisabled={isLoading || message.isPressed}
+            onClick={() => handleConfirmData(message.actionData!)}
+          >
+            {message.buttonText}
+          </CustomButton>
         );
       }
     };
@@ -145,22 +138,15 @@ const MessagesList = memo(
         message.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT
       ) {
         return (
-          <div>
-            <Timer 
-              deadline={message.actionData.deadline}
-              actionType={message.actionType}
-              timerDurationDays={message.actionData.timerDurationDays}
-            />
-            <CustomButton
-              type="button"
-              theme="tertiary"
-              className={styles.confirmDataBtn}
-              isDisabled={isLoading || message.isPressed}
-              onClick={() => handleConfirmPayment(message.actionData!)}
-            >
-              {message.buttonText}
-            </CustomButton>
-          </div>
+          <CustomButton
+            type="button"
+            theme="tertiary"
+            className={styles.confirmDataBtn}
+            isDisabled={isLoading || message.isPressed}
+            onClick={() => handleConfirmPayment(message.actionData!)}
+          >
+            {message.buttonText}
+          </CustomButton>
         );
       }
     };
@@ -276,6 +262,10 @@ const MessagesList = memo(
                     <div className={styles.system_message_wrapper}>
                       <div className={styles.system_label}>Оповещение</div>
                       <div className={styles.system_label}>Nixbuy</div>
+                      {(msg.actionType === SystemMessageActionEnum.CONFIRM_DATA || 
+                        msg.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT) && (
+                        <Timer deadline={msg.actionData?.deadline} />
+                      )}
                     </div>
                   )}
                   {isSystemMessage ? (

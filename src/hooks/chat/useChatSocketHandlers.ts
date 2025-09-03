@@ -78,7 +78,6 @@ interface SystemMessagePayload {
 const useChatSocketHandlers = () => {
   const socket = useContext(SocketContext);
   const dispatch = useAppDispatch();
-  const chats = useAppSelector(selectChats);
   const user = useAppSelector(authedUser);
   const currentUserId = user?.id;
 
@@ -130,17 +129,21 @@ const useChatSocketHandlers = () => {
       const { id, online } = payload.data;
       console.log('[SOCKET-HANDLERS] 🔍 Updating online status for user:', id, 'online:', online);
       
-      const chat = chats.find((c) => c.otherParticipantId === id);
-      
-      if (chat) {
-        console.log('[SOCKET-HANDLERS] ✅ Updating chat online status:', chat.id);
-        dispatch(updateChatOnline({
-          id: chat.id,
-          online,
-        }));
-      } else {
-        console.log('[SOCKET-HANDLERS] ❌ Chat not found for user:', id);
-      }
+      // Получаем актуальные чаты из store на момент вызова
+      dispatch((dispatch, getState) => {
+        const currentChats = selectChats(getState());
+        const chat = currentChats.find((c) => c.otherParticipantId === id);
+        
+        if (chat) {
+          console.log('[SOCKET-HANDLERS] ✅ Updating chat online status:', chat.id);
+          dispatch(updateChatOnline({
+            id: chat.id,
+            online,
+          }));
+        } else {
+          console.log('[SOCKET-HANDLERS] ❌ Chat not found for user:', id);
+        }
+      });
     };
 
     const handleNewMessage = (payload: NewMessagePayload) => {
@@ -184,7 +187,14 @@ const useChatSocketHandlers = () => {
         to: messageData.to || null,
       };
 
-      console.log('[SOCKET-HANDLERS] 📝 Adding message to store:', message);
+      console.log('[SOCKET-HANDLERS] 📝 Adding message to store:', {
+        messageId: message.id,
+        chatId: message.chatId,
+        senderId: message.senderId,
+        currentUserId: currentUserId,
+        messageType: message.messageType,
+        text: message.text?.substring(0, 30) + '...'
+      });
       
       // Add message to chat
       dispatch(addMessage({
@@ -192,6 +202,8 @@ const useChatSocketHandlers = () => {
         userId: String(currentUserId),
         customerId: messageData.senderId || 0,
       }));
+
+      console.log('[SOCKET-HANDLERS] ✅ Message added to store successfully');
 
       // Increment unread count for:
       // 1. Messages from other users (senderId !== currentUserId)
@@ -209,13 +221,19 @@ const useChatSocketHandlers = () => {
         }));
       }
 
-      // Refresh chat list to update last message and get accurate unread counts from server
-      console.log('[SOCKET-HANDLERS] 🔄 Refreshing chat list');
-      socket.emit(SubscribeEventEnum.GetChats);
+      // Не обновляем chat list автоматически, чтобы не затирать локальные изменения
+      console.log('[SOCKET-HANDLERS] ✅ Message processing completed without refreshing chat list');
     };
 
     const handleSystemMessage = (payload: SystemMessagePayload) => {
       console.log('[SOCKET-HANDLERS] 🔧 SYSTEM Message received via message:create:', payload);
+      console.log('[SOCKET-HANDLERS] 🔧 System message details:', {
+        messageId: payload?.data?.message?.id,
+        chatId: payload?.data?.message?.chatId || payload?.data?.chat?.id,
+        hasButton: !!(payload?.data?.message?.actionType),
+        actionType: payload?.data?.message?.actionType,
+        text: (payload?.data?.message?.text || '')?.substring(0, 50) + '...'
+      });
       
       // Проверяем структуру данных
       if (payload?.data?.message) {
@@ -228,6 +246,7 @@ const useChatSocketHandlers = () => {
         };
         handleNewMessage(transformedPayload);
       } else {
+        console.log('[SOCKET-HANDLERS] 🔧 System message has direct structure');
         // Для совместимости с типами, преобразуем payload
         const transformedPayload: NewMessagePayload = {
           ok: payload.ok,
@@ -260,7 +279,7 @@ const useChatSocketHandlers = () => {
       socket.off(EmitEventEnum.NewMessage, handleNewMessage);
       socket.off('message:create', handleSystemMessage); // Очистка для системных сообщений
     };
-  }, [socket, currentUserId, chats, dispatch]);
+  }, [socket, currentUserId, dispatch]);
 };
 
 export default useChatSocketHandlers;

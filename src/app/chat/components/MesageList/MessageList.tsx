@@ -37,10 +37,25 @@ const MessagesList = memo(
     const socket = useContext(SocketContext);
     const [reviewOpened, setReviewOpened] = useState(false);
     const [reviewProductId, setReviewProductId] = useState(0);
-    const [isLoading, setIsLoading] = useState(false);
+    const [loadingButtons, setLoadingButtons] = useState<Set<string>>(new Set());
     const [userID, setUserID] = useState<string | null>(null);
 
     const dispatch = useAppDispatch();
+
+    // Функции для управления состоянием загрузки конкретных кнопок
+    const setButtonLoading = (messageId: string, loading: boolean) => {
+      setLoadingButtons(prev => {
+        const newSet = new Set(prev);
+        if (loading) {
+          newSet.add(messageId);
+        } else {
+          newSet.delete(messageId);
+        }
+        return newSet;
+      });
+    };
+
+    const isButtonLoading = (messageId: string) => loadingButtons.has(messageId);
 
     useEffect(() => {
       if (currentUserId) {
@@ -122,8 +137,8 @@ const MessagesList = memo(
             type="button"
             theme="tertiary"
             className={styles.confirmDataBtn}
-            isDisabled={isLoading || message.isPressed}
-            onClick={() => handleConfirmData(message.actionData!)}
+            isDisabled={isButtonLoading(message.id) || message.isPressed}
+            onClick={() => handleConfirmData(message.id, message.actionData!)}
           >
             {message.buttonText}
           </CustomButton>
@@ -142,8 +157,8 @@ const MessagesList = memo(
             type="button"
             theme="tertiary"
             className={styles.confirmDataBtn}
-            isDisabled={isLoading || message.isPressed}
-            onClick={() => handleConfirmPayment(message.actionData!)}
+            isDisabled={isButtonLoading(message.id) || message.isPressed}
+            onClick={() => handleConfirmPayment(message.id, message.actionData!)}
           >
             {message.buttonText}
           </CustomButton>
@@ -176,10 +191,10 @@ const MessagesList = memo(
       setReviewOpened(true);
     };
 
-    const handleConfirmData = async (actionData: MessageActionData) => {
+    const handleConfirmData = async (messageId: string, actionData: MessageActionData) => {
       //Confirm data by seller
       try {
-        setIsLoading(true);
+        setButtonLoading(messageId, true);
         const {
           data: { accessToken },
         } = await getServerToken();
@@ -194,13 +209,15 @@ const MessagesList = memo(
       } catch (e) {
         toast.error(RESPONSE_MESSAGES.unknownError);
         console.error(RESPONSE_MESSAGES.unknownError, e);
+      } finally {
+        setButtonLoading(messageId, false);
       }
     };
 
-    const handleConfirmPayment = async (actionData: MessageActionData) => {
+    const handleConfirmPayment = async (messageId: string, actionData: MessageActionData) => {
       // Confirm payment by buyer
       try {
-        setIsLoading(true);
+        setButtonLoading(messageId, true);
         const {
           data: { accessToken },
         } = await getServerToken();
@@ -216,6 +233,8 @@ const MessagesList = memo(
       } catch (e) {
         toast.error(RESPONSE_MESSAGES.unknownError);
         console.error(RESPONSE_MESSAGES.unknownError, e);
+      } finally {
+        setButtonLoading(messageId, false);
       }
     };
 
@@ -263,7 +282,8 @@ const MessagesList = memo(
                       <div className={styles.system_label}>Оповещение</div>
                       <div className={styles.system_label}>Nixbuy</div>
                       {(msg.actionType === SystemMessageActionEnum.CONFIRM_DATA || 
-                        msg.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT) && (
+                        msg.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT) && 
+                        !msg.isPressed && (
                         <Timer deadline={msg.actionData?.deadline} />
                       )}
                     </div>
@@ -319,7 +339,12 @@ const MessagesList = memo(
     );
   },
   (prevProps, nextProps) => {
-    return prevProps.ownerId === nextProps.ownerId && prevProps.messages === nextProps.messages;
+    return (
+      prevProps.ownerId === nextProps.ownerId && 
+      prevProps.messages === nextProps.messages &&
+      prevProps.chatId === nextProps.chatId &&
+      prevProps.currentUserId === nextProps.currentUserId
+    );
   },
 );
 

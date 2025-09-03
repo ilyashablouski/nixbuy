@@ -46,9 +46,18 @@ export const chatSlice = createSlice({
       const { message } = action.payload;
       const { chatId } = message;
 
+      console.log('[REDUX-CHAT] 📝 addMessage called:', {
+        messageId: message.id,
+        chatId: chatId,
+        senderId: message.senderId,
+        currentChatsCount: Object.keys(state.chats).length,
+        chatExists: !!state.chats[chatId]
+      });
+
       const isStoreMessageExist = state.chats[chatId]?.messages.some((m) => m.id === message.id);
 
       if (!state.chats[chatId]) {
+        console.log('[REDUX-CHAT] 🆕 Creating new chat:', chatId);
         state.chats[chatId] = {
           id: chatId,
           messages: [],
@@ -69,7 +78,15 @@ export const chatSlice = createSlice({
       }
 
       if (!isStoreMessageExist) {
+        console.log('[REDUX-CHAT] ➕ Adding message to chat:', {
+          chatId: chatId,
+          messageId: message.id,
+          currentMessagesCount: state.chats[chatId].messages.length
+        });
         state.chats[chatId].messages.push(message);
+        console.log('[REDUX-CHAT] ✅ Message added, new count:', state.chats[chatId].messages.length);
+      } else {
+        console.log('[REDUX-CHAT] ⚠️ Message already exists:', message.id);
       }
     },
     setMessages: (

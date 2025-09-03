@@ -55,6 +55,17 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   const isSupport = chat?.chatType === SUPPORT_CHAT_TYPE;
   const messages = isSupport ? supportChat.messages : normalMessages;
 
+  // Debug logging для отслеживания обновлений сообщений
+  React.useEffect(() => {
+    console.log('[ChatMessages] Messages updated:', {
+      chatId: activeChatId,
+      messagesCount: messages.length,
+      isSupport,
+      normalMessagesCount: normalMessages.length,
+      supportMessagesCount: supportChat.messages.length
+    });
+  }, [messages.length, activeChatId, isSupport, normalMessages.length, supportChat.messages.length]);
+
   const { time } = usePurchaseTimers(endDateTimeFromServer);
   const containerRef = useChatAutoScroll(messages.length);
 

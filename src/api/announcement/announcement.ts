@@ -68,7 +68,7 @@ export const createAnnouncement = (
   }
 
   if (data.autoDelivery !== undefined) {
-    formData.append('autoDelivery', String(data.autoDelivery));
+    formData.append('autoDeliveryEnabled', String(data.autoDelivery));
   }
 
   const url = isFree ? API_PATHS.announcement.createFree : API_PATHS.announcement.createPaid;
@@ -148,7 +148,7 @@ export const editAnnouncement = (
   }
 
   if (data.autoDelivery !== undefined) {
-    formData.append('autoDelivery', String(data.autoDelivery));
+    formData.append('autoDeliveryEnabled', String(data.autoDelivery));
   }
   formData.append('replaceAllImages', 'true');
 

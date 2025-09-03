@@ -1,7 +1,7 @@
 import { useContext, useEffect } from 'react';
 
 import { SubscribeEventEnum, EmitEventEnum } from '@/app/api/chat/events';
-import { ChatType, Message, MessageTypeEnum, SystemMessageActionEnum } from '@/app/chat/types';
+import { ChatType, Message, MessageTypeEnum, SystemMessageActionEnum, MessageActionData } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setChats, updateChatOnline, incrementUnreadCount } from '@/store/slices/chat/chatListSlice';
@@ -53,8 +53,24 @@ interface NewMessagePayload {
     systemMessage?: string | null;
     actionType?: string | null;
     buttonText?: string | null;
-    actionData?: any;
+    actionData?: MessageActionData | null;
     to?: number | null;
+  };
+  message?: string;
+}
+
+interface SystemMessagePayload {
+  ok: boolean;
+  data: {
+    message: NewMessagePayload['data'];
+    chat: {
+      id: string;
+      ownerId?: number;
+      customerId?: number;
+      productId?: number;
+    };
+    newChat: boolean;
+    isSystem: boolean;
   };
   message?: string;
 }
@@ -128,7 +144,17 @@ const useChatSocketHandlers = () => {
     };
 
     const handleNewMessage = (payload: NewMessagePayload) => {
-      console.log('[SOCKET-HANDLERS] 💬 NewMessage received:', payload);
+      // Логируем только системные сообщения чтобы не засорять консоль
+      if (payload?.data?.messageType === 'system') {
+        console.log('[SOCKET-HANDLERS] 🔧 SYSTEM Message received:', payload);
+        console.log('[SOCKET-HANDLERS] 🔧 System message data:', {
+          senderId: payload.data.senderId,
+          to: payload.data.to,
+          currentUserId: currentUserId,
+          messageType: payload.data.messageType,
+          text: payload.data.text?.substring(0, 50) + '...'
+        });
+      }
       
       if (!payload?.ok || !payload.data) {
         console.error('[SOCKET-HANDLERS] ❌ Error receiving new message:', payload?.message);
@@ -188,12 +214,36 @@ const useChatSocketHandlers = () => {
       socket.emit(SubscribeEventEnum.GetChats);
     };
 
+    const handleSystemMessage = (payload: SystemMessagePayload) => {
+      console.log('[SOCKET-HANDLERS] 🔧 SYSTEM Message received via message:create:', payload);
+      
+      // Проверяем структуру данных
+      if (payload?.data?.message) {
+        console.log('[SOCKET-HANDLERS] 🔧 System message has nested message structure');
+        // Если сообщение вложено в data.message (как в системных сообщениях)
+        const transformedPayload = {
+          ok: payload.ok,
+          data: payload.data.message,
+          message: payload.message
+        };
+        handleNewMessage(transformedPayload);
+      } else {
+        // Для совместимости с типами, преобразуем payload
+        const transformedPayload: NewMessagePayload = {
+          ok: payload.ok,
+          data: payload.data as any, // временно используем any
+          message: payload.message
+        };
+        handleNewMessage(transformedPayload);
+      }
+    };
+
     // Set up socket event listeners
     socket.on('connect', handleConnect);
     socket.on(SubscribeEventEnum.GetChats, handleGetChats);
     socket.on(EmitEventEnum.ChangeOnline, handleChangeOnline);
     socket.on(EmitEventEnum.NewMessage, handleNewMessage);
-    socket.on('message:create', handleNewMessage); // Для системных сообщений
+    socket.on('message:create', handleSystemMessage); // Для системных сообщений
 
     // If already connected, request chats immediately
     if (socket.connected) {
@@ -208,7 +258,7 @@ const useChatSocketHandlers = () => {
       socket.off(SubscribeEventEnum.GetChats, handleGetChats);
       socket.off(EmitEventEnum.ChangeOnline, handleChangeOnline);
       socket.off(EmitEventEnum.NewMessage, handleNewMessage);
-      socket.off('message:create', handleNewMessage); // Очистка для системных сообщений
+      socket.off('message:create', handleSystemMessage); // Очистка для системных сообщений
     };
   }, [socket, currentUserId, chats, dispatch]);
 };

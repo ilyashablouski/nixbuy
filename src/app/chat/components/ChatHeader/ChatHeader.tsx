@@ -15,6 +15,7 @@ import DisputeIcon from '@/assets/icons/DisputeIcon.svg';
 interface ExtendedChatHeaderProps extends ChatHeaderProps {
   timer?: number | null;
   isPurchaseProcess: boolean;
+  onBack?: () => void; // Явно указываем что onBack опциональный
 }
 
 const ChatHeader = ({
@@ -72,9 +73,11 @@ const ChatHeader = ({
   return (
     <div className={`${styles.chat_header} ${className || ''}`}>
       <div className={styles.left_section}>
-        <div className={styles.back_button}>
-          <BackIcon onClick={onBack} />
-        </div>
+        {onBack && (
+          <div className={styles.back_button}>
+            <BackIcon onClick={onBack} />
+          </div>
+        )}
         <div className={styles.avatar}>
           {isSupport ? (
             <SupportAvatarIcon />

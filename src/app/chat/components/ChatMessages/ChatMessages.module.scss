@@ -7,9 +7,8 @@
   z-index: 5;
   @media (max-width: 768px) {
     /* Keep same stack on mobile */
-    height: calc(100vh - 64px); // Учитываем высоту хедера
-    height: calc(100dvh - 64px);
-    margin-top: 64px; // Добавляем отступ от хедера
+    height: 100%; // Заполняет родительский контейнер
+    margin-top: 0; // Убираем отступ от хедера
     position: relative;
   }
 
@@ -40,35 +39,29 @@
     }
 
     .chat_header {
-      position: sticky;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 2;
+      position: relative; // Убираем sticky, делаем частью flex
       background: $bg-background;
       height: 80px;
       box-sizing: border-box;
+      flex-shrink: 0; // Не сжимается
     }
 
     .messages_list {
       position: relative;
-      margin: 0 0 70px 0; // Убираем верхний отступ, так как хедер теперь sticky
-      flex: 1;
+      margin: 0; // Убираем отступы
+      flex: 1; // Занимает оставшееся место
       padding: 10px;
       background: $bg-background;
       overflow-y: auto;
     }
 
     .input_area {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 10;
+      position: relative; // Убираем fixed, делаем частью flex layout
       background: $bg-background;
       padding: 8px 16px 8px 16px;
       border-top: 1px solid #444;
       box-sizing: border-box;
+      flex-shrink: 0; // Не сжимается
     }
   }
 
@@ -84,30 +77,25 @@
   @media (max-width: 480px) {
 
     .chat_header {
-      position: fixed;
-      top: 64px; // Сразу под основным хедером
-      left: 0;
-      right: 0;
-      z-index: 2;
-      background: $bg-background; // Предполагаемый фон для соответствия
+      position: relative; // Убираем fixed
+      background: $bg-background;
       box-sizing: border-box;
+      flex-shrink: 0; // Не сжимается
     }
 
     .messages_list {
-      margin: 0 0 70px 0; // Убираем верхний отступ
+      margin: 0; // Убираем отступы
       overflow-y: auto;
+      flex: 1; // Занимает оставшееся место
     }
 
     .input_area {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 10;
+      position: relative; // Убираем fixed
       background: $bg-background;
       padding: 8px 16px 8px 16px;
       border-top: 1px solid #444;
       box-sizing: border-box;
+      flex-shrink: 0; // Не сжимается
     }
 
     .back_button {

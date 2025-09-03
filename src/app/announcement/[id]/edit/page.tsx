@@ -198,7 +198,7 @@ export default function EditAnnouncement({ params }: IProps) {
       } else if (!formData.autoDelivery) {
         await clearProductInventory(productId, accessToken);
         // Если количество больше 0, добавляем пустые записи
-        if (formData.stockQuantity > 0) {
+        if (formData.stockQuantity && formData.stockQuantity > 0) {
           await addEmptyInventoryItems(productId, formData.stockQuantity, accessToken);
         }
       }

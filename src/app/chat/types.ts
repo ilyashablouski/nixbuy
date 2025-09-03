@@ -144,7 +144,7 @@ export type ChatHeaderProps = {
   chatName: string;
   avatar: string;
   online: boolean;
-  onBack: () => void;
+  onBack?: () => void;
   className?: string;
 };
 
@@ -183,5 +183,5 @@ export interface ExtendedChatMessagesProps extends ChatMessagesProps {
 
 export interface OptimizedChatMessagesProps {
   activeChatId: string;
-  onBack: () => void;
+  onBack?: () => void;
 }

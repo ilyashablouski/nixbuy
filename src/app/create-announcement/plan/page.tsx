@@ -88,8 +88,11 @@ export default function Plan() {
           if (validInventoryItems.length > 0) {
             await addInventoryItems(productId, validInventoryItems, accessToken);
           }
-        } else if (!announcementData!.autoDelivery && announcementData!.stockQuantity > 0) {
-          await addEmptyInventoryItems(productId, announcementData!.stockQuantity, accessToken);
+        } else if (!announcementData!.autoDelivery) {
+          const stockQuantity = announcementData!.stockQuantity;
+          if (stockQuantity && stockQuantity > 0) {
+            await addEmptyInventoryItems(productId, stockQuantity, accessToken);
+          }
         }
 
         dispatch(setAnnouncementData(null));

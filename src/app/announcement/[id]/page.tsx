@@ -514,7 +514,7 @@ export default function Announcement({ params }: IProps) {
             {currentChatId && (
               <ChatMessages
                 activeChatId={currentChatId}
-                onBack={isMobileProductChatOpened ? () => dispatch(setIsMobileProductChatOpened(false)) : undefined}
+                {...(isMobileProductChatOpened && { onBack: () => { dispatch(setIsMobileProductChatOpened(false)); } })}
               />
             )}
           </div>

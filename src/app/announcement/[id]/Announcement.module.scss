@@ -44,7 +44,7 @@
 
 .chatContainer {
   width: 476px;
-  height: 700px;
+  height: min(700px, 80vh); // Ограничиваем высоту размером экрана
   background-color: $bg-overlay-1;
   border-radius: 16px;
   overflow: hidden;
@@ -53,7 +53,13 @@
 
   @include media-max(1176px) {
     width: 400px;
-    height: 700px;
+    height: min(700px, 80vh);
+  }
+
+  @include media-max($md) {
+    width: 100%;
+    height: 70vh; // Уменьшаем до 70% экрана, чтобы поместился
+    max-height: calc(100vh - 64px); // Вся высота экрана минус шапка сайта (64px)
   }
 }
 

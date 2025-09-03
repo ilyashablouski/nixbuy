@@ -14,9 +14,8 @@ import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChatById, setActiveChat } from '@/store/slices/chat/chatListSlice';
-import { addMessage, selectMessagesByChatId, setMessages } from '@/store/slices/chat/chatSlice';
+import { selectMessagesByChatId, setMessages } from '@/store/slices/chat/chatSlice';
 import {
-  addMessageToSupportChat,
   selectSupportChat,
   setSupportChatMessages,
 } from '@/store/slices/chat/supportChatSlice';
@@ -113,36 +112,37 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
       return;
     }
 
-    const handleNewMessage = (payload: any) => {
-      const message = payload.data?.message || payload.data;
+    // Закомментировано - функция больше не используется после удаления дублирующего обработчика
+    // const handleNewMessage = (payload: any) => {
+    //   const message = payload.data?.message || payload.data;
 
-      if (!payload?.ok || !message) {
-        return;
-      }
+    //   if (!payload?.ok || !message) {
+    //     return;
+    //   }
 
-      // Проверяем что сообщение для текущего чата
-      if (message.chatId === currentChatIdRef.current) {
-        if (isSupport) {
-          dispatch(addMessageToSupportChat(message));
-        } else {
-          // Проверяем системные сообщения
-          if (message.messageType === 'system' && user.id !== Number(message.to)) {
-            return;
-          }
+    //   // Проверяем что сообщение для текущего чата
+    //   if (message.chatId === currentChatIdRef.current) {
+    //     if (isSupport) {
+    //       dispatch(addMessageToSupportChat(message));
+    //     } else {
+    //       // Проверяем системные сообщения
+    //       if (message.messageType === 'system' && user.id !== Number(message.to)) {
+    //         return;
+    //       }
 
-          dispatch(
-            addMessage({
-              message,
-              userId: String(user.id),
-              customerId: chat?.otherParticipantId || 0,
-            }),
-          );
-        }
+    //       dispatch(
+    //         addMessage({
+    //           message,
+    //           userId: String(user.id),
+    //           customerId: chat?.otherParticipantId || 0,
+    //         }),
+    //       );
+    //     }
         
-        // Обновляем список чатов
-        socket.emit(SubscribeEventEnum.GetChats);
-      }
-    };
+    //     // Обновляем список чатов
+    //     socket.emit(SubscribeEventEnum.GetChats);
+    //   }
+    // };
 
     const handleGetMessages = (payload: GetMessagesPayload) => {
       if (!payload?.ok || !Array.isArray(payload.data?.messages)) {

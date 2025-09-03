@@ -193,6 +193,7 @@ const useChatSocketHandlers = () => {
     socket.on(SubscribeEventEnum.GetChats, handleGetChats);
     socket.on(EmitEventEnum.ChangeOnline, handleChangeOnline);
     socket.on(EmitEventEnum.NewMessage, handleNewMessage);
+    socket.on('message:create', handleNewMessage); // Для системных сообщений
 
     // If already connected, request chats immediately
     if (socket.connected) {
@@ -207,6 +208,7 @@ const useChatSocketHandlers = () => {
       socket.off(SubscribeEventEnum.GetChats, handleGetChats);
       socket.off(EmitEventEnum.ChangeOnline, handleChangeOnline);
       socket.off(EmitEventEnum.NewMessage, handleNewMessage);
+      socket.off('message:create', handleNewMessage); // Очистка для системных сообщений
     };
   }, [socket, currentUserId, chats, dispatch]);
 };

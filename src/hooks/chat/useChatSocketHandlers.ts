@@ -43,11 +43,18 @@ interface NewMessagePayload {
     text: string;
     fileName?: string;
     fileUrl?: string;
-    senderId: number;
+    senderId: number | null;
     chatId: string;
     createdAt: string;
     read: boolean;
     isPressed: boolean;
+    messageType?: string;
+    systemTitle?: string | null;
+    systemMessage?: string | null;
+    actionType?: string | null;
+    buttonText?: string | null;
+    actionData?: any;
+    to?: number | null;
   };
   message?: string;
 }
@@ -136,11 +143,19 @@ const useChatSocketHandlers = () => {
         text: messageData.text,
         fileName: messageData.fileName,
         fileUrl: messageData.fileUrl,
-        senderId: String(messageData.senderId),
+        senderId: messageData.senderId === null ? null : String(messageData.senderId),
         chatId: messageData.chatId,
         createdAt: messageData.createdAt,
         read: messageData.read,
         isPressed: messageData.isPressed,
+        // Добавляем поля для системных сообщений
+        messageType: messageData.messageType || 'user',
+        systemTitle: messageData.systemTitle || null,
+        systemMessage: messageData.systemMessage || null,
+        actionType: messageData.actionType || null,
+        buttonText: messageData.buttonText || null,
+        actionData: messageData.actionData || null,
+        to: messageData.to || null,
       };
 
       console.log('[SOCKET-HANDLERS] 📝 Adding message to store:', message);
@@ -152,13 +167,21 @@ const useChatSocketHandlers = () => {
         customerId: messageData.senderId,
       }));
 
-      // Immediately increment unread count if message is not from current user
-      console.log('[SOCKET-HANDLERS] 🔢 Updating unread count for chat:', messageData.chatId);
-      dispatch(incrementUnreadCount({
-        chatId: messageData.chatId,
-        senderId: String(messageData.senderId),
-        currentUserId: String(currentUserId),
-      }));
+      // Increment unread count for:
+      // 1. Messages from other users (senderId !== currentUserId)
+      // 2. System messages addressed to current user (senderId === null && to === currentUserId)
+      const shouldIncrementUnread = 
+        (messageData.senderId !== null && messageData.senderId !== currentUserId) ||
+        (messageData.senderId === null && messageData.to === currentUserId);
+
+      if (shouldIncrementUnread) {
+        console.log('[SOCKET-HANDLERS] 🔢 Updating unread count for chat:', messageData.chatId);
+        dispatch(incrementUnreadCount({
+          chatId: messageData.chatId,
+          senderId: messageData.senderId ? String(messageData.senderId) : null,
+          currentUserId: String(currentUserId),
+        }));
+      }
 
       // Refresh chat list to update last message and get accurate unread counts from server
       console.log('[SOCKET-HANDLERS] 🔄 Refreshing chat list');

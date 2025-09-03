@@ -35,12 +35,14 @@ export const PayBalanceModal = ({ onClose }: IProps) => {
   const router = useRouter();
 
   const [isPayChooseOpened, setIsPayChooseOpened] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const enoughMoney = user!.balance >= chosenPlan!.price;
   const diff = chosenPlan!.price - user!.balance;
 
   const onCreatePaidAnnouncement = async () => {
     try {
+      setIsLoading(true);
       const {
         data: { accessToken },
       } = await getServerToken();
@@ -63,6 +65,8 @@ export const PayBalanceModal = ({ onClose }: IProps) => {
     } catch (e) {
       toast.error(RESPONSE_MESSAGES.unknownError);
       console.error(RESPONSE_MESSAGES.unknownError, e);
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -77,6 +81,7 @@ export const PayBalanceModal = ({ onClose }: IProps) => {
           <CustomButton
             theme="imageOutline"
             className={styles.closeBtn}
+            isDisabled={isLoading}
             onClick={onClose}
           >
             <CloseIcon className={styles.closeIcon} />
@@ -92,6 +97,7 @@ export const PayBalanceModal = ({ onClose }: IProps) => {
           <CustomButton
             theme="imageOutline"
             className={styles.closeBtn}
+            isDisabled={isLoading}
             onClick={onClose}
           >
             <CloseIcon className={styles.closeIcon} />
@@ -123,6 +129,7 @@ export const PayBalanceModal = ({ onClose }: IProps) => {
                 type="button"
                 theme="tertiary"
                 className={styles.applyBtn}
+                isDisabled={isLoading}
                 onClick={onCreatePaidAnnouncement}
               >
                 Оплатить с баланса

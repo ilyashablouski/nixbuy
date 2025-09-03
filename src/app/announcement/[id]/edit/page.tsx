@@ -197,8 +197,10 @@ export default function EditAnnouncement({ params }: IProps) {
         }
       } else if (!formData.autoDelivery) {
         await clearProductInventory(productId, accessToken);
-        const quantity = formData.stockQuantity || 1;
-        await addEmptyInventoryItems(productId, quantity, accessToken);
+        // Если количество больше 0, добавляем пустые записи
+        if (formData.stockQuantity > 0) {
+          await addEmptyInventoryItems(productId, formData.stockQuantity, accessToken);
+        }
       }
 
       router.push(`/announcement/${productId}`);
@@ -627,7 +629,7 @@ export default function EditAnnouncement({ params }: IProps) {
                 type="number"
                 min={0}
                 max="50"
-                value={formik.values.stockQuantity === 0 ? '' : String(formik.values.stockQuantity)}
+                value={String(formik.values.stockQuantity)}
                 onChange={(e) => {
                   const value = e.target.value;
                   formik.setFieldValue('stockQuantity', value === '' ? 0 : Number(value));

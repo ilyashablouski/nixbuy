@@ -492,7 +492,7 @@ export default function CreateAnnouncement() {
                 type="number"
                 min={0}
                 max="50"
-                value={formik.values.stockQuantity === 0 ? '' : String(formik.values.stockQuantity)}
+                value={String(formik.values.stockQuantity)}
                 onChange={(e) => {
                   const value = e.target.value;
                   formik.setFieldValue('stockQuantity', value === '' ? 0 : Number(value));

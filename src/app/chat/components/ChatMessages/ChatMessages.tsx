@@ -105,7 +105,9 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   useEffect(() => {
     dispatch(setActiveChat(activeChatId));
 
-    if (windowWidth && windowWidth <= 768) {
+    // Блокируем скролл только если это мобильный чат и есть onBack (значит это полноэкранный мобильный чат)
+    if (windowWidth && windowWidth <= 768 && onBack) {
+      console.log('[ChatMessages] Blocking scroll for mobile fullscreen chat');
       document.body.style.overflow = 'hidden';
       window.scrollTo({
         top: 0,
@@ -114,9 +116,13 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
 
     return () => {
       dispatch(setActiveChat(null));
-      document.body.style.overflow = 'auto';
+      // Восстанавливаем скролл только если мы его блокировали
+      if (windowWidth && windowWidth <= 768 && onBack) {
+        console.log('[ChatMessages] Restoring scroll for mobile fullscreen chat');
+        document.body.style.overflow = 'auto';
+      }
     };
-  }, [activeChatId, dispatch, windowWidth]);
+  }, [activeChatId, dispatch, windowWidth, onBack]);
 
   useEffect(() => {
     if (!user?.id || !socket || !activeChatId) {

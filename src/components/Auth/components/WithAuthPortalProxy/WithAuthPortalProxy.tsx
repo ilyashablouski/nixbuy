@@ -14,6 +14,8 @@ export const WithAuthPortalProxy: FC<IWithAuthPortalProxy> = ({ children }) => {
   const dispatch = useAppDispatch();
   const isAuthPortalOpen = useAppSelector(isAuthPortal);
 
+  console.log('[AUTH-PORTAL]', { isAuthPortalOpen });
+
   const closeAuthPortalHandler = () => {
     dispatch(setIsAuthPortal(false));
   };

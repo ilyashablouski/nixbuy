@@ -103,19 +103,38 @@ export default function Announcement({ params }: IProps) {
   };
 
   useEffect(() => {
+    console.log('[MOBILE-CHAT-SCROLL]', {
+      isMobileProductChatOpened,
+      isAuth,
+      userID,
+      isChatShown: userID && ((isUserOwner && chatOwnerWithCustomer) || !isUserOwner),
+      bodyOverflow: document.body.style.overflow
+    });
+    
     if (isMobileProductChatOpened) {
+      console.log('[MOBILE-CHAT-SCROLL] Setting overflow: hidden');
       document.body.style.overflow = 'hidden';
       window.scrollTo({
         top: 0,
       });
     } else {
+      console.log('[MOBILE-CHAT-SCROLL] Setting overflow: auto');
       document.body.style.overflow = 'auto';
     }
 
     return () => {
+      console.log('[MOBILE-CHAT-SCROLL] Cleanup - setting overflow: auto');
       document.body.style.overflow = 'auto';
     };
-  }, [isMobileProductChatOpened]);
+  }, [isMobileProductChatOpened, isAuth, userID, isUserOwner, chatOwnerWithCustomer]);
+
+  // Принудительно сбрасываем overflow после загрузки
+  useEffect(() => {
+    if (!isLoading) {
+      console.log('[SCROLL-FIX] Page loaded, ensuring scrollable');
+      document.body.style.overflow = 'auto';
+    }
+  }, [isLoading]);
 
   useEffect(() => {
     if (socket && currentChatId) {
@@ -406,6 +425,15 @@ export default function Announcement({ params }: IProps) {
     return <AnnouncementSkeleton />;
   }
 
+  console.log('[RENDER-DEBUG]', {
+    hasProduct: !!product,
+    productId: product?.id,
+    productTitle: product?.title,
+    isLoading,
+    error,
+    containerWidth: typeof window !== 'undefined' ? window.innerWidth : 'unknown'
+  });
+
   return (
     <main>
       <div className={styles.container}>
@@ -486,7 +514,7 @@ export default function Announcement({ params }: IProps) {
             {currentChatId && (
               <ChatMessages
                 activeChatId={currentChatId}
-                onBack={() => dispatch(setIsMobileProductChatOpened(false))}
+                onBack={isMobileProductChatOpened ? () => dispatch(setIsMobileProductChatOpened(false)) : undefined}
               />
             )}
           </div>

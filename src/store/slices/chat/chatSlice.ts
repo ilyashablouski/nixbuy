@@ -27,6 +27,11 @@ export const chatSlice = createSlice({
   initialState,
   reducers: {
     setIsMobileProductChatOpened(state, action: PayloadAction<boolean>) {
+      console.log('[REDUX] setIsMobileProductChatOpened:', {
+        from: state.isMobileProductChatOpened,
+        to: action.payload,
+        stack: new Error().stack
+      });
       state.isMobileProductChatOpened = action.payload;
     },
     setCurrentChatId(state, action: PayloadAction<string | null>) {

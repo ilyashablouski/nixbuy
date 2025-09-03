@@ -25,6 +25,8 @@ const WithPaymentModalProxy: FC<IWithPaymentPortalProxy> = ({ children }) => {
   const isPaymentPortalOpen = useAppSelector(isPaymentPortal);
   const windowWidth = useWindowWidth();
 
+  console.log('[PAYMENT-PORTAL]', { isPaymentPortalOpen });
+
   const onClose = () => {
     dispatch(setIsPaymentPortal(false));
     dispatch(resetPaymentPath());

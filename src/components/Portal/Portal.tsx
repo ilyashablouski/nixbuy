@@ -10,10 +10,15 @@ interface IProps {
 
 export const Portal: FC<IProps> = ({ children, container }) => {
   useEffect(() => {
+    // Сохраняем предыдущее значение overflow
+    const previousOverflow = document.body.style.overflow;
+    console.log('[PORTAL] Setting overflow: hidden', { previousOverflow });
     document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = "auto";
+      // Восстанавливаем предыдущее значение или устанавливаем auto
+      console.log('[PORTAL] Restoring overflow to auto');
+      document.body.style.overflow = previousOverflow || "auto";
     };
   }, []);
 

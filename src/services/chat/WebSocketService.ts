@@ -5,12 +5,12 @@ import { Socket } from 'socket.io-client';
 export interface ChatMessage {
   id: string;
   chatId: string;
-  senderId: string;
+  senderId: string | null;
   text: string;
   messageType: 'user' | 'system' | 'file';
   createdAt: string;
   sender: {
-    id: number;
+    id: number | null;
     name: string;
     avatar?: string;
   };

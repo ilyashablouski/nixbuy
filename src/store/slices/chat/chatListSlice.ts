@@ -38,9 +38,9 @@ export const chatListSlice = createSlice({
     setActiveChat: (state, action: PayloadAction<string | null>) => {
       state.activeChatId = action.payload;
     },
-    incrementUnreadCount: (state, action: PayloadAction<{ chatId: string; senderId: string; currentUserId: string }>) => {
+    incrementUnreadCount: (state, action: PayloadAction<{ chatId: string; senderId: string | null; currentUserId: string }>) => {
       const { chatId, senderId, currentUserId } = action.payload;
-      // Увеличиваем счетчик только если сообщение не от текущего пользователя
+      // Увеличиваем счетчик только если сообщение не от текущего пользователя или это системное сообщение
       if (senderId !== currentUserId) {
         const chat = state.chats.find((c) => c.id === chatId);
         if (chat) {

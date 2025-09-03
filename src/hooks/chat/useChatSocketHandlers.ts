@@ -1,7 +1,7 @@
 import { useContext, useEffect } from 'react';
 
 import { SubscribeEventEnum, EmitEventEnum } from '@/app/api/chat/events';
-import { ChatType, Message } from '@/app/chat/types';
+import { ChatType, Message, MessageTypeEnum, SystemMessageActionEnum } from '@/app/chat/types';
 import { SocketContext } from '@/app/wrapper';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChats, setChats, updateChatOnline, incrementUnreadCount } from '@/store/slices/chat/chatListSlice';
@@ -149,10 +149,10 @@ const useChatSocketHandlers = () => {
         read: messageData.read,
         isPressed: messageData.isPressed,
         // Добавляем поля для системных сообщений
-        messageType: messageData.messageType || 'user',
+        messageType: (messageData.messageType as MessageTypeEnum) || MessageTypeEnum.USER,
         systemTitle: messageData.systemTitle || null,
         systemMessage: messageData.systemMessage || null,
-        actionType: messageData.actionType || null,
+        actionType: (messageData.actionType as SystemMessageActionEnum) || null,
         buttonText: messageData.buttonText || null,
         actionData: messageData.actionData || null,
         to: messageData.to || null,
@@ -164,7 +164,7 @@ const useChatSocketHandlers = () => {
       dispatch(addMessage({
         message,
         userId: String(currentUserId),
-        customerId: messageData.senderId,
+        customerId: messageData.senderId || 0,
       }));
 
       // Increment unread count for:

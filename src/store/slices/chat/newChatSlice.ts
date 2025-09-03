@@ -12,7 +12,7 @@ const messageToWebSocketMessage = (message: Message): ChatMessage => ({
   messageType: (message.messageType as 'user' | 'system' | 'file') || 'user',
   createdAt: message.createdAt,
   sender: {
-    id: parseInt(message.senderId),
+    id: message.senderId ? parseInt(message.senderId) : null,
     name: message.nameShort || '',
     avatar: undefined,
   }

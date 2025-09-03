@@ -65,7 +65,7 @@ export interface MessageActionData {
 export interface Message {
   id: string;
   chatId: string;
-  senderId: string;
+  senderId: string | null;
   text: string;
   createdAt: string;
   read?: boolean;
@@ -77,10 +77,11 @@ export interface Message {
   isPressed?: boolean; //нажата ли кнопка в системном сообщении
   customerId?: number | undefined;
   messageType?: MessageTypeEnum;
-  recipientRole?: string;
   fileName?: string; // Оригинальное имя файла
   fileUrl?: string; // URL для скачивания/просмотра
   fileType?: string; // MIME тип
+  to?: number | null;
+  recipientRole?: string;
   fileSize?: number; // Размер в байтах
   duration?: number; // Длительность для аудио/видео
   metadata?: {
@@ -146,8 +147,7 @@ export type ChatHeaderProps = {
 
 // ChatMessages
 
-interface SocketMessage extends Message {
-  to?: string | null;
+export interface SocketMessage extends Message {
   updatedAt?: string;
 }
 

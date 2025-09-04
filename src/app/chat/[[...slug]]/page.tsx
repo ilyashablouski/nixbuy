@@ -45,9 +45,20 @@ export default function Chat({ params }: IProps) {
   useEffect(() => {
     if (activeChatId && windowWidth && windowWidth < 768) {
       dispatch(setIsMobileProductChatOpened(true));
+      // Добавляем класс к body для скрытия футера сайта и убирания padding
+      document.body.classList.add('mobile-chat-opened');
+      document.body.style.overflow = 'hidden';
+      window.scrollTo({
+        top: 0,
+      });
+    } else {
+      document.body.classList.remove('mobile-chat-opened');
+      document.body.style.overflow = 'auto';
     }
     return () => {
       dispatch(setIsMobileProductChatOpened(false));
+      document.body.classList.remove('mobile-chat-opened');
+      document.body.style.overflow = 'auto';
     };
   }, [activeChatId, windowWidth]);
 

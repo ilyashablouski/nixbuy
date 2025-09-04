@@ -2,18 +2,15 @@ import React, { useState, useRef, useEffect } from 'react';
 
 import styles from './ChatHeader.module.scss';
 import { SupportAvatarIcon, BackIcon, ComplaintIcon, MenuIcon } from '../../icons';
-import { TimerIcon } from '../../icons';
 import { ChatHeaderProps } from '../../types';
 import { OFFLINE, ONLINE, SUPPORT } from '../constants';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useAppDispatch } from '@/store/hooks/hooks';
 import { setIsDisputeStarted } from '@/store/slices/chat/chatSlice';
-import { getTimeFromSeconds } from '@/utils/dates';
 
 import DisputeIcon from '@/assets/icons/DisputeIcon.svg';
 
 interface ExtendedChatHeaderProps extends ChatHeaderProps {
-  timer?: number | null;
   isPurchaseProcess: boolean;
   onBack?: () => void; // Явно указываем что onBack опциональный
 }
@@ -24,7 +21,6 @@ const ChatHeader = ({
   online,
   onBack,
   className,
-  timer,
   isPurchaseProcess,
 }: ExtendedChatHeaderProps) => {
   const isSupport = chatName === SUPPORT;
@@ -53,13 +49,6 @@ const ChatHeader = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isComplaintOpen]);
-
-  const formatTimer = (milliseconds: number | null | undefined) => {
-    if (!milliseconds) return null;
-
-    const seconds = milliseconds / 1000;
-    return getTimeFromSeconds(seconds);
-  };
 
   const handleComplaintClick = () => {
     setIsComplaintOpen(!isComplaintOpen);
@@ -95,12 +84,6 @@ const ChatHeader = ({
 
       {!isSupport && isPurchaseProcess && (
         <div className={styles.right_section}>
-          {timer && (
-            <div className={styles.timer_container}>
-              <TimerIcon />
-              <span className={styles.timer_text}>{formatTimer(timer)}</span>
-            </div>
-          )}
           <div className={styles.complaint_button} ref={complaintButtonRef} onClick={handleComplaintClick}>
             {isComplaintOpen ? <MenuIcon /> : <ComplaintIcon />}
           </div>

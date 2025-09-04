@@ -10,7 +10,6 @@ import MessagesSkeleton from '../MessagesSkeleton';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
-import { usePurchaseTimers } from '@/hooks/chat/usePurchaseTimers';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChatById, setActiveChat } from '@/store/slices/chat/chatListSlice';
@@ -20,7 +19,6 @@ import {
   setSupportChatMessages,
 } from '@/store/slices/chat/supportChatSlice';
 import {
-  selectEndDateTimeFromServer,
   selectIsPurchaseProcess,
   setEndDateTimeFromServer,
   setIsPurchaseProcess,
@@ -45,7 +43,6 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   
   // Подписываемся на статусы пользователей из newChatSlice
   const userStatuses = useAppSelector((state) => state.newChat?.userStatuses || {});
-  const endDateTimeFromServer = useAppSelector(selectEndDateTimeFromServer);
   const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
   
   // Определяем, нужна ли загрузка (только если сообщений нет в кеше)
@@ -66,7 +63,6 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
     });
   }, [messages.length, activeChatId, isSupport, normalMessages.length, supportChat.messages.length]);
 
-  const { time } = usePurchaseTimers(endDateTimeFromServer);
   const containerRef = useChatAutoScroll(messages.length);
 
   // Определяем ID собеседника из новой архитектуры
@@ -233,7 +229,6 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
           online={currentChat?.online ?? false}
           onBack={onBack}
           isPurchaseProcess={isPurchaseProcess}
-          timer={time}
         />
       </div>
       <div className={styles.messages_list}>

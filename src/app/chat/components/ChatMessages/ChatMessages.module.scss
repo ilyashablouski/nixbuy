@@ -58,6 +58,7 @@
       background: $bg-background;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
+      margin-bottom: 64px; // Добавляем отступ снизу только на мобильных
     }
 
     .input_area {
@@ -69,6 +70,7 @@
       box-sizing: border-box;
       flex-shrink: 0; // Не сжимается
       min-height: fit-content;
+      bottom: 64px; // Добавляем отступ снизу только на мобильных
     }
   }
 
@@ -96,6 +98,7 @@
       flex: 1 1 0; // Занимает оставшееся место и может сжиматься
       min-height: 0; // Важно для правильной работы flex на мобильных
       -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
+      margin-bottom: 64px; // Добавляем отступ снизу только на мобильных
     }
 
     .input_area {
@@ -107,6 +110,7 @@
       box-sizing: border-box;
       flex-shrink: 0; // Не сжимается
       min-height: fit-content;
+      bottom: 64px; // Добавляем отступ снизу только на мобильных
     }
 
     .back_button {

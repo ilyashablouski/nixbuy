@@ -2,14 +2,16 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 100%;
   box-sizing: border-box;
   position: relative;
   z-index: 5;
   @media (max-width: 768px) {
     /* Keep same stack on mobile */
     height: 100%; // Заполняет родительский контейнер
-    margin-top: 0; // Убираем отступ от хедера
+    margin: 0;
     position: relative;
+    min-height: 0; // Важно для flex
   }
 
   .input_area {
@@ -41,6 +43,7 @@
     .chat_header {
       position: relative; // Убираем sticky, делаем частью flex
       background: $bg-background;
+      min-height: 80px;
       height: 80px;
       box-sizing: border-box;
       flex-shrink: 0; // Не сжимается
@@ -49,19 +52,23 @@
     .messages_list {
       position: relative;
       margin: 0; // Убираем отступы
-      flex: 1; // Занимает оставшееся место
+      flex: 1 1 0; // Занимает оставшееся место и может сжиматься
+      min-height: 0; // Важно для правильной работы flex
       padding: 10px;
       background: $bg-background;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
     }
 
     .input_area {
       position: relative; // Убираем fixed, делаем частью flex layout
       background: $bg-background;
-      padding: 8px 16px 8px 16px;
+      padding: 8px 16px;
+      padding-bottom: env(safe-area-inset-bottom, 8px); // Учитываем safe area на iOS
       border-top: 1px solid #444;
       box-sizing: border-box;
       flex-shrink: 0; // Не сжимается
+      min-height: fit-content;
     }
   }
 
@@ -86,16 +93,20 @@
     .messages_list {
       margin: 0; // Убираем отступы
       overflow-y: auto;
-      flex: 1; // Занимает оставшееся место
+      flex: 1 1 0; // Занимает оставшееся место и может сжиматься
+      min-height: 0; // Важно для правильной работы flex на мобильных
+      -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
     }
 
     .input_area {
       position: relative; // Убираем fixed
       background: $bg-background;
-      padding: 8px 16px 8px 16px;
+      padding: 8px 16px;
+      padding-bottom: env(safe-area-inset-bottom, 8px); // Учитываем safe area на iOS
       border-top: 1px solid #444;
       box-sizing: border-box;
       flex-shrink: 0; // Не сжимается
+      min-height: fit-content;
     }
 
     .back_button {

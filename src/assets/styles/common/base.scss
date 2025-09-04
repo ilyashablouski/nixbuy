@@ -6,6 +6,8 @@
 
 html {
   min-height: 100%;
+  /* Поддержка динамической высоты viewport для мобильных устройств */
+  height: -webkit-fill-available;
 }
 
 /* Плавные переходы между страницами */
@@ -47,6 +49,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  min-height: -webkit-fill-available; /* Поддержка для Safari на iOS */
   position: relative;
 
   &::before {
@@ -80,6 +83,20 @@ main {
 
   @include media-max($md) {
     padding: 64px 0 80px 0;
+  }
+}
+
+// Убираем padding у main и скрываем футер сайта когда открыт мобильный чат
+body.mobile-chat-opened {
+  @include media-max($md) {
+    main {
+      padding-bottom: 0;
+    }
+    
+    // Скрываем футер сайта
+    footer {
+      display: none;
+    }
   }
 }
 

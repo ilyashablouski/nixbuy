@@ -88,7 +88,7 @@ export const setRecoveryPassword = (
 export const googleLogin = (): Promise<AxiosResponse<{ redirectUrl: string }>> => {
   return request({
     method: "GET",
-    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "/",
+    baseURL: process.env.NODE_ENV === "development" ? process.env.NEXT_PUBLIC_NEXTJS_API_URL : "/",
     url: "api/auth/google",
 
   });
@@ -97,7 +97,7 @@ export const googleLogin = (): Promise<AxiosResponse<{ redirectUrl: string }>> =
 export const vkLogin = () => {
   return request({
     method: "GET",
-    baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3000" : "/",
+    baseURL: process.env.NODE_ENV === "development" ? process.env.NEXT_PUBLIC_NEXTJS_API_URL : "/",
     url: "api/auth/vk",
   })
 }

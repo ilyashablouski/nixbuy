@@ -114,17 +114,20 @@ export default function Announcement({ params }: IProps) {
     if (isMobileProductChatOpened) {
       console.log('[MOBILE-CHAT-SCROLL] Setting overflow: hidden');
       document.body.style.overflow = 'hidden';
+      document.body.classList.add('mobile-chat-opened');
       window.scrollTo({
         top: 0,
       });
     } else {
       console.log('[MOBILE-CHAT-SCROLL] Setting overflow: auto');
       document.body.style.overflow = 'auto';
+      document.body.classList.remove('mobile-chat-opened');
     }
 
     return () => {
       console.log('[MOBILE-CHAT-SCROLL] Cleanup - setting overflow: auto');
       document.body.style.overflow = 'auto';
+      document.body.classList.remove('mobile-chat-opened');
     };
   }, [isMobileProductChatOpened, isAuth, userID, isUserOwner, chatOwnerWithCustomer]);
 

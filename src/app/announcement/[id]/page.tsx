@@ -605,7 +605,7 @@ export default function Announcement({ params }: IProps) {
             {/* Передаем компонент чата даже без chatId - будет пустой чат */}
             <ChatMessages
               activeChatId={currentChatId || ''}
-              productId={product?.id}
+              productId={product?.id ? String(product.id) : undefined}
               targetUserId={product?.owner.id}
               targetUserName={product?.owner.name}
               targetUserAvatar={product?.owner.avatar}

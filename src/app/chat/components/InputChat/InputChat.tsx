@@ -29,6 +29,7 @@ interface ExtendedChatInputProps extends ChatInputProps {
   className?: string;
   productId?: string;
   chatType?: string;
+  targetUserId?: number;
 }
 
 // TODO: найти решение для записи голосовых. Текущее не работает при next build
@@ -41,6 +42,7 @@ const ChatInput = ({
   className,
   productId,
   chatType,
+  targetUserId,
 }: ExtendedChatInputProps) => {
   const socket = useContext(SocketContext);
   const dispatch = useAppDispatch();
@@ -99,14 +101,20 @@ const ChatInput = ({
       sendMessage(text.trim());
       setText('');
     } else {
-      const message = {
-        chatId,
+      const message: any = {
+        chatId: chatId || '', // Передаем пустую строку если нет chatId
         senderId,
         text: text.trim(),
         messageType: MessageTypeEnum.USER,
-        productId,
         type: chatType || 'product_chat',
       };
+      
+      // Для нового чата (без chatId) нужны productId и to
+      if (!chatId) {
+        message.productId = productId;
+        message.to = targetUserId;
+      }
+      
       socket.emit(SubscribeEventEnum.CreateMessage, message);
       setText('');
     }
@@ -128,15 +136,22 @@ const ChatInput = ({
         setText('');
         setFile(null);
       } else {
-        socket.emit(EmitEventEnum.CreateMessageWithFile, {
-          chatId,
+        const fileMessage: any = {
+          chatId: chatId || '',
           senderId,
           text: text.trim(),
           messageType,
           file: fileData,
-          productId,
           type: chatType || 'product_chat',
-        });
+        };
+        
+        // Для нового чата (без chatId) нужны productId и to
+        if (!chatId) {
+          fileMessage.productId = productId;
+          fileMessage.to = targetUserId;
+        }
+        
+        socket.emit(EmitEventEnum.CreateMessageWithFile, fileMessage);
       }
     } catch (error) {
       console.error('Ошибка подготовки файла:', error);
@@ -162,14 +177,21 @@ const ChatInput = ({
           setVoiceUrl(null);
           setVoiceBlob(null);
         } else {
-          socket.emit(EmitEventEnum.CreateMessageWithFile, {
-            chatId,
+          const voiceMessage: any = {
+            chatId: chatId || '',
             senderId,
             messageType: MessageTypeEnum.VOICE,
             file: voiceFile,
-            productId,
             type: chatType || 'product_chat',
-          });
+          };
+          
+          // Для нового чата (без chatId) нужны productId и to
+          if (!chatId) {
+            voiceMessage.productId = productId;
+            voiceMessage.to = targetUserId;
+          }
+          
+          socket.emit(EmitEventEnum.CreateMessageWithFile, voiceMessage);
         }
       }
     } catch (error) {

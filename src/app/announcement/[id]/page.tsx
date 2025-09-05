@@ -49,13 +49,23 @@ interface User {
   avatar: string | null;
 }
 
+// Используем тип из новой архитектуры
 interface Chat {
-  chatType: string;
-  customer: User;
   id: string;
-  message: any;
-  product: { id: string } | null;
+  chatType: string;
   unreadCount: number;
+  otherParticipantId: number;
+  otherParticipant: {
+    id: number;
+    name: string;
+    nameShort: string;
+    online: boolean;
+    avatar?: string | null;
+  };
+  message: any;
+  product?: { id: string } | null;
+  // Старые поля для совместимости
+  customer?: User;
 }
 
 interface ChatsGetResponse {
@@ -154,6 +164,35 @@ export default function Announcement({ params }: IProps) {
       }
     };
   }, [currentChatId, socket]);
+
+  // Очищаем currentChatId при размонтировании компонента или смене продукта
+  useEffect(() => {
+    return () => {
+      dispatch(setCurrentChatId(null));
+    };
+  }, [dispatch]);
+
+  // Обработка создания чата при отправке первого сообщения
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleMessageCreate = (response: any) => {
+      console.log('[Announcement] message:create response:', response);
+      
+      // Если чат был создан, обновляем currentChatId
+      if (response?.data?.chat?.id && !currentChatId) {
+        dispatch(setCurrentChatId(response.data.chat.id));
+        // Запрашиваем список чатов для обновления
+        socket.emit(SubscribeEventEnum.GetChats);
+      }
+    };
+
+    socket.on('message:create', handleMessageCreate);
+
+    return () => {
+      socket.off('message:create', handleMessageCreate);
+    };
+  }, [socket, currentChatId, dispatch]);
 
   useEffect(() => {
     const fetchUserID = async () => {
@@ -283,16 +322,11 @@ export default function Announcement({ params }: IProps) {
       return;
     }
 
-    // Используем новый API для создания/получения чатов
-    const targetUserId = isUserOwner ? null : product.owner.id;
-    
-    if (targetUserId && isConnected) {
-      getOrCreateChatWithUser(targetUserId);
-    } else if (targetUserId) {
-      socket.emit('chats:getOrCreateWithUser', { userId: targetUserId });
-    } else if (isUserOwner) {
-      socket.emit(SubscribeEventEnum.GetChats);
-    }
+    // Сбрасываем текущий чат при смене продукта
+    dispatch(setCurrentChatId(null));
+
+    // Запрашиваем список чатов для всех пользователей
+    socket.emit(SubscribeEventEnum.GetChats);
 
     const handleGetOrCreateWithUser = (payload: any) => {
       if (payload.ok && payload.data?.chat) {
@@ -301,15 +335,56 @@ export default function Announcement({ params }: IProps) {
     };
 
     const handleChatsResponse = (payload: ChatsGetResponse) => {
+      console.log('[GetChats] Response:', payload);
+      console.log('[GetChats] Looking for chat with:', {
+        productId: product?.id,
+        ownerId: product?.owner.id,
+        isUserOwner
+      });
+      
       if (payload.ok && payload.data) {
-        const salesItem = mySales?.find((sales: any) => sales.id === product.id);
-        const isPurchaseProcess = salesItem?.confirmation;
-        
-        if (isPurchaseProcess) {
-          const chatOwnerWithCustomer = payload.data.find((chat: Chat) => chat.customer);
-          if (chatOwnerWithCustomer) {
-            setСhatOwnerWithCustomer(chatOwnerWithCustomer);
-            dispatch(setCurrentChatId(chatOwnerWithCustomer.id));
+        // Для владельца
+        if (isUserOwner) {
+          const salesItem = mySales?.find((sales: any) => sales.id === product.id);
+          const isPurchaseProcess = salesItem?.confirmation;
+          
+          if (isPurchaseProcess) {
+            const chatOwnerWithCustomer = payload.data.find((chat: Chat) => chat.customer);
+            if (chatOwnerWithCustomer) {
+              setСhatOwnerWithCustomer(chatOwnerWithCustomer);
+              dispatch(setCurrentChatId(chatOwnerWithCustomer.id));
+            }
+          }
+        } else {
+          // Для не-владельца проверяем, есть ли чат с этим продавцом
+          // Чат может быть как по этому продукту, так и по другому
+          const existingChat = payload.data.find((chat: any) => {
+            console.log('[GetChats] Checking chat:', {
+              chatId: chat.id,
+              otherParticipantId: chat.otherParticipantId,
+              productOwnerId: product.owner.id,
+              chatProduct: chat.product,
+              currentProductId: product.id
+            });
+            
+            // Проверяем, что это чат с нужным продавцом
+            const isChatWithSeller = chat.otherParticipantId === product.owner.id || 
+                                    chat.otherParticipant?.id === product.owner.id;
+            
+            // Если есть product в чате, проверяем что это нужный продукт
+            // Если нет product, это может быть общий чат с продавцом
+            const isCorrectProduct = !chat.product || chat.product?.id === product.id;
+            
+            return isChatWithSeller && isCorrectProduct;
+          });
+          
+          if (existingChat) {
+            console.log('[GetChats] Found existing chat:', existingChat.id);
+            dispatch(setCurrentChatId(existingChat.id));
+            // Запрашиваем сообщения для найденного чата
+            socket.emit(SubscribeEventEnum.GetMessages, { chatId: existingChat.id });
+          } else {
+            console.log('[GetChats] No existing chat found for product:', product.id, 'with seller:', product.owner.id);
           }
         }
       }
@@ -322,7 +397,7 @@ export default function Announcement({ params }: IProps) {
       socket.off('chats:getOrCreateWithUser', handleGetOrCreateWithUser);
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
     };
-  }, [userID, product, socket, mySales, isConnected, getOrCreateChatWithUser, isUserOwner, dispatch]);
+  }, [userID, product?.id, product?.owner.id, socket, mySales, isConnected, getOrCreateChatWithUser, isUserOwner, dispatch]);
 
   const onOpenFullImage = (e: SyntheticEvent<HTMLImageElement>) => {
     const imagePath = e.currentTarget.src;
@@ -386,7 +461,20 @@ export default function Announcement({ params }: IProps) {
     );
   };
 
-  const isChatShown = userID && ((isUserOwner && chatOwnerWithCustomer) || !isUserOwner);
+  // Показываем чат всегда для не-владельцев при условии что есть userID
+  const isChatShown = userID && !isUserOwner;
+  
+  // Отладочная информация
+  useEffect(() => {
+    console.log('[Announcement] Chat state:', {
+      currentChatId,
+      isChatShown,
+      userID,
+      isUserOwner,
+      productId: product?.id,
+      ownerId: product?.owner?.id
+    });
+  }, [currentChatId, isChatShown, userID, isUserOwner, product]);
 
   if (isLoading) {
     return <AnnouncementSkeleton />;
@@ -514,12 +602,15 @@ export default function Announcement({ params }: IProps) {
               { [styles.chatContainerMobileClosed]: !isMobileProductChatOpened },
             )}
           >
-            {currentChatId && (
-              <ChatMessages
-                activeChatId={currentChatId}
-                {...(isMobileProductChatOpened && { onBack: () => { dispatch(setIsMobileProductChatOpened(false)); } })}
-              />
-            )}
+            {/* Передаем компонент чата даже без chatId - будет пустой чат */}
+            <ChatMessages
+              activeChatId={currentChatId || ''}
+              productId={product?.id}
+              targetUserId={product?.owner.id}
+              targetUserName={product?.owner.name}
+              targetUserAvatar={product?.owner.avatar}
+              {...(isMobileProductChatOpened && { onBack: () => { dispatch(setIsMobileProductChatOpened(false)); } })}
+            />
           </div>
         )}
       </div>

@@ -27,7 +27,14 @@ import { selectUser } from '@/store/slices/user/userSlice';
 
 import type { OptimizedChatMessagesProps, GetMessagesPayload } from '../../types';
 
-const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
+interface ExtendedChatMessagesProps extends OptimizedChatMessagesProps {
+  productId?: string;
+  targetUserId?: number;
+  targetUserName?: string;
+  targetUserAvatar?: string | null;
+}
+
+const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUserName, targetUserAvatar }: ExtendedChatMessagesProps) => {
   const windowWidth = useWindowWidth();
   const user = useAppSelector(selectUser);
   const socket = useContext(SocketContext);
@@ -35,10 +42,11 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   // Ref для хранения актуального activeChatId (избегаем race conditions)
   const currentChatIdRef = useRef(activeChatId);
 
-  // Получаем данные чата из Redux по ID
-  const chat = useAppSelector(selectChatById(activeChatId));
+  // Получаем данные чата из Redux по ID (может быть null для нового чата)
+  // ВАЖНО: всегда вызываем селектор, даже если нет activeChatId, чтобы не нарушать правила хуков
+  const chat = useAppSelector(selectChatById(activeChatId || ''));
   const supportChat = useAppSelector(selectSupportChat);
-  const normalMessages = useAppSelector(selectMessagesByChatId(activeChatId));
+  const normalMessages = useAppSelector(selectMessagesByChatId(activeChatId || ''));
   const dispatch = useAppDispatch();
   
   // Подписываемся на статусы пользователей из newChatSlice
@@ -47,10 +55,11 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   
   // Определяем, нужна ли загрузка (только если сообщений нет в кеше)
   const hasMessages = normalMessages.length > 0;
-  const [isLoadingMessages, setIsLoadingMessages] = React.useState(!hasMessages);
+  const [isLoadingMessages, setIsLoadingMessages] = React.useState(!!activeChatId && !hasMessages);
 
   const isSupport = chat?.chatType === SUPPORT_CHAT_TYPE;
-  const messages = isSupport ? supportChat.messages : normalMessages;
+  // Если нет activeChatId, используем пустой массив сообщений
+  const messages = !activeChatId ? [] : (isSupport ? supportChat.messages : normalMessages);
 
   // Debug logging для отслеживания обновлений сообщений
   React.useEffect(() => {
@@ -87,7 +96,7 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   useEffect(() => {
     currentChatIdRef.current = activeChatId;
     // При смене чата показываем скелетон если нет кешированных сообщений
-    setIsLoadingMessages(!hasMessages);
+    setIsLoadingMessages(!!activeChatId && !hasMessages);
   }, [activeChatId, hasMessages]);
   
   // Отслеживаем изменения количества сообщений чтобы скрыть скелетон
@@ -99,7 +108,9 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
 
   // WebSocket обработчики и другие эффекты
   useEffect(() => {
-    dispatch(setActiveChat(activeChatId));
+    if (activeChatId) {
+      dispatch(setActiveChat(activeChatId));
+    }
 
     // Блокируем скролл только если это мобильный чат и есть onBack (значит это полноэкранный мобильный чат)
     if (windowWidth && windowWidth <= 768 && onBack) {
@@ -111,7 +122,9 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
     }
 
     return () => {
-      dispatch(setActiveChat(null));
+      if (activeChatId) {
+        dispatch(setActiveChat(null));
+      }
       // Восстанавливаем скролл только если мы его блокировали
       if (windowWidth && windowWidth <= 768 && onBack) {
         console.log('[ChatMessages] Restoring scroll for mobile fullscreen chat');
@@ -121,7 +134,13 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
   }, [activeChatId, dispatch, windowWidth, onBack]);
 
   useEffect(() => {
-    if (!user?.id || !socket || !activeChatId) {
+    if (!user?.id || !socket) {
+      return;
+    }
+    
+    // Если нет activeChatId, не загружаем сообщения
+    if (!activeChatId) {
+      setIsLoadingMessages(false);
       return;
     }
 
@@ -194,6 +213,7 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
 
     // Загружаем сообщения
+    console.log('[ChatMessages] Loading messages for chat:', activeChatId);
     socket.emit(SubscribeEventEnum.GetMessages, { chatId: activeChatId });
 
     return () => {
@@ -211,22 +231,25 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
     dispatch(setEndDateTimeFromServer(null));
   }, [dispatch]);
 
-  // Если чат не найден, не рендерим ничего
-  if (!chat) {
-    return null;
-  }
-
   if (!user?.id) {
     return null;
   }
+
+  // Для нового чата (без chatId) создаем временный объект с данными
+  const chatData = (!activeChatId || !chat) ? {
+    name: targetUserName || 'Новый чат',
+    avatar: targetUserAvatar || '',
+    online: false,
+    chatType: productId ? 'product_chat' : 'user',
+  } : chat;
 
   return (
     <div className={styles.chat}>
       <div className={styles.chat_header}>
         <ChatHeader
-          chatName={currentChat?.name || ''}
-          avatar={currentChat?.avatar || ''}
-          online={currentChat?.online ?? false}
+          chatName={currentChat?.name || chatData?.name || ''}
+          avatar={currentChat?.avatar || chatData?.avatar || ''}
+          online={currentChat?.online ?? chatData?.online ?? false}
           onBack={onBack}
           isPurchaseProcess={isPurchaseProcess}
         />
@@ -244,7 +267,13 @@ const ChatMessages = ({ activeChatId, onBack }: OptimizedChatMessagesProps) => {
         )}
       </div>
       <div className={styles.input_area}>
-        <ChatInput chatId={activeChatId} senderId={String(user.id)} chatType={chat?.chatType} />
+        <ChatInput 
+          chatId={activeChatId || ''} 
+          senderId={String(user.id)} 
+          chatType={chatData?.chatType || chat?.chatType}
+          productId={productId}
+          targetUserId={targetUserId}
+        />
       </div>
     </div>
   );

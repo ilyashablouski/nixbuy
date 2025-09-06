@@ -64,6 +64,7 @@ export default function EditAnnouncement({ params }: IProps) {
   const [editAnnouncementData, setEditAnnouncementData] = useState<IEditAnnouncementForm | null>(null);
   const ownerId = useRef<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const formik = useFormik({
     initialValues: {
@@ -181,6 +182,9 @@ export default function EditAnnouncement({ params }: IProps) {
   }, [filters, editAnnouncementData]);
 
   const submitForm = async (formData: IEditAnnouncement) => {
+    if (isSubmitting) return; // Предотвращаем повторные отправки
+    
+    setIsSubmitting(true);
     try {
       const {
         data: { accessToken },
@@ -208,6 +212,8 @@ export default function EditAnnouncement({ params }: IProps) {
     } catch (e) {
       toast.error(RESPONSE_MESSAGES.unknownError);
       console.error(RESPONSE_MESSAGES.unknownError, e);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -644,6 +650,7 @@ export default function EditAnnouncement({ params }: IProps) {
               type="reset"
               theme="outline2"
               className={styles.submitBtn}
+              isDisabled={isSubmitting}
               onClick={() => router.back()}
             >
               Отмена
@@ -651,10 +658,10 @@ export default function EditAnnouncement({ params }: IProps) {
             <CustomButton
               type="submit"
               theme="tertiary"
-              isDisabled={!formik.isValid || !formik.dirty}
+              isDisabled={!formik.isValid || !formik.dirty || isSubmitting}
               className={styles.submitBtn}
             >
-              Редактировать
+              {isSubmitting ? 'Сохранение...' : 'Редактировать'}
             </CustomButton>
           </div>
         </form>

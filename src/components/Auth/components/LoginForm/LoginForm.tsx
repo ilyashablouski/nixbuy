@@ -40,15 +40,18 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
     validationSchema: LOGIN_FORM_SCHEMES,
     onSubmit: async (data: ILogInForm) => {
       try {
+        // Нормализуем email - приводим к нижнему регистру
+        const normalizedEmail = data.email.toLowerCase().trim();
+        
         const logInUserResp = await logInUser({
-          login: data.email,
+          login: normalizedEmail,
           password: data.password,
           captchaToken: data.captchaToken,
         });
 
         if (logInUserResp.data.twoFactorAuthenticationRequired) {
           saveCredentials({
-            login: data.email,
+            login: normalizedEmail,
             password: data.password,
             captchaToken: data.captchaToken,
           });
@@ -108,6 +111,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
           name="password"
           type="password"
           placeholder="Пароль"
+          autoComplete="off"
           value={formik.values.password}
           errorText={formik.errors.password}
           isError={!!formik.errors.password}

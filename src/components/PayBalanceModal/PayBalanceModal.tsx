@@ -8,6 +8,7 @@ import styles from './PayBalanceModal.module.scss'
 import { PayChooseModal } from '../PayChooseModal/PayChooseModal';
 import { getServerToken } from '@/api';
 import { createAnnouncement } from '@/api/announcement/announcement';
+import { addInventoryItems, addEmptyInventoryItems } from '@/api/products/inventory';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
 import { CustomTitle } from '@/components/CustomTitle';
@@ -56,7 +57,21 @@ export const PayBalanceModal = ({ onClose }: IProps) => {
 
       const { data } = await createAnnouncement(annData, false, accessToken);
       const productId = data?.data?.product?.id;
+      
       if (productId) {
+        // Add inventory items if auto-delivery is enabled
+        if (announcementData!.autoDelivery && announcementData!.inventory && announcementData!.inventory.length > 0) {
+          const validInventoryItems = announcementData!.inventory.filter(item => item.trim() !== '');
+          if (validInventoryItems.length > 0) {
+            await addInventoryItems(productId, validInventoryItems, accessToken);
+          }
+        } else if (!announcementData!.autoDelivery) {
+          const stockQuantity = announcementData!.stockQuantity;
+          if (stockQuantity && stockQuantity > 0) {
+            await addEmptyInventoryItems(productId, stockQuantity, accessToken);
+          }
+        }
+
         dispatch(setAnnouncementData(null));
         onClose();
         router.push(`/announcement/${productId}`);

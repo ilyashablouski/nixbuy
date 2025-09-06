@@ -39,10 +39,13 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
       try {
         // Get referral code from localStorage if it exists
         const referralCode = typeof window !== 'undefined' ? localStorage.getItem(REFERRAL_CODE_KEY) : null;
+        
+        // Нормализуем email - приводим к нижнему регистру
+        const normalizedEmail = data.email.toLowerCase().trim();
 
         const resp = await createUser({
           name: data.userName,
-          email: data.email,
+          email: normalizedEmail,
           password: data.password,
           captchaToken: data.captchaToken,
           ...(referralCode && { referralCode }),

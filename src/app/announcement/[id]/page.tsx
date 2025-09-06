@@ -589,9 +589,20 @@ export default function Announcement({ params }: IProps) {
             {product?.owner && <SellerCard owner={product.owner} />}
           </div>
           <div className={styles.footer}>
-            <PayInfoLabel className={styles.footerPrice} sum={`${product?.price}`} />
-            {renderActionButton()}
-            {renderChatButton()}
+            <div className={styles.footerActions}>
+              <div className={styles.priceSection}>
+                {product?.actualQuantity !== undefined && (
+                  <div className={classNames(styles.stockChip, {
+                    [styles.stockChipEmpty]: product.actualQuantity === 0
+                  })}>
+                    {product.actualQuantity === 0 ? 'Нет в наличии' : `В наличии ${product.actualQuantity} шт.`}
+                  </div>
+                )}
+                <PayInfoLabel className={styles.footerPrice} sum={`${product?.price}`} />
+              </div>
+              {renderActionButton()}
+              {renderChatButton()}
+            </div>
           </div>
         </div>
         {isChatShown && (

@@ -236,6 +236,7 @@ export interface IAnnouncementInfo {
   autoDelivery?: boolean;
   inventory?: string[];
   stockQuantity?: number;
+  actualQuantity?: number;
 }
 
 export interface IAnnouncementsParams {

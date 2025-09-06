@@ -17,6 +17,7 @@ export interface IProduct {
   categoryId: number;
   status: string;
   pricingId: number | null;
+  actualQuantity?: number;
   createdAt?: string;
   //Todo: change from any to type from server
   confirmation?: any | null;

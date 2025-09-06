@@ -114,7 +114,7 @@ export const InviteFriendForm: FC<InviteFriendFormProps> = ({ onClose }) => {
             <CustomButton theme={'tertiary'}>
               Доход: <span>{referralStats?.earnings}&nbsp;₽</span>
             </CustomButton>
-            <CustomButton theme={'tertiary'}>Перевести на баланс</CustomButton>
+            {/* <CustomButton theme={'tertiary'}>Перевести на баланс</CustomButton> */}
           </div>
         </>
       )}

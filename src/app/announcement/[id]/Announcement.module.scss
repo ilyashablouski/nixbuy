@@ -259,6 +259,35 @@
   opacity: 0;
   animation: fadeInUp 0.4s ease-out 0.4s forwards;
 
+  & .footerActions {
+    display: flex;
+    gap: 12px;
+  }
+
+  & .priceSection {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  & .stockChip {
+    padding: 8px 16px;
+    background-color: rgba($extra-success, 0.1);
+    color: $extra-success;
+    border: 1px solid rgba($extra-success, 0.2);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    width: fit-content;
+    white-space: nowrap;
+
+    &.stockChipEmpty {
+      background-color: rgba($extra-error, 0.1);
+      color: $extra-error;
+      border: 1px solid rgba($extra-error, 0.2);
+    }
+  }
+
   & .footerPrice {
     width: fit-content;
   }
@@ -266,8 +295,18 @@
   @include media-max(520px - 0.2) {
     flex-direction: column;
 
-    & .footerPrice {
-      width: 100%;
+    & .footerActions {
+      flex-direction: column;
+    }
+
+    & .priceSection {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+
+      & .footerPrice {
+        width: 100%;
+      }
     }
   }
 

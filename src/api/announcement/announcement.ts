@@ -77,7 +77,9 @@ export const createAnnouncement = (
   }
   
   if (data.stockQuantity !== undefined) {
-    formData.append('availableQuantity', String(data.stockQuantity));
+    // При создании продукта, если указано 0 - передаем 1
+    const quantityToSend = data.stockQuantity === 0 ? 1 : data.stockQuantity;
+    formData.append('availableQuantity', String(quantityToSend));
   }
 
   const url = isFree ? API_PATHS.announcement.createFree : API_PATHS.announcement.createPaid;

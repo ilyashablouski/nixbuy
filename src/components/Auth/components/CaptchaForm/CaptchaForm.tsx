@@ -5,7 +5,6 @@ import { ChangeEvent, FC, useState, useRef, useEffect, useCallback } from 'react
 import { toast } from 'react-toastify';
 
 import styles from './CaptchaForm.module.scss';
-import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';
 import { useAppSelector } from '@/store/hooks/hooks';
 import { currentAuthPath } from '@/store/slices/auth/authSlice';
 
@@ -17,8 +16,7 @@ interface IProps {
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const smartCaptchaSiteKey = process.env.NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY;
-
+const smartCaptchaSiteKey = process.env.NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY || 'ysc1_N0_12345678901234567890123456789012_fake_test_key_for_tests';
 
 // Расширение типов для window.smartCaptcha
 declare global {

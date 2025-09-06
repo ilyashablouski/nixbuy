@@ -15,6 +15,7 @@ type ProductCardProps = {
   reviewsCount?: number;
   buyButton?: ReactElement;
   onClickCard?: MouseEventHandler<HTMLDivElement>;
+  actualQuantity?: number;
 };
 
 export const ProductCard: FC<ProductCardProps> = ({
@@ -28,6 +29,7 @@ export const ProductCard: FC<ProductCardProps> = ({
   reviewsCount,
   buyButton,
   onClickCard,
+  actualQuantity,
 }) => {
   return (
     <div className={styles.card} onClick={onClickCard} style={onClickCard ? { cursor: 'pointer' } : {}}>
@@ -40,6 +42,15 @@ export const ProductCard: FC<ProductCardProps> = ({
           placeholder="blur"
           blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R4DW9TUdQGHzqA="
         />
+        {actualQuantity !== undefined && (
+          <div className={`${styles.stockChip} ${
+            actualQuantity === 0 ? styles.stockChipEmpty : 
+            actualQuantity === 1 ? styles.stockChipLow : 
+            styles.stockChipGood
+          }`}>
+            {actualQuantity === 0 ? 'Нет в наличии' : `${actualQuantity} шт.`}
+          </div>
+        )}
       </div>
 
       <div className={styles.card__content}>

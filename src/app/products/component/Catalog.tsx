@@ -110,6 +110,7 @@ export function Catalog() {
               rating={product.owner.rating}
               reviewsCount={product.owner.reviewsCount}
               onClickCard={() => handleGoAnnouncement(product.id)}
+              actualQuantity={product.actualQuantity}
             />
           ))}
 

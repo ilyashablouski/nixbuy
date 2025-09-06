@@ -3,11 +3,12 @@ import classNames from 'classnames';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { SyntheticEvent, useContext, useEffect, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from './Announcement.module.scss';
 import { AnnouncementSkeleton } from './components/AnnouncementSkeleton';
 import { getServerToken } from '@/api';
-import { getAnnouncementInfo } from '@/api/announcement/announcement';
+import { getAnnouncementInfo, deleteAnnouncement } from '@/api/announcement/announcement';
 import { getMyPurchases, getMySales } from '@/api/products/products';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { ChatMessages } from '@/app/chat/components';
@@ -88,6 +89,7 @@ export default function Announcement({ params }: IProps) {
   const product = useAppSelector(selectCurrentProduct);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const fullImage = useRef<HTMLImageElement | null>(null);
 
   const [userID, setUserID] = useState<string | null>(null);
@@ -424,22 +426,54 @@ export default function Announcement({ params }: IProps) {
     dispatch(setIsPaymentPortal(true));
   };
 
+  const handleDeleteProduct = async () => {
+    if (!product?.id || isDeleting) return;
+    
+    const confirmed = window.confirm('Вы уверены, что хотите удалить это объявление? Это действие необратимо.');
+    if (!confirmed) return;
+
+    try {
+      setIsDeleting(true);
+      const { data: { accessToken } } = await getServerToken();
+      await deleteAnnouncement(product.id, accessToken);
+      
+      toast.success('Объявление успешно удалено');
+      router.push('/account?tab=my-products');
+    } catch (error) {
+      console.error('Ошибка при удалении объявления:', error);
+      toast.error('Не удалось удалить объявление');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const renderActionButton = () => {
     if (isUserOwner) {
-      if (product?.canEdit) {
-        return (
+      return (
+        <>
+          {product?.canEdit && (
+            <CustomButton
+              type="button"
+              theme="outline2"
+              className={styles.btn}
+              onClick={() => {
+                router.push(`${product?.id}/edit`);
+              }}
+            >
+              Редактировать
+            </CustomButton>
+          )}
           <CustomButton
             type="button"
             theme="outline2"
             className={styles.btn}
-            onClick={() => {
-              router.push(`${product?.id}/edit`);
-            }}
+            onClick={handleDeleteProduct}
+            isDisabled={isDeleting}
           >
-            Редактировать
+            {isDeleting ? 'Удаление...' : 'Удалить'}
           </CustomButton>
-        );
-      }
+        </>
+      );
     } else {
       if (product?.canBuy) {
         return (

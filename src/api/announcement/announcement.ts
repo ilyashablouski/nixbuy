@@ -247,3 +247,18 @@ export const confirmAnnouncementPayment = (
     },
   });
 };
+
+export const deleteAnnouncement = (
+  productId: number,
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<AxiosResponse> => {
+  return request({
+    method: 'DELETE',
+    url: API_PATHS.announcement.delete(productId),
+    signal,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};

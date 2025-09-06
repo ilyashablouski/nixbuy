@@ -19,6 +19,31 @@
     position: relative;
   }
 
+  .stockChip {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    color: $text-primary-inv;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+
+    &.stockChipGood {
+      background-color: rgba($extra-success, 0.9);
+    }
+
+    &.stockChipLow {
+      background-color: rgba($buttons-primary-default, 0.9);
+    }
+
+    &.stockChipEmpty {
+      background-color: rgba($extra-error, 0.9);
+    }
+  }
+
   &__content {
     display: flex;
     flex-direction: column;

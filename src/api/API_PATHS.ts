@@ -54,6 +54,7 @@ export const API_PATHS = {
     createPaid: '/v1/api/product/paid',
     edit: '/v1/api/product',
     getById: (id: string) => `v1/api/product/${id}`,
+    delete: (id: number) => `/v1/api/product/${id}`,
     getAll: (params: IAnnouncementsParams) => {
       const { categoryIds, filterId, customFields, filterCriteria, optionId, valueFrom, valueTo, count } = params;
 

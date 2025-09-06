@@ -115,6 +115,7 @@ export const LoginForm: FC<IProps> = ({ onClose, setActiveFormHandler, saveCrede
           className={styles.input}
         />
         <CaptchaForm
+          key="login-captcha"
           name="captcha"
           onChange={formik.handleChange}
           isError={!!formik.errors.captcha}

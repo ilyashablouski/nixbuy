@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",
     "start": "next start -H 0.0.0.0",
     "lint": "next lint",
@@ -28,7 +28,6 @@
     "react-redux": "^9.2.0",
     "react-simple-star-rating": "^5.1.7",
     "react-toastify": "^11.0.3",
-    "react-turnstile": "^1.1.4",
     "react-use-audio-recorder": "^0.4.2",
     "socket.io-client": "^4.8.1",
     "swiper": "^11.2.4",
@@ -48,7 +47,6 @@
     "eslint-plugin-unused-imports": "^4.1.4",
     "prettier": "^3.5.3",
     "sass": "^1.84.0",
-    "turnstile-types": "^1.2.3",
     "typescript": "^5"
   }
 }

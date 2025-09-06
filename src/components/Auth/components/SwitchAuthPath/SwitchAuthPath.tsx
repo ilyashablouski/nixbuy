@@ -22,16 +22,16 @@ export const SwitchAuthPath: FC<IProps> = ({ onClose }) => {
 
   switch (authPath) {
     case AUTH_PATHS.registration:
-      return <RegistrationPath />;
+      return <RegistrationPath key="registration-path" />;
     case AUTH_PATHS.recoveryPass:
-      return <RecoveryPasswordPath />;
+      return <RecoveryPasswordPath key="recovery-path" />;
     case AUTH_PATHS.logInCreate2fa:
-      return <TwoFactorAuthForm type="enable" onClose={onClose} />;
+      return <TwoFactorAuthForm key="create-2fa" type="enable" onClose={onClose} />;
     case AUTH_PATHS.confirm2fa:
       return (
-        <TwoFactorAuthForm type="confirm" onClose={onClose} sendReqWithCode={sendResetPassword2FaCodeReq} />
+        <TwoFactorAuthForm key="confirm-2fa" type="confirm" onClose={onClose} sendReqWithCode={sendResetPassword2FaCodeReq} />
       );
     default:
-      return <LoginPath onClose={onClose} />;
+      return <LoginPath key="login-path" onClose={onClose} />;
   }
 };

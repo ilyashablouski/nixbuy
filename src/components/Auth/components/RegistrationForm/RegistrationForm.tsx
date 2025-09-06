@@ -98,6 +98,7 @@ export const RegistrationForm: FC<IProps> = ({ setActiveFormHandler }) => {
           className={styles.input}
         />
         <CaptchaForm
+          key="registration-captcha"
           name="captcha"
           onChange={formik.handleChange}
           isError={!!formik.errors.captcha}

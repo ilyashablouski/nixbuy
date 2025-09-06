@@ -28,6 +28,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${roboto.variable} ${exo2.variable}`}>
+      <head>
+        <script src="https://smartcaptcha.yandexcloud.net/captcha.js" defer />
+      </head>
       <body>
         <StoreProvider>
           <Wrapper>

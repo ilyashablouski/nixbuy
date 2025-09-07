@@ -234,7 +234,6 @@ export default function Announcement({ params }: IProps) {
         } = await getServerToken();
         const data = await getAnnouncementInfo(id, accessToken);
         dispatch(setCurrentProduct(data.data.data));
-        setUserID(String(data.data.data.ownerId)); // Из common-bugfixes
       } catch (tokenError: any) {
         // Если ошибка 401 или проблемы с токеном, пробуем получить данные без токена
         if (tokenError?.response?.status === 401 || tokenError?.message?.includes('token')) {
@@ -242,7 +241,6 @@ export default function Announcement({ params }: IProps) {
           try {
             const data = await getAnnouncementInfo(id); // Без токена, как в common-bugfixes
             dispatch(setCurrentProduct(data.data.data));
-            setUserID(String(data.data.data.ownerId));
           } catch (noAuthError) {
             console.error('Failed to fetch product without auth:', noAuthError);
             setError('Не удалось загрузить информацию о товаре');

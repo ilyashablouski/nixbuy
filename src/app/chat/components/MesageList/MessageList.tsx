@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import { ImageViewer } from '@/components/ImageViewer/ImageViewer';
 
 import styles from './MesageList.module.scss';
 import { ReadIcon, UnReadIcon } from '../../icons';
@@ -39,6 +40,7 @@ const MessagesList = memo(
     const [reviewProductId, setReviewProductId] = useState(0);
     const [loadingButtons, setLoadingButtons] = useState<Set<string>>(new Set());
     const [userID, setUserID] = useState<string | null>(null);
+    const [viewingImage, setViewingImage] = useState<{ src: string; alt: string } | null>(null);
 
     const dispatch = useAppDispatch();
 
@@ -86,14 +88,17 @@ const MessagesList = memo(
 
       if (messageType === MessageTypeEnum.IMAGE) {
         return (
-          <Image
-            width={200}
-            height={134}
-            src={fileUrl || ''}
-            alt={fileName || ''}
-            className={styles.imageFile}
-            onClick={() => downloadFile(fileUrl!, fileName!)}
-          />
+          <div className={styles.imageWrapper}>
+            <Image
+              width={200}
+              height={134}
+              src={fileUrl || ''}
+              alt={fileName || ''}
+              className={styles.imageFile}
+              onClick={() => setViewingImage({ src: fileUrl!, alt: fileName! })}
+              style={{ cursor: 'pointer' }}
+            />
+          </div>
         );
       } else if (messageType === MessageTypeEnum.DOCUMENT || messageType === MessageTypeEnum.VIDEO) {
         return (
@@ -333,6 +338,15 @@ const MessagesList = memo(
             <BackgroundSubstrate className={styles.modalBg}>
               <ReviewModal onClose={() => setReviewOpened(false)} productId={reviewProductId} />
             </BackgroundSubstrate>
+          </Portal>
+        )}
+        {viewingImage && (
+          <Portal>
+            <ImageViewer
+              src={viewingImage.src}
+              alt={viewingImage.alt}
+              onClose={() => setViewingImage(null)}
+            />
           </Portal>
         )}
       </div>

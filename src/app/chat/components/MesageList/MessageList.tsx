@@ -2,7 +2,6 @@
 import Image from 'next/image';
 import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { ImageViewer } from '@/components/ImageViewer/ImageViewer';
 
 import styles from './MesageList.module.scss';
 import { ReadIcon, UnReadIcon } from '../../icons';
@@ -22,6 +21,7 @@ import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
 import { BackgroundSubstrate } from '@/components/BackgroundSubstrate';
 import { CustomButton } from '@/components/CustomButton';
 import { FileMessage } from '@/components/FileMessage/FileMessage';
+import { ImageViewer } from '@/components/ImageViewer/ImageViewer';
 import { Portal } from '@/components/Portal';
 import { ReviewModal } from '@/components/ReviewModal';
 import { RESPONSE_MESSAGES } from '@/constants/RESPONSE_MESSAGES';

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+
 import styles from './FileUploadProgress.module.scss';
+
+import CloseIcon from '@/assets/icons/CloseIcon.svg';
+import FileDocumentIcon from '@/assets/icons/FileDocumentIcon.svg';
 import FileIcon from '@/assets/icons/FileIcon.svg';
 import FileImageIcon from '@/assets/icons/FileImageIcon.svg';
 import FileVideoIcon from '@/assets/icons/FileVideoIcon.svg';
-import FileDocumentIcon from '@/assets/icons/FileDocumentIcon.svg';
-import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
 interface FileUploadProgressProps {
   fileName: string;

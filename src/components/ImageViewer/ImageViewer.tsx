@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { useEffect } from 'react';
+
 import styles from './ImageViewer.module.scss';
+
 import CloseIcon from '@/assets/icons/CloseIcon.svg';
 
 interface ImageViewerProps {
@@ -10,7 +12,6 @@ interface ImageViewerProps {
 }
 
 export const ImageViewer = ({ src, alt = 'Image', onClose }: ImageViewerProps) => {
-  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -48,10 +49,6 @@ export const ImageViewer = ({ src, alt = 'Image', onClose }: ImageViewerProps) =
           className={styles.image}
           quality={100}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
-          onLoad={(e) => {
-            const img = e.target as HTMLImageElement;
-            setImageSize({ width: img.naturalWidth, height: img.naturalHeight });
-          }}
         />
       </div>
 

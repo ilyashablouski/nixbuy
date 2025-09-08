@@ -24,6 +24,11 @@
     border-radius: 12px;
     background-color: $bg-background;
     height: 700px;
+
+    @include media-max($md) {
+      height: 100vh;
+      height: 100dvh;
+    }
   }
 
   .chat_sidebar {

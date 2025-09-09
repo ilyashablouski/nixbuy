@@ -26,8 +26,7 @@
     height: 700px;
 
     @include media-max($md) {
-      height: 100vh;
-      height: 100dvh;
+      height: var(--app-vh, 100dvh); // Use visual viewport height on iOS
     }
   }
 
@@ -137,8 +136,7 @@
     }
 
     .chat_main {
-      min-height: 100vh; /* Fallback для старых браузеров */
-      min-height: 100dvh; /* Dynamic viewport height - учитывает реальный размер без UI браузера */
+      min-height: var(--app-vh, 100dvh); /* Use visual viewport height to avoid iOS keyboard gap */
     }
   }
 }

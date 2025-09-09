@@ -13,8 +13,6 @@ import {
 } from '../components';
 // Убираем ненужные импорты для продаж/покупок
 import { useChatLogic } from '@/hooks/chat';
-import useWindowWidth from '@/hooks/useWindowWidth';
-import { useAppDispatch } from '@/store/hooks/hooks';
 
 interface IProps {
   params: Promise<{ slug: string }>;
@@ -32,8 +30,8 @@ export default function Chat({ params }: IProps) {
     isLoadingChats,
   } = useChatLogic();
   const router = useRouterNav();
-  const dispatch = useAppDispatch();
-  const windowWidth = useWindowWidth();
+  // const dispatch = useAppDispatch();
+  // const windowWidth = useWindowWidth();
 
   // Убираем состояние для продаж/покупок - не нужно в новой архитектуре
 

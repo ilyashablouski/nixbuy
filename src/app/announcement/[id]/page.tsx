@@ -99,7 +99,7 @@ export default function Announcement({ params }: IProps) {
   const isUserOwner = user?.id === product?.owner.id;
 
   const currentChatId = useAppSelector(selectCurrentChatId);
-  const [chatOwnerWithCustomer, setСhatOwnerWithCustomer] = useState<any>(null);
+  const [, setСhatOwnerWithCustomer] = useState<any>(null);
 
   const [mySales, setMySales] = useState<any>(null);
 

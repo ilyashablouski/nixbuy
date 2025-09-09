@@ -52,11 +52,9 @@
       position: relative;
       flex: 1 1 0; // Занимает оставшееся место и может сжиматься
       min-height: 0; // Важно для правильной работы flex
-      height: 100vh;
-      height: 100dvh;
       padding: 10px;
       background: $bg-background;
-      overflow-y: auto;
+      //overflow-y: auto;
       -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
       margin-bottom: 64px;
     }

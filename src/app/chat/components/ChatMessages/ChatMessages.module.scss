@@ -8,7 +8,7 @@
   z-index: 5;
   @media (max-width: 768px) {
     /* Keep same stack on mobile */
-    height: calc(100dvh - 64px); // Заполняет родительский контейнер
+    height: 90dvh; // Заполняет родительский контейнер
     margin: 0;
     position: relative;
     min-height: 0; // Важно для flex

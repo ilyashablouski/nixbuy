@@ -87,18 +87,18 @@ main {
 }
 
 // Убираем padding у main и скрываем футер сайта когда открыт мобильный чат
-body.mobile-chat-opened {
-  @include media-max($md) {
-    main {
-      padding-bottom: 0;
-    }
-    
-    // Скрываем футер сайта
-    footer {
-      display: none;
-    }
-  }
-}
+//body.mobile-chat-opened {
+//  @include media-max($md) {
+//    main {
+//      padding-bottom: 0;
+//    }
+//
+//    // Скрываем футер сайта
+//    footer {
+//      display: none;
+//    }
+//  }
+//}
 
 html,
 body,

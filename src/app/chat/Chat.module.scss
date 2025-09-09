@@ -26,7 +26,8 @@
     height: 700px;
 
     @include media-max($md) {
-      height: var(--app-vh, 100dvh); // Use visual viewport height on iOS
+      height: 100vh;
+      height: 100dvh;
     }
   }
 

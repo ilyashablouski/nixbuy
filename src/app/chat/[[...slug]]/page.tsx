@@ -3,12 +3,18 @@ import { useRouter as useRouterNav } from 'next/navigation';
 import { useEffect } from 'react';
 
 import styles from '../Chat.module.scss';
-import { ChatList, ChatListSkeleton, ChatMessages, EmptyChatsMessage, NotSelectedChat, SearchInput } from '../components';
+import {
+  ChatList,
+  ChatListSkeleton,
+  ChatMessages,
+  EmptyChatsMessage,
+  NotSelectedChat,
+  SearchInput,
+} from '../components';
 // Убираем ненужные импорты для продаж/покупок
 import { useChatLogic } from '@/hooks/chat';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch } from '@/store/hooks/hooks';
-import { setIsMobileProductChatOpened } from '@/store/slices/chat/chatSlice';
 
 interface IProps {
   params: Promise<{ slug: string }>;
@@ -42,25 +48,25 @@ export default function Chat({ params }: IProps) {
     getSlug();
   }, []);
 
-  useEffect(() => {
-    if (activeChatId && windowWidth && windowWidth < 768) {
-      dispatch(setIsMobileProductChatOpened(true));
-      // Добавляем класс к body для скрытия футера сайта и убирания padding
-      document.body.classList.add('mobile-chat-opened');
-      document.body.style.overflow = 'hidden';
-      window.scrollTo({
-        top: 0,
-      });
-    } else {
-      document.body.classList.remove('mobile-chat-opened');
-      document.body.style.overflow = 'auto';
-    }
-    return () => {
-      dispatch(setIsMobileProductChatOpened(false));
-      document.body.classList.remove('mobile-chat-opened');
-      document.body.style.overflow = 'auto';
-    };
-  }, [activeChatId, windowWidth]);
+  // useEffect(() => {
+  //   if (activeChatId && windowWidth && windowWidth < 768) {
+  //     dispatch(setIsMobileProductChatOpened(true));
+  //     // Добавляем класс к body для скрытия футера сайта и убирания padding
+  //     document.body.classList.add('mobile-chat-opened');
+  //     document.body.style.overflow = 'hidden';
+  //     window.scrollTo({
+  //       top: 0,
+  //     });
+  //   } else {
+  //     document.body.classList.remove('mobile-chat-opened');
+  //     document.body.style.overflow = 'auto';
+  //   }
+  //   return () => {
+  //     dispatch(setIsMobileProductChatOpened(false));
+  //     document.body.classList.remove('mobile-chat-opened');
+  //     document.body.style.overflow = 'auto';
+  //   };
+  // }, [activeChatId, windowWidth]);
 
   // Убираем загрузку продаж/покупок - не нужны в новой архитектуре
 
@@ -103,10 +109,7 @@ export default function Chat({ params }: IProps) {
 
           <div className={`${styles.chat_main} ${activeChatId ? styles.chat_main__active : ''}`}>
             {activeChatId ? (
-              <ChatMessages
-                activeChatId={activeChatId}
-                onBack={handleBackToChats}
-              />
+              <ChatMessages activeChatId={activeChatId} onBack={handleBackToChats} />
             ) : (
               <NotSelectedChat />
             )}

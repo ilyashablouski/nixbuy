@@ -8,7 +8,7 @@ import { toast } from 'react-toastify';
 import styles from './Announcement.module.scss';
 import { AnnouncementSkeleton } from './components/AnnouncementSkeleton';
 import { getServerToken } from '@/api';
-import { getAnnouncementInfo, deleteAnnouncement } from '@/api/announcement/announcement';
+import { deleteAnnouncement, getAnnouncementInfo } from '@/api/announcement/announcement';
 import { getMyPurchases, getMySales } from '@/api/products/products';
 import { EmitEventEnum, SubscribeEventEnum } from '@/app/api/chat/events';
 import { ChatMessages } from '@/app/chat/components';
@@ -114,34 +114,34 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
-  useEffect(() => {
-    console.log('[MOBILE-CHAT-SCROLL]', {
-      isMobileProductChatOpened,
-      isAuth,
-      userID,
-      isChatShown: userID && ((isUserOwner && chatOwnerWithCustomer) || !isUserOwner),
-      bodyOverflow: document.body.style.overflow
-    });
-    
-    if (isMobileProductChatOpened) {
-      console.log('[MOBILE-CHAT-SCROLL] Setting overflow: hidden');
-      document.body.style.overflow = 'hidden';
-      document.body.classList.add('mobile-chat-opened');
-      window.scrollTo({
-        top: 0,
-      });
-    } else {
-      console.log('[MOBILE-CHAT-SCROLL] Setting overflow: auto');
-      document.body.style.overflow = 'auto';
-      document.body.classList.remove('mobile-chat-opened');
-    }
-
-    return () => {
-      console.log('[MOBILE-CHAT-SCROLL] Cleanup - setting overflow: auto');
-      document.body.style.overflow = 'auto';
-      document.body.classList.remove('mobile-chat-opened');
-    };
-  }, [isMobileProductChatOpened, isAuth, userID, isUserOwner, chatOwnerWithCustomer]);
+  // useEffect(() => {
+  //   console.log('[MOBILE-CHAT-SCROLL]', {
+  //     isMobileProductChatOpened,
+  //     isAuth,
+  //     userID,
+  //     isChatShown: userID && ((isUserOwner && chatOwnerWithCustomer) || !isUserOwner),
+  //     bodyOverflow: document.body.style.overflow
+  //   });
+  //
+  //   if (isMobileProductChatOpened) {
+  //     console.log('[MOBILE-CHAT-SCROLL] Setting overflow: hidden');
+  //     document.body.style.overflow = 'hidden';
+  //     document.body.classList.add('mobile-chat-opened');
+  //     window.scrollTo({
+  //       top: 0,
+  //     });
+  //   } else {
+  //     console.log('[MOBILE-CHAT-SCROLL] Setting overflow: auto');
+  //     document.body.style.overflow = 'auto';
+  //     document.body.classList.remove('mobile-chat-opened');
+  //   }
+  //
+  //   return () => {
+  //     console.log('[MOBILE-CHAT-SCROLL] Cleanup - setting overflow: auto');
+  //     document.body.style.overflow = 'auto';
+  //     document.body.classList.remove('mobile-chat-opened');
+  //   };
+  // }, [isMobileProductChatOpened, isAuth, userID, isUserOwner, chatOwnerWithCustomer]);
 
   // Принудительно сбрасываем overflow после загрузки
   useEffect(() => {
@@ -180,7 +180,7 @@ export default function Announcement({ params }: IProps) {
 
     const handleMessageCreate = (response: any) => {
       console.log('[Announcement] message:create response:', response);
-      
+
       // Если чат был создан, обновляем currentChatId
       if (response?.data?.chat?.id && !currentChatId) {
         dispatch(setCurrentChatId(response.data.chat.id));
@@ -339,15 +339,15 @@ export default function Announcement({ params }: IProps) {
       console.log('[GetChats] Looking for chat with:', {
         productId: product?.id,
         ownerId: product?.owner.id,
-        isUserOwner
+        isUserOwner,
       });
-      
+
       if (payload.ok && payload.data) {
         // Для владельца
         if (isUserOwner) {
           const salesItem = mySales?.find((sales: any) => sales.id === product.id);
           const isPurchaseProcess = salesItem?.confirmation;
-          
+
           if (isPurchaseProcess) {
             const chatOwnerWithCustomer = payload.data.find((chat: Chat) => chat.customer);
             if (chatOwnerWithCustomer) {
@@ -364,27 +364,33 @@ export default function Announcement({ params }: IProps) {
               otherParticipantId: chat.otherParticipantId,
               productOwnerId: product.owner.id,
               chatProduct: chat.product,
-              currentProductId: product.id
+              currentProductId: product.id,
             });
-            
+
             // Проверяем, что это чат с нужным продавцом
-            const isChatWithSeller = chat.otherParticipantId === product.owner.id || 
-                                    chat.otherParticipant?.id === product.owner.id;
-            
+            const isChatWithSeller =
+              chat.otherParticipantId === product.owner.id ||
+              chat.otherParticipant?.id === product.owner.id;
+
             // Если есть product в чате, проверяем что это нужный продукт
             // Если нет product, это может быть общий чат с продавцом
             const isCorrectProduct = !chat.product || chat.product?.id === product.id;
-            
+
             return isChatWithSeller && isCorrectProduct;
           });
-          
+
           if (existingChat) {
             console.log('[GetChats] Found existing chat:', existingChat.id);
             dispatch(setCurrentChatId(existingChat.id));
             // Запрашиваем сообщения для найденного чата
             socket.emit(SubscribeEventEnum.GetMessages, { chatId: existingChat.id });
           } else {
-            console.log('[GetChats] No existing chat found for product:', product.id, 'with seller:', product.owner.id);
+            console.log(
+              '[GetChats] No existing chat found for product:',
+              product.id,
+              'with seller:',
+              product.owner.id,
+            );
           }
         }
       }
@@ -397,7 +403,17 @@ export default function Announcement({ params }: IProps) {
       socket.off('chats:getOrCreateWithUser', handleGetOrCreateWithUser);
       socket.off(SubscribeEventEnum.GetChats, handleChatsResponse);
     };
-  }, [userID, product?.id, product?.owner.id, socket, mySales, isConnected, getOrCreateChatWithUser, isUserOwner, dispatch]);
+  }, [
+    userID,
+    product?.id,
+    product?.owner.id,
+    socket,
+    mySales,
+    isConnected,
+    getOrCreateChatWithUser,
+    isUserOwner,
+    dispatch,
+  ]);
 
   const onOpenFullImage = (e: SyntheticEvent<HTMLImageElement>) => {
     const imagePath = e.currentTarget.src;
@@ -426,15 +442,19 @@ export default function Announcement({ params }: IProps) {
 
   const handleDeleteProduct = async () => {
     if (!product?.id || isDeleting) return;
-    
-    const confirmed = window.confirm('Вы уверены, что хотите удалить это объявление? Это действие необратимо.');
+
+    const confirmed = window.confirm(
+      'Вы уверены, что хотите удалить это объявление? Это действие необратимо.',
+    );
     if (!confirmed) return;
 
     try {
       setIsDeleting(true);
-      const { data: { accessToken } } = await getServerToken();
+      const {
+        data: { accessToken },
+      } = await getServerToken();
       await deleteAnnouncement(product.id, accessToken);
-      
+
       toast.success('Объявление успешно удалено');
       router.push('/account?tab=my-products');
     } catch (error) {
@@ -495,7 +515,7 @@ export default function Announcement({ params }: IProps) {
 
   // Показываем чат всегда для не-владельцев при условии что есть userID
   const isChatShown = userID && !isUserOwner;
-  
+
   // Отладочная информация
   useEffect(() => {
     console.log('[Announcement] Chat state:', {
@@ -504,7 +524,7 @@ export default function Announcement({ params }: IProps) {
       userID,
       isUserOwner,
       productId: product?.id,
-      ownerId: product?.owner?.id
+      ownerId: product?.owner?.id,
     });
   }, [currentChatId, isChatShown, userID, isUserOwner, product]);
 
@@ -554,7 +574,7 @@ export default function Announcement({ params }: IProps) {
     productTitle: product?.title,
     isLoading,
     error,
-    containerWidth: typeof window !== 'undefined' ? window.innerWidth : 'unknown'
+    containerWidth: typeof window !== 'undefined' ? window.innerWidth : 'unknown',
   });
 
   return (
@@ -624,10 +644,14 @@ export default function Announcement({ params }: IProps) {
             <div className={styles.footerActions}>
               <div className={styles.priceSection}>
                 {product?.actualQuantity !== undefined && (
-                  <div className={classNames(styles.stockChip, {
-                    [styles.stockChipEmpty]: product.actualQuantity === 0
-                  })}>
-                    {product.actualQuantity === 0 ? 'Нет в наличии' : `В наличии ${product.actualQuantity} шт.`}
+                  <div
+                    className={classNames(styles.stockChip, {
+                      [styles.stockChipEmpty]: product.actualQuantity === 0,
+                    })}
+                  >
+                    {product.actualQuantity === 0
+                      ? 'Нет в наличии'
+                      : `В наличии ${product.actualQuantity} шт.`}
                   </div>
                 )}
                 <PayInfoLabel className={styles.footerPrice} sum={`${product?.price}`} />
@@ -652,7 +676,11 @@ export default function Announcement({ params }: IProps) {
               targetUserId={product?.owner.id}
               targetUserName={product?.owner.name}
               targetUserAvatar={product?.owner.avatar}
-              {...(isMobileProductChatOpened && { onBack: () => { dispatch(setIsMobileProductChatOpened(false)); } })}
+              {...(isMobileProductChatOpened && {
+                onBack: () => {
+                  dispatch(setIsMobileProductChatOpened(false));
+                },
+              })}
             />
           </div>
         )}

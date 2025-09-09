@@ -57,7 +57,7 @@
       background: $bg-background;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
-      margin-bottom: calc(64px + env(safe-area-inset-bottom));
+      //margin-bottom: calc(64px + env(safe-area-inset-bottom));
     }
 
     .input_area {
@@ -65,8 +65,8 @@
       background: $bg-background;
       padding: 8px 16px;
       /* Safe area for iOS */
-      padding-bottom: constant(safe-area-inset-bottom);
-      padding-bottom: env(safe-area-inset-bottom);
+      //padding-bottom: constant(safe-area-inset-bottom);
+      //padding-bottom: env(safe-area-inset-bottom);
       border-top: 1px solid #444;
       box-sizing: border-box;
       flex-shrink: 0; // Не сжимается
@@ -106,7 +106,7 @@
       position: relative; // Убираем fixed
       background: $bg-background;
       padding: 8px 16px;
-      padding-bottom: env(safe-area-inset-bottom, 8px); // Учитываем safe area на iOS
+      //padding-bottom: env(safe-area-inset-bottom, 8px); // Учитываем safe area на iOS
       border-top: 1px solid #444;
       box-sizing: border-box;
       flex-shrink: 0; // Не сжимается

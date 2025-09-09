@@ -8,7 +8,7 @@
   z-index: 5;
   @media (max-width: 768px) {
     /* Keep same stack on mobile */
-    height: 100%; // Заполняет родительский контейнер
+    height: calc(100dvh - 64px); // Заполняет родительский контейнер
     margin: 0;
     position: relative;
     min-height: 0; // Важно для flex
@@ -56,21 +56,21 @@
       background: $bg-background;
       //overflow-y: auto;
       -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
-      margin-bottom: 64px;
+      //margin-bottom: 60px;
     }
 
     .input_area {
-      position: relative; // Убираем fixed, делаем частью flex layout
+      position: sticky;
+      bottom: 0;
       background: $bg-background;
       padding: 8px 16px;
       /* Safe area for iOS */
-      //padding-bottom: constant(safe-area-inset-bottom);
-      //padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: constant(safe-area-inset-bottom);
+      padding-bottom: env(safe-area-inset-bottom);
       border-top: 1px solid #444;
       box-sizing: border-box;
       flex-shrink: 0; // Не сжимается
       min-height: fit-content;
-      bottom: 64px; // Добавляем отступ снизу только на мобильных
     }
   }
 

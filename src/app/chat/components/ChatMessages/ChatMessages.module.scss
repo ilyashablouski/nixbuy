@@ -8,7 +8,7 @@
   z-index: 5;
   @media (max-width: 768px) {
     /* Keep same stack on mobile */
-    height: 90dvh; // Заполняет родительский контейнер
+    height: 90%; // Заполняет родительский контейнер; избегаем 90dvh, чтобы iOS корректно возвращал высоту после закрытия клавиатуры
     margin: 0;
     position: relative;
     min-height: 0; // Важно для flex
@@ -54,8 +54,9 @@
       min-height: 0; // Важно для правильной работы flex
       padding: 10px;
       background: $bg-background;
-      //overflow-y: auto;
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
+      overscroll-behavior: contain;
       //margin-bottom: 60px;
     }
 

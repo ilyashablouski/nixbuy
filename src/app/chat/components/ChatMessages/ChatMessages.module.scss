@@ -50,14 +50,13 @@
 
     .messages_list {
       position: relative;
-      margin: 0; // Убираем отступы
       flex: 1 1 0; // Занимает оставшееся место и может сжиматься
       min-height: 0; // Важно для правильной работы flex
       padding: 10px;
       background: $bg-background;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
-      //margin-bottom: calc(64px + env(safe-area-inset-bottom));
+      margin-bottom: 64px;
     }
 
     .input_area {
@@ -93,26 +92,26 @@
       flex-shrink: 0; // Не сжимается
     }
 
-    .messages_list {
-      margin: 0; // Убираем отступы
-      overflow-y: auto;
-      flex: 1 1 0; // Занимает оставшееся место и может сжиматься
-      min-height: 0; // Важно для правильной работы flex на мобильных
-      -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
-      margin-bottom: 64px; // Добавляем отступ снизу только на мобильных
-    }
+    //.messages_list {
+    //  margin: 0; // Убираем отступы
+    //  overflow-y: auto;
+    //  flex: 1 1 0; // Занимает оставшееся место и может сжиматься
+    //  min-height: 0; // Важно для правильной работы flex на мобильных
+    //  -webkit-overflow-scrolling: touch; // Улучшаем скролл на iOS
+    //  //margin-bottom: 64px; // Добавляем отступ снизу только на мобильных
+    //}
 
-    .input_area {
-      position: relative; // Убираем fixed
-      background: $bg-background;
-      padding: 8px 16px;
-      //padding-bottom: env(safe-area-inset-bottom, 8px); // Учитываем safe area на iOS
-      border-top: 1px solid #444;
-      box-sizing: border-box;
-      flex-shrink: 0; // Не сжимается
-      min-height: fit-content;
-      bottom: 64px; // Добавляем отступ снизу только на мобильных
-    }
+    //.input_area {
+    //  position: relative; // Убираем fixed
+    //  background: $bg-background;
+    //  padding: 8px 16px;
+    //  padding-bottom: env(safe-area-inset-bottom, 8px); // Учитываем safe area на iOS
+    //  border-top: 1px solid #444;
+    //  box-sizing: border-box;
+    //  flex-shrink: 0; // Не сжимается
+    //  min-height: fit-content;
+    //  bottom: 64px; // Добавляем отступ снизу только на мобильных
+    //}
 
     .back_button {
       padding: 0.375rem;

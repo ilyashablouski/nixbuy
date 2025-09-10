@@ -6,8 +6,6 @@ import styles from './ChatMessages.module.scss';
 import ChatHeader from '../ChatHeader/ChatHeader';
 import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
-import MessagesList from '../MesageList';
-import MessagesSkeleton from '../MessagesSkeleton';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
 import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
@@ -264,18 +262,18 @@ const ChatMessages = ({
           isPurchaseProcess={isPurchaseProcess}
         />
       </div>
-      <div className={classNames(styles.messages_list, 'chat-messages-list')}>
-        {isLoadingMessages && normalMessages.length === 0 ? (
-          <MessagesSkeleton count={6} />
-        ) : (
-          <MessagesList
-            chatId={activeChatId}
-            messages={messages}
-            currentUserId={String(user.id)}
-            containerRef={containerRef}
-          />
-        )}
-      </div>
+      {/*<div className={classNames(styles.messages_list, 'chat-messages-list')}>*/}
+      {/*  {isLoadingMessages && normalMessages.length === 0 ? (*/}
+      {/*    <MessagesSkeleton count={6} />*/}
+      {/*  ) : (*/}
+      {/*    <MessagesList*/}
+      {/*      chatId={activeChatId}*/}
+      {/*      messages={messages}*/}
+      {/*      currentUserId={String(user.id)}*/}
+      {/*      containerRef={containerRef}*/}
+      {/*    />*/}
+      {/*  )}*/}
+      {/*</div>*/}
       <div className={classNames(styles.input_area, 'chat-input')}>
         <ChatInput
           chatId={activeChatId || ''}

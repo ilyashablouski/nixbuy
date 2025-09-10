@@ -93,6 +93,7 @@ body.mobile-chat-opened {
       padding-bottom: 0;
     }
 
+    // Скрываем футер сайта
     footer {
       display: none;
     }
@@ -131,26 +132,3 @@ li {
   margin: 0;
   padding: 0;
 }
-
-//Announcement chat hotfix
-@include media-max($md) {
-  .announcement-chat-container .chat-header {
-    top: 0 !important;
-  }
-
-  .announcement-chat-container .chat-input {
-    bottom: 64px !important;
-  }
-
-  body.keyboard-open .announcement-chat-container .chat-input {
-    // Remove safe-area padding while the keyboard is visible to avoid gap
-    padding-bottom: 0 !important;
-  }
-
-  // Additionally, when the keyboard is open on iOS, raise the overlay bottom
-  // to match the keyboard top to prevent the persistent gap on certain devices
-  body.keyboard-open .announcement-chat-container {
-    bottom: var(--keyboard-gap) !important;
-  }
-}
-

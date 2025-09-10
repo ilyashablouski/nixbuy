@@ -1,5 +1,4 @@
 'use client';
-import classNames from 'classnames';
 import Image from 'next/image';
 import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -245,7 +244,7 @@ const MessagesList = memo(
     };
 
     return (
-      <div className={classNames(styles.messages, 'chat-messages')} ref={containerRef}>
+      <div className={styles.messages} ref={containerRef}>
         {messages
           .slice()
           .reverse()

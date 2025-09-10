@@ -13,6 +13,9 @@ import {
 } from '../components';
 // Убираем ненужные импорты для продаж/покупок
 import { useChatLogic } from '@/hooks/chat';
+import useWindowWidth from '@/hooks/useWindowWidth';
+import { useAppDispatch } from '@/store/hooks/hooks';
+import { setIsMobileProductChatOpened } from '@/store/slices/chat/chatSlice';
 
 interface IProps {
   params: Promise<{ slug: string }>;
@@ -30,8 +33,8 @@ export default function Chat({ params }: IProps) {
     isLoadingChats,
   } = useChatLogic();
   const router = useRouterNav();
-  // const dispatch = useAppDispatch();
-  // const windowWidth = useWindowWidth();
+  const dispatch = useAppDispatch();
+  const windowWidth = useWindowWidth();
 
   // Убираем состояние для продаж/покупок - не нужно в новой архитектуре
 
@@ -45,6 +48,26 @@ export default function Chat({ params }: IProps) {
   useEffect(() => {
     getSlug();
   }, []);
+
+  useEffect(() => {
+    if (activeChatId && windowWidth && windowWidth < 768) {
+      dispatch(setIsMobileProductChatOpened(true));
+      // Добавляем класс к body для скрытия футера сайта и убирания padding
+      document.body.classList.add('mobile-chat-opened');
+      document.body.style.overflow = 'hidden';
+      window.scrollTo({
+        top: 0,
+      });
+    } else {
+      document.body.classList.remove('mobile-chat-opened');
+      document.body.style.overflow = 'auto';
+    }
+    return () => {
+      dispatch(setIsMobileProductChatOpened(false));
+      document.body.classList.remove('mobile-chat-opened');
+      document.body.style.overflow = 'auto';
+    };
+  }, [activeChatId, windowWidth]);
 
   // Убираем загрузку продаж/покупок - не нужны в новой архитектуре
 

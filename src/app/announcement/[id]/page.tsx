@@ -99,7 +99,7 @@ export default function Announcement({ params }: IProps) {
   const isUserOwner = user?.id === product?.owner.id;
 
   const currentChatId = useAppSelector(selectCurrentChatId);
-  const [, setСhatOwnerWithCustomer] = useState<any>(null);
+  const [chatOwnerWithCustomer, setСhatOwnerWithCustomer] = useState<any>(null);
 
   const [mySales, setMySales] = useState<any>(null);
 
@@ -114,34 +114,34 @@ export default function Announcement({ params }: IProps) {
     }
   };
 
-  // useEffect(() => {
-  //   console.log('[MOBILE-CHAT-SCROLL]', {
-  //     isMobileProductChatOpened,
-  //     isAuth,
-  //     userID,
-  //     isChatShown: userID && ((isUserOwner && chatOwnerWithCustomer) || !isUserOwner),
-  //     bodyOverflow: document.body.style.overflow
-  //   });
-  //
-  //   if (isMobileProductChatOpened) {
-  //     console.log('[MOBILE-CHAT-SCROLL] Setting overflow: hidden');
-  //     document.body.style.overflow = 'hidden';
-  //     document.body.classList.add('mobile-chat-opened');
-  //     window.scrollTo({
-  //       top: 0,
-  //     });
-  //   } else {
-  //     console.log('[MOBILE-CHAT-SCROLL] Setting overflow: auto');
-  //     document.body.style.overflow = 'auto';
-  //     document.body.classList.remove('mobile-chat-opened');
-  //   }
-  //
-  //   return () => {
-  //     console.log('[MOBILE-CHAT-SCROLL] Cleanup - setting overflow: auto');
-  //     document.body.style.overflow = 'auto';
-  //     document.body.classList.remove('mobile-chat-opened');
-  //   };
-  // }, [isMobileProductChatOpened, isAuth, userID, isUserOwner, chatOwnerWithCustomer]);
+  useEffect(() => {
+    console.log('[MOBILE-CHAT-SCROLL]', {
+      isMobileProductChatOpened,
+      isAuth,
+      userID,
+      isChatShown: userID && ((isUserOwner && chatOwnerWithCustomer) || !isUserOwner),
+      bodyOverflow: document.body.style.overflow,
+    });
+
+    if (isMobileProductChatOpened) {
+      console.log('[MOBILE-CHAT-SCROLL] Setting overflow: hidden');
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('mobile-chat-opened');
+      window.scrollTo({
+        top: 0,
+      });
+    } else {
+      console.log('[MOBILE-CHAT-SCROLL] Setting overflow: auto');
+      document.body.style.overflow = 'auto';
+      document.body.classList.remove('mobile-chat-opened');
+    }
+
+    return () => {
+      console.log('[MOBILE-CHAT-SCROLL] Cleanup - setting overflow: auto');
+      document.body.style.overflow = 'auto';
+      document.body.classList.remove('mobile-chat-opened');
+    };
+  }, [isMobileProductChatOpened, isAuth, userID, isUserOwner, chatOwnerWithCustomer]);
 
   // Принудительно сбрасываем overflow после загрузки
   useEffect(() => {
@@ -667,7 +667,6 @@ export default function Announcement({ params }: IProps) {
               styles.chatContainer,
               { [styles.chatContainerMobileOpened]: isMobileProductChatOpened },
               { [styles.chatContainerMobileClosed]: !isMobileProductChatOpened },
-              'announcement-chat-container',
             )}
           >
             {/* Передаем компонент чата даже без chatId - будет пустой чат */}

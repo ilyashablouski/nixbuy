@@ -24,6 +24,11 @@
     border-radius: 12px;
     background-color: $bg-background;
     height: 700px;
+
+    @include media-max($md) {
+      height: 100vh;
+      height: 100dvh;
+    }
   }
 
   .chat_sidebar {
@@ -99,6 +104,7 @@
       width: 100%;
       border-radius: 0;
       overflow: visible;
+      min-height: calc(100vh - 5rem);
       display: none;
     }
 
@@ -132,5 +138,31 @@
       max-height: 100%;
     }
 
+    .chat_main {
+      min-height: 100vh; /* Fallback для старых браузеров */
+      min-height: 100dvh; /* Dynamic viewport height - учитывает реальный размер без UI браузера */
+    }
+  }
+}
+
+// Стили для полноэкранного режима чата (когда открыт на мобильных)
+body.mobile-chat-opened {
+  @include media-max($md) {
+    .main {
+      .chat_main__active {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: $bg-background;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100vh; /* Fallback */
+        height: 100dvh; /* Dynamic viewport height */
+        overflow: hidden;
+      }
+    }
   }
 }

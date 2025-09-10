@@ -1,5 +1,4 @@
 'use client';
-import classNames from 'classnames';
 import React, { useContext, useEffect, useMemo, useRef } from 'react';
 
 import styles from './ChatMessages.module.scss';
@@ -123,7 +122,6 @@ const ChatMessages = ({
     if (windowWidth && windowWidth <= 768 && onBack) {
       console.log('[ChatMessages] Blocking scroll for mobile fullscreen chat');
       document.body.style.overflow = 'hidden';
-      document.body.classList.add('mobile-chat-opened');
       window.scrollTo({
         top: 0,
       });
@@ -137,7 +135,6 @@ const ChatMessages = ({
       if (windowWidth && windowWidth <= 768 && onBack) {
         console.log('[ChatMessages] Restoring scroll for mobile fullscreen chat');
         document.body.style.overflow = 'auto';
-        document.body.classList.remove('mobile-chat-opened');
       }
     };
   }, [activeChatId, dispatch, windowWidth, onBack]);
@@ -257,7 +254,7 @@ const ChatMessages = ({
 
   return (
     <div className={styles.chat}>
-      <div className={classNames(styles.chat_header, 'chat-header')}>
+      <div className={styles.chat_header}>
         <ChatHeader
           chatName={currentChat?.name || chatData?.name || ''}
           avatar={currentChat?.avatar || chatData?.avatar || ''}
@@ -266,7 +263,7 @@ const ChatMessages = ({
           isPurchaseProcess={isPurchaseProcess}
         />
       </div>
-      <div className={classNames(styles.messages_list, 'chat-messages-list')}>
+      <div className={styles.messages_list}>
         {isLoadingMessages && normalMessages.length === 0 ? (
           <MessagesSkeleton count={6} />
         ) : (
@@ -278,7 +275,7 @@ const ChatMessages = ({
           />
         )}
       </div>
-      <div className={classNames(styles.input_area, 'chat-input')}>
+      <div className={styles.input_area}>
         <ChatInput
           chatId={activeChatId || ''}
           senderId={String(user.id)}

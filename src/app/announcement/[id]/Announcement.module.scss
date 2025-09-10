@@ -81,7 +81,7 @@
 .chatContainerMobileOpened {
   @include media-max($md) {
     position: fixed;
-    top: var(--vv-top, 0); // align to visible viewport top on iOS
+    top: 0; // align to visible viewport top on iOS
     left: 0;
     right: 0;
     bottom: 0; // default to full viewport height; keyboard gap applied globally when needed
@@ -90,6 +90,7 @@
     width: 100%;
     overflow: hidden; // prevent page behind from scrolling/peeking
     overscroll-behavior: contain; // avoid viewport bounce causing visual gaps
+    height: calc(var(--app-vh, 1vh) * 100); // JS-updated fallback for iOS visualViewport
   }
 }
 

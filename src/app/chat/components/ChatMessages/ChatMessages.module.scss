@@ -7,8 +7,9 @@
   z-index: 5;
   @media (max-width: 768px) {
     /* Keep same stack on mobile */
-    height: 100vh;
-    height: 100dvh;
+    height: 100vh; // legacy fallback
+    height: 100dvh; // modern dynamic viewport
+    height: calc(var(--app-vh, 1vh) * 100); // iOS visualViewport-based fallback
   }
 
   .input_area {

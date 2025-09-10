@@ -22,6 +22,32 @@ export const Wrapper = ({ children }: IProps) => {
     dispatch(fetchPlatformConstants());
   }, [dispatch]);
 
+  useEffect(() => {
+    // Keep dynamic viewport height CSS variable in sync with visual viewport
+    const updateVhVar = () => {
+      const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const vh = height * 0.01;
+      document.documentElement.style.setProperty('--app-vh', `${vh}px`);
+    };
+
+    updateVhVar();
+    window.addEventListener('resize', updateVhVar);
+    window.addEventListener('orientationchange', updateVhVar);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', updateVhVar);
+      window.visualViewport.addEventListener('scroll', updateVhVar);
+    }
+
+    return () => {
+      window.removeEventListener('resize', updateVhVar);
+      window.removeEventListener('orientationchange', updateVhVar);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', updateVhVar);
+        window.visualViewport.removeEventListener('scroll', updateVhVar);
+      }
+    };
+  }, []);
+
   return (
     <SocketContext.Provider value={socketObj}>
       <SocketInitWrap>

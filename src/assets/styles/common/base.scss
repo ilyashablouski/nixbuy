@@ -4,11 +4,6 @@
   box-sizing: border-box;
 }
 
-:root {
-  /* Dynamic viewport height unit for iOS Safari fallback */
-  --app-vh: 1vh;
-}
-
 html {
   min-height: 100%;
   /* Поддержка динамической высоты viewport для мобильных устройств */

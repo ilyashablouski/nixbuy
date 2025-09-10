@@ -92,7 +92,7 @@
     //height: 100vh; /* Fallback для старых браузеров */
     //height: 100dvh; /* Dynamic viewport height - учитывает реальный размер без UI браузера */
     //overflow: hidden; /* Предотвращаем скролл самого контейнера */
-    min-height: 100dvh;
+    height: 100dvh;
   }
 }
 

@@ -81,7 +81,7 @@
 .chatContainerMobileOpened {
   @include media-max($md) {
     position: fixed;
-    top: 0; // align to visible viewport top on iOS
+    top: var(--vv-top, 0); // align to visible viewport top on iOS
     left: 0;
     right: 0;
     bottom: 0; // default to full viewport height; keyboard gap applied globally when needed

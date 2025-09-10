@@ -143,17 +143,9 @@ li {
     top: 0 !important;
   }
 
-  // Overlay sizing is handled via top/bottom in its own module styles
-
   .announcement-chat-container .chat-input {
-    // Anchor input to the overlay container bottom instead of viewport
-    position: absolute !important;
     bottom: 64px !important;
-    left: 0;
-    right: 0;
   }
-
-  // Do not move overlay bottom with keyboard; visualViewport already reduces visible area
 
   body.keyboard-open .announcement-chat-container .chat-input {
     // Remove safe-area padding while the keyboard is visible to avoid gap

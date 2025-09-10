@@ -81,16 +81,18 @@
 .chatContainerMobileOpened {
   @include media-max($md) {
     position: absolute;
-    top: var(--vv-top, 0); // align to visible viewport top on iOS
+    top: 0;
     left: 0;
     right: 0;
-    bottom: 0; // default to full viewport height; keyboard gap applied globally when needed
     z-index: 1000;
     background: $bg-background;
+    //display: flex;
+    //flex-direction: column;
     width: 100%;
-    overflow: hidden; // prevent page behind from scrolling/peeking
-    overscroll-behavior: contain; // avoid viewport bounce causing visual gaps
-    height: calc(var(--app-vh, 1vh) * 100); // JS-updated fallback for iOS visualViewport
+    //height: 100vh; /* Fallback для старых браузеров */
+    //height: 100dvh; /* Dynamic viewport height - учитывает реальный размер без UI браузера */
+    //overflow: hidden; /* Предотвращаем скролл самого контейнера */
+    min-height: 100dvh;
   }
 }
 

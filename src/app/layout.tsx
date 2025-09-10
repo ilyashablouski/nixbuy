@@ -19,7 +19,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
-  viewportFit: 'cover',
 };
 
 export default function RootLayout({

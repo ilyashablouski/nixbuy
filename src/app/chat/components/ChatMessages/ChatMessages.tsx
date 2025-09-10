@@ -8,7 +8,6 @@ import { SUPPORT_CHAT_TYPE } from '../constants';
 import ChatInput from '../InputChat';
 import { SubscribeEventEnum } from '@/app/api/chat/events';
 import { SocketContext } from '@/app/wrapper';
-import { useChatAutoScroll } from '@/hooks/chat/useChatAutoScroll';
 import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChatById, setActiveChat } from '@/store/slices/chat/chatListSlice';
@@ -57,8 +56,8 @@ const ChatMessages = ({
   const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
 
   // Определяем, нужна ли загрузка (только если сообщений нет в кеше)
-  const hasMessages = normalMessages.length > 0;
-  const [isLoadingMessages, setIsLoadingMessages] = React.useState(!!activeChatId && !hasMessages);
+  // const hasMessages = normalMessages.length > 0;
+  // const [isLoadingMessages, setIsLoadingMessages] = React.useState(!!activeChatId && !hasMessages);
 
   const isSupport = chat?.chatType === SUPPORT_CHAT_TYPE;
   // Если нет activeChatId, используем пустой массив сообщений
@@ -75,7 +74,7 @@ const ChatMessages = ({
     });
   }, [messages.length, activeChatId, isSupport, normalMessages.length, supportChat.messages.length]);
 
-  const containerRef = useChatAutoScroll(messages.length);
+  // const containerRef = useChatAutoScroll(messages.length);
 
   // Определяем ID собеседника из новой архитектуры
   const otherUserId = chat?.otherParticipantId;
@@ -98,18 +97,18 @@ const ChatMessages = ({
   }, [chat, isSupport, supportChat, isOnline]);
 
   // Обновляем ref при изменении activeChatId
-  useEffect(() => {
-    currentChatIdRef.current = activeChatId;
-    // При смене чата показываем скелетон если нет кешированных сообщений
-    setIsLoadingMessages(!!activeChatId && !hasMessages);
-  }, [activeChatId, hasMessages]);
+  // useEffect(() => {
+  //   currentChatIdRef.current = activeChatId;
+  //   // При смене чата показываем скелетон если нет кешированных сообщений
+  //   setIsLoadingMessages(!!activeChatId && !hasMessages);
+  // }, [activeChatId, hasMessages]);
 
   // Отслеживаем изменения количества сообщений чтобы скрыть скелетон
-  useEffect(() => {
-    if (normalMessages.length > 0) {
-      setIsLoadingMessages(false);
-    }
-  }, [normalMessages.length]);
+  // useEffect(() => {
+  //   if (normalMessages.length > 0) {
+  //     setIsLoadingMessages(false);
+  //   }
+  // }, [normalMessages.length]);
 
   // WebSocket обработчики и другие эффекты
   useEffect(() => {
@@ -144,10 +143,10 @@ const ChatMessages = ({
     }
 
     // Если нет activeChatId, не загружаем сообщения
-    if (!activeChatId) {
-      setIsLoadingMessages(false);
-      return;
-    }
+    // if (!activeChatId) {
+    //   setIsLoadingMessages(false);
+    //   return;
+    // }
 
     // Закомментировано - функция больше не используется после удаления дублирующего обработчика
     // const handleNewMessage = (payload: any) => {
@@ -190,7 +189,7 @@ const ChatMessages = ({
 
       if (isSupport) {
         dispatch(setSupportChatMessages(payload.data.messages));
-        setIsLoadingMessages(false);
+        // setIsLoadingMessages(false);
       } else if (chat && chat.id === currentChatId) {
         const participantId = chat.otherParticipantId;
 
@@ -203,7 +202,7 @@ const ChatMessages = ({
               customerId: participantId,
             }),
           );
-          setIsLoadingMessages(false);
+          // setIsLoadingMessages(false);
         }
       }
     };

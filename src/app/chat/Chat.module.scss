@@ -6,6 +6,10 @@
   display: flex;
   flex-direction: column;
 
+  @media (max-width: $md) {
+    z-index: 5;
+  }
+
   .title {
     color: white;
     margin: 2rem 17rem;

@@ -25,9 +25,27 @@ export const Wrapper = ({ children }: IProps) => {
   useEffect(() => {
     // Keep dynamic viewport height CSS variable in sync with visual viewport
     const updateVhVar = () => {
-      const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const docEl = document.documentElement;
+      const vv = window.visualViewport;
+      const height = vv ? vv.height : window.innerHeight;
       const vh = height * 0.01;
-      document.documentElement.style.setProperty('--app-vh', `${vh}px`);
+      docEl.style.setProperty('--app-vh', `${vh}px`);
+
+      // Visual viewport top offset (e.g., when browser UI collapses/expands)
+      const vvTop = vv ? vv.offsetTop : 0;
+      docEl.style.setProperty('--vv-top', `${vvTop}px`);
+
+      // Detect keyboard visibility and expose its gap
+      if (vv) {
+        const gapRaw = window.innerHeight - vv.height - vvTop;
+        const gap = Math.max(gapRaw, 0);
+        docEl.style.setProperty('--keyboard-gap', `${gap}px`);
+        if (gap > 0) {
+          document.body.classList.add('keyboard-open');
+        } else {
+          document.body.classList.remove('keyboard-open');
+        }
+      }
     };
 
     updateVhVar();

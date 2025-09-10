@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* Dynamic viewport height unit for iOS Safari fallback */
+  --app-vh: 1vh;
+}
+
 html {
   min-height: 100%;
   /* Поддержка динамической высоты viewport для мобильных устройств */
@@ -87,18 +92,17 @@ main {
 }
 
 // Убираем padding у main и скрываем футер сайта когда открыт мобильный чат
-//body.mobile-chat-opened {
-//  @include media-max($md) {
-//    main {
-//      padding-bottom: 0;
-//    }
-//
-//    // Скрываем футер сайта
-//    footer {
-//      display: none;
-//    }
-//  }
-//}
+body.mobile-chat-opened {
+  @include media-max($md) {
+    main {
+      padding-bottom: 0;
+    }
+
+    footer {
+      display: none;
+    }
+  }
+}
 
 html,
 body,

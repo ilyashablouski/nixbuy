@@ -120,6 +120,7 @@ const ChatMessages = ({
     if (windowWidth && windowWidth <= 768 && onBack) {
       console.log('[ChatMessages] Blocking scroll for mobile fullscreen chat');
       document.body.style.overflow = 'hidden';
+      document.body.classList.add('mobile-chat-opened');
       window.scrollTo({
         top: 0,
       });
@@ -133,6 +134,7 @@ const ChatMessages = ({
       if (windowWidth && windowWidth <= 768 && onBack) {
         console.log('[ChatMessages] Restoring scroll for mobile fullscreen chat');
         document.body.style.overflow = 'auto';
+        document.body.classList.remove('mobile-chat-opened');
       }
     };
   }, [activeChatId, dispatch, windowWidth, onBack]);

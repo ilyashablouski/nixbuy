@@ -80,7 +80,7 @@
 
 .chatContainerMobileOpened {
   @include media-max($md) {
-    position: fixed;
+    position: absolute;
     top: var(--vv-top, 0); // align to visible viewport top on iOS
     left: 0;
     right: 0;

@@ -18,7 +18,7 @@
 
   backdrop-filter: $bg-blur;
 
-  z-index: 4;
+  z-index: 1;
 
   @include media-max($md) {
     display: flex;

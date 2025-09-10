@@ -667,6 +667,7 @@ export default function Announcement({ params }: IProps) {
               styles.chatContainer,
               { [styles.chatContainerMobileOpened]: isMobileProductChatOpened },
               { [styles.chatContainerMobileClosed]: !isMobileProductChatOpened },
+              'announcement-chat-container',
             )}
           >
             {/* Передаем компонент чата даже без chatId - будет пустой чат */}

@@ -1,4 +1,5 @@
 'use client';
+import classNames from 'classnames';
 import React, { useContext, useEffect, useMemo, useRef } from 'react';
 
 import styles from './ChatMessages.module.scss';
@@ -14,10 +15,7 @@ import useWindowWidth from '@/hooks/useWindowWidth';
 import { useAppDispatch, useAppSelector } from '@/store/hooks/hooks';
 import { selectChatById, setActiveChat } from '@/store/slices/chat/chatListSlice';
 import { selectMessagesByChatId, setMessages } from '@/store/slices/chat/chatSlice';
-import {
-  selectSupportChat,
-  setSupportChatMessages,
-} from '@/store/slices/chat/supportChatSlice';
+import { selectSupportChat, setSupportChatMessages } from '@/store/slices/chat/supportChatSlice';
 import {
   selectIsPurchaseProcess,
   setEndDateTimeFromServer,
@@ -25,7 +23,7 @@ import {
 } from '@/store/slices/payments/paymentsSlice';
 import { selectUser } from '@/store/slices/user/userSlice';
 
-import type { OptimizedChatMessagesProps, GetMessagesPayload } from '../../types';
+import type { GetMessagesPayload, OptimizedChatMessagesProps } from '../../types';
 
 interface ExtendedChatMessagesProps extends OptimizedChatMessagesProps {
   productId?: string;
@@ -34,11 +32,18 @@ interface ExtendedChatMessagesProps extends OptimizedChatMessagesProps {
   targetUserAvatar?: string | null;
 }
 
-const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUserName, targetUserAvatar }: ExtendedChatMessagesProps) => {
+const ChatMessages = ({
+  activeChatId,
+  onBack,
+  productId,
+  targetUserId,
+  targetUserName,
+  targetUserAvatar,
+}: ExtendedChatMessagesProps) => {
   const windowWidth = useWindowWidth();
   const user = useAppSelector(selectUser);
   const socket = useContext(SocketContext);
-  
+
   // Ref для хранения актуального activeChatId (избегаем race conditions)
   const currentChatIdRef = useRef(activeChatId);
 
@@ -48,18 +53,18 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
   const supportChat = useAppSelector(selectSupportChat);
   const normalMessages = useAppSelector(selectMessagesByChatId(activeChatId || ''));
   const dispatch = useAppDispatch();
-  
+
   // Подписываемся на статусы пользователей из newChatSlice
   const userStatuses = useAppSelector((state) => state.newChat?.userStatuses || {});
   const isPurchaseProcess = useAppSelector(selectIsPurchaseProcess);
-  
+
   // Определяем, нужна ли загрузка (только если сообщений нет в кеше)
   const hasMessages = normalMessages.length > 0;
   const [isLoadingMessages, setIsLoadingMessages] = React.useState(!!activeChatId && !hasMessages);
 
   const isSupport = chat?.chatType === SUPPORT_CHAT_TYPE;
   // Если нет activeChatId, используем пустой массив сообщений
-  const messages = !activeChatId ? [] : (isSupport ? supportChat.messages : normalMessages);
+  const messages = !activeChatId ? [] : isSupport ? supportChat.messages : normalMessages;
 
   // Debug logging для отслеживания обновлений сообщений
   React.useEffect(() => {
@@ -68,7 +73,7 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
       messagesCount: messages.length,
       isSupport,
       normalMessagesCount: normalMessages.length,
-      supportMessagesCount: supportChat.messages.length
+      supportMessagesCount: supportChat.messages.length,
     });
   }, [messages.length, activeChatId, isSupport, normalMessages.length, supportChat.messages.length]);
 
@@ -76,29 +81,31 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
 
   // Определяем ID собеседника из новой архитектуры
   const otherUserId = chat?.otherParticipantId;
-  
+
   // Получаем актуальный статус онлайн из Redux
-  const isOnline = otherUserId ? (userStatuses[otherUserId] ?? chat?.otherParticipant?.online ?? false) : false;
+  const isOnline = otherUserId
+    ? (userStatuses[otherUserId] ?? chat?.otherParticipant?.online ?? false)
+    : false;
 
   const currentChat = useMemo(() => {
     if (isSupport) {
       return { ...supportChat, online: true, avatar: '' };
     }
-    
+
     // Используем только новую архитектуру
     return {
       ...chat,
       online: isOnline,
     };
   }, [chat, isSupport, supportChat, isOnline]);
-  
+
   // Обновляем ref при изменении activeChatId
   useEffect(() => {
     currentChatIdRef.current = activeChatId;
     // При смене чата показываем скелетон если нет кешированных сообщений
     setIsLoadingMessages(!!activeChatId && !hasMessages);
   }, [activeChatId, hasMessages]);
-  
+
   // Отслеживаем изменения количества сообщений чтобы скрыть скелетон
   useEffect(() => {
     if (normalMessages.length > 0) {
@@ -137,7 +144,7 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
     if (!user?.id || !socket) {
       return;
     }
-    
+
     // Если нет activeChatId, не загружаем сообщения
     if (!activeChatId) {
       setIsLoadingMessages(false);
@@ -170,7 +177,7 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
     //         }),
     //       );
     //     }
-        
+
     //     // Обновляем список чатов
     //     socket.emit(SubscribeEventEnum.GetChats);
     //   }
@@ -188,7 +195,7 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
         setIsLoadingMessages(false);
       } else if (chat && chat.id === currentChatId) {
         const participantId = chat.otherParticipantId;
-        
+
         if (typeof participantId === 'number') {
           dispatch(
             setMessages({
@@ -209,7 +216,7 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
     //     handleNewMessage(args[0]);
     //   }
     // });
-    
+
     socket.on(SubscribeEventEnum.GetMessages, handleGetMessages);
 
     // Загружаем сообщения
@@ -236,16 +243,19 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
   }
 
   // Для нового чата (без chatId) создаем временный объект с данными
-  const chatData = (!activeChatId || !chat) ? {
-    name: targetUserName || 'Новый чат',
-    avatar: targetUserAvatar || '',
-    online: false,
-    chatType: productId ? 'product_chat' : 'user',
-  } : chat;
+  const chatData =
+    !activeChatId || !chat
+      ? {
+          name: targetUserName || 'Новый чат',
+          avatar: targetUserAvatar || '',
+          online: false,
+          chatType: productId ? 'product_chat' : 'user',
+        }
+      : chat;
 
   return (
     <div className={styles.chat}>
-      <div className={styles.chat_header}>
+      <div className={classNames(styles.chat_header, 'chat-header')}>
         <ChatHeader
           chatName={currentChat?.name || chatData?.name || ''}
           avatar={currentChat?.avatar || chatData?.avatar || ''}
@@ -254,22 +264,22 @@ const ChatMessages = ({ activeChatId, onBack, productId, targetUserId, targetUse
           isPurchaseProcess={isPurchaseProcess}
         />
       </div>
-      <div className={styles.messages_list}>
+      <div className={classNames(styles.messages_list, 'chat-messages-list')}>
         {isLoadingMessages && normalMessages.length === 0 ? (
           <MessagesSkeleton count={6} />
         ) : (
-          <MessagesList 
-            chatId={activeChatId} 
-            messages={messages} 
+          <MessagesList
+            chatId={activeChatId}
+            messages={messages}
             currentUserId={String(user.id)}
-            containerRef={containerRef} 
+            containerRef={containerRef}
           />
         )}
       </div>
-      <div className={styles.input_area}>
-        <ChatInput 
-          chatId={activeChatId || ''} 
-          senderId={String(user.id)} 
+      <div className={classNames(styles.input_area, 'chat-input')}>
+        <ChatInput
+          chatId={activeChatId || ''}
+          senderId={String(user.id)}
           chatType={chatData?.chatType || chat?.chatType}
           productId={productId}
           targetUserId={targetUserId}

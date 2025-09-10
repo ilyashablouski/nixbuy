@@ -1,4 +1,5 @@
 'use client';
+import classNames from 'classnames';
 import Image from 'next/image';
 import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -46,7 +47,7 @@ const MessagesList = memo(
 
     // Функции для управления состоянием загрузки конкретных кнопок
     const setButtonLoading = (messageId: string, loading: boolean) => {
-      setLoadingButtons(prev => {
+      setLoadingButtons((prev) => {
         const newSet = new Set(prev);
         if (loading) {
           newSet.add(messageId);
@@ -244,21 +245,21 @@ const MessagesList = memo(
     };
 
     return (
-      <div className={styles.messages} ref={containerRef}>
+      <div className={classNames(styles.messages, 'chat-messages')} ref={containerRef}>
         {messages
           .slice()
           .reverse()
           .map((msg, index) => {
             const isOwnMessage = String(msg.senderId) === String(userID);
             const isSystemMessage = msg.messageType === MessageTypeEnum.SYSTEM;
-            
+
             // Debug logging для первого сообщения
             if (index === 0) {
               console.log('[MessageList] Message side check:', {
                 msgSenderId: msg.senderId,
                 userID: userID,
                 isOwnMessage: isOwnMessage,
-                comparison: `"${String(msg.senderId)}" === "${String(userID)}"`
+                comparison: `"${String(msg.senderId)}" === "${String(userID)}"`,
               });
             }
 
@@ -286,11 +287,9 @@ const MessagesList = memo(
                     <div className={styles.system_message_wrapper}>
                       <div className={styles.system_label}>Оповещение</div>
                       <div className={styles.system_label}>Nixbuy</div>
-                      {(msg.actionType === SystemMessageActionEnum.CONFIRM_DATA || 
-                        msg.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT) && 
-                        !msg.isPressed && (
-                        <Timer deadline={msg.actionData?.deadline} />
-                      )}
+                      {(msg.actionType === SystemMessageActionEnum.CONFIRM_DATA ||
+                        msg.actionType === SystemMessageActionEnum.CONFIRM_PAYMENT) &&
+                        !msg.isPressed && <Timer deadline={msg.actionData?.deadline} />}
                     </div>
                   )}
                   {isSystemMessage ? (
@@ -354,7 +353,7 @@ const MessagesList = memo(
   },
   (prevProps, nextProps) => {
     return (
-      prevProps.ownerId === nextProps.ownerId && 
+      prevProps.ownerId === nextProps.ownerId &&
       prevProps.messages === nextProps.messages &&
       prevProps.chatId === nextProps.chatId &&
       prevProps.currentUserId === nextProps.currentUserId

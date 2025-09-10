@@ -132,3 +132,14 @@ li {
   margin: 0;
   padding: 0;
 }
+
+//Announcement chat hotfix
+@include media-max($md) {
+  .announcement-chat-container .chat-header {
+    top: 0 !important;
+  }
+
+  .announcement-chat-container .chat-input {
+    bottom: 64px !important;
+  }
+}

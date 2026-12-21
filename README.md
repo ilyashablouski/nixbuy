@@ -1,42 +1,160 @@
-# CI/CD для Frontend приложения NixBuy
+# NixBuy — Frontend
 
-Данный документ описывает настройку CI/CD для фронтенд приложения, где все переменные окружения "запекаются" в контейнер во время сборки.
+[![Next.js](https://img.shields.io/badge/Next.js-15.1.7-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-2-764ABC?logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
+[![Sass](https://img.shields.io/badge/Sass-1.84-CC6699?logo=sass&logoColor=white)](https://sass-lang.com/)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-4-010101?logo=socketdotio&logoColor=white)](https://socket.io/)
+[![Axios](https://img.shields.io/badge/Axios-1.7-5A29E4?logo=axios&logoColor=white)](https://axios-http.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![GitLab CI](https://img.shields.io/badge/GitLab_CI-CD-FC6D26?logo=gitlab&logoColor=white)](https://docs.gitlab.com/ee/ci/)
 
-## Общая концепция
+Frontend application for the **NixBuy** marketplace: product and listing catalog, user accounts, real-time chat, reviews, and a seller dashboard.
 
-Ключевые принципы CI/CD системы:
+## Table of Contents
 
-1. Все переменные окружения хранятся в GitLab CI/CD и передаются в контейнер во время сборки
-2. На сервере не хранятся файлы конфигурации (.env)
-3. Один образ контейнера для каждого окружения (dev/prod)
-4. Сервер только получает и запускает готовые контейнеры
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Scripts](#scripts)
+- [Project Structure](#project-structure)
+- [Docker](#docker)
+- [CI/CD](#cicd)
+- [DevOps Guide](#devops-guide)
 
-## Настройка GitLab CI/CD
+## Tech Stack
 
-### Необходимые переменные CI/CD
+| Area | Technologies |
+|------|--------------|
+| Framework | Next.js 15 (App Router, `output: standalone`), React 19 |
+| Language | TypeScript (strict) |
+| State | Redux Toolkit, React Redux |
+| Forms & validation | Formik, Yup |
+| HTTP & realtime | Axios, Socket.IO Client |
+| Styling | Sass (SCSS modules), normalize.css, Exo 2 and Roboto fonts |
+| Integrations | VK ID, Telegram, Yandex SmartCaptcha, Yandex Metrika |
+| Code quality | ESLint, Prettier, TypeScript |
+| Infrastructure | Docker (multi-stage, Node 22 Alpine), GitLab CI/CD |
 
-В настройках CI/CD проекта в GitLab (`Settings -> CI/CD -> Variables`) необходимо добавить следующие переменные:
+## Getting Started
 
-#### Переменные для развертывания:
+### Requirements
 
-| Имя | Тип | Описание |
-|-----|-----|----------|
-| `SSH_PRIVATE_KEY` | File/Variable | Приватный SSH-ключ для подключения к серверам |
-| `SSH_KNOWN_HOSTS` | Variable | SSH-отпечатки серверов (выполните `ssh-keyscan <hostname>`) |
-| `DEV_SERVER_HOST` | Variable | Имя хоста или IP-адрес сервера разработки |
-| `PROD_SERVER_HOST` | Variable | Имя хоста или IP-адрес production сервера |
+- Node.js 22+
+- npm
 
-#### Переменные окружения приложения:
+### Install and run
 
-| Имя | Тип | Описание |
-|-----|-----|----------|
-| `ENV_DEV_CONTENT` | File  | Полное содержимое .env файла для dev окружения |
-| `ENV_PROD_CONTENT` | File  | Полное содержимое .env файла для prod окружения |
+```bash
+# 1. Clone the repository
+git clone https://gitlab.com/nixbuy-dev/frontendreact.git
+cd frontendreact
 
-### Пример содержимого переменных окружения
+# 2. Install dependencies
+npm ci
 
-Пример для `ENV_DEV_CONTENT`:
+# 3. Create the local env file from the example
+cp .env.example .env.local
+
+# 4. Start the dev server
+npm run dev
 ```
+
+The app will be available at [http://localhost:3000](http://localhost:3000).
+
+## Environment Variables
+
+All variables are described in [`.env.example`](.env.example). Variables prefixed with `NEXT_PUBLIC_` are exposed to the browser; the rest are server-only.
+
+| Variable | Purpose |
+|----------|---------|
+| `NEXT_PUBLIC_BASE_URL` | Base API URL |
+| `NEXT_PUBLIC_DOMAIN_URL` | Frontend domain |
+| `NEXT_PUBLIC_SOCKET_URL` | WebSocket server URL (chat) |
+| `NEXT_PUBLIC_VK_CLIENT_ID` | VK ID client ID |
+| `NEXT_PUBLIC_TELEGRAM_BOT_NAME` | Telegram bot name used for authorization |
+| `NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY` | Yandex SmartCaptcha site key |
+| `NEXT_PUBLIC_CLOUDFLARE_CLIENT` | Cloudflare Turnstile site key |
+| `NEXT_PUBLIC_YANDEX_METRIKA_ID` | Yandex Metrika counter ID |
+| `NEXT_IMAGES_REMOTE_HOST` | Host for remote images in `next/image` |
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start the dev server on `0.0.0.0:3000` |
+| `npm run build` | Production build |
+| `npm run start` | Run the production build |
+| `npm run lint` | Run ESLint |
+
+## Project Structure
+
+```
+src/
+├── api/          # API requests and endpoint paths (API_PATHS)
+├── app/          # App Router routes (pages, layouts, API routes)
+├── assets/       # Fonts, icons, images, global styles
+├── components/   # Reusable UI components
+├── constants/    # Application constants
+├── hooks/        # Custom hooks (auth, socket, click outside, etc.)
+├── services/     # Services (chat WebSocket client)
+├── store/        # Redux store, slices, hooks
+├── types/        # TypeScript types
+└── utils/        # Utilities (dates, formatting, error mapping)
+```
+
+## Docker
+
+The image is built in three stages: install dependencies, build Next.js, and a minimal runtime image on Node 22 Alpine running as a non-root user.
+
+```bash
+docker build -t nixbuy-frontend -f Dockerfile .
+docker run -p 3000:3000 nixbuy-frontend
+```
+
+> A `.env` file must exist in the project root when building the image (see [Environment Variables](#environment-variables)).
+
+## CI/CD
+
+The pipeline is defined in [`.gitlab-ci.yml`](.gitlab-ci.yml) and has two stages:
+
+| Stage | What it does |
+|-------|--------------|
+| `build` | Creates `.env` from a CI/CD variable, builds the Docker image, and pushes it to the GitLab Container Registry. Branch `dev` targets the dev environment; `main` targets production. |
+| `deploy` | Connects to the server over SSH and restarts the frontend service with the new image. |
+
+### Principles
+
+1. All environment variables are stored in GitLab CI/CD and baked into the image at build time.
+2. No configuration files (`.env`) are stored on the server.
+3. A separate image is built for each environment (dev/prod).
+4. The server only pulls and runs prebuilt images.
+
+### Required GitLab CI/CD variables
+
+Location: `Settings → CI/CD → Variables`.
+
+**Deployment:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| `SSH_PRIVATE_KEY` | File/Variable | Private SSH key for connecting to the servers |
+| `SSH_KNOWN_HOSTS` | Variable | SSH host fingerprints of the servers (`ssh-keyscan <hostname>`) |
+| `DEV_SERVER_HOST` | Variable | Hostname or IP of the dev server |
+| `PROD_SERVER_HOST` | Variable | Hostname or IP of the production server |
+
+**Application environment:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| `ENV_DEV_CONTENT` | File | Full contents of the `.env` file for dev |
+| `ENV_PROD_CONTENT` | File | Full contents of the `.env` file for prod |
+
+Example `ENV_DEV_CONTENT`:
+
+```env
 NODE_ENV=development
 API_URL=https://dev-api.nixbuy.com
 FRONTEND_URL=https://dev.nixbuy.com
@@ -44,8 +162,9 @@ SOCKET_HOST=https://dev-api.nixbuy.com
 PORT=3000
 ```
 
-Пример для `ENV_PROD_CONTENT`:
-```
+Example `ENV_PROD_CONTENT`:
+
+```env
 NODE_ENV=production
 API_URL=https://api.nixbuy.com
 FRONTEND_URL=https://nixbuy.com
@@ -53,104 +172,51 @@ SOCKET_HOST=https://api.nixbuy.com
 PORT=3000
 ```
 
-## Структура CI/CD Pipeline
+### How variables are loaded in the container
 
-Pipeline состоит из двух этапов:
+The Dockerfile exports variables from `.env` during the build to validate the file. The application reads them from `/app/.env`, which Node.js and Next.js load automatically.
 
-### 1. Этап сборки (build)
+> **Note:** `export` in a `RUN` layer does not affect the final container, because each `RUN` instruction runs in its own container.
 
-- Создает файл .env из соответствующей переменной CI/CD
-- Строит Docker образ с этим .env файлом
-- Отправляет образ в GitLab Container Registry
-- Сохраняет информацию о версии для этапа развертывания
+### Adding or changing variables
 
-### 2. Этап развертывания (deploy)
+1. Open `Settings → CI/CD → Variables` in GitLab.
+2. Find `ENV_DEV_CONTENT` and/or `ENV_PROD_CONTENT`.
+3. Add a new `KEY=VALUE` line or change an existing one.
+4. Save and trigger a new pipeline. The changes apply only to the newly built image.
 
-- Подключается к серверу по SSH
-- Создает скрипт развертывания на сервере
-- Запускает скрипт, который:
-  - Получает нужный Docker образ из реестра
-  - Перезапускает только frontend сервис
+## DevOps Guide
 
-## Как работает загрузка переменных окружения
+### Server requirements
 
-В Dockerfile используется следующий код для загрузки переменных окружения:
+- Docker and Docker Compose
+- SSH access with key authentication
+- Working directory `/home/ubuntu/app` containing `docker-compose.yml`
 
-```bash
-RUN if [ -f "/app/.env" ]; then \
-      grep -v '^#' /app/.env | while IFS= read -r line; do \
-        if [ -n "$line" ]; then \
-          export "$line"; \
-        fi \
-      done \
-    fi
-```
+### Initial setup
 
-Этот код:
+1. Add all variables from [Required GitLab CI/CD variables](#required-gitlab-cicd-variables) to GitLab CI/CD.
+2. Make sure Docker and Docker Compose are installed on the server.
+3. Configure SSH access to the server.
+4. Create the project directory on the server.
+5. Place an up-to-date `docker-compose.yml` on the server.
 
-1. Проверяет существование файла `/app/.env`
-2. Исключает строки, начинающиеся с `#` (комментарии)
-3. Обрабатывает каждую непустую строку как переменную окружения
-4. Экспортирует эту переменную в окружение контейнера
+### Deployment
 
-Это позволяет всем переменным из .env файла стать частью переменных окружения контейнера, что делает их доступными для приложения при запуске.
+The deploy job passes only three variables to the server:
 
-> **Примечание**: Технически, export в RUN слое не влияет на финальный контейнер, т.к. каждая инструкция RUN запускается в отдельном контейнере. Однако этот код позволяет проверить корректность .env файла при сборке. Переменные будут доступны приложению через файл .env, а Node.js умеет их автоматически загружать.
+- `FRONTEND_VERSION` — Docker image version
+- `ENVIRONMENT` — environment (`dev` / `prod`)
+- `DOMAIN` — domain name used for routing
 
-## Как добавить новую переменную окружения
+All other variables are already baked into the image.
 
-1. Перейдите в настройки CI/CD в GitLab
-2. Найдите переменную `ENV_DEV_CONTENT` и/или `ENV_PROD_CONTENT`
-3. Добавьте новую строку с переменной в формате `KEY=VALUE`
-4. Сохраните изменения
-5. Запустите новую сборку для применения изменений
+### Troubleshooting
 
-## Как изменить существующую переменную
+1. Check the build logs in GitLab CI/CD.
+2. Check the contents of `.env` in the build logs.
+3. Check the variables inside the running container:
 
-1. Перейдите в настройки CI/CD в GitLab
-2. Найдите переменную `ENV_DEV_CONTENT` и/или `ENV_PROD_CONTENT`
-3. Измените значение нужной переменной
-4. Сохраните изменения
-5. Запустите новую сборку для применения изменений
-
-## Как работает процесс деплоя
-
-При деплое на сервер передаются только 3 переменные:
-- `FRONTEND_VERSION`: версия Docker образа
-- `ENVIRONMENT`: окружение (dev/prod)
-- `DOMAIN`: доменное имя для маршрутизации запросов
-
-Остальные переменные уже содержатся внутри образа.
-
-## Требования к серверу
-
-Сервер должен иметь:
-- Docker и Docker Compose
-- Настроенный SSH доступ с возможностью входа по ключу
-- Рабочую директорию `/home/ubuntu/app` с файлом docker-compose.yml
-
-## Инструкция для DevOps специалиста
-
-### Первоначальная настройка
-
-1. Добавьте все необходимые переменные в GitLab CI/CD
-2. Убедитесь, что на сервере установлены Docker и Docker Compose
-3. Настройте SSH доступ к серверу
-4. Создайте директорию для проекта на сервере
-5. Разместите обновленный docker-compose.yml на сервере
-
-### Обновление переменных окружения
-
-1. Измените переменные `ENV_DEV_CONTENT` и/или `ENV_PROD_CONTENT` в GitLab CI/CD
-2. Запустите pipeline для соответствующей ветки (dev/main)
-
-### Диагностика проблем
-
-Если возникают проблемы с переменными окружения:
-
-1. Проверьте логи сборки в GitLab CI/CD
-2. Проверьте содержимое .env файла в логах
-3. Для проверки переменных внутри контейнера выполните:
    ```bash
    docker exec -it app-frontend-1 /bin/sh -c "cat /app/.env"
    ```
